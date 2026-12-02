@@ -57,7 +57,7 @@ export const kindLine = (record, id) => record.course.filter(isKindLine).find(c 
 /**
  * @param {import('./decode.logic.js').GoRecord} record
  * @param {import('./decode.logic.js').KindId} id
- * @param {Partial<Pick<import('./decode.logic.js').KindLine, 'opened' | 'retired'>>} change
+ * @param {Partial<Pick<import('./decode.logic.js').KindLine, 'opened' | 'retired' | 'known'>>} change
  * @returns {import('./decode.logic.js').GoRecord}
  */
 export const withKind = (record, id, change) => ({

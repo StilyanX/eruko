@@ -1,4 +1,4 @@
-# 4.29 A declared constructor ends aggregate initialisation in C++20
+# 4.29 A declared constructor ends aggregate initialization in C++20
 Part: one part for each difference Annex C lists between C++17 and C++20: [diff.cpp17.dcl.dcl] ¶3
 Clause: [diff.cpp17.dcl.dcl], [dcl.init.aggr], [dcl.init.list], [class.ctor]
 After: 1.21

@@ -268,27 +268,27 @@ export default {
       "forms": [
         {
           "example": {
-            "problem": "Find how much each of Stefanie and Linda has. Stefanie has 15 dollars less than Linda, and the two together have 61 dollars.",
+            "problem": "Find how much each of Mira and Tomas has. Mira has 17 dollars less than Tomas, and the two together have 71 dollars.",
             "lines": [
               {
-                "step": "Let $\\ell$ be Linda's dollars, so Stefanie has $\\ell-15$. Together they have 61 dollars, so $\\ell+(\\ell-15)=61$.",
+                "step": "Let $t$ be Tomas's dollars, so Mira has $t-17$. Together they have 71 dollars, so $t+(t-17)=71$.",
                 "reason": "translating the given relations into a number sentence"
               },
               {
-                "step": "$\\ell+(\\ell-15) = 2\\ell-15$, so $2\\ell-15=61$.",
-                "reason": "collecting the two copies of $\\ell$, by the definition of subtraction and the associative and commutative laws of addition"
+                "step": "$t+(t-17) = 2t-17$, so $2t-17=71$.",
+                "reason": "collecting the two copies of $t$, by the definition of subtraction and the associative and commutative laws of addition"
               },
               {
-                "step": "So $2\\ell=76$ and $\\ell=38$.",
-                "reason": "the definition of subtraction, since $61+15=76$, and dividing $76$ by $2$"
+                "step": "So $2t=88$ and $t=44$.",
+                "reason": "the definition of subtraction, since $71+17=88$, and dividing $88$ by $2$"
               },
               {
-                "step": "Stefanie has $38-15=23$.",
-                "reason": "substituting $\\ell=38$"
+                "step": "Mira has $44-17=27$.",
+                "reason": "substituting $t=44$"
               },
               {
-                "step": "$23$, $38$.",
-                "reason": "restating the two values found, in the order Stefanie, Linda"
+                "step": "$27$, $44$.",
+                "reason": "restating the two values found, in the order Mira, Tomas"
               }
             ]
           },

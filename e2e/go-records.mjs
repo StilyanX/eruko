@@ -158,6 +158,16 @@ const kindsAhead = r =>
     )
   )
 
+/**
+ * The rules known and the first kinds' section done eight days ago, each kind back in forty days:
+ * the section's test is open and comes first.
+ */
+function sectionTest() {
+  let r = rulesKnown()
+  for (const k of course.kinds.slice(0, 10)) r = { ...r, course: r.course.map(c => ('kind' in c && c.kind === k.id ? { ...c, opened: ago(9), retired: ago(8) } : c)) }
+  return { ...r, recall: { ...r.recall, ...kindsAhead(r) } }
+}
+
 /** The first rules part answered two days ago: its items come back today. */
 const firstRules = () => work(fresh(), ago(2), 5)
 
@@ -416,7 +426,8 @@ export const RECORDS = {
   endLevel: () => left(endLevel()),
   note: () => left(note()),
   dropped: () => left(dropped()),
-  nothing: () => left(nothing())
+  nothing: () => left(nothing()),
+  sectionTest: () => left(sectionTest())
 }
 
 if (process.argv[1]?.endsWith('go-records.mjs')) {

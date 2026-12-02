@@ -83,3 +83,9 @@ int main()
     std::println("{}", count);
 }
 ```
+
+## Call
+```cpp
+const boxes::box b {3};
+std::println("{}", b.fitting());
+```

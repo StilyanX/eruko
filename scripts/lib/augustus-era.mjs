@@ -186,7 +186,7 @@ const OPENERS = new Set(
 
 /**
  * The Checker's string match: every name, number and quoted word of a sentence, outside its
- * marks, appears in its page. A capitalised word opening the sentence passes when the page holds
+ * marks, appears in its page. A capitalized word opening the sentence passes when the page holds
  * it in any case. Returns what does not appear.
  * @param {string} sentence
  * @param {string} page as pageText gives it

@@ -91,3 +91,8 @@ int main()
     std::println("{}", result);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", mirror::encode("a 12"));
+```

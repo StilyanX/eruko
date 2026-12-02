@@ -37,6 +37,7 @@ export function step(state, move) {
     case 'stage-answer':
     case 'stage-wrong':
     case 'stage-open':
+    case 'known-start':
     case 'idea-wrong':
     case 'idea-right':
     case 'tried':
@@ -44,6 +45,7 @@ export function step(state, move) {
     case 'mix-answer':
     case 'mix-change':
     case 'mix-show':
+    case 'test-answer':
     case 'mix-next':
     case 'draft':
     case 'short': {

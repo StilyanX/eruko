@@ -1,5 +1,5 @@
-# 1.05 Value initialisation
-Part: value initialisation
+# 1.05 Value initialization
+Part: value initialization
 Clause: [dcl.init.general], [dcl.init.list], [dcl.init.aggr], [class.default.ctor], [expr.const]
 After: none
 Levels: c++23

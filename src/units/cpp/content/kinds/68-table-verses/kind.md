@@ -92,3 +92,8 @@ int main()
     count_down(number);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", animal_song::verse(2));
+```

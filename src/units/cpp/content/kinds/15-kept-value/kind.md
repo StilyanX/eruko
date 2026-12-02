@@ -76,3 +76,9 @@ int main()
     std::println("{} {}", euros(item), item.cents % 100);
 }
 ```
+
+## Call
+```cpp
+const temperature::temperature t {100.0};
+std::println("{} {}", t.fahrenheit(), t.kelvin());
+```

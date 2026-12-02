@@ -59,3 +59,8 @@ int main()
     std::println("{}", squares(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", evens::evens_up_to(7));
+```

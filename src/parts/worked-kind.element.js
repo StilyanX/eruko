@@ -1,14 +1,17 @@
 // Hides: step 1, a kind's worked example and its fading, form by form, until the last form is
 // solved alone. The example is read line by line, each reason shown only after the learner has said
 // why the step is allowed; then fresh problems with the last line, the last two, or every line
-// hidden. Where the kind stands is kept in the record (`stage`), so a reload returns to it.
+// hidden. Before a kind is begun, "I already know this" gives one problem alone for each form
+// instead. Where the kind stands is kept in the record (`stage`), so a reload returns to it.
 import { dayName } from '../kernel/days.logic.js'
 import { InvariantError } from '../kernel/invariant.logic.js'
-import { kindId } from '../kernel/maths-decode.logic.js'
+import { kindId, topicSlug } from '../kernel/maths-decode.logic.js'
 import { spoken } from '../kernel/maths-text.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { placeOf } from '../kernel/practice.logic.js'
 import { hidden, kindFacts, stageProblem } from '../kernel/steps.logic.js'
 import { clock, today } from './clock.dom.js'
+import { knownStart } from './maths-screens.dom.js'
 import { SAY_WHY, answerBox, figure, lines, rich } from './maths-screens.dom.js'
 import { heading, noSend, practiceOf, sayCorrected, shownBy } from './maths-steps.dom.js'
 import {
@@ -22,7 +25,7 @@ import {
   studyStore,
   verdict
 } from './study.dom.js'
-import { h } from './view.dom.js'
+import { fill, h } from './view.dom.js'
 import { focusIn } from './study-page.element.js'
 
 /**
@@ -31,10 +34,13 @@ import { focusIn } from './study-page.element.js'
  */
 const hides = stage =>
   stage === 2
-    ? 'The last line is hidden.'
+    ? t('The last line is hidden.')
     : stage === 3
-      ? 'The last two lines are hidden.'
-      : 'Every line is hidden.'
+      ? t('The last two lines are hidden.')
+      : t('Every line is hidden.')
+
+/** Over a problem of "I already know this". */
+const ALONE = t('Solve it alone. Right at the first try, and you skip the worked example.')
 
 export class AeWorkedKind extends StepScreen {
   /** @type {import('../kernel/maths-decode.logic.js').Kind} */
@@ -44,6 +50,10 @@ export class AeWorkedKind extends StepScreen {
   /** @type {import('../kernel/maths-decode.logic.js').Figures | undefined} */
   figures = undefined
   heading = ''
+  /** The heading of a problem of "I already know this", where nothing is worked. */
+  headingAlone = ''
+  /** The topic's slug, which a wrong answer in "I already know this" marks as tried. */
+  topic = topicSlug('')
   /** @type {((p: import('../kernel/maths-decode.logic.js').PaperProblem) => import('./view.dom.js').Child) | undefined} */
   setAnswer = undefined
   /** @type {((words: string) => string) | undefined} */
@@ -93,10 +103,21 @@ export class AeWorkedKind extends StepScreen {
     this.update()
   }
 
+  /** @returns {import('../kernel/maths-session.logic.js').MathsEvent} */
+  #start() {
+    return {
+      t: 'known-start',
+      kind: kindFacts(this.kind, this.bank),
+      inRecord: this.inRecord,
+      day: today()
+    }
+  }
+
   /** @param {boolean} right */
   #after(right) {
     const kind = kindFacts(this.kind, this.bank)
-    this.#moved({ t: 'stage-answer', kind, inRecord: this.inRecord, right, day: today() })
+    const topic = this.topic
+    this.#moved({ t: 'stage-answer', kind, inRecord: this.inRecord, right, day: today(), topic })
   }
 
   // Kept in the record, a wrong answer cannot be taken back by a reload; kept on the page, it can.
@@ -118,27 +139,28 @@ export class AeWorkedKind extends StepScreen {
    * @param {import('../kernel/maths-decode.logic.js').Form['example']['lines'][number]} l
    * @param {number} i
    * @param {import('../kernel/practice.logic.js').StagePlace} st
-   * @param {Readonly<{ last: boolean, drawn: boolean }>} at
+   * @param {Readonly<{ last: boolean, drawn: boolean, fresh: boolean }>} at
    */
-  #exampleLine(l, i, st, { last, drawn }) {
+  #exampleLine(l, i, st, { last, drawn, fresh }) {
     const inHand = i === st.line
     return h(
       'li',
       { key: i, class: 'lrn-ss-line' },
       h('span', { class: 'lrn-ss-text' }, rich(l.step)),
       (i < st.line || st.open) &&
-        h('span', { class: 'lrn-ss-reason' }, 'Reason: ', rich(l.reason)),
+        h('span', { class: 'lrn-ss-reason' }, fill(t('Reason: {reason}'), { reason: rich(l.reason) })),
       inHand &&
         !st.open && [
           h('span', { class: 'lrn-ss-reason', key: 'say' }, SAY_WHY),
           actionsAs(
             'show',
+            fresh && knownStart(() => this.#moved(this.#start())),
             choice({
               primary: true,
-              label: 'Show the reason',
+              label: t('Show the reason'),
               onPress: () => {
                 this.send({ t: 'stage-open', kind: this.kind.id, day: today() })
-                say(`The reason: ${spoken(l.reason)}`)
+                say(t('The reason: {reason}', { reason: spoken(l.reason) }))
                 // The button is gone once the reason shows: focus goes to the mark's question.
                 this.#focusButton()
               }
@@ -149,7 +171,9 @@ export class AeWorkedKind extends StepScreen {
         st.open &&
         !this.reread &&
         mark({
-          when: 'Right when what you said names the same definition, theorem or rule as the reason shown, in your own words.',
+          when: t(
+            'Right when what you said names the same definition, theorem or rule as the reason shown, in your own words.'
+          ),
           onWrong: () => {
             this.reread = true
             this.#focusButton()
@@ -158,12 +182,12 @@ export class AeWorkedKind extends StepScreen {
         }),
       inHand &&
         this.reread && [
-          verdict(false, 'Read the reason again.', 'reread'),
+          verdict(false, t('Read the reason again.'), 'reread'),
           actionsAs(
             'reread-next',
             choice({
               primary: true,
-              label: last ? 'Done' : 'Next',
+              label: last ? t('Done') : t('Next'),
               onPress: () => this.#nextLine()
             })
           )
@@ -183,6 +207,8 @@ export class AeWorkedKind extends StepScreen {
   #example(st, form, passed) {
     const kind = this.kind
     const all = form.example.lines
+    // Never begun: "I already know this" stands beside the first line's Show the reason.
+    const fresh = !practiceOf(this.#study).stage?.[kind.id]
     const done = st.line >= all.length
     const inView = all.slice(0, Math.min(st.line + 1, all.length))
     // The figure as it stands after the last line in view that draws one; a line's figure waits
@@ -195,7 +221,7 @@ export class AeWorkedKind extends StepScreen {
       [
         heading(this.heading),
         passed,
-        kind.forms.length > 1 && whereIn('Form', st.form + 1, kind.forms.length),
+        kind.forms.length > 1 && whereIn(t('Form {n} of {total}', { n: st.form + 1, total: kind.forms.length })),
         h('p', null, rich(form.example.problem, true)),
         this.given?.(form.example),
         figure(form.example.figure, this.figures),
@@ -203,7 +229,7 @@ export class AeWorkedKind extends StepScreen {
           'ol',
           { class: 'lrn-ss-lines' },
           inView.map((l, i) =>
-            this.#exampleLine(l, i, st, { last: i === all.length - 1, drawn: i === drawn })
+            this.#exampleLine(l, i, st, { last: i === all.length - 1, drawn: i === drawn, fresh })
           )
         ),
         done &&
@@ -211,7 +237,7 @@ export class AeWorkedKind extends StepScreen {
             'next-problem',
             choice({
               primary: true,
-              label: 'Next',
+              label: t('Next'),
               onPress: () =>
                 this.#moved({
                   t: 'example-done',
@@ -239,7 +265,7 @@ export class AeWorkedKind extends StepScreen {
         hide < all.length
           ? lines({ lines: all, under: problem.prompt, hide, figures: this.figures, key: 'covered' })
           : // Solved alone: one line, not a row of hidden lines whose count would give them away.
-            h('p', { key: 'alone', class: 'lrn-ss-note' }, 'Write the full working on paper.'),
+            h('p', { key: 'alone', class: 'lrn-ss-note' }, t('Write the full working on paper.')),
         answerBox({
           problem,
           open: hand.open,
@@ -277,21 +303,22 @@ export class AeWorkedKind extends StepScreen {
     // Keyed by its problem: a new problem is new nodes, never the last one's mathematics.
     return step(
       [
-        heading(this.heading),
+        // Nothing is worked in "I already know this": its card is named for the problem alone.
+        heading(st.alone ? this.headingAlone || this.heading : this.heading),
         passed,
         // Over the problem, how much of its working is hidden: the Next that opened it says only Next.
-        h('p', { class: 'lrn-ss-note' }, hides(st.stage)),
+        h('p', { class: 'lrn-ss-note' }, st.alone ? ALONE : hides(st.stage)),
         h('p', null, rich(problem.prompt)),
         figure(problem.figure, this.figures),
         shown
           ? [
-              verdict(false, 'Read the solution.'),
+              verdict(false, t('Read the solution.')),
               lines({ lines: all, under: problem.prompt, figures: this.figures, key: 'solution' }),
               actionsAs(
                 'next',
                 choice({
                   primary: true,
-                  label: 'Next',
+                  label: t('Next'),
                   onPress: () => this.#after(false)
                 })
               )
@@ -311,9 +338,9 @@ export class AeWorkedKind extends StepScreen {
         h(
           'p',
           null,
-          'You solved this kind alone on ',
-          dayName(retired),
-          '. Its problems now come in mixed practice.'
+          t('You solved this kind alone on {day}. Its problems now come in mixed practice.', {
+            day: dayName(retired)
+          })
         )
       ])
     const st = placeOf(practiceOf(this.#study), kind.id)

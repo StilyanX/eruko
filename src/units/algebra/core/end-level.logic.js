@@ -284,6 +284,7 @@ export const lostProblems = record =>
   (record.end?.papers ?? []).flatMap(lostOn).map(({ year, n, mark, id }) => ({
     id,
     kind: EXAM,
+    // Kept: a source's title
     piece: `IMO Shortlist ${year}`,
     typed: false,
     official: shortlistUrl(year),

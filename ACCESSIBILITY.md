@@ -18,8 +18,8 @@ What else is built in:
 - A locked button shows its reason under it, read as its description, from the moment it is drawn.
 - A formula, board or figure wider than its column scrolls inside a box the keyboard can reach, named by what it holds and "scrolls sideways".
 - No control is smaller than 44 pixels either way, save a link inside a sentence. Nothing plays sound by itself.
-- Each unit's Start page says how to turn on the device's own read-aloud.
+- Read aloud, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words.
 
-Automated checks find only part of what blocks a learner. No screen reader has been tested by a person yet, so no unit is labelled Ready ([`STATUS.md`](STATUS.md)) until disabled learners, paid for their time, have studied it in a testing round and found no barrier left open.
+Automated checks find only part of what blocks a learner. No screen reader has been tested by a person yet, so no unit is labelled Ready ([`STATUS.md`](STATUS.md)) until disabled learners, as volunteers, have studied it in a testing round and found no barrier left open.
 
 Report a barrier as an issue: the page, what you used (browser, screen reader, zoom) and what stopped you.

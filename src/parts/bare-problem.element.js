@@ -4,6 +4,7 @@
 import { today } from './clock.dom.js'
 import { dayName } from '../kernel/days.logic.js'
 import { topicSlug } from '../kernel/maths-decode.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { answerBox, figure, lines, rich } from './maths-screens.dom.js'
 import { noSend, practiceOf, sayCorrected } from './maths-steps.dom.js'
 import { StepScreen, step, studyStore, verdict } from './study.dom.js'
@@ -49,7 +50,7 @@ export class AeBareProblem extends StepScreen {
       figure(bare.figure, this.figures),
       !tried
         ? [
-            h('p', { key: 'try', class: 'lrn-ss-note' }, 'Try it on paper before you see the method.'),
+            h('p', { key: 'try', class: 'lrn-ss-note' }, t('Try it on paper before you see the method.')),
             answerBox({
               problem: bare,
               open: this.open,
@@ -64,14 +65,12 @@ export class AeBareProblem extends StepScreen {
           ]
         : [
             this.result !== null &&
-              verdict(this.result.right, this.result.right ? null : 'Read the solution.'),
+              verdict(this.result.right, this.result.right ? null : t('Read the solution.')),
             lines({ lines: bare.solution, under: bare.prompt, figures: this.figures, key: 'solution' }),
             h(
               'p',
               { key: 'tried', class: 'lrn-ss-note' },
-              'You tried this on ',
-              dayName(tried),
-              '.'
+              t('You tried this on {day}.', { day: dayName(tried) })
             )
           ]
     ])

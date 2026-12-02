@@ -4,9 +4,9 @@
 import { addDays, studyDay } from '../src/kernel/days.logic.js'
 import { FACTS_PART, factSet } from '../src/kernel/facts.logic.js'
 import { MATH_PART } from '../src/units/arithmetic/core/entry.logic.js'
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
-import { factsRecord, factsSheet, mathPlainFirst, mathRecord } from './arithmetic-records.mjs'
+import { factsRecord, factsSheet, mathPlainFirst, mathRecord, sectionTestRecord } from './arithmetic-records.mjs'
 
 const R = 'explore/mathematics/arithmetic'
 
@@ -345,24 +345,59 @@ test('mixed practice: a proof, its mark changed, the next problem, and a reload 
   await expect(practice).toContainText('Put your notes away.')
 })
 
-test('mixed practice: a problem answered on paper, shown and marked', async ({ page }) => {
+test('a section done a week ago ends on its test row, which opens mixed practice on the test', async ({ page }) => {
+  await withRecord(page, { [MATH_PART.key]: sectionTestRecord() })
+  await page.goto(R)
+  await button(page, /Whole numbers/).click()
+  const row = page.getByRole('link', { name: /Section test/ })
+  await expect(row).toBeVisible()
+  await row.click()
+  await expect(page).toHaveURL(/\/mixed-practice$/)
+  await expect(page.locator('#ar-practice')).toContainText(/Section test: \d+ problems left\./)
+})
+
+test('mixed practice: a typed answer checked, a typo typed once more, a second miss wrong', async ({ page }) => {
   await withRecord(page, { [MATH_PART.key]: mathPlainFirst() })
   await page.goto(`${R}/mixed-practice`)
   const practice = page.locator('#ar-practice')
-  await button(practice, 'Show the answer').click()
-  await expect(practice).toContainText('The answer:')
-  await button(practice, 'Wrong').click()
+  // No answer is shown before one is typed and checked.
+  await expect(button(practice, 'Show the answer')).toHaveCount(0)
+  await button(practice, 'Check').click()
+  await expect(page.locator('p[role=status].sr-only')).toHaveText('Type your answer first.')
+  await practice.getByLabel('Your answer').fill('zzz')
+  await button(practice, 'Check').click()
+  await expect(practice).toContainText('Wrong. You typed: zzz')
+  await expect(practice).not.toContainText('The answer:')
+  // The first miss is kept through a reload.
+  await reloadKept(page)
+  await expect(practice).toContainText('Wrong. You typed: zzz')
+  await button(practice, 'I made a typo').click()
+  await expect(practice.getByLabel('Your answer, typed again')).toBeFocused()
+  await practice.getByLabel('Your answer, typed again').fill('zzz')
+  await button(practice, 'Check').click()
   await expect(practice).toContainText('Then hide the solution and solve the problem again')
-  // The app hides the solution for the redo, and shows it again on request.
+  // The app marked it: no Change the last mark.
+  await expect(button(practice, /Change the last mark/)).toHaveCount(0)
   const solution = practice.getByRole('list', { name: 'Solution' })
   await expect(solution).toBeVisible()
   await button(practice, 'Hide the solution').click()
   await expect(solution).toHaveCount(0)
   await expect(button(practice, 'Show the solution')).toBeFocused()
-  await button(practice, 'Show the solution').click()
-  await expect(solution).toBeVisible()
-  await button(practice, 'Change the last mark to Right').click()
+})
+
+test('mixed practice: a typo typed right counts right', async ({ page }) => {
+  const today = studyDay(Date.now())
+  await withRecord(page, {
+    [MATH_PART.key]: { retired: { 't1-k1': addDays(today, -5) }, draft: { 'miss:t1-k1-p01': '73 2466' } }
+  })
+  await page.goto(`${R}/mixed-practice`)
+  const practice = page.locator('#ar-practice')
+  await expect(practice).toContainText('Wrong. You typed: 73 2466')
+  await button(practice, 'I made a typo').click()
+  await practice.getByLabel('Your answer, typed again').fill('73246')
+  await button(practice, 'Check').click()
   await expect(practice).toContainText('Right. This kind comes back on')
+  await expect(button(practice, /Change the last mark/)).toHaveCount(0)
 })
 
 test('mixed practice before any facts sheet passes allows a calculator where the problem says yes', async ({
@@ -610,7 +645,7 @@ test('mixed practice: a mark held with no dated line is not kept, so the problem
   const practice = page.locator('#ar-practice')
   await expect(practice.getByRole('heading', { name: 'The next problem' })).toBeVisible()
   await expect(practice).not.toContainText('Invalid Date')
-  await expect(button(practice, 'Show the answer')).toBeVisible()
+  await expect(button(practice, 'Check')).toBeVisible()
   await expect(button(practice, /Change the last mark/)).toHaveCount(0)
 })
 
@@ -662,13 +697,14 @@ test("mixed practice's last Next puts focus on the empty day's line, and the sta
   await page.goto(`${R}/mixed-practice`)
   const practice = page.locator('#ar-practice')
   const status = page.locator('p[role=status].sr-only')
-  await button(practice, 'Show the answer').press('Enter')
-  await button(practice, 'Right').press('Enter')
+  // 64 × 125, then counting 300 more from 72 946, each typed and checked right.
+  await practice.getByLabel('Your answer').fill('8000')
+  await practice.getByLabel('Your answer').press('Enter')
   await button(practice, /^Next$/).press('Enter')
   // A new problem says itself, never the last verdict.
   await expect(status).toHaveText('The next problem. 1 problem left today.')
-  await button(practice, /^Show the/).press('Enter')
-  await button(practice, 'Right').press('Enter')
+  await practice.getByLabel('Your answer').fill('73246')
+  await practice.getByLabel('Your answer').press('Enter')
   await button(practice, /^Next$/).press('Enter')
   const empty = practice.getByText('Nothing left today.')
   await expect(empty).toBeFocused()
@@ -708,7 +744,8 @@ test('one formula is one maths object, and what Show the answer reveals and a wr
   page
 }) => {
   await page.goto(`${R}/order-and-addition`)
-  await expect(page.locator('math', { hasText: /a\s*<\s*b/ }).first()).toBeAttached()
+  // A formula in a sentence is set in pieces, so it breaks after < or +; the pieces stand in one box.
+  await expect(page.locator('.lrn-whole', { hasText: /a\s*<\s*b/ }).first()).toBeAttached()
   const tryIt = page.locator('#ar-try')
   const status = page.locator('p[role=status].sr-only')
   await button(tryIt, 'Show the answer').click()
@@ -727,3 +764,4 @@ test('a proof line read: Show the reason says the reason, in words with no TeX',
   await expect(status).toHaveText(/^The reason: \S/)
   await expect(status).not.toHaveText(/[$\\]/)
 })
+

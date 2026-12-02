@@ -6,6 +6,7 @@ import '../../../parts/pages.element.js'
 import '../../../parts/proofs.element.js'
 import '../../../parts/statements.element.js'
 import { idea } from '../../../parts/maths-screens.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'
 import { figures, placeWritten, setAnswer, setForm } from '../core/screens.dom.js'
 import { send } from '../core/session.dom.js'
@@ -24,7 +25,7 @@ export function topicLearning(topic, bank) {
   const sections = [
     topic.bare && {
       id: 'ar-try',
-      title: 'Try this problem',
+      title: t('Try this problem'),
       content: h('ae-bare-problem', {
         '.slug': topic.slug,
         '.bare': topic.bare,
@@ -36,9 +37,9 @@ export function topicLearning(topic, bank) {
     },
     ideas.length > 0 && {
       id: 'ar-ideas',
-      title: ideas.length === 1 ? 'The idea' : 'The ideas',
+      title: ideas.length === 1 ? t('The idea') : t('The ideas'),
       content: h('ae-pages', {
-        '.noun': 'Idea',
+        '.noun': t('Idea'),
         '.store': 'ideas',
         '.primary': true,
         '.items': ideas,
@@ -52,7 +53,7 @@ export function topicLearning(topic, bank) {
     },
     {
       id: 'ar-examples',
-      title: topic.kinds.some(k => k.forms.length) ? 'Worked examples' : 'State the idea',
+      title: topic.kinds.some(k => k.forms.length) ? t('Worked examples') : t('State the idea'),
       content: h('ae-examples', {
         '.topic': topic,
         '.bank': bank,
@@ -64,12 +65,12 @@ export function topicLearning(topic, bank) {
     },
     topic.proofs.length > 0 && {
       id: 'ar-proofs',
-      title: 'Proofs to read',
+      title: t('Proofs to read'),
       content: h('ae-proofs', { '.topic': topic, '.figures': figures, '.send': send })
     },
     topic.prove.length > 0 && {
       id: 'ar-prove',
-      title: 'Statements to prove',
+      title: t('Statements to prove'),
       content: h('ae-statements', { '.topic': topic, '.send': send, '.proofsId': 'ar-proofs' })
     }
   ]

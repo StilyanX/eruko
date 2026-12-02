@@ -86,7 +86,8 @@ for (const file of cssFiles) {
         violations.push(`${file}:${i + 1}: font-size: ${value}  ->  a --type-* token`)
         return line
       }
-      if (prop === 'letter-spacing' && !/inherit|normal|^0$/.test(value)) {
+      // The one tracking is Settings' Wider spacing, set in typography.css.
+      if (prop === 'letter-spacing' && !file.endsWith('typography.css') && !/inherit|normal|^0$/.test(value)) {
         violations.push(`${file}:${i + 1}: letter-spacing: ${value}  ->  nothing is tracked`)
         return line
       }

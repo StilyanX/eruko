@@ -467,6 +467,19 @@
     transform: none;
   }
 
+  /* Under a translated page: the line that reports a wrong translation (shell/report.js). */
+  /* A footer of the whole page: it lines up with the top bar's edges, under a line, in the quiet
+     text the panel's notes use. */
+  .report-line {
+    max-width: var(--frame);
+    margin: var(--space-7) auto 0;
+    padding: var(--space-4) var(--gutter) var(--space-5);
+    font-family: var(--font-ui);
+    font-size: var(--type-ui);
+    color: var(--text-2);
+    border-top: 1px solid var(--border);
+  }
+
   /* Windows contrast themes: the primary button loses its fill, so it keeps a thicker line; the
      chosen place takes the system's own selected pair. */
   @media (forced-colors: active) {

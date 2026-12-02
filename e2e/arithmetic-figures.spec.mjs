@@ -1,6 +1,6 @@
 // A number line on an Arithmetic topic, under the shared figure rules (e2e/figures.mjs). The line
 // is drawn with the proof line that first uses it, so the proof is read to that line.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import { figureTests } from './figures.mjs'
 
 /** @param {import('@playwright/test').Page} page */

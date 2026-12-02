@@ -24,3 +24,7 @@ playwright-report/
 # Python bytecode
 __pycache__/
 !src/record/wa-sqlite-*/dist/
+
+# Read-aloud voices: fetched by node scripts/voices.mjs, too large for the repository
+src/shell/speech/voices/*/model.onnx
+src/shell/speech/voices/*/model.onnx.json

@@ -6,6 +6,8 @@
 // (core/screens.dom.js). scripts/gen/mathml.mjs sets every piece ahead. Pure functions,
 // tested in tests/arithmetic-shown.test.mjs.
 
+import { t } from '../../../kernel/text.logic.js'
+
 /** @param {string} s */
 const minus = s => s.trim().replace(/[−–]/g, '-')
 
@@ -95,7 +97,7 @@ export function answerText(typed, form) {
  * @type {Record<string, string>}
  */
 const WORDS = {
-  'Answer as a × 10^k with 1 ≤ a < 10': 'Answer as $a\\times10^{k}$ with $1\\le a<10$'
+  'Answer as a × 10^k with 1 ≤ a < 10': t('Answer as $a\\times10^{k}$ with $1\\le a<10$')
 }
 
 /**

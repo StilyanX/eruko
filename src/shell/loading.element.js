@@ -2,6 +2,7 @@
 // as none), then one plain line, and after ten seconds a way out. Never a skeleton or a spinner.
 // The status line is there from the start, so a screen reader hears it change.
 import { Screen, h } from '../parts/view.dom.js'
+import { t } from '../kernel/text.logic.js'
 
 export class ShellLoading extends Screen {
   waited = 0
@@ -28,13 +29,13 @@ export class ShellLoading extends Screen {
       h(
         'p',
         { class: 'loading', role: 'status' },
-        this.waited === 1 && 'Loading the page.',
+        this.waited === 1 && t('Loading the page.'),
         this.waited === 10 && [
-          'This is taking too long. Check your connection, then reload. ',
+          `${t('This is taking too long. Check your connection, then reload.')} `,
           h(
             'button',
             { type: 'button', class: 'btn', onclick: () => location.reload() },
-            'Reload the page'
+            t('Reload the page')
           )
         ]
       )

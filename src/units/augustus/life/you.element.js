@@ -2,6 +2,7 @@
 // field you work in and the office or rank you hold, which the next-life checklist's further-along
 // and within-reach tests read. What is typed is kept in the record as it is typed (`listing`);
 // Done, or Enter in a field, writes it as `you`, and the first life's first lesson follows.
+import { t } from '../../../kernel/text.logic.js'
 import { listingOf } from '../core/session.logic.js'
 import { record, send } from '../core/session.dom.js'
 import { actions, choice, step } from '../../../parts/study.dom.js'
@@ -28,11 +29,13 @@ export class AugustusYou extends LifeScreen {
   view() {
     const now = listingOf(record())
     return step([
-      h('h3', { tabindex: '-1' }, 'Your field and your post'),
+      h('h3', { tabindex: '-1' }, t('Your field and your post')),
       h(
         'p',
         null,
-        'Eruko uses these to choose each later life. Leave a field empty if you hold no post. You can change them at each next-life checklist.'
+        t(
+          'Eruko uses these to choose each later life. Leave a field empty if you hold no post. You can change them at each next-life checklist.'
+        )
       ),
       h(
         'form',
@@ -42,9 +45,9 @@ export class AugustusYou extends LifeScreen {
             send({ t: 'you-done' })
           }
         },
-        field('field', 'au-you-field', 'The field you work in', now.field),
-        field('rank', 'au-you-rank', 'The office or rank you hold', now.rank),
-        actions(choice({ type: 'submit', primary: true, label: 'Done' }))
+        field('field', 'au-you-field', t('The field you work in'), now.field),
+        field('rank', 'au-you-rank', t('The office or rank you hold'), now.rank),
+        actions(choice({ type: 'submit', primary: true, label: t('Done') }))
       )
     ])
   }

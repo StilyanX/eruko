@@ -1,0 +1,15 @@
+{
+  "about": "What is translated of the content (23.01 Other languages: Translated, Kept), read by scripts/lib/translated-fields.mjs. A move's reason is a fixed word the code reads, so the code shows it through t(), not the content.",
+  "files": [
+    "*.js",
+    "../core/course.gen.js"
+  ],
+  "keys": [
+    "ko",
+    "question",
+    "rule",
+    "name",
+    "term",
+    "title"
+  ]
+}

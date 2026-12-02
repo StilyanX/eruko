@@ -3,7 +3,7 @@
 // sums of terms; a term is a rational coefficient times bases raised to powers. A base is a letter,
 // a prime (the part of a root that stays a root), or a sum under a fractional power, kept whole.
 // Every rewrite is an identity for positive letters, so a wrong answer is never accepted. The one
-// equal form it does not recognise is a sum that is a perfect power under a root, written out as
+// equal form it does not recognize is a sum that is a perfect power under a root, written out as
 // a sum. An expression with no value, or too large to work out, is a failure, never a hang. It
 // uses no test points and no outside library. Pure functions, tested in
 // algebra-answer.test.js.

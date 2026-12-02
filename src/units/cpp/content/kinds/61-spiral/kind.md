@@ -71,3 +71,8 @@ int main()
     std::println("{}", squares(size));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", times::table(2));
+```

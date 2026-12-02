@@ -15,12 +15,17 @@
 //   dashed: [{ from, to, label?, place? }],    a guide line
 //   legs: [{ from, to, label?, place? }],      a drawn side, as of a run and a rise
 //   notes: [{ at: [x, y], text, place? }],    a word on the plane
+//   arcs: [{ at: [x, y], from, to, label? }],  an angle's arc, from one direction to another in degrees
 //   shade: [{ boundary: a curve as above or { x: 'y^2' } (x = g(y)), side: 'above' | 'below' | 'left' | 'right', strict? }] }
 //     the region on every item's side, filled lightly; each boundary dashed where strict, solid where not
 // A number line: { kind: 'numberline', x: [min, max], xstep, shade: [{ from, to, fromOpen?, toOpen? }] },
 //   one axis with its numbers and nothing else; each shaded part a thick line from `from` to `to`
 //   (a number, or '-inf' / 'inf' for a ray to the arrow), each finite end an open circle where its
 //   *Open is true (a strict end) and a filled dot where it is not.
+// xpi: n numbers the x-axis in multiples of π/n (x in radians; xstep is then π/n), as π/2, π, 3π/2.
+// A triangle: { kind: 'triangle', at: { A: [x, y], B: [x, y], C: [x, y] }, sides: [{ of: 'AB', label }],
+//   angles: [{ at: 'A', label? }], right?: 'C', names?: false }, drawn to the shape `at` gives, off any axes;
+//   names: false leaves the corners unnamed (the letters in `at` are then only handles).
 // A curve's y is in the shared typed syntax (src/kernel/answer-syntax.logic.js) (^ for powers, * for products). A place is the side
 // of its point a label sits on: ne se nw sw n s e w; without one the first free side is taken.
 import { readFileSync, readdirSync } from 'node:fs'
@@ -36,12 +41,13 @@ import { parse, readMessage } from '../../src/kernel/answer-syntax.logic.js'
  * @typedef {{
  *   kind?: 'plane', x: Pair, y: Pair, xstep?: number, ystep?: number, xlabel?: string, ylabel?: string, equal?: boolean,
  *   curves?: Curve[], points?: { at: Pair, label?: string, place?: Place }[], dots?: { at: Pair, open?: boolean }[], dashed?: Side[],
- *   legs?: Side[], notes?: { at: Pair, text: string, place?: Place }[], shade?: Region[]
+ *   legs?: Side[], notes?: { at: Pair, text: string, place?: Place }[], shade?: Region[], xpi?: number, arcs?: { at: Pair, from: number, to: number, label?: string }[]
  * }} Plane
  * @typedef {{ boundary: Curve | { x: string }, side: 'above' | 'below' | 'left' | 'right', strict?: boolean }} Region
  * @typedef {{ from: number | '-inf', to: number | 'inf', fromOpen?: boolean, toOpen?: boolean }} Shade
  * @typedef {{ kind: 'numberline', x: Pair, xstep?: number, shade?: Shade[] }} Line
- * @typedef {Plane | Line} Spec
+ * @typedef {{ kind: 'triangle', at: Record<string, Pair>, sides?: { of: string, label: string }[], angles?: { at: string, label?: string }[], right?: string, names?: boolean }} Tri
+ * @typedef {Plane | Line | Tri} Spec
  */
 
 /**
@@ -449,6 +455,27 @@ function simplified(run) {
   return [...simplified(run.slice(0, at + 1)).slice(0, -1), ...simplified(run.slice(at))]
 }
 
+// ponytail: a curve with sin, cos, tan, ln, log10, exp or abs is read as JavaScript over Math, not by the
+// answer syntax (which has no functions). Build time only, on authored specs. Move into the syntax if answers need them.
+const FN = /\b(sin|cos|tan|ln|log10|exp|abs)\(/
+/**
+ * A curve's expression as a function of its letter.
+ * @param {string} y
+ * @param {string} letter
+ * @returns {(x: number) => number}
+ */
+function curveFn(y, letter) {
+  if (FN.test(y)) {
+    const js = y.replace(/\^/g, '**').replace(/\bln\(/g, 'log(').replace(/\bpi\b/g, 'PI').replace(/\be\b/g, 'E')
+    // oxlint-disable-next-line no-implied-eval -- build time only, on authored figure specs
+    const f = new Function('Math', letter, `with (Math) return ${js}`)
+    return x => f(Math, x)
+  }
+  const tree = parse(y)
+  if (!tree.ok) throw new Error(`${y}: ${readMessage(tree.error)}`)
+  return x => num(tree.value, { [letter]: x })
+}
+
 /**
  * The curve y = f(x), as runs where it stays inside the y-range.
  * @param {Plane} spec
@@ -459,13 +486,12 @@ function simplified(run) {
 function runsOf(spec, y, letter = 'x') {
   const [x0, x1] = spec.x
   const [y0, y1] = spec.y
-  const tree = parse(y)
-  if (!tree.ok) throw new Error(`${y}: ${readMessage(tree.error)}`)
+  const fy = curveFn(y, letter)
   /** @type {Pair[][]} */
   const runs = [[]]
   for (let i = 0; i <= 400; i++) {
     const x = x0 + ((x1 - x0) * i) / 400
-    const v = num(tree.value, { [letter]: x })
+    const v = fy(x)
     const run = runs.at(-1) ?? []
     if (v >= y0 - 1e-9 && v <= y1 + 1e-9) run.push([x, v])
     else if (run.length) runs.push([])
@@ -521,13 +547,15 @@ const ROOM = 8
  * way, and nudged along the axis where a line crosses a mark itself, never up against the number
  * beside it.
  * @param {Sheet} d
- * @param {{ v: number, at: (side: 0 | 1) => Spot[] }[]} marks the spots of each, the centred ones
+ * @param {{ v: number, s?: string, at: (side: 0 | 1) => Spot[] }[]} marks the spots of each, the centred ones
  *   first, given which side is preferred
  * @param {string} what
  */
 function numbered(d, marks, what) {
   /** @param {number} v @param {Spot} spot */
-  const clear = (v, [x, y, a]) => d.free(d.boxOf(x, y, numeral(v), a))
+  const clear = (v, [x, y, a]) => d.free(d.boxOf(x, y, word(v), a))
+  /** @param {number} v */
+  const word = v => marks.find(m => m.v === v)?.s ?? numeral(v)
   const crossed = (/** @type {0 | 1} */ side) =>
     marks.filter(m => !clear(m.v, m.at(side)[0] ?? [0, 0, ''])).length
   const side = crossed(1) < crossed(0) ? 1 : 0
@@ -537,7 +565,7 @@ function numbered(d, marks, what) {
   const placed = []
   /** @param {number} v @param {Spot} spot @returns {Box} */
   const widened = (v, [x, y, anchor]) => {
-    const [a, b, c, e] = d.boxOf(x, y, numeral(v), anchor)
+    const [a, b, c, e] = d.boxOf(x, y, word(v), anchor)
     return [a - ROOM / 2 + 0.1, b, c + ROOM / 2 - 0.1, e]
   }
   /** @param {number} v @param {Spot} spot */
@@ -549,7 +577,7 @@ function numbered(d, marks, what) {
     if (!clear(m.v, at)) d.faults.push(`${what} ${m.v} is crossed`)
     else if (!roomy(m.v, at)) d.faults.push(`${what} ${m.v} runs into the number beside it`)
     placed.push(widened(m.v, at))
-    d.text(at[0], at[1], numeral(m.v), at[2])
+    d.text(at[0], at[1], word(m.v), at[2])
   }
 }
 
@@ -561,9 +589,10 @@ function numbered(d, marks, what) {
  */
 function numbers(d, spec, { X, Y, ox, oy }) {
   const xs = ticks(spec.x[0], spec.x[1], spec.xstep ?? 1).filter(v => v !== ox)
+  const xword = (/** @type {number} */ v) => (spec.xpi ? piWord(v, spec.xpi) : numeral(v))
   const ys = ticks(spec.y[0], spec.y[1], spec.ystep ?? 1).filter(v => v !== oy)
   crowded(
-    xs.map(v => [X(v), widthOf(numeral(v)) + ROOM]),
+    xs.map(v => [X(v), widthOf(xword(v)) + ROOM]),
     'the x marks'
   )
   crowded(
@@ -574,6 +603,7 @@ function numbers(d, spec, { X, Y, ox, oy }) {
     d,
     xs.map(v => ({
       v,
+      s: xword(v),
       at: side => {
         const y = [Y(oy) + 19, Y(oy) - 8]
         const first = /** @type {number} */ (y[side])
@@ -856,6 +886,22 @@ function lay(spec, plotW) {
   const where = curves(d, spec, s)
   sides(d, spec.dashed ?? [], s, { w: 1, dash: ' stroke-dasharray="4 3"' })
   sides(d, spec.legs ?? [], s, { w: 1.6, dash: '' })
+  // An angle arc: from one direction to another (degrees, anticlockwise from the positive x-axis), 24 px out.
+  /** @type {Pair[]} */
+  const arcWords = []
+  for (const a of spec.arcs ?? []) {
+    const [cx, cy] = [X(a.at[0]), Y(a.at[1])]
+    const r = 24
+    /** @type {Pair[]} */
+    const run = []
+    for (let i = 0; i <= 24; i++) {
+      const t = ((a.from + ((a.to - a.from) * i) / 24) * Math.PI) / 180
+      run.push([cx + r * Math.cos(t), cy - r * Math.sin(t)])
+    }
+    d.polyline(run)
+    const mid = (((a.from + a.to) / 2) * Math.PI) / 180
+    arcWords.push([cx + (r + 14) * Math.cos(mid), cy - (r + 14) * Math.sin(mid)])
+  }
   for (const p of spec.points ?? []) {
     const [px, py] = [X(p.at[0]), Y(p.at[1])]
     d.line(px - 4, py - 4, px + 4, py + 4, 1.6)
@@ -877,6 +923,9 @@ function lay(spec, plotW) {
   sideWords(d, spec.legs ?? [], s)
   for (const n of spec.notes ?? [])
     d.beside([[X(n.at[0]), Y(n.at[1])]], minus(n.text), 6, n.place ? [n.place] : AROUND)
+  ;(spec.arcs ?? []).forEach((a, i) => {
+    if (a.label) d.beside([arcWords[i] ?? [0, 0]], a.label, 0, ['e', 'n', 'w', 's', 'ne', 'nw', 'se', 'sw'])
+  })
   return d
 }
 
@@ -932,6 +981,116 @@ function layLine(spec, plotW) {
 }
 
 /**
+ * A mark at a multiple of π/n as the text writes it: π/2, −π, 3π/2.
+ * @param {number} v
+ * @param {number} n
+ */
+function piWord(v, n) {
+  const k = Math.round(v / (Math.PI / n))
+  if (k === 0) return '0'
+  const g = gcd(Math.abs(k), n)
+  const [p, q] = [k / g, n / g]
+  const top = p === 1 ? 'π' : p === -1 ? '−π' : `${minus(p)}π`
+  return q === 1 ? top : `${top}/${q}`
+}
+/** @param {number} a @param {number} b @returns {number} */
+const gcd = (a, b) => (b ? gcd(b, a % b) : a)
+
+/**
+ * A triangle's small square at its right angle and the arc of each marked angle, with its label.
+ * @param {Sheet} d
+ * @param {Tri} spec
+ * @param {(n: string) => Pair} at where a corner is drawn
+ * @param {(n: string) => [Pair, Pair]} towards the directions from a corner to the other two
+ */
+function angleMarks(d, spec, at, towards) {
+  if (spec.right) {
+    const [vx, vy] = at(spec.right)
+    const [o1, o2] = towards(spec.right)
+    const r = 14
+    const [cx, cy] = [vx + (o1[0] + o2[0]) * r, vy + (o1[1] + o2[1]) * r]
+    d.line(vx + o1[0] * r, vy + o1[1] * r, cx, cy)
+    d.line(vx + o2[0] * r, vy + o2[1] * r, cx, cy)
+  }
+  for (const a of spec.angles ?? []) {
+    const [vx, vy] = at(a.at)
+    const [o1, o2] = towards(a.at)
+    const t1 = Math.atan2(o1[1], o1[0])
+    let span = Math.atan2(o2[1], o2[0]) - t1
+    if (span > Math.PI) span -= 2 * Math.PI
+    if (span < -Math.PI) span += 2 * Math.PI
+    const r = 26
+    /** @type {Pair[]} */
+    const arc = []
+    for (let i = 0; i <= 16; i++) {
+      const t = t1 + (span * i) / 16
+      arc.push([vx + r * Math.cos(t), vy + r * Math.sin(t)])
+    }
+    d.polyline(arc)
+    const mid = t1 + span / 2
+    if (a.label) d.beside([[vx + (r + 16) * Math.cos(mid), vy + (r + 16) * Math.sin(mid)]], a.label, 0, ['e', 'w', 'n', 's'])
+  }
+}
+
+/**
+ * A triangle off the axes: its sides, each vertex named outside it, side labels outside their
+ * midpoints, an arc at each marked angle with its label inside, a small square at a right angle.
+ * @param {Tri} spec
+ * @param {number} plotW
+ */
+function layTriangle(spec, plotW) {
+  const d = new Sheet()
+  const names = Object.keys(spec.at)
+  /** @param {string} n @returns {Pair} */
+  const given = n => {
+    const p = spec.at[n]
+    if (!p) throw new Error(`no corner ${n}`)
+    return p
+  }
+  const xs = names.map(n => given(n)[0])
+  const ys = names.map(n => given(n)[1])
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const k = Math.min(plotW / (x1 - x0 || 1), PLOT_H / (y1 - y0 || 1))
+  /** @type {Map<string, Pair>} */
+  const P = new Map(names.map(n => [n, [(given(n)[0] - x0) * k, (y1 - given(n)[1]) * k]]))
+  /** @param {string} n @returns {Pair} */
+  const at = n => P.get(n) ?? [0, 0]
+  const gx = names.reduce((a, n) => a + at(n)[0], 0) / names.length
+  const gy = names.reduce((a, n) => a + at(n)[1], 0) / names.length
+  names.forEach((n, i) => {
+    const [ax, ay] = at(n)
+    const [bx, by] = at(names[(i + 1) % names.length] ?? n)
+    d.line(ax, ay, bx, by, 1.6)
+  })
+  /** @type {(x: number, y: number) => Pair} */
+  const unit = (x, y) => {
+    const l = Math.hypot(x, y) || 1
+    return [x / l, y / l]
+  }
+  /** The directions from a corner to the other two. @param {string} n @returns {[Pair, Pair]} */
+  const towards = n => {
+    const [vx, vy] = at(n)
+    const [a = n, b = n] = names.filter(m => m !== n)
+    return [unit(at(a)[0] - vx, at(a)[1] - vy), unit(at(b)[0] - vx, at(b)[1] - vy)]
+  }
+  // The right angle and the arcs first, so the words keep clear of them.
+  angleMarks(d, spec, at, towards)
+  for (const n of spec.names === false ? [] : names) {
+    const [vx, vy] = at(n)
+    const [ux, uy] = unit(vx - gx, vy - gy)
+    d.beside([[vx + ux * 14, vy + uy * 14 + 5]], n, 0, ['e', 'w', 'n', 's', 'ne', 'nw', 'se', 'sw'])
+  }
+  for (const side of spec.sides ?? []) {
+    const [a, b] = [at(side.of.charAt(0)), at(side.of.charAt(1))]
+    const [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    let [nx, ny] = unit(-(b[1] - a[1]), b[0] - a[0])
+    if (nx * (mx - gx) + ny * (my - gy) < 0) [nx, ny] = [-nx, -ny]
+    d.beside([[mx + nx * 16, my + ny * 16 + 5]], side.label, 0, ['e', 'w', 'n', 's', 'ne', 'nw', 'se', 'sw'])
+  }
+  return d
+}
+
+/**
  * One spec as the text of an SVG, and what is wrong with it: drawn as large as the phone column
  * lets its labels stay body size.
  * @param {Spec} spec
@@ -941,7 +1100,12 @@ export function draw(spec) {
   for (let plotW = 330; plotW >= 90; plotW -= 6) {
     let d
     try {
-      d = spec.kind === 'numberline' ? layLine(spec, plotW) : lay(spec, plotW)
+      d =
+        spec.kind === 'numberline'
+          ? layLine(spec, plotW)
+          : spec.kind === 'triangle'
+            ? layTriangle(spec, plotW)
+            : lay(spec.xpi ? { ...spec, xstep: Math.PI / spec.xpi } : spec, plotW)
     } catch (e) {
       if (e instanceof Crowded) return { svg: '', faults: [e.message] }
       throw e

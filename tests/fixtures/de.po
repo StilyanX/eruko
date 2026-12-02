@@ -1,0 +1,39 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: fixture\n"
+"PO-Revision-Date: 2026-11-18 12:00+0000\n"
+"Last-Translator: none\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/shell/app.js:3
+msgid "Reload the page"
+msgstr "Laden Sie die Seite neu"
+
+#: src/shell/settings.element.js:9
+msgctxt "the button that shuts Settings"
+msgid "Close"
+msgstr "Schließen"
+
+#: src/parts/study.dom.js:4
+msgid "{n} problem left today."
+msgid_plural "{n} problems left today."
+msgstr[0] "Heute bleibt {n} Aufgabe."
+msgstr[1] "Heute bleiben {n} Aufgaben."
+
+#: src/parts/study.dom.js:8
+#, fuzzy
+msgid "Check"
+msgstr "Prüfen"
+
+#: src/units/go/content/problems.gen.js:PROBLEMS[0].ko
+msgid "The ratio is $2.5$, about 2.5 times 7.1.2."
+msgstr "Das Verhältnis ist $2.5$, etwa 2.5-mal 7.1.2."
+
+#: src/parts/study.dom.js:12
+msgid "Skip"
+msgstr ""

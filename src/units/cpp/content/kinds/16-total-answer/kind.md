@@ -57,3 +57,8 @@ int main()
     std::println("{}", even_total(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", digit_sum::is_even_sum("123"));
+```

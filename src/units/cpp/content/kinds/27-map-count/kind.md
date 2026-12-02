@@ -57,3 +57,8 @@ int main()
     std::println("{}", counts);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", number_count::count({1, 2, 2}));
+```

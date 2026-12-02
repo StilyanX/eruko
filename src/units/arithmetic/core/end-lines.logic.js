@@ -6,6 +6,7 @@
 // the number of a π estimate or a factoring. Pure functions.
 import { factSet } from '../../../kernel/facts.logic.js'
 import { unreachable } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import {
   HELD_PI,
   PI_PLACES,
@@ -28,29 +29,31 @@ import {
 /**
  * A line: its title, its kind, for a pace line its step in hundredths of a second, and what it
  * opens on (Mathematics, "The end level", Opens): its own number-facts set, or every set passed
- * and the section of the course its items use finished.
+ * and the section of the course its items use finished; and the lesson that teaches its items,
+ * linked from the problems missed.
  * @typedef {Readonly<{
  *   id: LineId,
  *   title: string,
  *   kind: LineKind,
  *   step?: number,
- *   opens: Readonly<{ set: import('../../../kernel/facts.logic.js').Operation } | { section: string }>
+ *   opens: Readonly<{ set: import('../../../kernel/facts.logic.js').Operation } | { section: string }>,
+ *   lesson: Readonly<{ to: string, title: string }>
  * }>} Line
  */
 
 /** In the order of Opens, the order a line is taken in. @type {readonly Line[]} */
 export const LINES = [
-  { id: 'facts', title: 'Facts', kind: 'pace', step: 126, opens: { set: 'multiplication' } },
-  { id: 'sums', title: 'Sums', kind: 'pace', step: 110, opens: { set: 'addition' } },
-  { id: 'primes', title: 'Primes', kind: 'pace', step: 126, opens: { section: 'Number theory' } },
-  { id: 'squares', title: 'Squares', kind: 'pace', step: 126, opens: { section: 'Whole numbers' } },
-  { id: 'pi-multiples', title: 'Multiples of π', kind: 'pace', step: 126, opens: { section: 'Fractions, percent and ratio' } },
-  { id: 'prime-multiples', title: 'Prime multiples', kind: 'pace', step: 126, opens: { section: 'Whole numbers' } },
-  { id: 'product-3', title: '3 × 3 products', kind: 'product', opens: { section: 'Whole numbers' } },
-  { id: 'product-4', title: '4 × 4 products', kind: 'product', opens: { section: 'Whole numbers' } },
-  { id: 'estimates', title: 'Estimates', kind: 'estimate', opens: { section: 'Fractions, percent and ratio' } },
-  { id: 'pi-estimates', title: 'π estimates', kind: 'pi', opens: { section: 'Fractions, percent and ratio' } },
-  { id: 'factoring', title: 'Factoring', kind: 'factor', opens: { section: 'Number theory' } }
+  { id: 'facts', title: t('Facts'), kind: 'pace', step: 126, opens: { set: 'multiplication' }, lesson: { to: '/arithmetic/number-facts', title: t('Number facts') } },
+  { id: 'sums', title: t('Sums'), kind: 'pace', step: 110, opens: { set: 'addition' }, lesson: { to: '/arithmetic/number-facts', title: t('Number facts') } },
+  { id: 'primes', title: t('Primes'), kind: 'pace', step: 126, opens: { section: t('Number theory') }, lesson: { to: '/arithmetic/primes-and-divisors', title: t('Primes and divisors') } },
+  { id: 'squares', title: t('Squares'), kind: 'pace', step: 126, opens: { section: t('Whole numbers') }, lesson: { to: '/arithmetic/powers', title: t('Powers') } },
+  { id: 'pi-multiples', title: t('Multiples of π'), kind: 'pace', step: 126, opens: { section: t('Fractions, percent and ratio') }, lesson: { to: '/arithmetic/multiplying-fractions-and-decimals', title: t('Multiplying fractions and decimals') } },
+  { id: 'prime-multiples', title: t('Prime multiples'), kind: 'pace', step: 126, opens: { section: t('Whole numbers') }, lesson: { to: '/arithmetic/multiplication-algorithm', title: t('The multiplication algorithm') } },
+  { id: 'product-3', title: t('3 × 3 products'), kind: 'product', opens: { section: t('Whole numbers') }, lesson: { to: '/arithmetic/multiplication-algorithm', title: t('The multiplication algorithm') } },
+  { id: 'product-4', title: t('4 × 4 products'), kind: 'product', opens: { section: t('Whole numbers') }, lesson: { to: '/arithmetic/multiplication-algorithm', title: t('The multiplication algorithm') } },
+  { id: 'estimates', title: t('Estimates'), kind: 'estimate', opens: { section: t('Fractions, percent and ratio') }, lesson: { to: '/arithmetic/estimation', title: t('Estimation') } },
+  { id: 'pi-estimates', title: t('π estimates'), kind: 'pi', opens: { section: t('Fractions, percent and ratio') }, lesson: { to: '/arithmetic/estimation', title: t('Estimation') } },
+  { id: 'factoring', title: t('Factoring'), kind: 'factor', opens: { section: t('Number theory') }, lesson: { to: '/arithmetic/fundamental-theorem-of-arithmetic', title: t('The fundamental theorem of arithmetic') } }
 ]
 
 /** @type {readonly LineId[]} */
@@ -60,7 +63,8 @@ export const LINE_IDS = LINES.map(l => l.id)
  * @param {LineId} id
  * @returns {Line}
  */
-export const lineOf = id => LINES.find(l => l.id === id) ?? { id, title: id, kind: 'pace', opens: { section: '' } }
+export const lineOf = id =>
+  LINES.find(l => l.id === id) ?? { id, title: id, kind: 'pace', opens: { section: '' }, lesson: { to: '/arithmetic/number-facts', title: t('Number facts') } }
 
 /** @param {unknown} v @returns {v is LineId} */
 export const isLineId = v => LINE_IDS.some(id => id === v)
@@ -77,7 +81,7 @@ const PRIMES_TO_31 = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
 const PACE = {
   facts: factSet('multiplication').map(([q, a]) => ({ q, a: String(a) })),
   primes: [1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29].map((n, i) => ({
-    q: `The prime after ${n}`,
+    q: t('The prime after {n}', { n }),
     a: String(PRIMES_TO_31[i])
   })),
   squares: PRIMES_TO_31.map(p => ({ q: `${p}²`, a: String(p * p) })),
@@ -132,9 +136,9 @@ export function questionOf(id, p) {
 export function entriesOf(id, p) {
   const [x = 0, y = 0] = p
   const kind = lineOf(id).kind
-  if (kind === 'product') return [...columnTotals(x, y).map((_, k) => `Column ${k + 1}`), 'Product']
-  if (kind === 'estimate') return ['Your estimate', 'Your calculator shows']
-  return ['Answer']
+  if (kind === 'product') return [...columnTotals(x, y).map((_, k) => t('Column {n}', { n: k + 1 })), t('Product')]
+  if (kind === 'estimate') return [t('Your estimate'), t('Your calculator shows')]
+  return [t('Answer')]
 }
 
 /**

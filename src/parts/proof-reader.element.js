@@ -6,11 +6,12 @@ import { dayName } from '../kernel/days.logic.js'
 import { isRead, proofLines } from '../kernel/proofs.logic.js'
 import { proofId } from '../kernel/proofs-decode.logic.js'
 import { spoken } from '../kernel/maths-text.logic.js'
+import { numeral, t, tn } from '../kernel/text.logic.js'
 import { clock, today } from './clock.dom.js'
 import { figure, rich } from './maths-screens.dom.js'
 import { heading, noProofsSend, proofsOf } from './maths-steps.dom.js'
 import { StepScreen, actions, actionsAs, choice, mark, say, step, studyStore } from './study.dom.js'
-import { h } from './view.dom.js'
+import { fill, h } from './view.dom.js'
 
 export class AeProofReader extends StepScreen {
   /** @type {import('../kernel/proofs-decode.logic.js').Proof} */
@@ -62,7 +63,7 @@ export class AeProofReader extends StepScreen {
     const proof = this.proof
     const ended = reading.line >= proof.lines.length
     return [
-      h('p', { key: 'say' }, 'After each line, say aloud why it follows.'),
+      h('p', { key: 'say' }, t('After each line, say aloud why it follows.')),
       h(
         'ol',
         { key: 'reading', class: 'lrn-ss-lines' },
@@ -79,18 +80,20 @@ export class AeProofReader extends StepScreen {
               actions(
                 choice({
                   primary: true,
-                  label: 'Show the reason',
+                  label: t('Show the reason'),
                   onPress: () => {
                     this.shown = true
                     this.update()
-                    say(`The reason: ${spoken(l.reason)}`)
+                    say(t('The reason: {reason}', { reason: spoken(l.reason) }))
                   }
                 })
               ),
             i === reading.line &&
               this.shown &&
               mark({
-                when: 'Right when the reason you said names the same fact as the reason shown, in your own words.',
+                when: t(
+                  'Right when the reason you said names the same fact as the reason shown, in your own words.'
+                ),
                 onWrong: () => this.#next(false),
                 onRight: () => this.#next(true)
               })
@@ -99,8 +102,8 @@ export class AeProofReader extends StepScreen {
       ),
       figure(proof.figure, this.figures),
       ended && [
-        h('p', { key: 'idea-ask' }, 'Say the main idea in one sentence.'),
-        actionsAs('read', choice({ primary: true, label: 'Done', onPress: () => this.#read() }))
+        h('p', { key: 'idea-ask' }, t('Say the main idea in one sentence.')),
+        actionsAs('read', choice({ primary: true, label: t('Done'), onPress: () => this.#read() }))
       ]
     ]
   }
@@ -117,32 +120,28 @@ export class AeProofReader extends StepScreen {
       h(
         'p',
         { key: 'check-say' },
-        'Say the main idea, then the reason for every line, before you look.'
+        t('Say the main idea, then the reason for every line, before you look.')
       ),
       forced &&
         h(
           'p',
           { key: 'forced', class: 'lrn-ss-note' },
-          'When you read the proof, you gave the wrong reason for',
-          ' ',
-          wrong.length === 1 ? 'line' : 'lines',
-          ' ',
-          wrong.join(', '),
-          '.',
-          ' ',
-          wrong.length === 1 ? 'That line makes' : 'Those lines make',
-          ' this check wrong. Read the proof again, line by line.'
+          tn(
+            'When you read the proof, you gave the wrong reason for line {lines}. That line makes this check wrong. Read the proof again, line by line.',
+            'When you read the proof, you gave the wrong reason for lines {lines}. Those lines make this check wrong. Read the proof again, line by line.',
+            { n: wrong.length, lines: wrong.map(n => numeral(n)).join(', ') }
+          )
         ),
       !this.reveal
         ? actionsAs(
             'reveal',
             choice({
               primary: true,
-              label: 'Show the idea and the reasons',
+              label: t('Show the idea and the reasons'),
               onPress: () => {
                 this.reveal = true
                 this.update()
-                say(`The main idea: ${spoken(this.proof.idea)}`)
+                say(t('The main idea: {idea}', { idea: spoken(this.proof.idea) }))
               }
             })
           )
@@ -157,7 +156,7 @@ export class AeProofReader extends StepScreen {
   #revealed(forced) {
     const proof = this.proof
     return [
-      h('p', { key: 'idea' }, 'The main idea: ', rich(proof.idea)),
+      h('p', { key: 'idea' }, fill(t('The main idea: {idea}'), { idea: rich(proof.idea) })),
       h(
         'ol',
         { key: 'all', class: 'lrn-ss-lines' },
@@ -174,10 +173,10 @@ export class AeProofReader extends StepScreen {
       forced
         ? actionsAs(
             'checked',
-            choice({ primary: true, label: 'Done', onPress: () => this.#checked(false) })
+            choice({ primary: true, label: t('Done'), onPress: () => this.#checked(false) })
           )
         : mark({
-            when: 'Right when you knew the main idea and every reason.',
+            when: t('Right when you knew the main idea and every reason.'),
             onWrong: () => this.#checked(false),
             onRight: () => this.#checked(true)
           })
@@ -197,7 +196,7 @@ export class AeProofReader extends StepScreen {
           : h(
               'p',
               { key: 'closed', class: 'lrn-ss-note' },
-              'This proof opens once you read the proof before it.'
+              t('This proof opens once you read the proof before it.')
             )
       ])
     }
@@ -208,13 +207,10 @@ export class AeProofReader extends StepScreen {
       h(
         'p',
         { key: 'read-note', class: 'lrn-ss-note' },
-        'You read this on ',
-        dayName(rec.read),
-        '. ',
-        rec.known ? 'You know it. ' : '',
-        'Its next check is on ',
-        dayName(next),
-        '.'
+        t('You read this on {day}.', { day: dayName(rec.read) }),
+        ' ',
+        rec.known ? [t('You know it.'), ' '] : '',
+        t('Its next check is on {day}.', { day: dayName(next) })
       )
     ])
   }

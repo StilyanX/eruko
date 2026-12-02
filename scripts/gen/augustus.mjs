@@ -128,7 +128,7 @@ const later = /\b(later|soon|future|would go on to|fateful|first of many|little 
 const sorted = new Set([...placesOf.persons, ...placesOf.other])
 /**
  * What stops a decision's map: a name with no Pleiades id,
- * a place Pleiades first dates after the decision's year, and a capitalised word of the situation
+ * a place Pleiades first dates after the decision's year, and a capitalized word of the situation
  * in neither the table, the persons nor the other words.
  * @param {readonly { name: string, id?: string | null, at?: string }[]} places
  * @param {Readonly<Record<string, string>>} situation

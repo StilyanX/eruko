@@ -3,6 +3,7 @@
 // tests/go-reasons.test.mjs. A new reason enters the list only with its test.
 import { assert } from '../../../kernel/invariant.logic.js'
 import { groupAt, neighbours, other, place } from './rules.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /**
  * @typedef {{ target: number, results: Readonly<Record<number, import('./solve.logic.js').Fate>>, result: import('./solve.logic.js').Fate }} Read What the search found for a position: a stone of the group asked about, the result of each first move by its point, and the best result
@@ -13,16 +14,16 @@ import { groupAt, neighbours, other, place } from './rules.logic.js'
  * @type {[string, string][]}
  */
 export const REASONS = [
-  ['captures', 'Captures'],
-  ['atari', 'Puts a group in atari'],
-  ['connects', 'Connects'],
-  ['cuts', 'Cuts'],
-  ['eye', 'Makes an eye'],
-  ['liberty', 'Adds a liberty'],
-  ['last space', 'Takes the last space'],
-  ['net', 'Keeps the group from getting out'],
-  ['takes liberty', 'Takes a liberty'],
-  ['pass', 'Every move would do worse']
+  ['captures', t('Captures')],
+  ['atari', t('Puts a group in atari')],
+  ['connects', t('Connects')],
+  ['cuts', t('Cuts')],
+  ['eye', t('Makes an eye')],
+  ['liberty', t('Adds a liberty')],
+  ['last space', t('Takes the last space')],
+  ['net', t('Keeps the group from getting out')],
+  ['takes liberty', t('Takes a liberty')],
+  ['pass', t('Every move would do worse')]
 ]
 
 /**

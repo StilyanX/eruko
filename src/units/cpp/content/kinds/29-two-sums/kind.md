@@ -73,3 +73,8 @@ int main()
     std::println("{}", sum_to(first) + sum_to(second));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", parity::gap(5));
+```

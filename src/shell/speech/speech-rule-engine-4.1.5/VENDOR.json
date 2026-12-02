@@ -1,0 +1,15 @@
+{
+  "name": "Speech Rule Engine",
+  "version": "4.1.5",
+  "licence": "Apache-2.0",
+  "source": "https://registry.npmjs.org/speech-rule-engine/-/speech-rule-engine-4.1.5.tgz (lib/sre.js, lib/mathmaps/ for base, en, de, fr, it)",
+  "files": {
+    "sre.js": "d5c339578187a04f6324ad2841a1ac89e94d97cdf6b8c38bb62a72511ff41428",
+    "mathmaps/base.json": "12042895616f86951a36a003dbfb3003b7a379756e38f5705022fdcb61b63879",
+    "mathmaps/en.json": "9fb60b30349c73b0376fa4c47fc532139be5bfd79c12458ec222f64d2db7575b",
+    "mathmaps/de.json": "cf667384c5c5e4ebf54d442c839593024c870060ad7c100eaf23511ff5dd0c39",
+    "mathmaps/fr.json": "b6bf03084e2c37c6583c239d7ad2060cc25a7f066a6c979c5b2543d4f3229e1b",
+    "mathmaps/it.json": "d770adf0bdee854cf3aeea084219f9dce5cd811904a3011921753cb7bafa7e62",
+    "LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  }
+}

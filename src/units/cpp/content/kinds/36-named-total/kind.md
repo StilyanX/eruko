@@ -66,3 +66,8 @@ int main()
     std::println("{}", size_of(n) == size::large);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", static_cast<int>(scores::outcome({3, -3})));
+```

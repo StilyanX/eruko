@@ -5,6 +5,8 @@
 // problem posed on the page's own thread; a typed move, count or game number; the bank and the
 // course as the generator wrote them; and the id types, each made by its one constructor here.
 // The record's fields are described by the types below (src/record/FORMAT.md).
+import { againOf } from '../../../kernel/days.logic.js'
+import { testsOf } from '../../../kernel/section-test.logic.js'
 import { isRecord } from '../../../kernel/decode.logic.js'
 import { fail, ok } from '../../../kernel/result.logic.js'
 import { KINDS as BUILT_KINDS, PARTS as BUILT_PARTS, SECTIONS } from './course.gen.js'
@@ -141,7 +143,14 @@ export const posedOf = data =>
 /** @typedef {Readonly<{ id: ProblemId, date: string, right: boolean, mixed: boolean }>} Try A problem's first try */
 /** @typedef {import('../../../kernel/days.logic.js').Line & Readonly<{ case?: number }>} GoLine A dated line; a rules item's names the case asked, the first where none is named */
 /** @typedef {Readonly<{ part: number, done: string }>} PartLine A rules part's state */
-/** @typedef {Readonly<{ kind: KindId, opened: string, retired: string, after: readonly KindId[] }>} KindLine A kind's state */
+/**
+ * A kind's state. `known` is "I already know this": `alone` while its one problem is asked alone,
+ * `retired` once that retired it, until its first return, and `again` once a wrong answer alone or
+ * a wrong first return opened its first run, which then runs as usual.
+ * @typedef {Readonly<{ kind: KindId, opened: string, retired: string, after: readonly KindId[], known?: Known }>} KindLine
+ */
+/** @typedef {typeof KNOWN[number]} Known */
+const KNOWN = /** @type {const} */ (['alone', 'retired', 'again'])
 /** @typedef {PartLine | KindLine} CourseLine */
 /** @typedef {Readonly<{ day: string, rating: number, deviation: number }>} ServerRead The rating and deviation read from the server, and the day */
 /** @typedef {Readonly<{ lead: number, best: string, bestLead: number, line: readonly string[] }>} PassAnswer What is kept of the engine's answer for one position: Black's lead in points there, the best move, Black's lead after it, and its line */
@@ -170,7 +179,8 @@ export const posedOf = data =>
  * @typedef {Readonly<{ n: 4, step: 'mixed', id: ProblemId, kind: KindId }>} Mixed
  * @typedef {Readonly<{ n: 5, step: 'new', id: ProblemId, kind: KindId }>} New
  * @typedef {Readonly<{ n: 5, step: 'rules', id: RuleId, kind: null }>} Rules
- * @typedef {Recall | Mixed | New | Rules} Asked An item answered by gate 1
+ * @typedef {Readonly<{ n: 1, step: 'test', id: ProblemId, kind: KindId, section: number }>} Test An item of a section's test
+ * @typedef {Recall | Mixed | New | Rules | Test} Asked An item answered by gate 1
  * @typedef {Asked & Readonly<{ right: boolean, given: string }>} Judged
  * @typedef {Readonly<{ n: 5, step: 'example', id: ProblemId, kind: KindId }>} Example
  * @typedef {Readonly<{ n: 2, step: 'review', game: GameId, index: number }>} Review
@@ -197,8 +207,9 @@ export const posedOf = data =>
  * @typedef {Readonly<{ key: string, move: string, result: string, typed: string, number: string }>} Draft
  */
 /**
- * The Go record.
- * @typedef {Readonly<{ engine: Engine | null, server: Server | null, course: readonly CourseLine[], recall: Readonly<Record<string, readonly GoLine[]>>, tries: readonly Try[], games: readonly Game[], readings: readonly Reading[], first: First | null, start: Readonly<{ counted: string, equal: string }>, position: Position, own: Own }>} GoRecord
+ * The Go record, with the items asked again today by their key on the dated list (`again`), and
+ * the section tests begun, by the section's index (`tests`).
+ * @typedef {Readonly<{ engine: Engine | null, server: Server | null, course: readonly CourseLine[], recall: Readonly<Record<string, readonly GoLine[]>>, tries: readonly Try[], games: readonly Game[], readings: readonly Reading[], first: First | null, start: Readonly<{ counted: string, equal: string }>, position: Position, own: Own, again?: import('../../../kernel/days.logic.js').Again | undefined, tests?: import('../../../kernel/section-test.logic.js').SectionTests | undefined }>} GoRecord
  */
 
 /** @param {unknown} x */
@@ -275,7 +286,7 @@ function itemOf(raw, held, games) {
 }
 
 /** The steps that name a problem or a rules item, and those that name nothing of the record. */
-const ASKED = new Set(['recall', 'mixed', 'new', 'rules', 'example'])
+const ASKED = new Set(['recall', 'mixed', 'new', 'rules', 'example', 'test'])
 const PLAIN = new Set(['game', 'note', 'reading', 'nothing'])
 
 /**
@@ -345,7 +356,14 @@ function courseOf(raw, course) {
     ...course.parts.map(p => ({ part: p.n, done: text(had.get(`p${p.n}`)?.done) })),
     ...course.kinds.map(k => {
       const was = had.get(`k${k.id}`)
-      return { opened: text(was?.opened), retired: text(was?.retired), kind: k.id, after: k.after }
+      const known = KNOWN.find(x => x === was?.known)
+      return {
+        opened: text(was?.opened),
+        retired: text(was?.retired),
+        kind: k.id,
+        after: k.after,
+        ...(known ? { known } : {})
+      }
     })
   ]
 }
@@ -393,7 +411,9 @@ export function decodeRecord(raw, course) {
     // a record from before `equal` reads it as empty
     start: isRecord(r.start) ? { counted: text(r.start.counted), equal: text(r.start.equal) } : { counted: '', equal: '' },
     position: positionOf(r.position, held, games),
-    own: ownOf(r)
+    own: ownOf(r),
+    again: againOf(r.again),
+    ...(isRecord(r.tests) ? { tests: testsOf(r.tests) } : {})
   }
 }
 

@@ -1,0 +1,164 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: eruko README\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-English-Date: 2026-11-25\n"
+
+#: README.md
+msgid "Eruko"
+msgstr "Eruko"
+
+#: README.md
+msgid "Try it at {url1}. You install nothing, and your records stay in your browser."
+msgstr "Provalo su {url1}. Non installi niente, e i tuoi dati restano nel tuo browser."
+
+#: README.md
+msgid "Eruko is a free study app for every learner. It runs in a browser. It has no account and no tracking, and your records stay on your own devices."
+msgstr "Eruko è un'app di studio gratuita per chiunque studi. Funziona in un browser. Non ha account né tracciamento, e i tuoi dati restano sui tuoi dispositivi."
+
+#: README.md
+msgid "You can open any page at any time."
+msgstr "Puoi aprire qualsiasi pagina in qualsiasi momento."
+
+#: README.md
+msgid "Units"
+msgstr "Unità"
+
+#: README.md
+msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+msgstr "Ogni unità insegna una materia. La Pagina iniziale di un'unità dice che cosa serve all'unità prima della sua prima sessione. Un'unità è la sua cartella in {code1}: {code2} elenca per l'app ogni cartella che si trova lì, quindi un'unità si aggiunge o si toglie con la sua cartella e {code3}. [{code4}]({link1}) dà a ogni unità l'etichetta \"Draft\", \"Testing\" o \"Ready\". [{code5}]({link2}) dice che cosa ritorna per l'esercizio, e quando."
+
+#: README.md
+msgid "Unit"
+msgstr "Unità"
+
+#: README.md
+msgid "Discipline"
+msgstr "Disciplina"
+
+#: README.md
+msgid "Course"
+msgstr "Corso"
+
+#: README.md
+msgid "Arithmetic"
+msgstr "Aritmetica"
+
+#: README.md
+msgid "Mathematics"
+msgstr "Matematica"
+
+#: README.md
+msgid "51 topics in 7 sections, number facts, mixed practice and an end level"
+msgstr "51 argomenti in 7 sezioni, fatti numerici, esercizi misti e un livello finale"
+
+#: README.md
+msgid "Algebra"
+msgstr "Algebra"
+
+#: README.md
+msgid "145 topics in 23 sections, from the first equation to olympiad problems, mixed practice and an end level"
+msgstr "145 argomenti in 23 sezioni, dalla prima equazione ai problemi delle olimpiadi, esercizi misti e un livello finale"
+
+#: README.md
+msgid "Augustus"
+msgstr "Augusto"
+
+#: README.md
+msgid "Biography"
+msgstr "Biografia"
+
+#: README.md
+msgid "56 lessons"
+msgstr "56 lezioni"
+
+#: README.md
+msgid "Go course"
+msgstr "Corso di Go"
+
+#: README.md
+msgid "Go"
+msgstr "Go"
+
+#: README.md
+msgid "The rules of Go in 5 parts, then 22 kinds of problem in 3 sections"
+msgstr "Le regole del Go in 5 parti, poi 22 tipi di problema in 3 sezioni"
+
+#: README.md
+msgid "C++ course"
+msgstr "Corso di C++"
+
+#: README.md
+msgid "Programming"
+msgstr "Programmazione"
+
+#: README.md
+msgid "74 kinds of program in 2 sections, then the language track: 304 kinds in 9 stages"
+msgstr "74 tipi di programma in 2 sezioni, poi il percorso del linguaggio: 304 tipi in 9 tappe"
+
+#: README.md
+msgid "What Eruko refuses"
+msgstr "Che cosa rifiuta Eruko"
+
+#: README.md
+msgid "Anything below, found in the app, is a defect."
+msgstr "Qualsiasi cosa dell'elenco qui sotto, se la trovi nell'app, è un difetto."
+
+#: README.md
+msgid "A point, badge, coin, level, streak or unlock given for starting, finishing or scoring on a task"
+msgstr "Un punto, un distintivo, una moneta, un livello, una serie o uno sblocco dato per aver iniziato, finito o fatto punti in un compito"
+
+#: README.md
+msgid "A notification you did not ask for"
+msgstr "Una notifica che non hai chiesto"
+
+#: README.md
+msgid "Advertising on a screen where you read"
+msgstr "Pubblicità su una schermata in cui leggi"
+
+#: README.md
+msgid "Another learner's rank shown to you"
+msgstr "La posizione in classifica di un altro studente mostrata a te"
+
+#: README.md
+msgid "A task that joins learners without one shared goal and a part each learner answers for"
+msgstr "Un compito che unisce studenti senza un obiettivo comune e una parte di cui ogni studente risponde"
+
+#: README.md
+msgid "The app using your data to keep you going without your choice"
+msgstr "L'app che usa i tuoi dati per farti continuare senza una tua scelta"
+
+#: README.md
+msgid "A list that loads more items as you scroll"
+msgstr "Un elenco che carica altri elementi mentre scorri"
+
+#: README.md
+msgid "A feature judged by how learners perform during the lesson itself"
+msgstr "Una funzione giudicata da come vanno gli studenti durante la lezione stessa"
+
+#: README.md
+msgid "Your records"
+msgstr "I tuoi dati"
+
+#: README.md
+msgid "Your records stay on your own devices. Eruko sends nothing about you to anyone, except what a service in \"Services outside your browser\" needs when you use it. Each browser keeps the record in its own storage, and clearing the browser's data erases that copy."
+msgstr "I tuoi dati restano sui tuoi dispositivi. Eruko non invia niente su di te a nessuno, tranne ciò che serve a un servizio in \"Services outside your browser\" quando lo usi. Ogni browser tiene i dati nella propria memoria, e cancellare i dati del browser cancella quella copia."
+
+#: README.md
+msgid "Served by {code1}, Eruko also keeps the record on the computer that serves it, in {code2} or the folder {code3} names, so every device that opens it there shares one record. A save made while that computer is out of reach waits in the browser and goes when it is back. With {code4}, each browser keeps its own record alone. A plain web server ([{code5}]({link1})) keeps no record."
+msgstr "Servito da {code1}, Eruko tiene i dati anche sul computer che lo serve, in {code2} o nella cartella indicata da {code3}, così ogni dispositivo che lo apre lì condivide gli stessi dati. Un salvataggio fatto mentre quel computer non è raggiungibile aspetta nel browser e parte quando il computer torna raggiungibile. Con {code4}, ogni browser tiene i propri dati da solo. Un semplice server web ([{code5}]({link1})) non tiene dati."
+
+#: README.md
+msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+msgstr "Impostazioni salva un file di backup in JSON, un formato di testo semplice. Caricare un file di backup sostituisce ogni dato."
+
+#: README.md
+msgid "The project"
+msgstr "Il progetto"
+
+#: README.md
+msgid "[{code1}]({link1}) says how releases are numbered, and [{code2}]({link2}) what a changed copy is called. To help, read [{code3}]({link3}). Report a security hole as [{code4}]({link4}) says, and a barrier as [{code5}]({link5}) says."
+msgstr "[{code1}]({link1}) dice come sono numerate le versioni, e [{code2}]({link2}) come si chiama una copia modificata. Per dare una mano, leggi [{code3}]({link3}). Segnala una falla di sicurezza come dice [{code4}]({link4}), e una barriera come dice [{code5}]({link5})."

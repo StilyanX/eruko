@@ -17,11 +17,20 @@ import { sentencesOf, widthInBodyText } from '../kernel/figure.logic.js'
 import { knows, mathmlOf } from './mathml.dom.js'
 import { markSentence } from '../kernel/answer.logic.js'
 import { dayName } from '../kernel/days.logic.js'
+import { t, contentLine } from '../kernel/text.logic.js'
 import { actionsAs, choice, mark, say } from './study.dom.js'
-import { h } from './view.dom.js'
+import { fill, h } from './view.dom.js'
 
 /** The button of a learner who has no further step: it counts as wrong and shows the answer. */
-export const STUCK = 'I am stuck: count it wrong'
+export const STUCK = t('I am stuck: count it wrong')
+
+/**
+ * "I already know this", the learner's own case: before a kind is begun, it opens one of its
+ * problems alone in place of the worked example.
+ * @param {() => void} onPress
+ */
+export const knownStart = onPress =>
+  choice({ key: 'known', label: t('I already know this'), onPress })
 
 /**
  * What a worked example asks of the line in hand: the paper's sentence to complete, since a sentence
@@ -29,8 +38,9 @@ export const STUCK = 'I am stuck: count it wrong'
  * serves that is said or written: aloud, or on paper (self-explanation was spoken in Chi's studies;
  * typed explanations came less often, Hausmann & Chi 2002; answers kept silent gave less).
  */
-export const SAY_WHY =
+export const SAY_WHY = t(
   'End the sentence "This step is allowed because …, and it helps because …." aloud or on paper.'
+)
 
 /**
  * A scroll box while what it holds is wider than its line, else nothing: it takes the region role,
@@ -42,11 +52,40 @@ function scrollBox(box, wide) {
   const attrs = new Map([
     ['role', 'region'],
     ['tabindex', '0'],
-    ['aria-label', `${box.getAttribute('data-name')}, scrolls sideways`]
+    ['aria-label', t('{name}, scrolls sideways', { name: box.getAttribute('data-name') ?? '' })]
   ])
   for (const [name, value] of attrs)
     if (wide) box.setAttribute(name, value)
     else box.removeAttribute(name)
+}
+
+/**
+ * Firefox sizes a block round a formula by the formula's widest form: a stretchy bracket at its
+ * largest and a root's sign with room to spare, so the block stands wider than the formula drawn in
+ * it and leaves a gap before the next word. The block of a formula on one line takes the drawn
+ * width, a pixel over for markWide (`sized`); other engines already draw it so.
+ * @param {HTMLElement} box
+ */
+function fitToMaths(box) {
+  const whole = box.matches('.lrn-whole')
+  if (whole && box.hasAttribute('data-wrapped')) return
+  const block = whole ? box : box.querySelector(':scope > [data-whole]')
+  if (!(block instanceof HTMLElement)) return
+  block.style.width = ''
+  // What is drawn: a piece's <math>, or the shown pieces of a whole and its punctuation.
+  const drawn = [...block.children]
+    .reduce((w, el) => w + el.getBoundingClientRect().width, 0)
+  if (block.getBoundingClientRect().width - drawn > 1.5)
+    block.style.width = `min(px, 100%)`
+}
+
+/**
+ * A size watcher's check, run in the next frame: a check changes sizes, and a change made while
+ * the watcher is still reporting is a "ResizeObserver loop" error (Safari's engine says so).
+ * @param {() => void} check
+ */
+const nextFrame = check => () => {
+  requestAnimationFrame(check)
 }
 
 /**
@@ -62,14 +101,23 @@ function inlineWhenWide(box) {
   if (!(box instanceof HTMLElement)) return
   /** @type {Element | null} */
   let line = null
-  const watch = new ResizeObserver(() => {
+  const check = () => {
     if (!line) {
       line = box.parentElement?.closest('p, li, div, td, figcaption') ?? null
       if (line) watch.observe(line)
     }
+    // The text's width: its box less its padding.
+    const room = line ? line.clientWidth - parseFloat(getComputedStyle(line).paddingInline || '0') * 2 : 0
+    // Each side is measured on one line, then let wrap if wider: a second check must not
+    // read a side already wrapped as one that fits.
+    for (const side of box.querySelectorAll('.lrn-side'))
+      if (side instanceof HTMLElement) {
+        side.style.whiteSpace = ''
+        if (line && side.getBoundingClientRect().width > room) side.style.whiteSpace = 'normal'
+      }
     const parts = [...box.querySelectorAll('[data-whole]')].map(el => el.getBoundingClientRect())
     const widest = Math.max(...parts.map(r => r.width))
-    const wide = line !== null && widest > line.clientWidth
+    const wide = line !== null && widest > room
     // A formula wrapped over lines of its own keeps its full height (study-page.css).
     box.toggleAttribute(
       'data-wrapped',
@@ -78,10 +126,16 @@ function inlineWhenWide(box) {
     box.style.cssText = wide
       ? 'display: inline-block; max-width: 100%; min-height: 24px; overflow-x: auto; vertical-align: middle;'
       : ''
+    if (!wide) fitToMaths(box)
     scrollBox(box, wide)
-  })
+  }
+  const watch = new ResizeObserver(nextFrame(check))
   watch.observe(box)
   for (const el of box.querySelectorAll('[data-whole]')) watch.observe(el)
+  // Firefox reports no resize of a <math> when the maths font arrives: check again each time a
+  // font has loaded.
+  void document.fonts.ready.then(check)
+  document.fonts.addEventListener('loadingdone', check)
 }
 
 /**
@@ -97,11 +151,6 @@ const sized = (mathml, style) =>
     '.innerHTML': mathml
   })
 
-/**
- * The MathML inside a piece's <math>.
- * @param {string} mathml
- */
-const inner = mathml => mathml.replace(/^<math>|<\/math>$/g, '')
 
 /**
  * The class of the punctuation after a formula that ends in a script: the maths font leaves a
@@ -139,7 +188,7 @@ function maths(tex, after) {
       'span',
       {
         class: isTall(mathml) ? 'lrn-piece lrn-tall' : 'lrn-piece',
-        'data-name': 'Formula',
+        'data-name': t('Formula'),
         ref: inlineWhenWide
       },
       sized(mathml, 'display: inline-block;'),
@@ -147,19 +196,18 @@ function maths(tex, after) {
     )
   }
   const pieces = sides.flat().map(mathmlOf)
-  const mathml = sides
-    .map(
-      side =>
-        `<mrow style="display: inline-block; max-width: 100%;">${side
-          .map(p => `<mrow data-whole style="display: inline math;">${inner(mathmlOf(p))}</mrow>`)
-          .join('')}</mrow>`
-    )
-    .join('')
+  // Each piece is a <math> of its own, so the line breaks between pieces in every engine (Firefox
+  // never breaks inside one); a screen reader reads the pieces in their order.
+  // A side of a relation keeps its pieces on one line (lrn-side) until it is wider than the line
+  // itself (inlineWhenWide), so the formula breaks before = before it breaks before + or −.
+  const shown = signsAtLineEnd(sides.map(side => side.map(mathmlOf)))
+    .map(side => `<span class="lrn-side">${side.join('<wbr>')}</span>`)
+    .join('<wbr>')
   return h('span', {
     class: pieces.some(isTall) ? 'lrn-whole lrn-tall' : 'lrn-whole',
-    'data-name': 'Formula',
+    'data-name': t('Formula'),
     ref: inlineWhenWide,
-    '.innerHTML': `<math tabindex="-1" style="display: inline; vertical-align: baseline;">${mathml}</math>${closing(mathmlOf(sides.at(-1)?.at(-1) ?? tex), after)}`
+    '.innerHTML': `<span>${shown}</span>${closing(pieces.at(-1) ?? '', after)}`
   })
 }
 
@@ -172,7 +220,7 @@ function maths(tex, after) {
 const ownLine = (mathml, after) =>
   h(
     'span',
-    { class: 'lrn-display', 'data-name': 'Formula', ref: scrollsWhenWide },
+    { class: 'lrn-display', 'data-name': t('Formula'), ref: scrollsWhenWide },
     h('div', { 'data-whole': '', '.innerHTML': `${mathml}${closing(mathml, after)}` })
   )
 
@@ -184,19 +232,82 @@ const ownLine = (mathml, after) =>
 const display = (tex, after) => ownLine(mathmlOf(displayKey(tex)), after)
 
 /**
- * An inline formula of running prose that stands on a line of its own (`standsAlone`): one <math>
- * of its pieces, set as display maths.
+ * The pieces of an inline formula as shown: a line in running text breaks after a relation or a
+ * binary sign, never before it (Knuth, The TeXbook, ch. 18; AMS Style Guide §13.16), so each
+ * piece's opening sign moves to the end of the piece before it, where it keeps a binary sign's
+ * spacing (form="infix").
+ * @param {string[][]} sides the pieces' MathML, by side
+ * @returns {string[][]}
+ */
+function signsAtLineEnd(sides) {
+  const LEAD = /^<math>(<mrow>)<mrow><\/mrow>(<mo>[^<]*<\/mo>)/
+  const flat = sides.flat()
+  const moved = flat.map((m, i) => {
+    let out = m.replace(LEAD, '<math>$1')
+    const next = flat[i + 1]?.match(LEAD)
+    if (next)
+      out = out.replace(
+        /<\/math>$/,
+        `${(next[2] ?? '').replace('<mo>', '<mo form="infix">')}</math>`
+      )
+    return out.replace(/^<math>/, '<math data-whole>')
+  })
+  let k = 0
+  return sides.map(side => side.map(() => moved[k++] ?? ''))
+}
+
+/**
+ * A chain of relations that stands on its own line (`standsAlone`). It is one line, centred, when
+ * it fits. When it does not, it breaks before each relation sign and the signs stand under one
+ * another, the left side beside the first (TeXbook ch. 19; AMS Style Guide §13.17); a side still
+ * wider than its column breaks before + or − and its next lines are indented two ems.
  * @param {string} tex
  * @param {string} after
  */
-const promoted = (tex, after) =>
-  ownLine(
-    `<math display="block" class="tml-display" style="display:block math;">${formulaPieces(tex)
-      .flat()
-      .map(p => inner(mathmlOf(p)))
-      .join('')}</math>`,
-    after
-  )
+const promoted = (tex, after) => {
+  const sides = formulaPieces(tex)
+  const last = sides.at(-1)?.at(-1) ?? tex
+  const cell = (/** @type {string[]} */ side, /** @type {boolean} */ end) =>
+    `<span class="lrn-chain-side">${side.map(p => mathmlOf(p)).join('<wbr>')}${end ? closing(mathmlOf(last), after) || '' : ''}</span>`
+  return h('div', {
+    class: 'lrn-chain',
+    'data-name': t('Formula'),
+    ref: stacksWhenWide,
+    '.innerHTML': `<span class="lrn-chain-grid">${sides
+      .map((side, i) => cell(side, i === sides.length - 1))
+      .join('')}</span>`
+  })
+}
+
+/**
+ * A displayed chain's block: one line while it fits, stacked at its relation signs (lrn-stacked)
+ * once it does not. A stacked side still wider than its column, with no + or − outside brackets
+ * to break before, scrolls on its own (lrn-side-scroll), as a wide display formula does.
+ * @param {Element} box
+ */
+function stacksWhenWide(box) {
+  if (!(box instanceof HTMLElement)) return
+  const grid = box.querySelector('.lrn-chain-grid')
+  if (!(grid instanceof HTMLElement)) return
+  const check = () => {
+    box.classList.remove('lrn-stacked')
+    const stacked = grid.scrollWidth > box.clientWidth + 1
+    box.classList.toggle('lrn-stacked', stacked)
+    for (const side of grid.querySelectorAll('.lrn-chain-side')) {
+      if (!(side instanceof HTMLElement)) continue
+      side.classList.remove('lrn-side-scroll')
+      const wide = stacked && side.scrollWidth > side.clientWidth + 1
+      side.classList.toggle('lrn-side-scroll', wide)
+      side.setAttribute('data-name', box.getAttribute('data-name') ?? '')
+      scrollBox(side, wide)
+    }
+  }
+  // The box, and each side's formulas: a change of spacing or face widens a side and not the box.
+  const watch = new ResizeObserver(nextFrame(check))
+  watch.observe(box)
+  for (const m of grid.querySelectorAll('math')) watch.observe(m)
+  void document.fonts.ready.then(check)
+}
 
 /**
  * The top-level relation signs of an inline formula, read from its pieces' MathML.
@@ -250,7 +361,16 @@ function runsOf(runs, prose) {
         .slice(0, j)
         .map(r => (r.kind === 'text' ? r.text : '§'))
         .join('')
-      return prose && standsAlone(run.tex, before)
+      // A tail of one or two words to the sentence's end ("… = 0 too.") would stand alone
+      // under the formula, so the formula stays in the line.
+      const tail =
+        runs
+          .slice(j + 1)
+          .map(r => (r.kind === 'text' ? r.text : '§'))
+          .join('')
+          .split(/[.!?:;]/)[0] ?? ''
+      const shortTail = /^\s*\S+(\s+\S+)?\s*$/.test(tail) && !tail.includes('§')
+      return prose && !shortTail && standsAlone(run.tex, before)
         ? promoted(run.tex, punct(j))
         : maths(run.tex, punct(j))
     }
@@ -288,7 +408,7 @@ export function rich(text, prose = false) {
 function scrollsWhenWide(box) {
   const check = () => scrollBox(box, box.scrollWidth > box.clientWidth)
   // The box, and what it holds: a drawing (a text size change), a formula (its face arriving).
-  const watch = new ResizeObserver(check)
+  const watch = new ResizeObserver(nextFrame(check))
   watch.observe(box)
   const held = box.querySelector('svg, [data-whole]')
   if (held) watch.observe(held)
@@ -339,17 +459,27 @@ export function figure(figure, figures) {
  */
 function formLine(problem, setAnswer, setForm, key) {
   const parts = /^(.*), as in (.*)\.$/.exec(problem.form)
+  // The form is the content's English key; its translation, when there is one, keeps the example
+  // as typed at its end.
+  const shown = contentLine(problem.form)
+  const example = parts?.[2] ?? ''
+  if (shown !== problem.form && parts && shown.endsWith(`${example}.`))
+    return h('p', { key, class: 'lrn-ss-note' }, [
+      rich(setForm(shown.slice(0, -example.length - 1))),
+      setAnswer({ ...problem, answer: example }),
+      '.'
+    ])
   return h(
     'p',
     { key, class: 'lrn-ss-note' },
-    parts
-      ? [
-          rich(setForm(parts[1] ?? '')),
-          ', as in ',
-          setAnswer({ ...problem, answer: parts[2] ?? '' }),
-          '.'
-        ]
-      : rich(problem.form)
+    shown !== problem.form
+      ? rich(shown)
+      : parts
+        ? fill(t('{form}, as in {example}.'), {
+            form: rich(setForm(parts[1] ?? '')),
+            example: setAnswer({ ...problem, answer: parts[2] ?? '' })
+          })
+        : rich(problem.form)
   )
 }
 
@@ -385,10 +515,10 @@ export function answerBox({
         choice({ label: STUCK, onPress: () => onDone(false) }),
         choice({
           primary: true,
-          label: 'Show the answer',
+          label: t('Show the answer'),
           onPress: () => {
             onOpen()
-            say(`The answer: ${spoken(problem.answer)}`)
+            say(t('The answer: {answer}', { answer: spoken(problem.answer) }))
           }
         })
       )
@@ -397,12 +527,110 @@ export function answerBox({
     'div',
     { key: 'open' },
     formLine(problem, setAnswer, setForm),
-    h('p', null, 'The answer: ', setAnswer(problem)),
+    h('p', null, fill(t('The answer: {answer}'), { answer: setAnswer(problem) })),
     mark({
       when: markSentence(problem.form),
       onWrong: () => onDone(false),
       onRight: () => onDone(true)
     })
+  )
+}
+
+/**
+ * The submit of a typed answer: blank asks for it; right ends it; a first wrong one is kept as
+ * missed, a second counts wrong.
+ * @param {(typed: string) => boolean} check
+ * @param {string} missed
+ * @param {(typed: string) => void} onMiss
+ * @param {(right: boolean) => void} onDone
+ */
+const checkTyped = (check, missed, onMiss, onDone) => (/** @type {SubmitEvent} */ e) => {
+  e.preventDefault()
+  const got = e.target instanceof HTMLFormElement ? new FormData(e.target).get('answer') : null
+  const typed = typeof got === 'string' ? got : ''
+  if (!typed.trim()) return say(t('Type your answer first.'))
+  if (check(typed)) return onDone(true)
+  if (missed) return onDone(false)
+  onMiss(typed)
+  say(t('Wrong. You typed: {typed}', { typed }))
+}
+
+/**
+ * After a first wrong typed answer: Show the answer, which counts it wrong, or I made a typo.
+ * @param {() => void} onTypo
+ * @param {(right: boolean) => void} onDone
+ */
+const typoChoice = (onTypo, onDone) =>
+  actionsAs(
+    'missed-choose',
+    choice({ label: t('Show the answer'), onPress: () => onDone(false) }),
+    choice({
+      primary: true,
+      label: t('I made a typo'),
+      onPress: () => {
+        onTypo()
+        say(t('Type your answer again. The answer stays hidden.'))
+      }
+    })
+  )
+
+/**
+ * An answer worked on paper, then typed and checked by the app before any answer is shown
+ *. Right ends it. The first wrong answer is kept
+ * (`missed`) and offers I made a typo, one more typing with the answer still hidden, or Show the
+ * answer, which counts it wrong; a second wrong answer counts it wrong. What is typed is kept by
+ * the step that holds it (`text`, `onType`) until it is checked; `retyping` is the typo pressed.
+ * @param {{
+ *   problem: import('../kernel/maths-decode.logic.js').PaperProblem,
+ *   check: (typed: string) => boolean,
+ *   text: string,
+ *   missed: string,
+ *   retyping: boolean,
+ *   onType: (text: string) => void,
+ *   onMiss: (typed: string) => void,
+ *   onTypo: () => void,
+ *   onDone: (right: boolean) => void,
+ *   setAnswer?: ((p: import('../kernel/maths-decode.logic.js').PaperProblem) => import('./view.dom.js').Child) | undefined,
+ *   setForm?: ((words: string) => string) | undefined
+ * }} p
+ */
+export function typedBox({ problem, check, text, missed, retyping, onType, onMiss, onTypo, onDone, setAnswer = q => rich(q.answer), setForm = w => w }) {
+  const form = formLine(problem, setAnswer, setForm, 'form')
+  const wrong = missed && h('p', { key: 'missed' }, fill(t('Wrong. You typed: {typed}'), { typed: h('code', null, missed) }))
+  if (missed && !retyping) return [form, wrong, typoChoice(onTypo, onDone)]
+  return h(
+    'form',
+    {
+      key: missed ? 'retype' : 'type',
+      class: 'form',
+      novalidate: true,
+      onsubmit: checkTyped(check, missed, onMiss, onDone)
+    },
+    form,
+    wrong,
+    h(
+      'label',
+      { class: 'label' },
+      missed ? t('Your answer, typed again') : t('Your answer'),
+      ' ',
+      h('input', {
+        class: 'field',
+        name: 'answer',
+        type: 'text',
+        autocomplete: 'off',
+        autocapitalize: 'off',
+        spellcheck: false,
+        '.value': text,
+        oninput: (/** @type {Event} */ e) => {
+          if (e.target instanceof HTMLInputElement) onType(e.target.value)
+        }
+      })
+    ),
+    actionsAs(
+      'type-choose',
+      choice({ label: STUCK, onPress: () => onDone(false) }),
+      choice({ primary: true, type: 'submit', label: t('Check') })
+    )
   )
 }
 
@@ -413,10 +641,12 @@ export function answerBox({
  * @param {{ under?: string | undefined, lines: readonly import('../kernel/maths-decode.logic.js').WorkLine[], hide?: number, figures?: import('../kernel/maths-decode.logic.js').Figures | undefined, label?: string, key?: string }} p
  *   `key`: a new list, never another branch's
  */
-export function lines({ lines: all, hide = 0, figures, label = 'Solution', key, under }) {
+export function lines({ lines: all, hide = 0, figures, label = t('Solution'), key, under }) {
   const first = all[0]
   const lines =
-    under !== undefined && all.length > 1 && (typeof first === 'string' ? first : first?.step) === under
+    under !== undefined &&
+    all.length > 1 &&
+    (typeof first === 'string' ? first : first?.step) === under
       ? all.slice(1)
       : all
   return h(
@@ -436,7 +666,7 @@ export function lines({ lines: all, hide = 0, figures, label = 'Solution', key, 
         : h(
             'li',
             { key: i, class: 'lrn-ss-line lrn-ss-covered' },
-            'Write this hidden line on paper.'
+            t('Write this hidden line on paper.')
           )
     })
   )
@@ -452,7 +682,7 @@ export const idea = (idea, heading, figures) =>
   h(
     'div',
     null,
-    h('h3', { tabindex: '-1' }, heading, ': ', idea.name),
+    h('h3', { tabindex: '-1' }, t('{heading}: {name}', { heading, name: idea.name })),
     idea.concrete && h('p', null, rich(idea.concrete, true)),
     figure(idea.figure, figures),
     idea.general && h('p', null, rich(idea.general, true)),
@@ -469,22 +699,24 @@ export function problemLines(list, what) {
   return h(
     'details',
     { class: 'lrn-ss-list' },
-    h('summary', null, `When this ${what} comes back`),
+    h(
+      'summary',
+      null,
+      what === 'kind' ? t('When this kind comes back') : t('When this problem comes back')
+    ),
     h(
       'ul',
       null,
-      list.map((l, i) =>
-        h(
+      list.map((l, i) => {
+        const days = { day: dayName(l.date), next: dayName(l.next) }
+        return h(
           'li',
           { key: i },
-          dayName(l.date),
-          ': ',
-          l.right ? 'right' : 'wrong',
-          ' at the first try that day. It comes back on ',
-          dayName(l.next),
-          '.'
+          l.right
+            ? t('{day}: right at the first try that day. It comes back on {next}.', days)
+            : t('{day}: wrong at the first try that day. It comes back on {next}.', days)
         )
-      )
+      })
     )
   )
 }

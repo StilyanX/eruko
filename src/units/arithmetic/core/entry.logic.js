@@ -5,77 +5,78 @@
 import { reviewPage, startPage } from '../../../kernel/pages.logic.js'
 import { FACTS_PART } from '../../../kernel/facts.logic.js'
 import { InvariantError } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { PAGES, TOPICS } from './course.gen.js'
 
 // The topic titles.
 /** @type {Record<string, string>} */
 // prettier-ignore
 const ARITHMETIC_TITLES = {
-  'place-value': 'Place value',
-  'laws-of-addition-and-multiplication': 'The laws of addition and multiplication',
-  'order-and-addition': 'Order and addition',
-  'order-and-multiplication': 'Order and multiplication',
-  'powers': 'Powers',
-  'addition-algorithm': 'The addition algorithm',
-  'subtraction-algorithm': 'The subtraction algorithm',
-  'multiplication-algorithm': 'The multiplication algorithm',
-  'division-with-remainder-and-long-division': 'Division with remainder and long division',
-  'estimation': 'Estimation',
-  'numbers-in-base-b': 'Numbers in base b',
-  'fractions-and-decimals-defined': 'Fractions and decimals defined',
-  'equivalent-fractions': 'Equivalent fractions',
-  'adding-fractions-and-decimals': 'Adding fractions and decimals',
-  'comparing-fractions': 'Comparing fractions',
-  'subtracting-fractions-and-decimals': 'Subtracting fractions and decimals',
-  'multiplying-fractions-and-decimals': 'Multiplying fractions and decimals',
-  'dividing-fractions': 'Dividing fractions',
-  'complex-fractions': 'Complex fractions',
-  'percent': 'Percent',
-  'ratio-and-rate': 'Ratio and rate',
-  'average-speed-and-percent-problems': 'Average speed and percent problems',
-  'adding-and-subtracting-rational-numbers': 'Adding and subtracting rational numbers',
-  'addition-of-rational-numbers-from-its-laws': 'Addition of rational numbers from its laws',
-  'multiplying-rational-numbers': 'Multiplying rational numbers',
-  'dividing-rational-numbers': 'Dividing rational numbers',
-  'ordering-rational-numbers': 'Ordering rational numbers',
-  'divisibility-rules': 'Divisibility rules',
-  'primes-and-divisors': 'Primes and divisors',
-  'fundamental-theorem-of-arithmetic': 'The fundamental theorem of arithmetic',
-  'euclidean-algorithm': 'The Euclidean algorithm',
-  'greatest-common-divisor-and-least-common-multiple': 'Greatest common divisor and least common multiple',
-  'pythagorean-triples': 'Pythagorean triples',
-  'finite-decimals': 'Finite decimals',
-  'scientific-notation': 'Scientific notation',
-  'decimals': 'Decimals',
-  'decimal-expansions-of-fractions': 'Decimal expansions of fractions',
-  'natural-numbers-from-the-axioms': 'The natural numbers from the axioms',
-  'addition-from-the-axioms': 'Addition from the axioms',
-  'order-of-the-natural-numbers': 'Order of the natural numbers',
-  'multiplication-from-the-axioms': 'Multiplication from the axioms',
-  'powers-in-the-natural-number-game': 'Powers in the Natural Number Game',
-  'fraction-pair-equivalence': 'Fraction pair equivalence',
-  'ordering-fraction-pairs': 'Ordering fraction pairs',
-  'adding-fraction-pairs': 'Adding fraction pairs',
-  'multiplying-fraction-pairs': 'Multiplying fraction pairs',
-  'positive-rational-number-equality': 'Positive rational number equality',
-  'ordering-positive-rational-numbers': 'Ordering positive rational numbers',
-  'adding-positive-rational-numbers': 'Adding positive rational numbers',
-  'multiplying-positive-rational-numbers': 'Multiplying positive rational numbers',
-  'whole-number-classes': 'Whole-number classes'
+  'place-value': t('Place value'),
+  'laws-of-addition-and-multiplication': t('The laws of addition and multiplication'),
+  'order-and-addition': t('Order and addition'),
+  'order-and-multiplication': t('Order and multiplication'),
+  'powers': t('Powers'),
+  'addition-algorithm': t('The addition algorithm'),
+  'subtraction-algorithm': t('The subtraction algorithm'),
+  'multiplication-algorithm': t('The multiplication algorithm'),
+  'division-with-remainder-and-long-division': t('Division with remainder and long division'),
+  'estimation': t('Estimation'),
+  'numbers-in-base-b': t('Numbers in base b'),
+  'fractions-and-decimals-defined': t('Fractions and decimals defined'),
+  'equivalent-fractions': t('Equivalent fractions'),
+  'adding-fractions-and-decimals': t('Adding fractions and decimals'),
+  'comparing-fractions': t('Comparing fractions'),
+  'subtracting-fractions-and-decimals': t('Subtracting fractions and decimals'),
+  'multiplying-fractions-and-decimals': t('Multiplying fractions and decimals'),
+  'dividing-fractions': t('Dividing fractions'),
+  'complex-fractions': t('Complex fractions'),
+  'percent': t('Percent'),
+  'ratio-and-rate': t('Ratio and rate'),
+  'average-speed-and-percent-problems': t('Average speed and percent problems'),
+  'adding-and-subtracting-rational-numbers': t('Adding and subtracting rational numbers'),
+  'addition-of-rational-numbers-from-its-laws': t('Addition of rational numbers from its laws'),
+  'multiplying-rational-numbers': t('Multiplying rational numbers'),
+  'dividing-rational-numbers': t('Dividing rational numbers'),
+  'ordering-rational-numbers': t('Ordering rational numbers'),
+  'divisibility-rules': t('Divisibility rules'),
+  'primes-and-divisors': t('Primes and divisors'),
+  'fundamental-theorem-of-arithmetic': t('The fundamental theorem of arithmetic'),
+  'euclidean-algorithm': t('The Euclidean algorithm'),
+  'greatest-common-divisor-and-least-common-multiple': t('Greatest common divisor and least common multiple'),
+  'pythagorean-triples': t('Pythagorean triples'),
+  'finite-decimals': t('Finite decimals'),
+  'scientific-notation': t('Scientific notation'),
+  'decimals': t('Decimals'),
+  'decimal-expansions-of-fractions': t('Decimal expansions of fractions'),
+  'natural-numbers-from-the-axioms': t('The natural numbers from the axioms'),
+  'addition-from-the-axioms': t('Addition from the axioms'),
+  'order-of-the-natural-numbers': t('Order of the natural numbers'),
+  'multiplication-from-the-axioms': t('Multiplication from the axioms'),
+  'powers-in-the-natural-number-game': t('Powers in the Natural Number Game'),
+  'fraction-pair-equivalence': t('Fraction pair equivalence'),
+  'ordering-fraction-pairs': t('Ordering fraction pairs'),
+  'adding-fraction-pairs': t('Adding fraction pairs'),
+  'multiplying-fraction-pairs': t('Multiplying fraction pairs'),
+  'positive-rational-number-equality': t('Positive rational number equality'),
+  'ordering-positive-rational-numbers': t('Ordering positive rational numbers'),
+  'adding-positive-rational-numbers': t('Adding positive rational numbers'),
+  'multiplying-positive-rational-numbers': t('Multiplying positive rational numbers'),
+  'whole-number-classes': t('Whole-number classes')
 }
 
 /** @type {Readonly<Partial<Record<string, Readonly<{ title: string, file: string }>>>>} */
 const ARITHMETIC_DRILLS = {
   'number-facts': {
-    title: 'Number facts',
+    title: t('Number facts'),
     file: 'arithmetic/number-facts'
   },
   'mixed-practice': {
-    title: 'Mixed practice',
+    title: t('Mixed practice'),
     file: 'arithmetic/mixed-practice'
   },
   'end-level': {
-    title: 'End level',
+    title: t('End level'),
     file: 'arithmetic/end-level'
   }
 }
@@ -88,7 +89,7 @@ const ARITHMETIC_DRILLS = {
  */
 export function arithmeticPage(slug) {
   const title = ARITHMETIC_TITLES[slug]
-  if (title !== undefined && TOPICS.some(t => t.slug === slug))
+  if (title !== undefined && TOPICS.some(topic => topic.slug === slug))
     return { title, slug, file: 'arithmetic/topic' }
   const drill = ARITHMETIC_DRILLS[slug]
   if (!drill)
@@ -100,23 +101,24 @@ export function arithmeticPage(slug) {
  * The unit's own part of the record.
  * @type {import('../../../kernel/pages.logic.js').RecordPart}
  */
-export const MATH_PART = { name: 'math', key: 'aether-math-arithmetic', title: 'Arithmetic' }
+export const MATH_PART = { name: 'math', key: 'aether-math-arithmetic', title: t('Arithmetic') }
 
 /** @type {import('../../../kernel/pages.logic.js').Unit} */
 export const UNIT = {
-  title: 'Arithmetic',
+  title: t('Arithmetic'),
   slug: 'explore/mathematics/arithmetic',
-  discipline: { id: 'mathematics', name: 'Mathematics' },
+  discipline: { id: 'mathematics', name: t('Mathematics') },
   order: 1,
   // Its own record (the topics, the problems, the proofs) and the number facts.
   parts: [MATH_PART, FACTS_PART],
   className: 'lrn-math',
-  description:
-    'Drill the number facts, then take the topics in order. In a topic with a new method, try one problem first, then study the worked examples. Prove statements on paper. The last topics build the natural numbers and the fractions from five rules, called axioms.',
+  description: t(
+    'Drill the number facts, then take the topics in order. In a topic with a new method, try one problem first, then study the worked examples. Prove statements on paper. The last topics build the natural numbers and the fractions from five rules, called axioms.'
+  ),
   sources: [
-    { title: 'Understanding Numbers in Elementary School Mathematics', author: 'Hung-Hsi Wu' },
-    { title: 'Foundations of Analysis', author: 'Edmund Landau' },
-    { title: 'Natural Number Game', author: 'Kevin Buzzard and Jon Eugster' }
+    { title: 'Understanding Numbers in Elementary School Mathematics', author: 'Hung-Hsi Wu' }, // Kept: a source's title
+    { title: 'Foundations of Analysis', author: 'Edmund Landau' }, // Kept: a source's title
+    { title: 'Natural Number Game', author: 'Kevin Buzzard and Jon Eugster' } // Kept: a source's title
   ],
   // The end level is no page of the course file: its sheets come from the paper's rules alone
   // (end-lines.logic.js), so it follows the course's pages.
@@ -130,12 +132,12 @@ export const UNIT = {
   // as the axiomatic course.
   // prettier-ignore
   sections: [
-    { title: 'Whole numbers', first: 1, last: 10 },
-    { title: 'Fractions, percent and ratio', first: 11, last: 22 },
-    { title: 'Rational numbers', first: 23, last: 27 },
-    { title: 'Number theory', first: 28, last: 33 },
-    { title: 'More on decimals', first: 34, last: 37 },
-    { title: 'The natural numbers from axioms', first: 38, last: 42 },
-    { title: 'Fractions from axioms', first: 43, last: 51 }
+    { title: t('Whole numbers'), first: 1, last: 10 },
+    { title: t('Fractions, percent and ratio'), first: 11, last: 22 },
+    { title: t('Rational numbers'), first: 23, last: 27 },
+    { title: t('Number theory'), first: 28, last: 33 },
+    { title: t('More on decimals'), first: 34, last: 37 },
+    { title: t('The natural numbers from axioms'), first: 38, last: 42 },
+    { title: t('Fractions from axioms'), first: 43, last: 51 }
   ]
 }

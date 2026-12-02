@@ -5,11 +5,12 @@
 // number facts' and its drill after mixed practice ("The work list"), and arithmetic is done when
 // every line of it stands passed ("When the stage is done").
 import { UNIT } from './entry.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { bankKindsOf } from '../../../kernel/maths-decode.logic.js'
 import { mathsUnit } from '../../../kernel/maths-unit.logic.js'
 import { BANK_KINDS } from './course.gen.js'
 import { COURSE, decodeArithmetic } from './decode.logic.js'
-import { proofRows, proofTopicState, proofsToday } from '../../../kernel/proofs.logic.js'
+import { proofRows, proofTopicState, proofsToday, topicDoneDay } from '../../../kernel/proofs.logic.js'
 import { LINE_IDS } from './end-lines.logic.js'
 import { drillLines, endPassed, gateOf, lineNext, linesPassed } from './end-level.logic.js'
 import { decodeFacts } from '../../../kernel/facts.logic.js'
@@ -20,14 +21,17 @@ const shared = mathsUnit({
   topics: COURSE,
   bank: bankKindsOf(BANK_KINDS),
   topicState: proofTopicState,
-  proofsToday
+  proofsToday,
+  mastered: true,
+  doneDay: topicDoneDay,
+  examples: 'ar-examples'
 })
 
 /**
  * Whether every topic is finished.
  * @param {import('./decode.logic.js').ArithmeticRecord} math
  */
-const allFinished = math => COURSE.every(t => proofTopicState(t, math).finished)
+const allFinished = math => COURSE.every(topic => proofTopicState(topic, math).finished)
 
 /**
  * The gate the end level runs in today: its lines open and the block left to it.
@@ -38,7 +42,7 @@ export function endGate(r, today) {
   const math = decodeArithmetic(r.math ?? {})
   const finished = new Set(
     (UNIT.sections ?? [])
-      .filter(s => COURSE.slice(s.first - 1, s.last).every(t => proofTopicState(t, math).finished))
+      .filter(s => COURSE.slice(s.first - 1, s.last).every(topic => proofTopicState(topic, math).finished))
       .map(s => s.title)
   )
   return gateOf(math.end ?? {}, decodeFacts(r.facts ?? {}), finished, today)
@@ -65,11 +69,11 @@ function dated(r, today) {
   return [
     ...(facts ? [facts] : []),
     ...(open
-      ? [{ one: 'end-level sheet', many: 'end-level sheets', to, dates: LINE_IDS.map(id => lineNext(end.lines?.[id])).filter(isDate) }]
+      ? [{ one: t('end-level sheet'), many: t('end-level sheets'), to, dates: LINE_IDS.map(id => lineNext(end.lines?.[id])).filter(isDate) }]
       : []),
     ...(mixed ? [mixed] : []),
     ...(open
-      ? [{ one: 'end-level line', many: 'end-level lines', to, dates: [], fresh: drillLines(end, today, gate), ...(mixed?.hold ? { hold: true } : {}) }]
+      ? [{ one: t('end-level line'), many: t('end-level lines'), to, dates: [], fresh: drillLines(end, today, gate), ...(mixed?.hold ? { hold: true } : {}) }]
       : []),
     ...rest,
     ...proofRows(COURSE, math, { ...shared, anchor: 'ar-proofs' })
@@ -84,8 +88,12 @@ function place(r) {
   const math = decodeArithmetic(r.math ?? {})
   if (!allFinished(math)) return shared.place(r)
   const end = math.end ?? {}
-  if (endPassed(end)) return 'Arithmetic done: every lesson and every end-level line.'
-  return `All ${COURSE.length} lessons done. End level: ${linesPassed(end)} of ${LINE_IDS.length} passed.`
+  if (endPassed(end)) return t('Arithmetic done: every lesson and every end-level line.')
+  return t('All {lessons} lessons done. End level: {n} of {total} passed.', {
+    lessons: COURSE.length,
+    n: linesPassed(end),
+    total: LINE_IDS.length
+  })
 }
 
 /**
@@ -104,15 +112,18 @@ export const unit = {
   dated,
   place,
   finished,
-  /** @param {import('../../../kernel/pages.logic.js').UnitRecords} r */
-  rows: r => {
-    const rows = shared.rows(r)
+  /**
+   * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
+   * @param {string} today
+   */
+  rows: (r, today) => {
+    const rows = shared.rows(r, today)
     const done = finished(r)
     const math = decodeArithmetic(r.math ?? {})
     // The end level, once open and until passed, says how many lines stand passed.
     const endState =
       endGate(r, '').open.length && !done.has('end-level')
-        ? { state: `${linesPassed(math.end ?? {})} of ${LINE_IDS.length} passed` }
+        ? { state: t('{n} of {total} passed', { n: linesPassed(math.end ?? {}), total: LINE_IDS.length }) }
         : {}
     return {
       ...rows,

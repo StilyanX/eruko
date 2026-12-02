@@ -70,8 +70,10 @@ class Reader {
     /** @type {Record<string, string[]>} */
     const props = {}
     while (this.i < this.text.length && !';()'.includes(this.at)) {
+      // Files older than FF[4] may write a name with lower-case letters (AddBlack for AB): those
+      // letters are dropped, as the versions before FF[4] read them.
       let key = ''
-      while (/[A-Za-z]/.test(this.at)) key += this.text.charAt(this.i++)
+      for (; /[A-Za-z]/.test(this.at); this.i++) if (/[A-Z]/.test(this.at)) key += this.at
       const values = this.values()
       if (!values) return null
       if (!key) this.i++

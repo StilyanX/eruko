@@ -1,7 +1,7 @@
 // Study days and the dated list every unit shares.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addDays, datedView, isDue, nextDate, reviewRows, studyDay, waiting, writeLine, changeLine, RETENTION } from './days.logic.js'
+import { addDays, datedView, isDue, nextDate, reviewRows, studyDay, waiting, writeLine, changeLine, mastered, RETENTION } from './days.logic.js'
 
 const day = '2026-09-22'
 
@@ -244,4 +244,14 @@ test('a right answer never brings the item back sooner than a wrong one would', 
       assert.ok(right > day && wrong > day, `case ${c}: due on or before ${day}`)
     }
   }
+})
+
+test('mastered: right at the last three lines in a row, each after the day it was done; a miss starts again', () => {
+  /** @param {string} date @param {boolean} right */
+  const l = (date, right) => ({ date, right, next: '' })
+  const since = '2026-11-01'
+  assert.equal(mastered([l('2026-11-02', true), l('2026-11-05', true), l('2026-11-12', true)], since), true)
+  assert.equal(mastered([l('2026-11-01', true), l('2026-11-05', true), l('2026-11-12', true)], since), false, 'the day it was done does not count')
+  assert.equal(mastered([l('2026-11-02', true), l('2026-11-05', false), l('2026-11-12', true)], since), false)
+  assert.equal(mastered([l('2026-11-02', true), l('2026-11-05', true), l('2026-11-12', true)], undefined), false, 'not yet done')
 })

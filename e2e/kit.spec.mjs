@@ -1,5 +1,5 @@
 // The view kit (parts/view.dom.js) in the browser: what a redraw keeps.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 
 test('a shape added when an <svg> is drawn again is an SVG element', async ({ page }) => {
   await page.goto('./')

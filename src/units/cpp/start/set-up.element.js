@@ -7,6 +7,7 @@
 import { today } from '../../../parts/clock.dom.js'
 import { StepScreen, actions, choice, step } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { readAccountName, readSeries, readZone } from '../core/decode.logic.js'
 import { samePrint } from '../core/judge.logic.js'
 import { CHECK } from '../core/record.logic.js'
@@ -26,14 +27,16 @@ async function checkRunner() {
   if (!ran.ok) return { why: RUNNER_SETUP, error: '' }
   if (!ran.value.compiled)
     return {
-      why: 'The runner did not compile the fixed program, so its compiler lacks C++23. Install GCC 14 or later. The compiler wrote:',
+      why: t(
+        'The runner did not compile the fixed program, so its compiler lacks C++23. Install GCC 14 or later. The compiler wrote:'
+      ),
       error: ran.value.error
     }
   const out = ran.value.runs[0]?.stdout ?? ''
   const [test] = CHECK.tests
   if (!test || !samePrint(out, test.output))
     return {
-      why: 'The fixed program ran but printed the wrong sum. Start the runner again.',
+      why: t('The fixed program ran but printed the wrong sum. Start the runner again.'),
       error: ''
     }
   return null
@@ -101,7 +104,7 @@ export class CppSetUp extends StepScreen {
         },
         field({
           id: 'cpp-user',
-          label: 'Your user name on AtCoder',
+          label: t('Your user name on AtCoder'),
           value: this.user,
           onChange: v => this.#set({ user: v }),
           ...described
@@ -109,7 +112,9 @@ export class CppSetUp extends StepScreen {
         !this.changing &&
           field({
             id: 'cpp-series',
-            label: 'The series prefix: the letters that begin the contest addresses, such as abc',
+            label: t(
+              'The series prefix: the letters that begin the contest addresses, such as abc'
+            ),
             value: this.series,
             onChange: v => this.#set({ series: v }),
             short: true,
@@ -117,26 +122,26 @@ export class CppSetUp extends StepScreen {
           }),
         field({
           id: 'cpp-zone',
-          label: 'Your time zone',
+          label: t('Your time zone'),
           value: this.zone,
           onChange: v => this.#set({ zone: v }),
           ...described
         }),
         why(this.why, WHY),
         this.error && errorText(this.error),
-        busy(this.checking && 'Eruko runs a fixed program through the runner.'),
+        busy(this.checking && t('Eruko runs a fixed program through the runner.')),
         actions(
           this.changing &&
             choice({
-              label: 'Keep the set-up',
+              label: t('Keep the set-up'),
               onPress: () => this.#set({ changing: false, why: '' })
             }),
           choice({
             primary: true,
             type: 'submit',
-            label: 'Store',
+            label: t('Store'),
             disabled: this.checking,
-            why: 'Wait for the check to finish.'
+            why: t('Wait for the check to finish.')
           })
         )
       ),
@@ -150,13 +155,24 @@ export class CppSetUp extends StepScreen {
     const change = () =>
       this.#set({ changing: true, user: server.user, series: server.series, zone: server.zone })
     return [
-      h('p', { key: 'runner' }, `Runner: ${runtime.version}, ${runtime.language}.`),
+      h(
+        'p',
+        { key: 'runner' },
+        t('Runner: {version}, {language}.', {
+          version: runtime.version,
+          language: runtime.language
+        })
+      ),
       h(
         'p',
         { key: 'server' },
-        `AtCoder: user name ${server.user}, series ${server.series}, time zone ${server.zone}.`
+        t('AtCoder: user name {user}, series {series}, time zone {zone}.', {
+          user: server.user,
+          series: server.series,
+          zone: server.zone
+        })
       ),
-      actions(choice({ key: 'change', label: 'Change set-up', onPress: change }))
+      actions(choice({ key: 'change', label: t('Change set-up'), onPress: change }))
     ]
   }
 }

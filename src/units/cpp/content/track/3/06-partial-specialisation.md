@@ -1,5 +1,5 @@
-# 3.06 Partial specialisation
-Part: partial specialisation
+# 3.06 Partial specialization
+Part: partial specialization
 Clause: [temp.spec.partial.general], [temp.spec.partial.match], [temp.spec.partial.order], [temp.fct.general]
 After: 3.05
 Levels: c++11
@@ -14,13 +14,13 @@ struct is_ptr {
     static constexpr bool value {false};
 };
 
-//: Specialise it for every pointer type T* at once.
+//: Specialize it for every pointer type T* at once.
 template <typename T>
 struct is_ptr<T*> {
     static constexpr bool value {true};
 };
 
-//: Specialise a two-type template when its second type is int.
+//: Specialize a two-type template when its second type is int.
 template <typename A, typename B>
 struct ends_in_int {
     static constexpr bool value {false};

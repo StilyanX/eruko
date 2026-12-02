@@ -5,6 +5,7 @@
 import { unreachable } from '../../../kernel/invariant.logic.js'
 import { fail, ok } from '../../../kernel/result.logic.js'
 import { detailOf, endedOf, playersOf } from './decode.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 const API = 'https://online-go.com/api/v1'
 
@@ -25,15 +26,15 @@ const WAIT_MS = 20000
 export function serverSays(error) {
   switch (error) {
     case 'down':
-      return 'The server did not answer. Check your connection, then press again.'
+      return t('The server did not answer. Check your connection, then press again.')
     case 'none':
-      return 'The server has no such record.'
+      return t('The server has no such record.')
     case 'private':
-      return 'The server keeps that record private, so Eruko cannot read it.'
+      return t('The server keeps that record private, so Eruko cannot read it.')
     case 'no-player':
-      return 'The server knows no player of that name.'
+      return t('The server knows no player of that name.')
     case 'no-game':
-      return "Eruko cannot read the server's record of that game."
+      return t("Eruko cannot read the server's record of that game.")
     default:
       return unreachable(error)
   }
@@ -49,7 +50,7 @@ async function read(path, get) {
   /** @type {Reply} */
   let r
   try {
-    r = await get(`${API}${path}`, { signal: AbortSignal.timeout(WAIT_MS) })
+    r = await get(`${API}${path}`, { signal: AbortSignal.timeout(WAIT_MS), credentials: 'omit' }) // OGS gets no cookie and keeps none
   } catch {
     return fail('down')
   }

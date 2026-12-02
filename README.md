@@ -1,3 +1,5 @@
+**English** · [Deutsch](languages/de/README.md) · [Français](languages/fr/README.md) · [Italiano](languages/it/README.md)
+
 # Eruko
 
 Try it at https://stilyanx.github.io/eruko/. You install nothing, and your records stay in your browser.

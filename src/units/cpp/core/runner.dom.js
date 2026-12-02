@@ -4,12 +4,15 @@
 // refuses or does not answer is a returned failure, never a throw; the screens then say the one
 // line that names `npm run cpp-runner`.
 import { fail } from '../../../kernel/result.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { runnerAbout, runnerResult } from './decode.logic.js'
 import { RUNNER } from './entry.logic.js'
 
 /** What Setup says when the runner does not answer its check. */
-export const RUNNER_SETUP =
-  "The runner does not answer. Open a terminal in Eruko's folder, start it with npm run cpp-runner, then press Store again."
+export const RUNNER_SETUP = t(
+  "The runner does not answer. Open a terminal in Eruko's folder, start it with {command}, then press Store again.",
+  { command: 'npm run cpp-runner' }
+)
 
 /** How long the runner's word of itself may take; a run has no time limit. */
 const ABOUT_WAIT_MS = 10000

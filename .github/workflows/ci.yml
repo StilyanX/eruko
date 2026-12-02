@@ -15,11 +15,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y gettext translate-toolkit
       - run: npm run gen && git diff --exit-code
         env:
           ERUKO_GEN_SKIP: cpp
       - run: npm run lint
       - run: npm test
       - run: npm run knip
+      - run: node scripts/voices.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:screens

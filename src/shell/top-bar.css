@@ -9,6 +9,10 @@
     top: 0;
     z-index: var(--z-bar);
     display: flex;
+    /* Where the path, Read aloud and Settings do not fit on one line (a phone at 400% zoom), Read
+       aloud and Settings move to a second line, at its right; no step of the path shrinks below
+       its 44 pixels. */
+    flex-wrap: wrap;
     /* One baseline for the path and Settings, whose faces differ; the 44-pixel steps sit centred
        in the bar's height. */
     align-items: baseline;
@@ -23,8 +27,16 @@
     border-bottom: 1px solid var(--border);
   }
 
+  /* On a short screen (a phone with its keyboard open, or held sideways) the bar scrolls away with
+     the page: held there on two lines it would cover a question above the field being typed in. */
+  @media (max-height: 30em) {
+    .lv-topbar {
+      position: static;
+    }
+  }
+
   .lv-crumb {
-    min-width: 0;
+    min-width: fit-content;
     flex: 1;
   }
   /* The steps share one baseline, so the wordmark in the reading face and the unit in the UI face
@@ -111,6 +123,40 @@
     .lv-topbar-button:hover {
       color: var(--text);
       background: var(--hover);
+    }
+  }
+
+  /* Read aloud, and while it reads Pause or Resume and Stop, then Settings: one group at the right,
+     which moves to a second line whole where the bar is too narrow. A voice still loading says
+     how far it has come, before them. */
+  .lv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    align-items: baseline;
+    justify-content: flex-end;
+    column-gap: var(--space-2);
+    margin-inline-start: auto;
+  }
+  .lv-actions .lv-topbar-button:not(:last-child) {
+    margin-right: 0;
+  }
+  .lv-read-status {
+    color: var(--text-2);
+  }
+  .lv-read-status:empty {
+    display: none;
+  }
+  /* The sentence being read: a band in the accent, the text keeping its own colour. */
+  ::highlight(read-aloud),
+  .read-aloud-math {
+    background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  @media (forced-colors: active) {
+    ::highlight(read-aloud),
+    .read-aloud-math {
+      background-color: Highlight;
+      color: HighlightText;
     }
   }
 

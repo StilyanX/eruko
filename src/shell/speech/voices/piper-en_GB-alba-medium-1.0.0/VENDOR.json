@@ -1,0 +1,11 @@
+{
+  "name": "Piper voice en_GB-alba-medium",
+  "version": "1.0.0",
+  "licence": "CC BY 4.0 (dataset); Piper MIT",
+  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx",
+  "fetchedBy": "node scripts/voices.mjs (the model is too large for the repository)",
+  "files": {
+    "model.onnx": "1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7",
+    "model.onnx.json": "ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b"
+  }
+}

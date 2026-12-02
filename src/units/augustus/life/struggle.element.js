@@ -2,6 +2,7 @@
 // next move, or None. What is typed is kept in the record as it is typed (the position's `rows`);
 // Done, or Enter in a field, carries the setbacks to the check, and they are written into the
 // record with the lesson.
+import { t } from '../../../kernel/text.logic.js'
 import { positionIn, rowsOf } from '../core/lesson.logic.js'
 import { record, send } from '../core/session.dom.js'
 import { actions, choice, step } from '../../../parts/study.dom.js'
@@ -10,9 +11,9 @@ import { LifeScreen, typed } from '../core/screens.dom.js'
 
 /** @type {readonly ['setback' | 'cost' | 'next', string][]} */
 const FIELDS = [
-  ['setback', 'The setback'],
-  ['cost', 'What it cost'],
-  ['next', 'The next move']
+  ['setback', t('The setback')],
+  ['cost', t('What it cost')],
+  ['next', t('The next move')]
 ]
 
 export class AugustusStruggle extends LifeScreen {
@@ -46,8 +47,7 @@ export class AugustusStruggle extends LifeScreen {
       h(
         'legend',
         { class: rows.length > 1 ? 'label' : 'sr-only' },
-        'Setback',
-        rows.length > 1 ? ` ${i + 1}` : ''
+        rows.length > 1 ? t('Setback {n}', { n: i + 1 }) : t('Setback')
       ),
       FIELDS.map(([k, label]) =>
         h(
@@ -65,7 +65,7 @@ export class AugustusStruggle extends LifeScreen {
       i > 0 &&
         actions(
           choice({
-            label: `Remove setback ${i + 1}`,
+            label: t('Remove setback {n}', { n: i + 1 }),
             onPress: () => send({ t: 'setback-remove', ...at, row: i })
           })
         )
@@ -78,11 +78,11 @@ export class AugustusStruggle extends LifeScreen {
     const rows = rowsOf(positionIn(record(), at))
     const ok = rows.every(r => r.setback.trim() && r.cost.trim() && r.next.trim())
     return step([
-      h('h3', { tabindex: '-1' }, 'Setback in this stretch?'),
+      h('h3', { tabindex: '-1' }, t('Setback in this stretch?')),
       h(
         'p',
         null,
-        'Write the setback, its cost and the next move, one sentence each, or choose None.'
+        t('Write the setback, its cost and the next move, one sentence each, or choose None.')
       ),
       h(
         'form',
@@ -94,19 +94,19 @@ export class AugustusStruggle extends LifeScreen {
         },
         rows.map((r, i) => this.#row(at, rows, r, i)),
         actions(
-          choice({ label: 'None', onPress: () => this.#done(true) }),
+          choice({ label: t('None'), onPress: () => this.#done(true) }),
           choice({
-            label: 'Add another',
+            label: t('Add another'),
             disabled: !ok,
-            why: 'Fill in every field.',
+            why: t('Fill in every field.'),
             onPress: () => send({ t: 'setback-add', ...at })
           }),
           choice({
             type: 'submit',
             primary: true,
             disabled: !ok,
-            why: 'Fill in every field.',
-            label: 'Done'
+            why: t('Fill in every field.'),
+            label: t('Done')
           })
         )
       )

@@ -1,0 +1,10 @@
+{
+  "name": "ONNX Runtime Web (WebAssembly, one thread)",
+  "version": "1.18.0",
+  "licence": "MIT",
+  "source": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.18.0.tgz",
+  "files": {
+    "ort.wasm-core.min.js": "f3548206094b42c66f5b4e37f1c1e36e1e5cc29b659f34f0509eb61d6b5ee594",
+    "ort-wasm-simd.wasm": "f533b5f21790563d7556c611c3835ac65848ee326da2689aac54ed7d9cc8c6a4"
+  }
+}

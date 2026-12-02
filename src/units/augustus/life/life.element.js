@@ -7,6 +7,7 @@ import { learningNow, lifeAction } from '../core/next.logic.js'
 import { livesStore, record, send } from '../core/session.dom.js'
 import { dayName } from '../../../kernel/days.logic.js'
 import { unreachable } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
 import '../../../parts/study-page.element.js'
 import { actions, choice } from '../../../parts/study.dom.js'
@@ -55,7 +56,7 @@ function todayView(action) {
       return h(
         'p',
         null,
-        'No life is in hand, because your record names a life this course does not hold.'
+        t('No life is in hand, because your record names a life this course does not hold.')
       )
     default:
       return unreachable(action)
@@ -72,14 +73,17 @@ function lastMarkView(s) {
   const m = s.lastMark
   if (!m || m.day !== today()) return null
   const r = s.recall[m.life]
-  const back = !learningNow(r) && r?.next ? ` It comes back on ${dayName(r.next)}.` : ''
+  const right =
+    !learningNow(r) && r?.next
+      ? t('Every item right. It comes back on {day}.', { day: dayName(r.next) })
+      : t('Every item right.')
   return h(
     'div',
     { key: 'last-mark' },
-    h('p', null, 'Every item right.', back),
+    h('p', null, right),
     actions(
       choice({
-        label: 'Change the last mark to Wrong',
+        label: t('Change the last mark to Wrong'),
         onPress: () => send({ t: 'change-mark', life: m.life })
       })
     )
@@ -104,7 +108,7 @@ function roundDoneView(s, action) {
  */
 function configOf() {
   const action = lifeAction(record(), COURSE, today())
-  const name = action.kind === 'lesson' ? `Lesson ${action.lesson + 1}` : 'Today'
+  const name = action.kind === 'lesson' ? t('Lesson {n}', { n: action.lesson + 1 }) : t('Today')
   return {
     named: true,
     sections: [

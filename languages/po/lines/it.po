@@ -1,0 +1,24 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: eruko lines\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-English-Date: 2026-11-25\n"
+
+#: scripts/lib/docs.mjs
+msgid "This is a translation. It states no binding terms. The English text binds where they differ."
+msgstr "Questa è una traduzione. Non stabilisce alcun termine vincolante. Il testo inglese è vincolante dove i due testi differiscono."
+
+#: scripts/lib/docs.mjs
+msgid "Follows the English of {date}. Paragraphs shown in English: {count}."
+msgstr "Segue l'inglese del {date}. Paragrafi mostrati in inglese: {count}."
+
+#: scripts/lib/docs.mjs
+msgid "English"
+msgstr "in inglese"
+
+#: scripts/lib/docs.mjs
+msgid "This translation is no longer kept. Read the English: {link}"
+msgstr "Questa traduzione non è più mantenuta. Leggi l'inglese: {link}"

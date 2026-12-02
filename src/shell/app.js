@@ -13,6 +13,8 @@ import './unit-page.element.js'
 import { failure } from './failure.element.js'
 import { openUnitSheets, pageElement, warmPage } from './page.js'
 import { go, slugOf, startRouter } from './router.js'
+import { t } from '../kernel/text.logic.js'
+import { reportLine } from './report.js'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('The page has no #root.')
@@ -20,7 +22,7 @@ if (!root) throw new Error('The page has no #root.')
 const skip = document.createElement('a')
 skip.href = '#main'
 skip.className = 'skip-link'
-skip.textContent = 'Skip to the content'
+skip.textContent = t('Skip to the content')
 skip.addEventListener('click', e => {
   e.preventDefault()
   document.getElementById('main')?.focus()
@@ -29,7 +31,8 @@ const bar = new ShellTopBar()
 const note = document.createElement('shell-store-note')
 const view = document.createElement('div')
 view.style.display = 'contents'
-root.replaceChildren(document.createElement('shell-settings'), skip, bar, note, view)
+const report = reportLine()
+root.replaceChildren(document.createElement('shell-settings'), skip, bar, note, view, ...(report ? [report] : []))
 
 // A page that fails to draw is replaced by the failure screen; the bar and Settings stand.
 view.addEventListener('screen-error', e => {

@@ -162,7 +162,11 @@ test('Problems per kind: a first kind holds at least 10 problems, unless the bui
 test('course.gen.js matches the sources (run node scripts/gen/cpp.mjs)', () => {
   const { sections, kinds } = courseShape(readCourse(undefined, { draft: true }))
   assert.deepEqual(SECTIONS, sections)
-  assert.deepEqual(KINDS, kinds)
+  // each kind's bug items and changed example come from the build, which compiles; the rest from the sources
+  assert.deepEqual(
+    KINDS.map(({ bugs: _, change: __, ...k }) => k),
+    kinds
+  )
 })
 
 test('a test compares after end-of-line spaces and final blank lines are dropped', () => {
@@ -300,4 +304,60 @@ test('function problems: a reference that fails a case, and a written problem wh
   }
   await assert.rejects(buildCourse(at([['kinds/01-leap/1.01.md', 'year % 400 == 0', 'year % 300 == 0']]), { draft: true }), /Entry check: the reference solution fails the test case/)
   await assert.rejects(buildCourse(at([['kinds/01-leap/1.02.md', 'odd = !odd;', 'odd = true;']]), { draft: true }), /Written problems: the slow solution fails/)
+})
+
+test('Bug entry by compiling: a fault in a reference solution that fails a test, beside three other causes of its line that each give another program', { skip: noCompiler }, async () => {
+  const { bugsOf } = await import('../scripts/lib/cpp-bugs.mjs')
+  const lines = [
+    '#include <iostream>',
+    '#include <print>',
+    '',
+    'int main()',
+    '{',
+    '    int n {0};',
+    '    std::cin >> n;',
+    '    int count {0};',
+    '    for (int index {0}; index < n; ++index) {',
+    '        int number {0};',
+    '        std::cin >> number;',
+    '        if (number < 0) {',
+    '            ++count;',
+    '        }',
+    '    }',
+    '    std::println("{}", count);',
+    '}'
+  ]
+  const tests = [
+    { input: '3\n-1 2 -3\n', output: '2\n' },
+    { input: '1\n0\n', output: '0\n' },
+    { input: '4\n-5 -5 5 5\n', output: '2\n' }
+  ]
+  const problem = /** @type {any} */ ({ id: '7.01', kind: 7, source: 'aether', statement: [], examples: tests.slice(0, 1), tests: tests.slice(1), solution: { lines, frame: [0, 1, 3, 4, 16], labels: [], blanks: [] } })
+  const taught = new Set(['!', '<', '<=', '>', '>=', '==', '!=', '++', '--', '+=', '-=', 'int', 'unsigned', 'char'])
+  const [bug] = await bugsOf([problem], taught)
+  assert.ok(bug, 'the problem takes a bug item')
+  assert.equal(bug.id, 'B7.01')
+  assert.equal(new Set(bug.causes).size, 4)
+  assert.ok(bug.causes.includes(bug.cause))
+  assert.notEqual(bug.wrong, lines[bug.line])
+  // the test shown is one the fault fails
+  assert.notEqual(bug.test.given.trim(), bug.test.expected.trim())
+  // with nothing taught past the start value, no line has four causes
+  assert.deepEqual(await bugsOf([problem], new Set(['!'])), [])
+})
+
+test("a function bug item's shown test: the call, after the case's lines that name what it reads, with values; none when the report holds no value", async () => {
+  const { shownCase } = await import('../scripts/lib/cpp-bugs.mjs')
+  const failed = (/** @type {string} */ original, /** @type {string} */ expanded) => ({ type: 'REQUIRE', original, expanded })
+  assert.deepEqual(shownCase(failed('0 == f::steps(1)', '0 == 3'), ['REQUIRE(0 == f::steps(1));']), { input: 'f::steps(1)', expected: '0', given: '3' })
+  assert.deepEqual(
+    shownCase(failed('expected == actual', '{ 1 } == { }'), ['const auto actual = f::all(1);', 'const std::vector<int> expected {1};', 'REQUIRE(expected == actual);']),
+    { input: 'const auto actual = f::all(1);\nactual', expected: '{ 1 }', given: '{ }' }
+  )
+  // a named constant is the value expected, not the call
+  assert.deepEqual(shownCase(failed('found.at == f::Out::reached', '1 == 0'), ['const f::answer found {f::go(1)};', 'REQUIRE(found.at == f::Out::reached);']), { input: 'const f::answer found {f::go(1)};\nfound.at', expected: 'f::Out::reached', given: '1' })
+  // an exception leaves the expression as written: no value to show
+  assert.equal(shownCase(failed('0 == f::steps(1)', '0 == f::steps(1)'), []), null)
+  // a bare name with no line that made it says nothing
+  assert.equal(shownCase(failed('expected == actual', '1 == 2'), []), null)
 })

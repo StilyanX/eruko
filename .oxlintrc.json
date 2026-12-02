@@ -48,7 +48,12 @@
       }
     ]
   },
-  "ignorePatterns": ["node_modules/**", "src/record/sqlite-*/**", "src/record/wa-sqlite-*/**"],
+  "ignorePatterns": [
+    "node_modules/**",
+    "src/record/sqlite-*/**",
+    "src/record/wa-sqlite-*/**",
+    "src/shell/speech/**"
+  ],
   "overrides": [
     {
       "files": ["tests/**", "src/**/*.test.js"],

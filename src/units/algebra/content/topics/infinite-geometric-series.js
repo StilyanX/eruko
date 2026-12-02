@@ -461,7 +461,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{27}{3 - \\sqrt{6}} = \\dfrac{27(3 + \\sqrt{6})}{3}$",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by the conjugate $3 + \\sqrt{6}$, and $(3 - \\sqrt{6})(3 + \\sqrt{6}) = 9 - 6 = 3$."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by the conjugate $3 + \\sqrt{6}$, and $(3 - \\sqrt{6})(3 + \\sqrt{6}) = 9 - 6 = 3$."
               },
               {
                 "step": "$\\dfrac{27(3 + \\sqrt{6})}{3} = 9(3 + \\sqrt{6})$",
@@ -505,7 +505,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{54}{3 + \\sqrt{7}} = \\dfrac{54(3 - \\sqrt{7})}{2}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by the conjugate $3 - \\sqrt{7}$, and $(3 + \\sqrt{7})(3 - \\sqrt{7}) = 9 - 7 = 2$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by the conjugate $3 - \\sqrt{7}$, and $(3 + \\sqrt{7})(3 - \\sqrt{7}) = 9 - 7 = 2$."
                 },
                 {
                   "step": "$\\dfrac{54(3 - \\sqrt{7})}{2} = 27(3 - \\sqrt{7})$",
@@ -548,7 +548,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{64}{4 - \\sqrt{2}} = \\dfrac{64(4 + \\sqrt{2})}{14}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by the conjugate $4 + \\sqrt{2}$, and $(4 - \\sqrt{2})(4 + \\sqrt{2}) = 16 - 2 = 14$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by the conjugate $4 + \\sqrt{2}$, and $(4 - \\sqrt{2})(4 + \\sqrt{2}) = 16 - 2 = 14$."
                 },
                 {
                   "step": "$\\dfrac{64(4 + \\sqrt{2})}{14} = \\dfrac{32(4 + \\sqrt{2})}{7}$",
@@ -591,7 +591,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{-64}{4 + \\sqrt{6}} = \\dfrac{-64(4 - \\sqrt{6})}{10}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by the conjugate $4 - \\sqrt{6}$, and $(4 + \\sqrt{6})(4 - \\sqrt{6}) = 16 - 6 = 10$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by the conjugate $4 - \\sqrt{6}$, and $(4 + \\sqrt{6})(4 - \\sqrt{6}) = 16 - 6 = 10$."
                 },
                 {
                   "step": "$\\dfrac{-64(4 - \\sqrt{6})}{10} = -\\dfrac{32(4 - \\sqrt{6})}{5}$",

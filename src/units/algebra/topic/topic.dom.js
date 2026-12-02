@@ -5,6 +5,7 @@ import '../../../parts/examples.element.js'
 import '../../../parts/pages.element.js'
 import '../../../parts/proofs.element.js'
 import '../../../parts/statements.element.js'
+import { t } from '../../../kernel/text.logic.js'
 import { idea } from '../../../parts/maths-screens.dom.js'
 import { h } from '../../../parts/view.dom.js'
 import { figures, givenLines, typedAnswer, written } from '../core/screens.dom.js'
@@ -24,7 +25,7 @@ export function topicLearning(topic, bank) {
   const sections = [
     topic.bare && {
       id: 'al-try',
-      title: 'Try this problem',
+      title: t('Try this problem'),
       content: h('ae-bare-problem', {
         '.slug': topic.slug,
         '.bare': topic.bare,
@@ -35,23 +36,23 @@ export function topicLearning(topic, bank) {
     },
     ideas.length > 0 && {
       id: 'al-ideas',
-      title: ideas.length === 1 ? 'The idea' : 'The ideas',
+      title: ideas.length === 1 ? t('The idea') : t('The ideas'),
       content: h('ae-pages', {
-        '.noun': 'Idea',
+        '.label': t('Idea pages'),
         '.store': 'ideas',
         '.primary': true,
         '.items': ideas,
         '.send': send,
         '.render': (
           /** @type {import('../../../kernel/maths-decode.logic.js').Idea} */ it,
-          /** @type {number} */ _n,
-          /** @type {{ heading: string }} */ page
-        ) => idea(it, page.heading)
+          /** @type {number} */ n,
+          /** @type {{ total: number }} */ page
+        ) => idea(it, page.total > 1 ? t('Idea {n} of {total}', { n: n + 1, total: page.total }) : t('Idea'))
       })
     },
     {
       id: 'al-examples',
-      title: topic.kinds.some(k => k.forms.length) ? 'Worked examples' : 'State the idea',
+      title: topic.kinds.some(k => k.forms.length) ? t('Worked examples') : t('State the idea'),
       content: h('ae-examples', {
         '.topic': topic,
         '.bank': bank,
@@ -63,12 +64,12 @@ export function topicLearning(topic, bank) {
     },
     topic.proofs.length > 0 && {
       id: 'al-proofs',
-      title: 'Proofs to read',
+      title: t('Proofs to read'),
       content: h('ae-proofs', { '.topic': topic, '.figures': figures, '.send': send })
     },
     topic.prove.length > 0 && {
       id: 'al-prove',
-      title: 'Statements to prove',
+      title: t('Statements to prove'),
       content: h('ae-statements', { '.topic': topic, '.send': send, '.proofsId': 'al-proofs' })
     }
   ]

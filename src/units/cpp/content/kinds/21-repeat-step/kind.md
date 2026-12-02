@@ -56,3 +56,8 @@ int main()
     std::println("{}", halvings(number));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", doubling::steps(5, 20));
+```

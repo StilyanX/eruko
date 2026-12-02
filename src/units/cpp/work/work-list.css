@@ -38,4 +38,31 @@
   cpp-work-list .cpp-pool-line code {
     white-space: pre;
   }
+  /* A changed example's changed line, and a line of output that differs from the one typed: an
+     edge in the text's own colour, since colour carries no meaning; the page names the lines. */
+  cpp-work-list .cpp-marked {
+    box-shadow: inset 3px 0 0 var(--text);
+    padding-inline-start: var(--space-2);
+    font-weight: 600;
+  }
+  /* A bug item's program to press the line at fault in (core/screens.dom.js codeBlock onLine):
+     each line a target as tall as a control, its number a button in the margin. */
+  cpp-work-list .cpp-press {
+    padding-block: calc((var(--target) - 1.5em) / 2);
+    cursor: pointer;
+    border-radius: var(--radius);
+  }
+  @media (hover: hover) {
+    cpp-work-list .cpp-press:hover {
+      background: var(--hover);
+    }
+  }
+  cpp-work-list .cpp-press .cpp-num {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
 }

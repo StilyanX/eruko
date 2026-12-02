@@ -216,6 +216,39 @@ test('a due unit of a retired kind gives its item last answered wrong, else a ne
   assert.deepEqual(trackDue(TRACK, wrong, '2026-10-11'), ['t1.02a1', 't1.02v2'])
 })
 
+test('Asked again: a due track unit missed is asked again after the other due items, a retry writes no line, until it is right once', () => {
+  const day = '2026-10-10'
+  const track = [
+    { kind: '1.02', opened: '2026-10-01', retired: '2026-10-03', part: 'witness', round: 0 }
+  ]
+  const line = (/** @type {string} */ date, right = true, next = day) => [{ date, right, next }]
+  const recall = {
+    't1.02:verdict': line('2026-10-03'),
+    't1.02:alone': line('2026-10-03'),
+    't1.02:witness': line('2026-10-03', true, '2026-10-20'),
+    't1.02a1': line('2026-10-02', false, '2026-10-03')
+  }
+  let r = recordWith({ ...retired, track, recall })
+  const v2 = trackAsked('t1.02v2', 'A')
+  r = trackAnswered(TRACK, r, { item: v2, right: false, day })
+  assert.deepEqual(r.again, { day, ids: ['t1.02:verdict'] })
+  assert.deepEqual(trackDue(TRACK, r, day), ['t1.02a1', 't1.02v2'])
+  assert.ok(trackDates(TRACK, r, day).filter(d => d === day).length === 2)
+  const missed = r
+  r = trackAnswered(TRACK, r, { item: v2, right: false, day })
+  assert.deepEqual(r.recall, missed.recall, 'a wrong retry writes no line')
+  assert.deepEqual(r.trackTries, missed.trackTries)
+  assert.deepEqual(trackDue(TRACK, r, day), ['t1.02a1', 't1.02v2'])
+  r = trackAnswered(TRACK, r, { item: v2, right: true, day })
+  assert.deepEqual(r.recall, missed.recall, 'a right retry writes no line')
+  assert.deepEqual(trackDue(TRACK, r, day), ['t1.02a1'])
+  // the next day the unit is due on its wrong line, as before
+  assert.deepEqual(trackDue(TRACK, r, '2026-10-11'), ['t1.02a1', 't1.02v2'])
+  // step B, wrong, is not asked again
+  const b = trackAnswered(TRACK, missed, { item: trackAsked('t1.02v1', 'B'), right: false, day })
+  assert.deepEqual(b.again, missed.again)
+})
+
 test('step B dates nothing when right; wrong, the item and its unit come back the next day; a unit not due writes no line from a right answer', () => {
   const day = '2026-10-10'
   const track = [

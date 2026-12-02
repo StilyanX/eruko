@@ -5,7 +5,7 @@
 import { MATH_PART } from '../src/units/arithmetic/core/entry.logic.js'
 import bank from '../src/units/arithmetic/content/bank/fractions-and-decimals-defined.js'
 import topic from '../src/units/arithmetic/content/topics/fractions-and-decimals-defined.js'
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 
 const PAGE = 'explore/mathematics/arithmetic/fractions-and-decimals-defined?item=t12-k6'

@@ -12,6 +12,7 @@
 import { RETENTION, addDays, isDue, nextOf, writeLine } from '../../../kernel/days.logic.js'
 import { isRecord } from '../../../kernel/decode.logic.js'
 import { unreachable } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { HOUR_MS, drillToday, factsPassed, allFactsPassed } from '../../../kernel/facts.logic.js'
 import { linesOf } from '../../../kernel/practice.logic.js'
 import { drawPair, drawSheet } from './end-draw.logic.js'
@@ -681,20 +682,20 @@ export function lineBars(s) {
       const above = times.filter((_, i) => (values[i] ?? 0) > mid)
       const rest = times.filter((_, i) => !((values[i] ?? 0) > mid))
       return [
-        { name: 'Larger answers', ok: mean(above) <= step, value: mean(above), limit: step, mean: true },
-        { name: 'Smaller answers', ok: mean(rest) <= step, value: mean(rest), limit: step, mean: true }
+        { name: t('Larger answers'), ok: mean(above) <= step, value: mean(above), limit: step, mean: true },
+        { name: t('Smaller answers'), ok: mean(rest) <= step, value: mean(rest), limit: step, mean: true }
       ]
     }
     case 'product':
-      return [ratioBar('Time', times)]
+      return [ratioBar(t('Time'), times)]
     case 'estimate':
-      return [ratioBar('Time', estimateTimes(s))]
+      return [ratioBar(t('Time'), estimateTimes(s))]
     case 'pi':
-      return [ratioBar('Time', times)]
+      return [ratioBar(t('Time'), times)]
     case 'factor': {
       const value = times.reduce((a, b) => a + b, 0)
       const limit = allow.reduce((a, b) => a + b, 0)
-      return [{ name: 'Total time', ok: value <= limit, value, limit }]
+      return [{ name: t('Total time'), ok: value <= limit, value, limit }]
     }
     default:
       return unreachable(line.kind)

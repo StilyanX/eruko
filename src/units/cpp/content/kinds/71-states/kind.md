@@ -94,3 +94,8 @@ int main()
     std::println("{}", next_states(value, limit));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", reach::fewest(3, 10).moves);
+```

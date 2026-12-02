@@ -17,6 +17,7 @@
   }
   .ep-nav-item {
     display: flex;
+    overflow-wrap: anywhere;
     align-items: center;
     min-height: var(--target);
     padding: 0 var(--space-3);

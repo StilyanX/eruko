@@ -68,3 +68,8 @@ int main()
     std::println("{}", marks(n, step));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", square_free::numbers(10));
+```

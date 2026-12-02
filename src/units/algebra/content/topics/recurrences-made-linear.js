@@ -30,9 +30,9 @@ export default {
   },
   "ideas": [
     {
-      "name": "Linearising a recurrence",
+      "name": "Linearizing a recurrence",
       "concrete": "Take $a_0 = 2$ and $a_{n+1} = \\dfrac{5a_n}{5 + 4a_n}$ for every whole number $n$. The terms $2$, $\\dfrac{10}{13}$, $\\dfrac{10}{21}$ show no plain pattern, but their reciprocals $\\dfrac{1}{2}$, $\\dfrac{13}{10}$, $\\dfrac{21}{10}$ go up by $\\dfrac{4}{5}$ at each step: turning both sides of the rule over gives $\\dfrac{1}{a_{n+1}} = \\dfrac{1}{a_n} + \\dfrac{4}{5}$, a linear rule for the reciprocals, and they form an arithmetic sequence.",
-      "general": "A rule for a sequence is linear when it gives each term as a sum of fixed multiples of the terms before it, with or without a fixed number added. **Linearising a recurrence** turns a rule that is not linear into a linear one, in one of three ways. Where $a_{n+2}a_n = a_{n+1}^2 + c$ for every whole number $n$, with a fixed number $c$ and positive terms, the rule at $n$ is taken from the rule at $n + 1$; the ratio $\\dfrac{a_{n+2} + a_n}{a_{n+1}}$ then has one value $b$ for every $n$, so $a_{n+2} = ba_{n+1} - a_n$. Where the rule is a quotient of positive terms that turns over into a sum, the reciprocals $\\dfrac{1}{a_n}$ follow a linear rule. Where the rule is built from powers, products and quotients of positive terms, the logarithms of the terms to one fixed base follow a linear rule. The linear rule is then worked with the facts for arithmetic sequences and for linear recurrences of order 2."
+      "general": "A rule for a sequence is linear when it gives each term as a sum of fixed multiples of the terms before it, with or without a fixed number added. **Linearizing a recurrence** turns a rule that is not linear into a linear one, in one of three ways. Where $a_{n+2}a_n = a_{n+1}^2 + c$ for every whole number $n$, with a fixed number $c$ and positive terms, the rule at $n$ is taken from the rule at $n + 1$; the ratio $\\dfrac{a_{n+2} + a_n}{a_{n+1}}$ then has one value $b$ for every $n$, so $a_{n+2} = ba_{n+1} - a_n$. Where the rule is a quotient of positive terms that turns over into a sum, the reciprocals $\\dfrac{1}{a_n}$ follow a linear rule. Where the rule is built from powers, products and quotients of positive terms, the logarithms of the terms to one fixed base follow a linear rule. The linear rule is then worked with the facts for arithmetic sequences and for linear recurrences of order 2."
     }
   ],
   "kinds": [
@@ -85,7 +85,7 @@ export default {
               },
               {
                 "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 49$ for every whole number $n$.",
-                "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+                "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
               },
               {
                 "step": "$a_{n+2} + a_n = 49a_{n+1}$",
@@ -149,7 +149,7 @@ export default {
                 },
                 {
                   "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 27$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+                  "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
                 },
                 {
                   "step": "$a_{n+2} + a_n = 27a_{n+1}$",
@@ -212,7 +212,7 @@ export default {
                 },
                 {
                   "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 40$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+                  "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
                 },
                 {
                   "step": "$a_{n+2} + a_n = 40a_{n+1}$",
@@ -275,7 +275,7 @@ export default {
                 },
                 {
                   "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 50$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+                  "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
                 },
                 {
                   "step": "$a_{n+2} + a_n = 50a_{n+1}$",
@@ -1077,7 +1077,7 @@ export default {
               },
               {
                 "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{2}{11}$ for every whole number $n$.",
-                "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+                "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
               },
               {
                 "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{2}{11}$.",
@@ -1129,7 +1129,7 @@ export default {
                 },
                 {
                   "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{4}{9}$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+                  "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
                 },
                 {
                   "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{4}{9}$.",
@@ -1180,7 +1180,7 @@ export default {
                 },
                 {
                   "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{11}{3}$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+                  "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
                 },
                 {
                   "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{11}{3}$.",
@@ -1231,7 +1231,7 @@ export default {
                 },
                 {
                   "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{8}{7}$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+                  "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
                 },
                 {
                   "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{8}{7}$.",
@@ -1283,7 +1283,7 @@ export default {
               },
               {
                 "step": "Write $d_n = \\log_3 a_n$, so $d_{n+2} = 16d_{n+1} - 55d_n$ for every whole number $n$.",
-                "reason": "Linearising a recurrence: the logarithm $\\log_3 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+                "reason": "Linearizing a recurrence: the logarithm $\\log_3 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
               },
               {
                 "step": "So $d_0 = 4$ and $d_1 = 8$.",
@@ -1363,7 +1363,7 @@ export default {
                 },
                 {
                   "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 7d_{n+1} - 10d_n$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+                  "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
                 },
                 {
                   "step": "So $d_0 = 5$ and $d_1 = 16$.",
@@ -1442,7 +1442,7 @@ export default {
                 },
                 {
                   "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 22d_{n+1} - 120d_n$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+                  "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
                 },
                 {
                   "step": "So $d_0 = 2$ and $d_1 = 10$.",
@@ -1521,7 +1521,7 @@ export default {
                 },
                 {
                   "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 19d_{n+1} - 84d_n$ for every whole number $n$.",
-                  "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+                  "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
                 },
                 {
                   "step": "So $d_0 = 3$ and $d_1 = 11$.",
@@ -1582,7 +1582,7 @@ export default {
     {
       "id": "t241-p1",
       "method": "induction",
-      "statement": "For a number $c$ and a sequence of positive numbers with $a_{n+2}a_n = a_{n+1}^2 + c$ for every whole number $n$, the number $b = \\dfrac{a_2 + a_0}{a_1}$ gives $a_{n+2} = ba_{n+1} - a_n$ for every whole number $n$: linearising a recurrence by taking the rule at $n$ from the rule at $n + 1$.",
+      "statement": "For a number $c$ and a sequence of positive numbers with $a_{n+2}a_n = a_{n+1}^2 + c$ for every whole number $n$, the number $b = \\dfrac{a_2 + a_0}{a_1}$ gives $a_{n+2} = ba_{n+1} - a_n$ for every whole number $n$: linearizing a recurrence by taking the rule at $n$ from the rule at $n + 1$.",
       "idea": "Writing the rule at two neighbouring places and taking one from the other removes $c$; what is left says that one ratio of terms never changes, and that fixed ratio is a linear recurrence of order 2.",
       "lines": [
         {
@@ -1770,12 +1770,12 @@ export default {
     {
       "id": "t241-s3",
       "method": "direct proof",
-      "statement": "Prove that for a number $c$ and a sequence of positive numbers with $a_{n+2}a_n = a_{n+1}^2 + c$ for every whole number $n$, the number $b = \\dfrac{a_2 + a_0}{a_1}$ gives $a_{n+1}^2 - ba_na_{n+1} + a_n^2 = -c$ for every whole number $n$. Facts it may use: linearising a recurrence, substituting a value, multiplying out, adding the same number to both sides.",
+      "statement": "Prove that for a number $c$ and a sequence of positive numbers with $a_{n+2}a_n = a_{n+1}^2 + c$ for every whole number $n$, the number $b = \\dfrac{a_2 + a_0}{a_1}$ gives $a_{n+1}^2 - ba_na_{n+1} + a_n^2 = -c$ for every whole number $n$. Facts it may use: linearizing a recurrence, substituting a value, multiplying out, adding the same number to both sides.",
       "check": {
         "proof": [
           {
             "line": "$a_{n+2} = ba_{n+1} - a_n$",
-            "reason": "Linearising a recurrence: the terms are positive and $b = \\dfrac{a_2 + a_0}{a_1}$."
+            "reason": "Linearizing a recurrence: the terms are positive and $b = \\dfrac{a_2 + a_0}{a_1}$."
           },
           {
             "line": "$(ba_{n+1} - a_n)a_n = a_{n+1}^2 + c$",

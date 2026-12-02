@@ -20,31 +20,31 @@ import { sentenceId } from './decode.logic.js'
 
 /** The eight witnesses of Witnesses, in the paper's order. */
 export const WITNESSES = [
-  'Cassius Dio',
-  'Appian',
-  'Cicero',
-  'Suetonius',
-  'Plutarch',
-  'Nicolaus',
-  'Velleius',
-  'the Res Gestae'
+  'Cassius Dio', // Kept: a name
+  'Appian', // Kept: a name
+  'Cicero', // Kept: a name
+  'Suetonius', // Kept: a name
+  'Plutarch', // Kept: a name
+  'Nicolaus', // Kept: a name
+  'Velleius', // Kept: a name
+  'the Res Gestae' // Kept: a name
 ]
 
 /** How the evidence names each witness: Dio as Cassius Dio, Nikolaos of Damascus and Nic. Dam. as Nicolaus. */
 const NAMES = new Map([
-  ['Cassius Dio', /\bDio\b/],
-  ['Appian', /\bAppian\b/],
-  ['Cicero', /\bCicero\b/],
-  ['Suetonius', /\bSuetonius\b/],
-  ['Plutarch', /\bPlutarch\b/],
-  ['Nicolaus', /\bNicolaus\b|\bNikolaos of Damascus\b|\bNic\. Dam\./],
-  ['Velleius', /\bVelleius\b/],
-  ['the Res Gestae', /\bRes Gestae\b/]
+  ['Cassius Dio', /\bDio\b/], // Kept: a name
+  ['Appian', /\bAppian\b/], // Kept: a name
+  ['Cicero', /\bCicero\b/], // Kept: a name
+  ['Suetonius', /\bSuetonius\b/], // Kept: a name
+  ['Plutarch', /\bPlutarch\b/], // Kept: a name
+  ['Nicolaus', /\bNicolaus\b|\bNikolaos of Damascus\b|\bNic\. Dam\./], // Kept: a name
+  ['Velleius', /\bVelleius\b/], // Kept: a name
+  ['the Res Gestae', /\bRes Gestae\b/] // Kept: a name
 ])
 
 /** The staked three of Footing, and the unstaked four. */
-const STAKED = ['the Res Gestae', 'Velleius', 'Nicolaus']
-const UNSTAKED = ['Cassius Dio', 'Appian', 'Suetonius', 'Plutarch']
+const STAKED = ['the Res Gestae', 'Velleius', 'Nicolaus'] // Kept: a name
+const UNSTAKED = ['Cassius Dio', 'Appian', 'Suetonius', 'Plutarch'] // Kept: a name
 
 /** The three classes of Footing, in the order the first that applies is taken. */
 /** @type {readonly Footing[]} */
@@ -52,18 +52,18 @@ export const FOOTINGS = ['disputed', 'staked', 'unstaked']
 
 /** Own words: a sentence holding one of these gives its witness away. */
 const OWN_WORDS = [
-  'Cassius Dio',
-  'Appian',
-  'Cicero',
-  'Suetonius',
-  'Plutarch',
-  'Nicolaus',
-  'Velleius',
-  'Res Gestae',
-  'Dio',
-  'Nikolaos',
-  'Augustus wrote',
-  'Augustus himself',
+  'Cassius Dio', // Kept: a name
+  'Appian', // Kept: a name
+  'Cicero', // Kept: a name
+  'Suetonius', // Kept: a name
+  'Plutarch', // Kept: a name
+  'Nicolaus', // Kept: a name
+  'Velleius', // Kept: a name
+  'Res Gestae', // Kept: a name
+  'Dio', // Kept: a name
+  'Nikolaos', // Kept: a name
+  'Augustus wrote', // Kept: words matched in the content, never shown
+  'Augustus himself', // Kept: words matched in the content, never shown
   'historian',
   'ancient writer',
   'ancient source',

@@ -4,6 +4,7 @@
 // day and a fresh id, runs the step, stores the record and runs the effects. Every day a move
 // changes the record joins `sessions`. The lesson's moves are in lesson.logic.js.
 import { unreachable } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { itemId, lifeId } from './decode.logic.js'
 import {
   NO_END,
@@ -247,12 +248,12 @@ export const tellingOf = (s, life) =>
  * @returns {import('./decode.logic.js').LivesRecord}
  */
 function tellingMove(s, ev) {
-  const t = tellingOf(s, ev.life)
-  if (ev.t === 'tell-text') return { ...s, telling: { ...t, text: ev.text } }
-  if (ev.t === 'tell-show') return { ...s, telling: { ...t, phase: 'judge' } }
+  const now = tellingOf(s, ev.life)
+  if (ev.t === 'tell-text') return { ...s, telling: { ...now, text: ev.text } }
+  if (ev.t === 'tell-show') return { ...s, telling: { ...now, phase: 'judge' } }
   if (ev.t === 'mark')
-    return { ...s, telling: { ...t, marks: { ...t.marks, [ev.item]: ev.right } } }
-  return { ...s, telling: { ...t, shown: [...(t.shown ?? []), ev.item] } }
+    return { ...s, telling: { ...now, marks: { ...now.marks, [ev.item]: ev.right } } }
+  return { ...s, telling: { ...now, shown: [...(now.shown ?? []), ev.item] } }
 }
 
 /**
@@ -265,9 +266,9 @@ function judge(s, ev) {
   const built = findLife(ev.life)
   if (!built) return out(s)
   const items = recallItems(s, ev.life)
-  const t = tellingOf(s, ev.life)
+  const now = tellingOf(s, ev.life)
   // The items to tell again are fixed for the round, so one marked right stays in view.
-  const again = items.filter(i => t.marks[i.id] !== true).map(i => i.id)
+  const again = items.filter(i => now.marks[i.id] !== true).map(i => i.id)
   const wrong = again.length
   const recall = tell(
     s.recall[ev.life] ?? enterRecall(undefined, ev.day),
@@ -289,9 +290,9 @@ function judge(s, ev) {
   return out(
     {
       ...judged,
-      telling: { ...t, phase: 'retry', retry: again, marks: {}, shown: [], missed: true }
+      telling: { ...now, phase: 'retry', retry: again, marks: {}, shown: [], missed: true }
     },
-    { t: 'say', text: `${wrong} wrong. Tell those again.` }
+    { t: 'say', text: t('{n} wrong. Tell those again.', { n: wrong }) }
   )
 }
 
@@ -303,12 +304,12 @@ function judge(s, ev) {
  */
 function retryDone(s, ev) {
   const items = recallItems(s, ev.life)
-  const t = tellingOf(s, ev.life)
-  const again = items.filter(i => t.retry?.includes(i.id) && t.marks[i.id] !== true)
+  const now = tellingOf(s, ev.life)
+  const again = items.filter(i => now.retry?.includes(i.id) && now.marks[i.id] !== true)
   if (again.length)
     return out(
-      { ...s, telling: { ...t, retry: again.map(i => i.id), marks: {}, shown: [] } },
-      { t: 'say', text: `${again.length} still wrong. Tell those again.` }
+      { ...s, telling: { ...now, retry: again.map(i => i.id), marks: {}, shown: [] } },
+      { t: 'say', text: t('{n} still wrong. Tell those again.', { n: again.length }) }
     )
   const cur = s.recall[ev.life]
   return ended(
@@ -340,7 +341,7 @@ function ended(before, s, ev) {
         closed: before.lives[ev.life]?.closed ?? null
       }
     },
-    { t: 'say', text: 'Every item right.' }
+    { t: 'say', text: t('Every item right.') }
   )
 }
 
@@ -363,7 +364,7 @@ function changeMark(s, ev) {
       recall: m.recall ? { ...recall, [m.life]: m.recall } : recall,
       lives: { ...s.lives, [m.life]: m.closed ? { ...life, closed: m.closed } : life }
     },
-    { t: 'say', text: 'Change the marks, then press Done.' }
+    { t: 'say', text: t('Change the marks, then press Done.') }
   )
 }
 

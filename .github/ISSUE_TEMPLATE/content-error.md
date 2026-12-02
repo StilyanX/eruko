@@ -3,6 +3,7 @@ name: Wrong fact
 about: A lesson, problem or answer states something wrong
 labels: content
 ---
+<!-- This form exists only in English. -->
 
 **The unit and the lesson:** the unit, and the topic, lesson or problem, with its address.
 

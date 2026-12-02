@@ -60,3 +60,8 @@ int main()
     std::println("{}", count_threes(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", capitals::count_capitals("Hi Z"));
+```

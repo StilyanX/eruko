@@ -13,8 +13,10 @@ import {
   starsOf,
   stonesList,
   viewOf,
+  WHERE_SHOWN,
   whereOf
 } from './diagram.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { COLUMNS, parseCoord } from './rules.logic.js'
 import { h } from '../../../parts/view.dom.js'
 
@@ -65,8 +67,11 @@ function scrollsWhenWide(box) {
  * @param {boolean} wide the board is wider than its column
  * @param {boolean} keys the box takes the arrow keys to change the move
  */
-const labelOf = (name, wide, keys) =>
-  `${name}${wide ? (keys ? ', scrolls sideways with Shift and the arrow keys' : ', scrolls sideways') : ''}${keys ? '. Left and right arrow keys change the move' : ''}`
+const labelOf = (name, wide, keys) => {
+  if (wide && keys) return t('{name}, scrolls sideways with Shift and the arrow keys. Left and right arrow keys change the move', { name })
+  if (wide) return t('{name}, scrolls sideways', { name })
+  return keys ? t('{name}. Left and right arrow keys change the move', { name }) : name
+}
 
 /**
  * A point the diagram holds.
@@ -244,15 +249,16 @@ function caption(p, whole) {
   const list = h(
     'ul',
     { class: 'go-text' },
-    last && h('li', null, `Last move: ${diagram.black.includes(last) ? 'Black' : 'White'} ${last}.`),
+    last &&
+      h('li', null, diagram.black.includes(last) ? t('Last move: Black {at}.', { at: last }) : t('Last move: White {at}.', { at: last })),
     (whole ? rowsList(diagram) : stonesList(diagram)).map(line => h('li', null, line)),
-    dead.length > 0 && h('li', null, `Marked dead: ${dead.join(', ')}.`)
+    dead.length > 0 && h('li', null, t('Marked dead: {points}.', { points: dead.join(', ') }))
   )
   return h(
     'figcaption',
     { class: 'lrn-ss-note' },
     whole ? h('details', null, h('summary', null, overview), list) : [h('p', null, overview), list],
-    chosen.length > 0 && h('p', null, `Your answer: ${chosen.join(', ')}.`)
+    chosen.length > 0 && h('p', null, t('Your answer: {points}.', { points: chosen.join(', ') }))
   )
 }
 
@@ -272,13 +278,14 @@ function caption(p, whole) {
  * @param {BoardProps} p
  */
 export function board(p) {
-  const { diagram, onPoint, keys, what = 'Go board' } = p
+  const { diagram, onPoint, keys, what = t('Go board') } = p
   const { size } = diagram
   const f = frameOf(diagram, pointPx())
   const { w, ht } = f
   const whole = w === size && ht === size
   const width = f.pt * (w + 2)
-  const name = `${what}, ${whereOf(diagram)}`
+  const where = whereOf(diagram)
+  const name = t('{board}, {where}', { board: what, where: WHERE_SHOWN[where] ?? where })
   return h(
     'figure',
     { class: 'go-board' },

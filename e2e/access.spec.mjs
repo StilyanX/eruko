@@ -1,7 +1,7 @@
 // Access on every page: each address, at 320 px wide, reflows with no sideways
-// scroll, keeps every line whole under the text spacing WCAG 1.4.12 asks for, moves nothing under
+// scroll, keeps every line whole under Settings' Wider spacing and the text spacing WCAG 1.4.12 asks for, moves nothing under
 // reduced motion, and passes axe; and the shared moves a keyboard or a screen reader depends on.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { DISCIPLINES, PARTS, UNITS } from '../src/shell/registry.js'
 import { backupText } from '../src/kernel/backup.logic.js'
@@ -15,6 +15,31 @@ const ROUTES = [
 // WCAG 1.4.12's figures, laid over every element.
 const SPACING =
   '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-bottom: 2em !important }'
+
+// No sideways scroll, and no line cut by a box that hides what overflows it.
+/** @param {import('@playwright/test').Page} page */
+async function keepsWhole(page) {
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  ).toBeLessThanOrEqual(0)
+  const clipped = await page.evaluate(() =>
+    [...document.querySelectorAll('body *')]
+      .filter(e => {
+        const s = getComputedStyle(e)
+        // Cut in an axis that hides what overflows it (a scroll box shows it by scrolling).
+        const cut = /** @param {string} o */ o => o === 'hidden' || o === 'clip'
+        return (
+          !e.closest('.sr-only, [inert]') &&
+          e.clientWidth > 1 &&
+          e.textContent?.trim() &&
+          ((cut(s.overflowX) && e.scrollWidth > e.clientWidth + 1) ||
+            (cut(s.overflowY) && e.scrollHeight > e.clientHeight + 1))
+        )
+      })
+      .map(e => `${e.tagName}.${e.className}`)
+  )
+  expect(clipped).toEqual([])
+}
 
 for (const route of ROUTES)
   test(`/${route} at 320 px reflows, takes 1.4.12 spacing, keeps still and passes axe`, async ({
@@ -44,28 +69,16 @@ for (const route of ROUTES)
         .map(e => e.tagName)
     )
     expect(moving).toEqual([])
+    // Settings' Wider spacing turned on with the page open, then WCAG 1.4.12's figures laid over
+    // the usual spacing.
+    await page.evaluate(() => document.documentElement.setAttribute('data-spacing', 'wide'))
+    await page.waitForTimeout(200)
+    await keepsWhole(page)
+    await page.evaluate(() => document.documentElement.removeAttribute('data-spacing'))
+    await page.waitForTimeout(200)
     await page.addStyleTag({ content: SPACING })
     await page.waitForTimeout(200)
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
-    ).toBeLessThanOrEqual(0)
-    const clipped = await page.evaluate(() =>
-      [...document.querySelectorAll('body *')]
-        .filter(e => {
-          const s = getComputedStyle(e)
-          // Cut in an axis that hides what overflows it (a scroll box shows it by scrolling).
-          const cut = /** @param {string} o */ o => o === 'hidden' || o === 'clip'
-          return (
-            !e.closest('.sr-only, [inert]') &&
-            e.clientWidth > 1 &&
-            e.textContent?.trim() &&
-            ((cut(s.overflowX) && e.scrollWidth > e.clientWidth + 1) ||
-              (cut(s.overflowY) && e.scrollHeight > e.clientHeight + 1))
-          )
-        })
-        .map(e => `${e.tagName}.${e.className}`)
-    )
-    expect(clipped).toEqual([])
+    await keepsWhole(page)
   })
 
 test('a page whose code is slow shows the Loading screen, then a way out', async ({ page }) => {
@@ -156,12 +169,6 @@ test('Settings closed by a press outside gives focus back to Settings', async ({
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
   await expect(button).toBeFocused()
 })
-
-for (const unit of UNITS)
-  test(`${unit.slug}/start names the device's own read-aloud`, async ({ page }) => {
-    await page.goto(`${unit.slug}/start`)
-    await expect(page.getByText(/turn on your device's reader/)).toBeVisible()
-  })
 
 test('focus a script moves to a step that is not a heading shows the ring', async ({ page }) => {
   await page.goto('./')

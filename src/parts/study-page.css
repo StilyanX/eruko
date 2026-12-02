@@ -57,7 +57,8 @@
   .lrn .lrn-display {
     display: block;
     max-width: 100%;
-    padding-block: var(--space-4);
+    /* A line's space above and below, as in plain TeX's display skip, with the line's own leading. */
+    padding-block: 0.75lh;
     overflow-x: auto;
     overflow-y: hidden;
   }
@@ -71,8 +72,47 @@
   .lrn .lrn-display math {
     width: auto;
   }
+  /* A chain of relations on its own line: one line, centred, while it fits (white-space keeps it
+     whole while it is measured); stacked once it does not, the relation signs in one column under
+     one another, the left side beside the first (maths-screens.dom.js promoted). */
+  .lrn .lrn-chain {
+    padding-block: 0.75lh;
+    text-align: center;
+  }
+  .lrn .lrn-chain-grid {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .lrn .lrn-stacked {
+    text-align: start;
+  }
+  .lrn .lrn-stacked .lrn-chain-grid {
+    display: grid;
+    /* A long left side takes at most most of the line, and scrolls by itself past that: the
+       other sides keep room to stand in. */
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
+    justify-content: start;
+    column-gap: 0;
+    row-gap: 0.15em; /* plain TeX's jot between aligned rows */
+    white-space: normal;
+  }
+  .lrn .lrn-stacked .lrn-chain-side:not(:first-child) {
+    grid-column: 2;
+    padding-inline-start: 2em;
+    text-indent: -2em;
+  }
+  /* A side that cannot break and is still wider than its column scrolls, its full height kept. */
+  .lrn .lrn-stacked .lrn-side-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.75lh;
+    white-space: nowrap;
+  }
   /* A formula of several pieces is one block with its punctuation: it moves to the next line
      whole, and wraps at its own relation signs only when it is wider than the line. */
+  .lrn-side {
+    white-space: nowrap;
+  }
   .lrn-whole {
     display: inline-block;
     max-width: 100%;
@@ -105,7 +145,7 @@
   .lrn math[tabindex='0'] {
     display: inline-block;
     max-width: calc(100% - 1ch);
-    padding-block: 0.5em;
+    padding-block: max(0.5em, 0.5lh);
     overflow-x: auto;
     overflow-y: hidden;
     vertical-align: middle;
@@ -144,10 +184,11 @@
     align-items: center;
     min-height: var(--target);
   }
-  /* The section being read: in the text colour and heavier type, as Next is on a unit page. */
+  /* The section being read: in the text colour and heavier, as Next is on a unit page. The weight
+     comes from a stroke, not a bolder face, so the words keep their width and never wrap anew. */
   .contents a[aria-current] {
-    font-weight: var(--weight-head);
     color: var(--text);
+    -webkit-text-stroke: 0.04em currentColor;
   }
   .contents summary {
     display: flex;

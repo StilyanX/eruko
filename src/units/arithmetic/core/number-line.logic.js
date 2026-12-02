@@ -6,6 +6,7 @@
 // scripts/gen/figures.mjs draws the figures of content/figures with it; the app draws a place
 // problem's line with it when it shows. Pure functions, tested in number-line.test.js.
 import { assert } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { parseNumber, tenthsOf } from './check.logic.js'
 import { numberTex } from './shown.logic.js'
 
@@ -174,7 +175,7 @@ export function lineHtml(spec, mathml) {
  * @param {number} to
  */
 export const lineText = to =>
-  `Number line from 0 to ${to}, the whole numbers 0 to ${to} marked, nothing between.`
+  t('Number line from 0 to {to}, the whole numbers 0 to {to} marked, nothing between.', { to })
 
 /**
  * The hundredths a press at `x` (a share of the line's width, 0 to 1) puts a mark at.
@@ -230,11 +231,18 @@ export function whereLies(value) {
   const tenth = tenthsOf(v)[0] ?? 0n
   const [a, b] = [Number(tenth) / 10, (Number(tenth) + 1) / 10]
   const exact = exactDecimal(value)
-  const on = (10n * v.n) % v.d === 0n
-  const where = on
-    ? `lies at ${exact}`
-    : `lies ${exact === null ? '' : `at ${exact}, `}in the tenth from ${a} to ${b}`
-  return `${value} ${where}, between ${whole} and ${whole + 1n}.`
+  const gaps = { value, a, b, low: Number(whole), high: Number(whole) + 1 }
+  if ((10n * v.n) % v.d === 0n)
+    return t('{value} lies at {exact}, between {low} and {high}.', {
+      ...gaps,
+      exact: Number(exact)
+    })
+  return exact === null
+    ? t('{value} lies in the tenth from {a} to {b}, between {low} and {high}.', gaps)
+    : t('{value} lies at {exact}, in the tenth from {a} to {b}, between {low} and {high}.', {
+        ...gaps,
+        exact: Number(exact)
+      })
 }
 
 /**
@@ -247,11 +255,17 @@ export function whereLies(value) {
 export function figureText(view, value) {
   const to = reachOf(value)
   if (view === 'line') return lineText(to)
-  const head = `Number line from 0 to ${to}, the whole numbers 0 to ${to} marked`
-  if (view === 'check') return `${head} and each unit cut into tenths. ${whereLies(value)}`
+  if (view === 'check')
+    return t(
+      'Number line from 0 to {to}, the whole numbers 0 to {to} marked and each unit cut into tenths. {where}',
+      { to, where: whereLies(value) }
+    )
   // The mark shows the whole numbers it lies between; its decimal comes in the step after.
   const v = parseNumber(value)
   assert(v !== null, `${value} is not a number`)
-  const whole = v.n / v.d
-  return `${head}, with ${value} marked, between ${whole} and ${whole + 1n}.`
+  const whole = Number(v.n / v.d)
+  return t(
+    'Number line from 0 to {to}, the whole numbers 0 to {to} marked, with {value} marked, between {low} and {high}.',
+    { to, value, low: whole, high: whole + 1 }
+  )
 }

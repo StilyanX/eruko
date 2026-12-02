@@ -552,14 +552,14 @@ export default [
     "kind": "t119-k2",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find how many kg of a $32\\%$ nitrogen fertiliser are mixed with a $8\\%$ nitrogen fertiliser to make $60$ kg of a $26\\%$ nitrogen fertiliser.",
+    "prompt": "Find how many kg of a $32\\%$ nitrogen fertilizer are mixed with a $8\\%$ nitrogen fertilizer to make $60$ kg of a $26\\%$ nitrogen fertilizer.",
     "form": "Answer as a number, or equivalent.",
     "answer": "45",
     "solution": [
-      "Find how many kg of a $32\\%$ nitrogen fertiliser are mixed with a $8\\%$ nitrogen fertiliser to make $60$ kg of a $26\\%$ nitrogen fertiliser.",
-      "Let $x$ be the number of kg of the $32\\%$ nitrogen fertiliser, so the $8\\%$ nitrogen fertiliser makes up $60 - x$ kg.",
-      "The $32\\%$ nitrogen fertiliser holds $\\dfrac{32}{100}x$ kg of nitrogen.",
-      "The $8\\%$ nitrogen fertiliser holds $\\dfrac{8}{100}(60 - x)$ kg of nitrogen.",
+      "Find how many kg of a $32\\%$ nitrogen fertilizer are mixed with a $8\\%$ nitrogen fertilizer to make $60$ kg of a $26\\%$ nitrogen fertilizer.",
+      "Let $x$ be the number of kg of the $32\\%$ nitrogen fertilizer, so the $8\\%$ nitrogen fertilizer makes up $60 - x$ kg.",
+      "The $32\\%$ nitrogen fertilizer holds $\\dfrac{32}{100}x$ kg of nitrogen.",
+      "The $8\\%$ nitrogen fertilizer holds $\\dfrac{8}{100}(60 - x)$ kg of nitrogen.",
       "The mix holds $\\dfrac{26}{100} \\cdot 60 = \\dfrac{78}{5}$ kg of nitrogen.",
       "$\\dfrac{32}{100}x + \\dfrac{8}{100}(60 - x) = \\dfrac{78}{5}$",
       "$32x + 8(60 - x) = 1560$",
@@ -567,8 +567,8 @@ export default [
       "$24x + 480 = 1560$",
       "$24x = 1080$",
       "$x = 45$",
-      "With $45$ kg of the $32\\%$ nitrogen fertiliser and $15$ kg of the $8\\%$ nitrogen fertiliser, the nitrogen is $\\dfrac{32}{100} \\cdot 45 + \\dfrac{8}{100} \\cdot 15 = \\dfrac{78}{5}$ kg, which is $26\\%$ of $60$ kg.",
-      "Mix $45$ kg of the $32\\%$ nitrogen fertiliser."
+      "With $45$ kg of the $32\\%$ nitrogen fertilizer and $15$ kg of the $8\\%$ nitrogen fertilizer, the nitrogen is $\\dfrac{32}{100} \\cdot 45 + \\dfrac{8}{100} \\cdot 15 = \\dfrac{78}{5}$ kg, which is $26\\%$ of $60$ kg.",
+      "Mix $45$ kg of the $32\\%$ nitrogen fertilizer."
     ]
   },
   {
@@ -702,14 +702,14 @@ export default [
     "kind": "t119-k2",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find how many kg of a $24\\%$ nitrogen fertiliser are mixed with a $4\\%$ nitrogen fertiliser to make $50$ kg of a $9\\%$ nitrogen fertiliser.",
+    "prompt": "Find how many kg of a $24\\%$ nitrogen fertilizer are mixed with a $4\\%$ nitrogen fertilizer to make $50$ kg of a $9\\%$ nitrogen fertilizer.",
     "form": "Answer as a number, or equivalent.",
     "answer": "25/2",
     "solution": [
-      "Find how many kg of a $24\\%$ nitrogen fertiliser are mixed with a $4\\%$ nitrogen fertiliser to make $50$ kg of a $9\\%$ nitrogen fertiliser.",
-      "Let $x$ be the number of kg of the $24\\%$ nitrogen fertiliser, so the $4\\%$ nitrogen fertiliser makes up $50 - x$ kg.",
-      "The $24\\%$ nitrogen fertiliser holds $\\dfrac{24}{100}x$ kg of nitrogen.",
-      "The $4\\%$ nitrogen fertiliser holds $\\dfrac{4}{100}(50 - x)$ kg of nitrogen.",
+      "Find how many kg of a $24\\%$ nitrogen fertilizer are mixed with a $4\\%$ nitrogen fertilizer to make $50$ kg of a $9\\%$ nitrogen fertilizer.",
+      "Let $x$ be the number of kg of the $24\\%$ nitrogen fertilizer, so the $4\\%$ nitrogen fertilizer makes up $50 - x$ kg.",
+      "The $24\\%$ nitrogen fertilizer holds $\\dfrac{24}{100}x$ kg of nitrogen.",
+      "The $4\\%$ nitrogen fertilizer holds $\\dfrac{4}{100}(50 - x)$ kg of nitrogen.",
       "The mix holds $\\dfrac{9}{100} \\cdot 50 = \\dfrac{9}{2}$ kg of nitrogen.",
       "$\\dfrac{24}{100}x + \\dfrac{4}{100}(50 - x) = \\dfrac{9}{2}$",
       "$24x + 4(50 - x) = 450$",
@@ -717,8 +717,8 @@ export default [
       "$20x + 200 = 450$",
       "$20x = 250$",
       "$x = \\dfrac{25}{2}$",
-      "With $\\dfrac{25}{2}$ kg of the $24\\%$ nitrogen fertiliser and $\\dfrac{75}{2}$ kg of the $4\\%$ nitrogen fertiliser, the nitrogen is $\\dfrac{24}{100} \\cdot \\dfrac{25}{2} + \\dfrac{4}{100} \\cdot \\dfrac{75}{2} = \\dfrac{9}{2}$ kg, which is $9\\%$ of $50$ kg.",
-      "Mix $\\dfrac{25}{2}$ kg of the $24\\%$ nitrogen fertiliser."
+      "With $\\dfrac{25}{2}$ kg of the $24\\%$ nitrogen fertilizer and $\\dfrac{75}{2}$ kg of the $4\\%$ nitrogen fertilizer, the nitrogen is $\\dfrac{24}{100} \\cdot \\dfrac{25}{2} + \\dfrac{4}{100} \\cdot \\dfrac{75}{2} = \\dfrac{9}{2}$ kg, which is $9\\%$ of $50$ kg.",
+      "Mix $\\dfrac{25}{2}$ kg of the $24\\%$ nitrogen fertilizer."
     ]
   },
   {

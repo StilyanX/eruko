@@ -2,6 +2,7 @@
 // words, and a new shape as a pairing note. What is typed is kept in the record as it is typed
 // (the position's `texts` and `note`); Done writes the lesson, the setbacks carried from the
 // struggle with it.
+import { t } from '../../../kernel/text.logic.js'
 import { positionIn } from '../core/lesson.logic.js'
 import { sentencesOf } from '../core/lives.logic.js'
 import { record, send } from '../core/session.dom.js'
@@ -27,8 +28,9 @@ export class AugustusRecordEntry extends LifeScreen {
     const note = pos.note ?? ''
     const ok = claims.every(c => texts[c.id]?.trim()) && (!isNew || note.trim())
     return step([
-      h('h3', { tabindex: '-1' }, 'Write it in the record'),
-      claims.length > 0 && h('p', null, 'Rewrite each claim in your own words, one sentence each.'),
+      h('h3', { tabindex: '-1' }, t('Write it in the record')),
+      claims.length > 0 &&
+        h('p', null, t('Rewrite each claim in your own words, one sentence each.')),
       claims.map((c, i) =>
         h(
           'div',
@@ -36,17 +38,15 @@ export class AugustusRecordEntry extends LifeScreen {
           h(
             'p',
             { class: 'lrn-ss-note' },
-            'Claim ',
-            i + 1,
             c.verdict === 'contested'
-              ? ` · Contested: ${c.why ?? ''}`
+              ? t('Claim {n} · Contested: {why}', { n: i + 1, why: c.why ?? '' })
               : c.verdict === 'agrees'
-                ? ' · Agrees'
-                : ''
+                ? t('Claim {n} · Agrees', { n: i + 1 })
+                : t('Claim {n}', { n: i + 1 })
           ),
           h('p', null, all.find(x => x.id === c.id)?.text),
           h('textarea', {
-            'aria-label': `Claim ${i + 1} in your own words`,
+            'aria-label': t('Claim {n} in your own words', { n: i + 1 }),
             class: 'field',
             rows: '2',
             '.value': texts[c.id] ?? '',
@@ -60,8 +60,8 @@ export class AugustusRecordEntry extends LifeScreen {
         choice({
           primary: true,
           disabled: !ok,
-          why: 'Fill in every field.',
-          label: 'Done',
+          why: t('Fill in every field.'),
+          label: t('Done'),
           onPress: () => send({ t: 'record-done', ...at })
         })
       )
@@ -77,10 +77,10 @@ export class AugustusRecordEntry extends LifeScreen {
     return h(
       'div',
       { class: 'lrn-bio-write' },
-      h('p', { class: 'lrn-ss-note' }, 'The kind of problem'),
-      h('p', null, 'Write one line with no name, date, place or trade.'),
+      h('p', { class: 'lrn-ss-note' }, t('The kind of problem')),
+      h('p', null, t('Write one line with no name, date, place or trade.')),
       h('textarea', {
-        'aria-label': 'The kind of problem',
+        'aria-label': t('The kind of problem'),
         class: 'field',
         rows: '2',
         '.value': note,

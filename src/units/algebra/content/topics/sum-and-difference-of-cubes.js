@@ -1210,7 +1210,7 @@ export default {
       "forms": [
         {
           "example": {
-            "problem": "Find the first wrong line in this factorisation of $343x^3 - 8000$, and write that line right.",
+            "problem": "Find the first wrong line in this factorization of $343x^3 - 8000$, and write that line right.",
             "given": [
               "$343x^3 - 8000$",
               "$(7x)^3 - 20^3$",
@@ -1219,7 +1219,7 @@ export default {
             ],
             "lines": [
               {
-                "step": "Find the first wrong line in this factorisation of $343x^3 - 8000$, and write that line right.",
+                "step": "Find the first wrong line in this factorization of $343x^3 - 8000$, and write that line right.",
                 "reason": "This is the problem as given."
               },
               {
@@ -1242,7 +1242,7 @@ export default {
           },
           "fade": [
             {
-              "prompt": "Find the first wrong line in this factorisation of $162z^3 + 7986$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $162z^3 + 7986$, and write that line right.",
               "given": [
                 "$162z^3 + 7986$",
                 "$6(27z^3 + 1331)$",
@@ -1253,7 +1253,7 @@ export default {
               "answer": "Line 4: 6*(3*z+11)*((3*z)^2-(3*z)*(11)+(11)^2)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $162z^3 + 7986$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $162z^3 + 7986$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1275,7 +1275,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this factorisation of $320t^3 - 10\\,985y^3$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $320t^3 - 10\\,985y^3$, and write that line right.",
               "given": [
                 "$320t^3 - 10\\,985y^3$",
                 "$5(64t^3 - 2197y^3)$",
@@ -1287,7 +1287,7 @@ export default {
               "answer": "Line 4: 5*(4*t-13*y)*((4*t)^2+(4*t)*(13*y)+(13*y)^2)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $320t^3 - 10\\,985y^3$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $320t^3 - 10\\,985y^3$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1309,7 +1309,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this factorisation of $729s^3 + 4096$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $729s^3 + 4096$, and write that line right.",
               "given": [
                 "$729s^3 + 4096$",
                 "$(9s)^3 + 16^3$",
@@ -1319,7 +1319,7 @@ export default {
               "answer": "Line 3: (9*s+16)*((9*s)^2-(9*s)*(16)+(16)^2)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $729s^3 + 4096$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $729s^3 + 4096$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1344,7 +1344,7 @@ export default {
         },
         {
           "example": {
-            "problem": "Find the first wrong line in this factorisation of $250z^3 - 1458$, and write that line right.",
+            "problem": "Find the first wrong line in this factorization of $250z^3 - 1458$, and write that line right.",
             "given": [
               "$250z^3 - 1458$",
               "$2(125z^3 - 729)$",
@@ -1354,7 +1354,7 @@ export default {
             ],
             "lines": [
               {
-                "step": "Find the first wrong line in this factorisation of $250z^3 - 1458$, and write that line right.",
+                "step": "Find the first wrong line in this factorization of $250z^3 - 1458$, and write that line right.",
                 "reason": "This is the problem as given."
               },
               {
@@ -1377,7 +1377,7 @@ export default {
           },
           "fade": [
             {
-              "prompt": "Find the first wrong line in this factorisation of $1331t^3 + 8000y^3$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $1331t^3 + 8000y^3$, and write that line right.",
               "given": [
                 "$1331t^3 + 8000y^3$",
                 "$(11t)^3 + (20y)^3$",
@@ -1387,7 +1387,7 @@ export default {
               "answer": "Line 3: (11*t+20*y)*((11*t)^2-(11*t)*(20*y)+(20*y)^2)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $1331t^3 + 8000y^3$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $1331t^3 + 8000y^3$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1409,7 +1409,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this factorisation of $512s^3 - 2197$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $512s^3 - 2197$, and write that line right.",
               "given": [
                 "$512s^3 - 2197$",
                 "$(8s)^3 - 13^3$",
@@ -1420,7 +1420,7 @@ export default {
               "answer": "Line 3: (8*s-13)*((8*s)^2+(8*s)*(13)+(13)^2)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $512s^3 - 2197$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $512s^3 - 2197$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1442,7 +1442,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this factorisation of $2058x^3 + 20\\,250$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $2058x^3 + 20\\,250$, and write that line right.",
               "given": [
                 "$2058x^3 + 20\\,250$",
                 "$6(343x^3 + 3375)$",
@@ -1454,7 +1454,7 @@ export default {
               "answer": "Line 4: 6*(7*x+15)*((7*x)^2-(7*x)*(15)+(15)^2)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $2058x^3 + 20\\,250$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $2058x^3 + 20\\,250$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {

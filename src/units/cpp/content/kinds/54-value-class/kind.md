@@ -74,3 +74,8 @@ int main()
     std::println("{}", hour);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", compass::heading {350}.turned(20).degrees());
+```

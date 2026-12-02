@@ -1,5 +1,5 @@
-# 9.18 The stabilised bi-conjugate gradient recurrence
-Part: the stabilised bi-conjugate gradient recurrence on a matrix that is not symmetric: the iterations to a tolerance
+# 9.18 The stabilized bi-conjugate gradient recurrence
+Part: the stabilized bi-conjugate gradient recurrence on a matrix that is not symmetric: the iterations to a tolerance
 Clause: [dcl.pre], [expr.const], [expr.mul], [expr.add]
 After: 9.17
 Levels: c++23

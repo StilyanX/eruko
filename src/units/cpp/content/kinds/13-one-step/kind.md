@@ -50,3 +50,8 @@ int main()
     std::println("{}", perimeter(width, height));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", tag::wrap("hi"));
+```

@@ -1,6 +1,7 @@
 // Hides: how a topic's page finds its content. One page serves every topic: the slug in the address
 // picks the topic's file, its bank and the MathML of both, each loaded by its path when the page is
 // opened, or earlier when a link to it is pointed at (`warm`).
+import { contentIn } from '../../../kernel/text.logic.js'
 import { bankOf, mathmlOf } from '../../../kernel/maths-decode.logic.js'
 import { addMathml } from '../../../parts/mathml.dom.js'
 import '../../../parts/study-page.element.js'
@@ -10,14 +11,16 @@ import { topicModule } from '../core/decode.logic.js'
 import { topicLearning } from './topic.dom.js'
 
 const DATA = '../content'
+// The content in the chosen language once the unit is open in it.
+const UNIT = 'arithmetic'
 
 const topics = topicPage(
   slug =>
     Promise.all([
-      import(`${DATA}/topics/${slug}.js`),
-      import(`${DATA}/bank/${slug}.js`),
-      import(`${DATA}/mathml/topics/${slug}.gen.js`),
-      import(`${DATA}/mathml/bank/${slug}.gen.js`)
+      import(`${DATA}/${contentIn(UNIT)}topics/${slug}.js`),
+      import(`${DATA}/${contentIn(UNIT)}bank/${slug}.js`),
+      import(`${DATA}/mathml/${contentIn(UNIT)}topics/${slug}.gen.js`),
+      import(`${DATA}/mathml/${contentIn(UNIT)}bank/${slug}.gen.js`)
     ]).then(([topic, bank, ...maths]) => {
       // Each topic's and bank's formulas as MathML (scripts/gen/mathml.mjs), loaded with them.
       for (const m of maths) addMathml(mathmlOf(m, `the MathML of ${slug}`))

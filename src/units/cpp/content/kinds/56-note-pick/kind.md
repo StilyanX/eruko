@@ -75,3 +75,8 @@ int main()
     std::println("{}", asks(line));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", text_kind::describe("x9"));
+```

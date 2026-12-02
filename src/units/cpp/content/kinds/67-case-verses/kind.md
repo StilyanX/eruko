@@ -70,3 +70,8 @@ int main()
     std::println("{}", two_sounds(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", countdown::lines(2));
+```

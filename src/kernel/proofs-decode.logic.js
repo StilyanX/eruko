@@ -45,7 +45,8 @@ export const statementId = id => /** @type {StatementId} */ (id)
  * The proofs read and the statements proved, as a unit with proofs keeps them in its part.
  * @typedef {Readonly<{
  *   proofs?: Readonly<Partial<Record<ProofId, ProofState>>> | undefined,
- *   proved?: Readonly<Partial<Record<StatementId, ProvedState>>> | undefined
+ *   proved?: Readonly<Partial<Record<StatementId, ProvedState>>> | undefined,
+ *   noProofs?: boolean
  * }>} ProofsRecord
  */
 
@@ -93,7 +94,9 @@ function provedOf(v) {
  */
 export const decodeProofs = json => ({
   proofs: mapOf(json.proofs, proofId, proofOf, sampled(json, 'proofs')),
-  proved: mapOf(json.proved, statementId, provedOf)
+  proved: mapOf(json.proved, statementId, provedOf),
+  // The learner's choice to leave every proof and statement out: they are kept, not shown or asked.
+  ...(json.noProofs === true ? { noProofs: true } : {})
 })
 
 /** A statement to prove as the course names it: its id and the proof method it practises. @typedef {Readonly<{ id: StatementId, method: string }>} StatementRef */

@@ -117,3 +117,10 @@ int main()
     std::println("{}", x);
 }
 ```
+
+## Call
+```cpp
+turtle::Turtle t {0, 0, turtle::Heading::UP};
+t.run("FRF");
+std::println("{} {}", t.x(), t.y());
+```

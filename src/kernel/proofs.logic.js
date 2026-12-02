@@ -6,6 +6,7 @@
 // and the effects, which the unit's own step hands its moves to.
 import { addDays, dayName, nextDate, nextOf } from './days.logic.js'
 import { unreachable } from './invariant.logic.js'
+import { t } from './text.logic.js'
 
 /**
  * The dated lines of a read proof, starting with the reading and followed by each check.
@@ -101,6 +102,28 @@ export function proofTopicState(topic, record) {
 }
 
 /**
+ * The day a topic with proofs was finished, '' while it is not: the last of the days its kinds
+ * retired, its proofs were first checked right, and its statements were proved or given up.
+ * @param {import('./proofs-decode.logic.js').ProofCourseTopic} topic
+ * @param {import('./practice.logic.js').PracticeRecord & import('./proofs-decode.logic.js').ProofsRecord} record
+ */
+export function topicDoneDay(topic, record) {
+  if (!proofTopicState(topic, record).finished) return ''
+  const days = [
+    ...topic.kinds.map(k => record.retired?.[k.id] ?? ''),
+    ...topic.proofs.map(id => {
+      const p = record.proofs?.[id]
+      return isRead(p) ? (p.checks.find(c => c.right)?.date ?? p.read) : ''
+    }),
+    ...topic.prove.map(st => {
+      const p = record.proved?.[st.id]
+      return isDone(p) ? p.done : isSeen(p) ? p.seen : ''
+    })
+  ]
+  return days.reduce((a, b) => (b > a ? b : a), '')
+}
+
+/**
  * Whether a proof of the topic was read on `today`, or a statement of it proved or given up on
  * `today`: a part of the open topic. A proof's check is the work list's earlier case and counts
  * for none. A proof or a statement in hand has no day stored, so it counts once done.
@@ -129,18 +152,18 @@ export const proofsToday = (topic, record, today) =>
  */
 export const proofRows = (topics, record, { base, titleOf, anchor }) =>
   topics
-    .filter(t => t.proofs.length)
-    .map(t => {
-      const read = t.proofs.flatMap(id => {
+    .filter(topic => topic.proofs.length)
+    .map(topic => {
+      const read = topic.proofs.flatMap(id => {
         const p = record.proofs?.[id]
         const next = isRead(p) ? nextOf(proofLines(p)) : undefined
-        return next ? [{ next, to: `${base}/${t.slug}?item=${id}#${anchor}` }] : []
+        return next ? [{ next, to: `${base}/${topic.slug}?item=${id}#${anchor}` }] : []
       })
       return {
-        one: 'proof',
-        many: 'proofs',
-        to: `${base}/${t.slug}#${anchor}`,
-        where: titleOf(t.slug),
+        one: t('proof'),
+        many: t('proofs'),
+        to: `${base}/${topic.slug}#${anchor}`,
+        where: titleOf(topic.slug),
         dates: read.map(x => x.next),
         tos: read.map(x => x.to)
       }
@@ -190,7 +213,11 @@ function proofStep(r, move) {
       const wrong = rec ? rec.reading.wrong : []
       return {
         record: withProof({ read: move.day, checks: [], known: false, wrong }),
-        effects: [say(`You read the proof. Its check is on ${dayName(addDays(move.day, 1))}.`)]
+        effects: [
+          say(
+            t('You read the proof. Its check is on {day}.', { day: dayName(addDays(move.day, 1)) })
+          )
+        ]
       }
     }
     case 'proof-check':
@@ -201,8 +228,8 @@ function proofStep(r, move) {
         effects: [
           say(
             move.right
-              ? 'You know this proof.'
-              : 'Read it again, line by line. It comes back tomorrow.'
+              ? t('You know this proof.')
+              : t('Read it again, line by line. It comes back tomorrow.')
           )
         ]
       }
@@ -238,8 +265,10 @@ function statementStep(r, move) {
         effects: [
           say(
             left
-              ? 'Read the published proof. The next statement of the same method takes its place.'
-              : 'Read the published proof.'
+              ? t(
+                  'Read the published proof. The next statement of the same method takes its place.'
+                )
+              : t('Read the published proof.')
           )
         ]
       }

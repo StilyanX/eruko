@@ -5,6 +5,7 @@
 // marking right or wrong, the verdict, a count of where you are, turning through items).
 import { persistedStore } from '../record/store.js'
 import { normalizeSlug } from '../kernel/slug.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { BASE } from './links.dom.js'
 import { pageAt } from './page-index.dom.js'
 import { Screen, h } from './view.dom.js'
@@ -46,10 +47,23 @@ export function markWide(el) {
     const line = m.closest('p, li, div')
     if (m instanceof MathMLElement && line && m.getBoundingClientRect().width > line.clientWidth) {
       m.tabIndex = 0
-      m.setAttribute('aria-description', 'Formula, scrolls sideways')
+      m.setAttribute('aria-description', t('Formula, scrolls sideways'))
     }
   })
 }
+
+// Wider spacing (Settings) changes formulas' widths after they were drawn: every formula is measured
+// again, so one that no longer fits scrolls in place of pushing the page sideways, and one that fits
+// again is a plain formula. The one in focus keeps its stop.
+new MutationObserver(() => {
+  const marked = t('Formula, scrolls sideways')
+  document.querySelectorAll('math[tabindex="0"]').forEach(m => {
+    if (m === document.activeElement || m.getAttribute('aria-description') !== marked) return
+    m.removeAttribute('tabindex')
+    m.removeAttribute('aria-description')
+  })
+  markWide(document.body)
+}).observe(document.documentElement, { attributeFilter: ['data-spacing'] })
 
 /**
  * A screen of a study step. After each draw it marks the maths wider than its line (`drawn`),
@@ -179,7 +193,7 @@ export const choice = p =>
  * }} p
  */
 export function mark(p) {
-  const [no, yes] = p.labels ?? ['Wrong', 'Right']
+  const [no, yes] = p.labels ?? [t('Wrong'), t('Right')]
   const by = p.labelledBy && p.name ? `${p.name}-when` : undefined
   const legend = h('legend', { class: 'label', id: by }, p.when)
   /** @type {[string, boolean][]} */
@@ -235,16 +249,24 @@ export function mark(p) {
  * @param {string} [key] a new paragraph, never another branch's
  */
 export const verdict = (right, children, key = 'verdict') =>
-  h('p', { key }, right ? 'Right.' : 'Wrong.', children && [' ', children])
+  h('p', { key }, right ? t('Right.') : t('Wrong.'), children && [' ', children])
 
 /**
- * Where you are in a run of items, alone on its line: "Proof 2 of 5".
- * @param {string} noun
- * @param {number} n
- * @param {number} of
+ * Where you are in a run of items, alone on its line: "Proof 2 of 5". Given the line alone, it is
+ * shown as written (`t('Form {n} of {total}', …)`); given a noun and the two numbers, the line is
+ * made from them.
+ * @param {string} line the whole line, or the items' name
+ * @param {number} [n]
+ * @param {number} [of]
  */
-export const whereIn = (noun, n, of) =>
-  h('p', { class: 'lrn-ss-note', tabindex: '-1' }, noun, ' ', n, ' of ', of)
+export const whereIn = (line, n, of) =>
+  h(
+    'p',
+    { class: 'lrn-ss-note', tabindex: '-1' },
+    n === undefined || of === undefined
+      ? line
+      : t('{noun} {n} of {total}', { noun: line, n, total: of })
+  )
 
 /**
  * Previous and Next through `count` items. Next keeps its place at the end of the row whether or
@@ -265,12 +287,12 @@ export const turn = ({ label, at, count, onTurn, last, back = true, primary = fa
   h(
     'nav',
     { class: 'lrn-ss-pager', 'aria-label': label },
-    back && at > 0 && choice({ key: 'previous', label: 'Previous', onPress: () => onTurn(at - 1) }),
+    back && at > 0 && choice({ key: 'previous', label: t('Previous'), onPress: () => onTurn(at - 1) }),
     h(
       'span',
       { class: 'lrn-ss-next' },
       at < count - 1
-        ? choice({ key: 'next', primary, label: 'Next', onPress: () => onTurn(at + 1) })
+        ? choice({ key: 'next', primary, label: t('Next'), onPress: () => onTurn(at + 1) })
         : last
     )
   )

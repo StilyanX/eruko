@@ -1,6 +1,6 @@
 // Hides: how every formula in the units' topic and bank files is turned from TeX into MathML by
 // Temml, so the app sets maths with no maths engine of its own:
-//   src/units/<unit>/content/mathml/<topics|bank>/<name>.gen.js   one file for each topic and bank file:
+//   src/units/<unit>/content/mathml/[<lang>/]<topics|bank>/<name>.gen.js   one file for each topic and bank file:
 //                                                           { [piece's TeX]: its MathML }; a
 //                                                           display formula's key opens with $$
 // A unit with maths is one with content/topics/; the maths its screens set from its problems'
@@ -17,6 +17,8 @@ import { SRC } from '../lib/fs.mjs'
 import { piecesIn } from '../../src/kernel/maths-text.logic.js'
 import { mathsUnits } from '../lib/maths-units.mjs'
 import { generated } from '../lib/generated.mjs'
+import { LANGUAGES } from '../lib/translated-fields.mjs'
+import { markIntervals } from '../lib/maths-intervals.mjs'
 
 const KINDS = ['topics', 'bank']
 // Commands the content uses that Temml spells differently.
@@ -58,8 +60,14 @@ for (const unit of mathsUnits()) {
   const typesetOf = existsSync(hook) ? (await import(pathToFileURL(hook).href)).typesetOf : () => []
   const out = path.join(SRC, 'units', unit, 'content', 'mathml')
   rmSync(out, { recursive: true, force: true })
-  for (const kind of KINDS) {
+  // The English, then each language the unit is open in (content/<lang>/, scripts/gen/translations.mjs).
+  const langs = [
+    '',
+    ...LANGUAGES.filter(l => existsSync(path.join(SRC, 'units', unit, 'content', l)))
+  ]
+  for (const kind of langs.flatMap(l => KINDS.map(k => path.join(l, k)))) {
     const dir = path.join(SRC, 'units', unit, 'content', kind)
+    if (!existsSync(dir)) continue
     mkdirSync(path.join(out, kind), { recursive: true })
     for (const name of readdirSync(dir)
       .filter(n => n.endsWith('.js') && n !== 'index.js')
@@ -76,17 +84,20 @@ for (const unit of mathsUnits()) {
         try {
           const display = tex.startsWith('$$')
           // Temml marks a slash up as an identifier; a screen reader needs it as the operator it
-          // is (MathCAT), spaced as Temml set it.
-          map[tex] = temml
-            .renderToString(
-              (display ? tex.slice(2) : tex).replace(BARE_ROOT, '\\sqrt{\\phantom{0}}'),
-              {
-                displayMode: display,
-                throwOnError: true,
-                macros: { ...MACROS }
-              }
-            )
-            .replaceAll('<mi>/</mi>', '<mo lspace="0em" rspace="0em">/</mo>')
+          // is (MathCAT), spaced as Temml set it. An interval carries its intent, so it is read as
+          // one and not bracket by bracket (scripts/lib/maths-intervals.mjs).
+          map[tex] = markIntervals(
+            temml
+              .renderToString(
+                (display ? tex.slice(2) : tex).replace(BARE_ROOT, '\\sqrt{\\phantom{0}}'),
+                {
+                  displayMode: display,
+                  throwOnError: true,
+                  macros: { ...MACROS }
+                }
+              )
+              .replaceAll('<mi>/</mi>', '<mo lspace="0em" rspace="0em">/</mo>')
+          )
         } catch (err) {
           if (!written.has(tex)) continue
           failed.push(

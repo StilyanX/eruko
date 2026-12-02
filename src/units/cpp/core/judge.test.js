@@ -278,3 +278,13 @@ test("a function problem's check: a test is a test case, passed when every asser
     'leap.h:3:1: error: x'
   )
 })
+
+test('traceRight: a cell holding spaces or lines can be typed, and spaces alone want spaces', () => {
+  // traceRight reads the rows and the output alone
+  const trace = /** @type {Parameters<typeof traceRight>[0]} */ (
+    /** @type {unknown} */ ({ rows: [{ line: 3, values: [' ', '1 hop\n2 hop\n'] }], output: '' })
+  )
+  assert.equal(traceRight(trace, [['3', ' ', '1 hop 2 hop']], ''), true)
+  assert.equal(traceRight(trace, [['3', '', '1 hop 2 hop']], ''), false)
+  assert.equal(traceRight(trace, [['3', ' ', '1 hop']], ''), false)
+})

@@ -63,3 +63,8 @@ int main()
     std::println("{}", rows(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", doubling::rows(3));
+```

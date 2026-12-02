@@ -4,6 +4,7 @@
 import { assert } from './invariant.logic.js'
 import { problemId } from './maths-decode.logic.js'
 import { neverTried, yesNoKind } from './practice.logic.js'
+import { t } from './text.logic.js'
 
 /**
  * What a move on a kind's worked example reads of the kind's content: its id, the count of
@@ -104,4 +105,4 @@ export function afterAnswer(st, right, forms, twice = false) {
  * The calculator line of a problem: the problem's own mark alone.
  * @param {Readonly<{ calc?: string }>} problem
  */
-export const calculator = problem => (problem.calc === 'no' ? 'Calculator: no.' : 'Calculator: yes.')
+export const calculator = problem => (problem.calc === 'no' ? t('Calculator: no.') : t('Calculator: yes.'))

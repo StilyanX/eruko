@@ -5,12 +5,13 @@
 import { RETENTION, addDays, isDue, nextOf, studyDay, writeLine } from './days.logic.js'
 import { isRecord } from './decode.logic.js'
 import { linesOf } from './practice.logic.js'
+import { t } from './text.logic.js'
 
 /**
  * The part of the record that holds the number facts, one for every maths unit.
  * @type {import('./pages.logic.js').RecordPart}
  */
-export const FACTS_PART = { name: 'facts', key: 'aether-math-facts', title: 'Number facts' }
+export const FACTS_PART = { name: 'facts', key: 'aether-math-facts', title: t('Number facts') }
 
 /** @typedef {'addition' | 'subtraction' | 'multiplication' | 'division'} Operation */
 

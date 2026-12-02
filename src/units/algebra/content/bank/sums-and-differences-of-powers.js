@@ -1103,7 +1103,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $78\\,125z^7 + 128$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $78\\,125z^7 + 128$, and write that line right.",
     "given": [
       "$78\\,125z^7 + 128$",
       "$(5z)^7 + 2^7$",
@@ -1113,7 +1113,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (5*z+2)*(15625*z^6-6250*z^5+2500*z^4-1000*z^3+400*z^2-160*z+64)",
     "solution": [
-      "Find the first wrong line in this factorisation of $78\\,125z^7 + 128$, and write that line right.",
+      "Find the first wrong line in this factorization of $78\\,125z^7 + 128$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $64$ the sign $-$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1126,7 +1126,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $16\\,807x^5 + 7776$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $16\\,807x^5 + 7776$, and write that line right.",
     "given": [
       "$16\\,807x^5 + 7776$",
       "$(7x)^5 + 6^5$",
@@ -1136,7 +1136,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (7*x+6)*((7*x)^4-(7*x)^3*6+(7*x)^2*6^2-7*x*6^3+6^4)",
     "solution": [
-      "Find the first wrong line in this factorisation of $16\\,807x^5 + 7776$, and write that line right.",
+      "Find the first wrong line in this factorization of $16\\,807x^5 + 7776$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives the term $7x \\cdot 6^3$ the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1149,7 +1149,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $7776x^5 + 3125$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $7776x^5 + 3125$, and write that line right.",
     "given": [
       "$7776x^5 + 3125$",
       "$(6x)^5 + 5^5$",
@@ -1159,7 +1159,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (6*x+5)*(1296*x^4-1080*x^3+900*x^2-750*x+625)",
     "solution": [
-      "Find the first wrong line in this factorisation of $7776x^5 + 3125$, and write that line right.",
+      "Find the first wrong line in this factorization of $7776x^5 + 3125$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $625$ the sign $-$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1172,7 +1172,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $16\\,807x^5 + 32\\,768$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $16\\,807x^5 + 32\\,768$, and write that line right.",
     "given": [
       "$16\\,807x^5 + 32\\,768$",
       "$(7x)^5 + 8^5$",
@@ -1182,7 +1182,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (7*x+8)*((7*x)^4-(7*x)^3*8+(7*x)^2*8^2-7*x*8^3+8^4)",
     "solution": [
-      "Find the first wrong line in this factorisation of $16\\,807x^5 + 32\\,768$, and write that line right.",
+      "Find the first wrong line in this factorization of $16\\,807x^5 + 32\\,768$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives every term of the second bracket the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1195,7 +1195,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $2187y^7 + 128$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $2187y^7 + 128$, and write that line right.",
     "given": [
       "$2187y^7 + 128$",
       "$(3y)^7 + 2^7$",
@@ -1205,7 +1205,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (3*y+2)*((3*y)^6-(3*y)^5*2+(3*y)^4*2^2-(3*y)^3*2^3+(3*y)^2*2^4-3*y*2^5+2^6)",
     "solution": [
-      "Find the first wrong line in this factorisation of $2187y^7 + 128$, and write that line right.",
+      "Find the first wrong line in this factorization of $2187y^7 + 128$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives the term $(3y)^2 \\cdot 2^4$ the sign $-$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1218,7 +1218,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $1024x^5 + 16\\,807$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $1024x^5 + 16\\,807$, and write that line right.",
     "given": [
       "$1024x^5 + 16\\,807$",
       "$(4x)^5 + 7^5$",
@@ -1228,7 +1228,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (4*x+7)*(256*x^4-448*x^3+784*x^2-1372*x+2401)",
     "solution": [
-      "Find the first wrong line in this factorisation of $1024x^5 + 16\\,807$, and write that line right.",
+      "Find the first wrong line in this factorization of $1024x^5 + 16\\,807$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $448x^3$ the sign $+$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1241,7 +1241,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $32\\,768x^5 + 243$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $32\\,768x^5 + 243$, and write that line right.",
     "given": [
       "$32\\,768x^5 + 243$",
       "$(8x)^5 + 3^5$",
@@ -1251,7 +1251,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (8*x+3)*(4096*x^4-1536*x^3+576*x^2-216*x+81)",
     "solution": [
-      "Find the first wrong line in this factorisation of $32\\,768x^5 + 243$, and write that line right.",
+      "Find the first wrong line in this factorization of $32\\,768x^5 + 243$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $216x$ the sign $+$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1264,7 +1264,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $3125z^5 + 32$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $3125z^5 + 32$, and write that line right.",
     "given": [
       "$3125z^5 + 32$",
       "$(5z)^5 + 2^5$",
@@ -1274,7 +1274,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (5*z+2)*((5*z)^4-(5*z)^3*2+(5*z)^2*2^2-5*z*2^3+2^4)",
     "solution": [
-      "Find the first wrong line in this factorisation of $3125z^5 + 32$, and write that line right.",
+      "Find the first wrong line in this factorization of $3125z^5 + 32$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives the term $(5z)^3 \\cdot 2$ the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1287,7 +1287,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $7776x^5 + 1$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $7776x^5 + 1$, and write that line right.",
     "given": [
       "$7776x^5 + 1$",
       "$(6x)^5 + 1^5$",
@@ -1297,7 +1297,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (6*x+1)*((6*x)^4-(6*x)^3+(6*x)^2-6*x+1)",
     "solution": [
-      "Find the first wrong line in this factorisation of $7776x^5 + 1$, and write that line right.",
+      "Find the first wrong line in this factorization of $7776x^5 + 1$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives every term of the second bracket the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1310,7 +1310,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $78\\,125s^7 + 16\\,384$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $78\\,125s^7 + 16\\,384$, and write that line right.",
     "given": [
       "$78\\,125s^7 + 16\\,384$",
       "$(5s)^7 + 4^7$",
@@ -1320,7 +1320,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (5*s+4)*(15625*s^6-12500*s^5+10000*s^4-8000*s^3+6400*s^2-5120*s+4096)",
     "solution": [
-      "Find the first wrong line in this factorisation of $78\\,125s^7 + 16\\,384$, and write that line right.",
+      "Find the first wrong line in this factorization of $78\\,125s^7 + 16\\,384$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $10\\,000s^4$ the sign $-$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1333,7 +1333,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $16\\,807w^5 + 1$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $16\\,807w^5 + 1$, and write that line right.",
     "given": [
       "$16\\,807w^5 + 1$",
       "$(7w)^5 + 1^5$",
@@ -1343,7 +1343,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (7*w+1)*(2401*w^4-343*w^3+49*w^2-7*w+1)",
     "solution": [
-      "Find the first wrong line in this factorisation of $16\\,807w^5 + 1$, and write that line right.",
+      "Find the first wrong line in this factorization of $16\\,807w^5 + 1$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $343w^3$ the sign $+$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1356,7 +1356,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $16\\,807t^5 + 243$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $16\\,807t^5 + 243$, and write that line right.",
     "given": [
       "$16\\,807t^5 + 243$",
       "$(7t)^5 + 3^5$",
@@ -1366,7 +1366,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (7*t+3)*((7*t)^4-(7*t)^3*3+(7*t)^2*3^2-7*t*3^3+3^4)",
     "solution": [
-      "Find the first wrong line in this factorisation of $16\\,807t^5 + 243$, and write that line right.",
+      "Find the first wrong line in this factorization of $16\\,807t^5 + 243$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives the term $(7t)^3 \\cdot 3$ the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1379,7 +1379,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $1024t^5 + 243$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $1024t^5 + 243$, and write that line right.",
     "given": [
       "$1024t^5 + 243$",
       "$(4t)^5 + 3^5$",
@@ -1389,7 +1389,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (4*t+3)*(256*t^4-192*t^3+144*t^2-108*t+81)",
     "solution": [
-      "Find the first wrong line in this factorisation of $1024t^5 + 243$, and write that line right.",
+      "Find the first wrong line in this factorization of $1024t^5 + 243$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 gives the term $192t^3$ the sign $+$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -1402,7 +1402,7 @@ export default [
     "kind": "t206-k5",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $78\\,125w^7 + 2187$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $78\\,125w^7 + 2187$, and write that line right.",
     "given": [
       "$78\\,125w^7 + 2187$",
       "$(5w)^7 + 3^7$",
@@ -1412,7 +1412,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (5*w+3)*((5*w)^6-(5*w)^5*3+(5*w)^4*3^2-(5*w)^3*3^3+(5*w)^2*3^4-5*w*3^5+3^6)",
     "solution": [
-      "Find the first wrong line in this factorisation of $78\\,125w^7 + 2187$, and write that line right.",
+      "Find the first wrong line in this factorization of $78\\,125w^7 + 2187$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 gives every term of the second bracket the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",

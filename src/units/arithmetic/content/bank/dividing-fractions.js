@@ -10,8 +10,10 @@ export default [
     form: "Answer as a fraction in lowest terms, or equivalent.",
     solution: [
       "Compute $\\frac{14}{27}\\div\\,\\frac{7}{9}$.",
-      "$\\frac{14}{27}\\div\\,\\frac{7}{9}=\\frac{14}{27}\\times\\,\\frac{9}{7}$, by invert-and-multiply.",
-      "$\\frac{14}{27}\\times\\,\\frac{9}{7}=\\frac{14\\times\\,9}{27\\times\\,7}=\\frac{126}{189}$, by the product formula.",
+      "The quotient $\\frac{14}{27}\\div\\,\\frac{7}{9}$ is, by definition, the fraction $C$ so that $\\frac{14}{27}=C\\times\\,\\frac{7}{9}$.",
+      "$C=\\frac{14}{27}\\times\\,\\frac{9}{7}$, by the lemma on the unique factor.",
+      "$C\\times\\,\\frac{7}{9}=\\left(\\frac{14}{27}\\times\\,\\frac{9}{7}\\right)\\times\\,\\frac{7}{9}=\\frac{14}{27}\\times\\,\\left(\\frac{9}{7}\\times\\,\\frac{7}{9}\\right)=\\frac{14}{27}$, by the associative law of multiplication, and $\\frac{9}{7}\\times\\,\\frac{7}{9}=1$.",
+      "$C=\\frac{14}{27}\\times\\,\\frac{9}{7}=\\frac{14\\times\\,9}{27\\times\\,7}=\\frac{126}{189}$, by the product formula.",
       "The numerator and the denominator of $\\frac{126}{189}$ have the common divisor $63$, so $\\frac{126}{189}=\\frac{2}{3}$.",
       "$\\frac{2}{3}$."
     ]
@@ -27,8 +29,10 @@ export default [
     solution: [
       "Compute $4\\frac{8}{15}\\div\\,\\frac{4}{5}$.",
       "Write the mixed number as an improper fraction: $4\\frac{8}{15}=\\frac{68}{15}$.",
-      "$\\frac{68}{15}\\div\\,\\frac{4}{5}=\\frac{68}{15}\\times\\,\\frac{5}{4}$, by invert-and-multiply.",
-      "$\\frac{68}{15}\\times\\,\\frac{5}{4}=\\frac{68\\times\\,5}{15\\times\\,4}=\\frac{340}{60}$, by the product formula.",
+      "The quotient $\\frac{68}{15}\\div\\,\\frac{4}{5}$ is, by definition, the fraction $C$ so that $\\frac{68}{15}=C\\times\\,\\frac{4}{5}$.",
+      "$C=\\frac{68}{15}\\times\\,\\frac{5}{4}$, by the lemma on the unique factor.",
+      "$C\\times\\,\\frac{4}{5}=\\left(\\frac{68}{15}\\times\\,\\frac{5}{4}\\right)\\times\\,\\frac{4}{5}=\\frac{68}{15}\\times\\,\\left(\\frac{5}{4}\\times\\,\\frac{4}{5}\\right)=\\frac{68}{15}$, by the associative law of multiplication, and $\\frac{5}{4}\\times\\,\\frac{4}{5}=1$.",
+      "$C=\\frac{68}{15}\\times\\,\\frac{5}{4}=\\frac{68\\times\\,5}{15\\times\\,4}=\\frac{340}{60}$, by the product formula.",
       "The numerator and the denominator of $\\frac{340}{60}$ have the common divisor $20$, so $\\frac{340}{60}=\\frac{17}{3}$.",
       "Write the improper fraction as a mixed number: $\\frac{17}{3}=5\\,\\frac{2}{3}$.",
       "$5\\,\\frac{2}{3}$."

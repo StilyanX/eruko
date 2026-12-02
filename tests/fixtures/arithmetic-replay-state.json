@@ -63,6 +63,12 @@
     "short": [
       "t3-k2"
     ],
+    "again": {
+      "day": "2026-09-22",
+      "ids": [
+        "t1-k1"
+      ]
+    },
     "proofs": {
       "order-and-addition-pr1": {
         "read": "2026-09-22",

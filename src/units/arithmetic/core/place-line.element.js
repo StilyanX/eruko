@@ -10,6 +10,7 @@
 // typed are kept in the record until checked, so a reload returns to them.
 import { STUCK, lines, rich } from '../../../parts/maths-screens.dom.js'
 import { StepScreen, actionsAs, choice, verdict } from '../../../parts/study.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'
 import { matchAnswer } from './check.logic.js'
 import { placeKey } from './figures.logic.js'
@@ -39,11 +40,11 @@ const KEY_STEP = new Map([
  * @param {number | null} mark hundredths
  */
 function whereText(mark) {
-  if (mark === null) return 'No mark placed'
+  if (mark === null) return t('No mark placed')
   const whole = Math.floor(mark / 100)
   return mark % 100 === 0
-    ? `Your mark is at ${whole}`
-    : `Your mark is between ${whole} and ${whole + 1}`
+    ? t('Your mark is at {n}', { n: whole })
+    : t('Your mark is between {low} and {high}', { low: whole, high: whole + 1 })
 }
 
 export class ArithmeticPlaceLine extends StepScreen {
@@ -139,7 +140,7 @@ export class ArithmeticPlaceLine extends StepScreen {
       { class: 'lrn-place-marks', 'aria-hidden': 'true' },
       at !== null && [
         h('span', { key: 'm', class: 'lrn-place-marker', style: at }),
-        h('span', { key: 'l', class: 'lrn-place-marker-label', style: at }, 'Your mark')
+        h('span', { key: 'l', class: 'lrn-place-marker-label', style: at }, t('Your mark'))
       ]
     )
   }
@@ -154,7 +155,7 @@ export class ArithmeticPlaceLine extends StepScreen {
       h(
         'label',
         { key: 'type', class: 'lrn-place-type' },
-        'Or type the place as a decimal to one place, if you cannot press the line.',
+        t('Or type the place as a decimal to one place, if you cannot press the line.'),
         h('input', {
           class: 'field',
           type: 'text',
@@ -170,7 +171,7 @@ export class ArithmeticPlaceLine extends StepScreen {
         h(
           'p',
           { key: 'fault', class: 'lrn-ss-note' },
-          `Type a decimal with one place, from 0 to ${to}.`
+          t('Type a decimal with one place, from 0 to {to}.', { to })
         )
     ]
   }
@@ -249,9 +250,9 @@ export class ArithmeticPlaceLine extends StepScreen {
         choice({
           primary: true,
           type: 'submit',
-          label: 'Check',
+          label: t('Check'),
           disabled: mark === null,
-          why: 'Place your mark first.'
+          why: t('Place your mark first.')
         })
       )
     )
@@ -271,12 +272,12 @@ export class ArithmeticPlaceLine extends StepScreen {
         h('div', { '.innerHTML': this.figures?.[placeKey('check', value)] ?? '', 'aria-hidden': 'true' }),
         this.#markRow(this.mark, to)
       ]),
-      verdict(true, [whereLies(value), ' Your mark is in the same tenth.']),
+      verdict(true, t('{where} Your mark is in the same tenth.', { where: whereLies(value) })),
       actionsAs(
         'next',
         choice({
           primary: true,
-          label: 'Next',
+          label: t('Next'),
           onPress: () => {
             this.#checked()
             this.hand?.onDone(true)
@@ -307,7 +308,7 @@ export class ArithmeticPlaceLine extends StepScreen {
       hand?.hide !== undefined &&
         (hand.hide < hand.lines.length
           ? lines({ lines: hand.lines, hide: hand.hide, figures: this.figures, key: 'covered' })
-          : h('p', { key: 'alone', class: 'lrn-ss-note' }, 'Write the full working on paper.')),
+          : h('p', { key: 'alone', class: 'lrn-ss-note' }, t('Write the full working on paper.'))),
       this.shown ? this.#right(value, to) : this.#ask(value, to, problem)
     ]
   }

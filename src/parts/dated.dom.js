@@ -4,6 +4,7 @@
 // every session, the rest of Review.
 import { pageAt } from './page-index.dom.js'
 import { reviewRows, waiting } from '../kernel/days.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { linkTo } from './links.dom.js'
 import { h } from './view.dom.js'
 
@@ -76,14 +77,14 @@ export function datedSections(groups, slug, today) {
   return [
     {
       id: 'rv-due',
-      title: 'Today',
+      title: t('Today'),
       content: h(
         'table',
         { class: 'lrn-rv' },
         h(
           'thead',
           null,
-          h('tr', null, h('th', { scope: 'col' }, 'Item'), h('th', { scope: 'col' }, 'Today'))
+          h('tr', null, h('th', { scope: 'col' }, t('Item')), h('th', { scope: 'col' }, t('Today')))
         ),
         h(
           'tbody',
@@ -128,7 +129,7 @@ export function alsoToday(slug, today) {
   return h(
     'p',
     { class: 'lrn-section lrn-ss-note' },
-    h('a', { href: linkTo(review ?? '/') }, 'Review'),
+    h('a', { href: linkTo(review ?? '/') }, t('Review')),
     rest.map((g, i) =>
       h(
         'span',
@@ -137,8 +138,7 @@ export function alsoToday(slug, today) {
         h(
           'a',
           { href: linkTo(String(g.to)) },
-          g.name,
-          g.n ? `, ${waiting(g.due, g.fresh)}` : ''
+          g.n ? t('{name}, {waiting}', { name: g.name, waiting: waiting(g.due, g.fresh) }) : g.name
         )
       )
     ),

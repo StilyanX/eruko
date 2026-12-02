@@ -68,3 +68,8 @@ int main()
     std::println("{}", place(pair[0]) + place(pair[1]));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", planets::apart("earth", "mars"));
+```

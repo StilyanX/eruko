@@ -170,7 +170,7 @@ export default {
               },
               {
                 "step": "$\\left|\\dfrac{13 + 14i}{-20 - 29i}\\right| = \\dfrac{\\sqrt{85}}{17}$",
-                "reason": "Rationalising the denominator: $\\sqrt{\\dfrac{5}{17}} = \\dfrac{\\sqrt{5}}{\\sqrt{17}}$, and the top and the bottom times $\\sqrt{17}$ give $\\dfrac{\\sqrt{85}}{17}$, with $85$ free of square factors greater than $1$."
+                "reason": "Rationalizing the denominator: $\\sqrt{\\dfrac{5}{17}} = \\dfrac{\\sqrt{5}}{\\sqrt{17}}$, and the top and the bottom times $\\sqrt{17}$ give $\\dfrac{\\sqrt{85}}{17}$, with $85$ free of square factors greater than $1$."
               }
             ]
           },
@@ -206,7 +206,7 @@ export default {
                 },
                 {
                   "step": "$\\left|\\dfrac{-17 - 28i}{-30 + 17i}\\right| = \\dfrac{\\sqrt{1517}}{41}$",
-                  "reason": "Rationalising the denominator: $\\sqrt{\\dfrac{37}{41}} = \\dfrac{\\sqrt{37}}{\\sqrt{41}}$, and the top and the bottom times $\\sqrt{41}$ give $\\dfrac{\\sqrt{1517}}{41}$, with $1517$ free of square factors greater than $1$."
+                  "reason": "Rationalizing the denominator: $\\sqrt{\\dfrac{37}{41}} = \\dfrac{\\sqrt{37}}{\\sqrt{41}}$, and the top and the bottom times $\\sqrt{41}$ give $\\dfrac{\\sqrt{1517}}{41}$, with $1517$ free of square factors greater than $1$."
                 }
               ]
             },
@@ -241,7 +241,7 @@ export default {
                 },
                 {
                   "step": "$\\left|\\dfrac{8 - 27i}{-29 - 2i}\\right| = \\dfrac{\\sqrt{3965}}{65}$",
-                  "reason": "Rationalising the denominator: $\\sqrt{\\dfrac{61}{65}} = \\dfrac{\\sqrt{61}}{\\sqrt{65}}$, and the top and the bottom times $\\sqrt{65}$ give $\\dfrac{\\sqrt{3965}}{65}$, with $3965$ free of square factors greater than $1$."
+                  "reason": "Rationalizing the denominator: $\\sqrt{\\dfrac{61}{65}} = \\dfrac{\\sqrt{61}}{\\sqrt{65}}$, and the top and the bottom times $\\sqrt{65}$ give $\\dfrac{\\sqrt{3965}}{65}$, with $3965$ free of square factors greater than $1$."
                 }
               ]
             },
@@ -276,7 +276,7 @@ export default {
                 },
                 {
                   "step": "$\\left|\\dfrac{29 + 13i}{23 - 28i}\\right| = \\dfrac{\\sqrt{130}}{13}$",
-                  "reason": "Rationalising the denominator: $\\sqrt{\\dfrac{10}{13}} = \\dfrac{\\sqrt{10}}{\\sqrt{13}}$, and the top and the bottom times $\\sqrt{13}$ give $\\dfrac{\\sqrt{130}}{13}$, with $130$ free of square factors greater than $1$."
+                  "reason": "Rationalizing the denominator: $\\sqrt{\\dfrac{10}{13}} = \\dfrac{\\sqrt{10}}{\\sqrt{13}}$, and the top and the bottom times $\\sqrt{13}$ give $\\dfrac{\\sqrt{130}}{13}$, with $130$ free of square factors greater than $1$."
                 }
               ]
             }

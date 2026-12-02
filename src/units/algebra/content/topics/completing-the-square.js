@@ -614,7 +614,7 @@ export default {
               },
               {
                 "step": "So $y + 4 = \\dfrac{\\sqrt{58}}{2}$ or $y + 4 = -\\dfrac{\\sqrt{58}}{2}$.",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{2}$."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{2}$."
               },
               {
                 "step": "So $y = -4 + \\dfrac{\\sqrt{58}}{2}$ or $y = -4 - \\dfrac{\\sqrt{58}}{2}$.",
@@ -662,7 +662,7 @@ export default {
                 },
                 {
                   "step": "So $z - 1 = \\dfrac{\\sqrt{65}}{5}$ or $z - 1 = -\\dfrac{\\sqrt{65}}{5}$.",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{5}$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{5}$."
                 },
                 {
                   "step": "So $z = 1 + \\dfrac{\\sqrt{65}}{5}$ or $z = 1 - \\dfrac{\\sqrt{65}}{5}$.",
@@ -709,7 +709,7 @@ export default {
                 },
                 {
                   "step": "So $x - 4 = \\dfrac{\\sqrt{123}}{3}$ or $x - 4 = -\\dfrac{\\sqrt{123}}{3}$.",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{3}$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{3}$."
                 },
                 {
                   "step": "So $x = 4 + \\dfrac{\\sqrt{123}}{3}$ or $x = 4 - \\dfrac{\\sqrt{123}}{3}$.",
@@ -756,7 +756,7 @@ export default {
                 },
                 {
                   "step": "So $y + 3 = \\dfrac{\\sqrt{69}}{3}$ or $y + 3 = -\\dfrac{\\sqrt{69}}{3}$.",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{3}$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{3}$."
                 },
                 {
                   "step": "So $y = -3 + \\dfrac{\\sqrt{69}}{3}$ or $y = -3 - \\dfrac{\\sqrt{69}}{3}$.",

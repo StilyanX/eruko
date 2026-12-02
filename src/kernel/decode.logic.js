@@ -5,6 +5,7 @@
 // A backup file's decoder sits with the backup's text (backup.logic.js). The decoders and the id
 // constructors are the only code that casts.
 import { InvariantError } from './invariant.logic.js'
+import { contentLine } from './text.logic.js'
 
 /** A stored record: a JSON object whose fields each unit owns. @typedef {{ [field: string]: unknown }} JsonRecord */
 
@@ -49,5 +50,15 @@ export function manifestOf(mod, folder) {
     typeof v === 'object' && v !== null && k in v
   if (!has(mod, 'UNIT') || !has(mod, 'view') || !has(mod, 'PAGES'))
     throw new InvariantError(`units/${folder}/manifest.js gives no UNIT, view and PAGES`)
-  return /** @type {import('./pages.logic.js').Manifest} */ (mod)
+  const manifest = /** @type {import('./pages.logic.js').Manifest} */ (mod)
+  // The pages' and sections' titles come from the course file, in the chosen language when it has them.
+  /** @param {import('./pages.logic.js').Unit} u */
+  const titled = u => ({
+    ...u,
+    pages: u.pages.map(p => ({ ...p, title: contentLine(p.title) })),
+    ...(u.sections
+      ? { sections: u.sections.map(s => ({ ...s, title: contentLine(s.title) })) }
+      : {})
+  })
+  return { ...manifest, UNIT: titled(manifest.UNIT) }
 }

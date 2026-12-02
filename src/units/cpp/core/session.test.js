@@ -187,6 +187,8 @@ const STATE = `{
    "mixed": false
   }
  ],
+ "bugs": [],
+ "bugTurn": false,
  "runs": [
   {
    "id": "1.01",
@@ -250,7 +252,9 @@ test('a stored log of events replays to its stored record, byte for byte', () =>
 
 test('a run begun asks the runner, and its reply comes back to the item still running it', () => {
   const run = step(course, fresh(), { t: 'submit', item: alone, code: 'x', tests })
-  assert.deepEqual(run.effects, [{ t: 'run', item: alone, code: 'x', tests, why: 'submit' }])
+  assert.deepEqual(run.effects, [
+    { t: 'run', item: alone, code: 'x', program: 'x', tests, why: 'submit' }
+  ])
   assert.deepEqual(run.state.position.open, { ...alone, code: 'x', running: 'submit', ran: null })
   const right = step(course, run.state, {
     t: 'submitted',
@@ -510,4 +514,57 @@ test('a contest day takes no turn: an answer that day keeps the side of the sess
   })
   const s = step(course, r, { t: 'start-read', day }).state
   assert.deepEqual(s.side, { day: '2026-10-07', side: 'track' })
+})
+
+test('a bug item runs the program in its editor; right only with its line and its cause right at the first press and every test passed', () => {
+  /** @type {import('./decode.logic.js').Asked} */
+  const item = typed({ n: 5, step: 'bug', id: 'B1.01', kind: 1 })
+  /** @type {import('./decode.logic.js').Bug} */
+  const bug = typed({
+    id: 'B1.01',
+    problem: '1.01',
+    line: 4,
+    wrong: '    int a {1};',
+    cause: 'start',
+    causes: ['bound', 'start', 'negate', 'step'],
+    test: { input: '2 3\n', expected: '6\n', given: '7\n' }
+  })
+  const r = withKind(fresh(), kindId(1), { retired: day, part: 'bug' })
+  /** @param {number} line @param {number} cause */
+  const code = (line, cause) => JSON.stringify({ line, cause, program: 'fixed' })
+  const run = step(course, r, { t: 'submit', item, code: code(4, 1), tests, bug })
+  assert.deepEqual(run.effects, [
+    { t: 'run', item, code: code(4, 1), program: 'fixed', tests, why: 'submit', bug }
+  ])
+  /** @param {string} c */
+  const judgedAs = c =>
+    step(course, step(course, r, { t: 'submit', item, code: c, tests, bug }).state, {
+      t: 'submitted',
+      item,
+      code: c,
+      tests,
+      reply: reply(['6\n', '20\n']),
+      day,
+      bug
+    }).state
+  const right = judgedAs(code(4, 1))
+  assert.equal(
+    right.position.open && 'right' in right.position.open && right.position.open.right,
+    true
+  )
+  // the kind's bug line, its first; the item answered; no submit kept as a problem's
+  assert.deepEqual(right.recall.B1, [{ date: day, right: true, next: '2026-10-09' }])
+  assert.deepEqual(right.bugs, [{ id: 'B1.01', date: day, right: true }])
+  assert.deepEqual(right.runs, [])
+  const wrongCause = judgedAs(code(4, 0))
+  assert.equal(wrongCause.recall.B1?.[0]?.right, false)
+  const wrongLine = judgedAs(code(5, 1))
+  assert.equal(wrongLine.recall.B1?.[0]?.right, false)
+})
+
+test('the changed example done moves the open kind to its Parsons problem and writes no line', () => {
+  const r = withKind(fresh(), kindId(1), { opened: day, part: 'change' })
+  const done = step(course, r, { t: 'change-read', kind: kindId(1), day }).state
+  assert.equal(done.course[0]?.part, 'parsons')
+  assert.deepEqual(done.recall, {})
 })

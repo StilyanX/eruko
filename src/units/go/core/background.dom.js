@@ -13,6 +13,7 @@ import { readPlayer } from './server.dom.js'
 import { goView } from './screens.dom.js'
 import { send } from './session.dom.js'
 import { say } from '../../../parts/say.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /**
  * What runs behind a page follows each redraw: `sync`
@@ -227,7 +228,7 @@ export class ServerRead {
       // a read the learner asked for says what it found
       if (!asked) return
       const range = player.ok && Number.isFinite(player.value.rating) ? rankRange(player.value.rating) : null
-      say(range ? `Rank range: ${range.lower} to ${range.upper}.` : 'The server did not answer.')
+      say(range ? t('Rank range: {lower} to {upper}.', range) : t('The server did not answer.'))
     })
     this.#stop = () => {
       live = false

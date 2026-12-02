@@ -4,6 +4,7 @@
 // the record step's text, and the lesson written into the record. Everything typed is kept in
 // the record's `position`, so a reload lands on the same screen with nothing lost. The session
 // step (session.logic.js) calls these.
+import { t } from '../../../kernel/text.logic.js'
 import { itemId, readChance } from './decode.logic.js'
 import { findLife, sentencesOf } from './lives.logic.js'
 import {
@@ -21,7 +22,7 @@ import {
 /** @typedef {Readonly<{ life: import('./decode.logic.js').LifeId, lesson: number }>} At A lesson, by its life and its place. */
 
 /** The note shown and said when a chance of yes cannot be read. */
-export const P_NOTE = 'Write the chance as a number from 0 to 100, such as 85%.'
+export const P_NOTE = t('Write the chance as a number from 0 to 100, such as 85%.')
 
 /** @param {import('./decode.logic.js').LivesRecord} state @param {readonly Effect[]} effects @returns {Out} */
 export const out = (state, ...effects) => ({ state, effects })
@@ -151,7 +152,8 @@ export function lock(s, ev) {
     { ...next, position },
     {
       t: 'say',
-      text: ev.t === 'lock' ? 'You locked the forecast.' : 'You read the decision with no score.'
+      text:
+        ev.t === 'lock' ? t('You locked the forecast.') : t('You read the decision with no score.')
     }
   )
 }
@@ -184,7 +186,7 @@ export function setbacksMove(s, ev) {
   if (ev.t === 'setback-remove')
     return out(moved(s, ev, { rows: rows.filter((_, j) => j !== ev.row) }), {
       t: 'say',
-      text: `You removed setback ${ev.row + 1}.`
+      text: t('You removed setback {n}.', { n: ev.row + 1 })
     })
   const found = lessonAt(ev)
   if (!found) return out(s)
@@ -388,6 +390,6 @@ function finish(s, ev, entries, matched) {
       lives: { ...s.lives, [life.id]: { ...s.lives[life.id], lastLesson: n } },
       position: { life: life.id, lesson: n + 1, step: 'situation', screen: 0 }
     },
-    { t: 'say', text: `Lesson ${n + 1} of ${life.lessons.length} is in the record.` }
+    { t: 'say', text: t('Lesson {n} of {total} is in the record.', { n: n + 1, total: life.lessons.length }) }
   )
 }

@@ -3,7 +3,7 @@
 // missed facts, until each is right. The sheet in hand is kept in the facts record (`sheet`), so a
 // reload or a break returns to it. A timed sheet's time is the time worked, and a pause over a
 // minute counts as a minute.
-import { count, dayName } from '../../../kernel/days.logic.js'
+import { dayName } from '../../../kernel/days.logic.js'
 import {
   FACT_KEYS,
   SHEET_PAGE,
@@ -21,24 +21,62 @@ import {
   StepScreen,
   actionsAs,
   choice,
-  whereIn,
   step,
   turn,
   verdict
 } from '../../../parts/study.dom.js'
+import { t, tn } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'
 import { facts, factsNow, send } from '../core/session.dom.js'
 
 /** @type {Readonly<Record<import('../../../kernel/facts.logic.js').Operation, string>>} */
 const OPS = {
-  addition: 'Addition',
-  subtraction: 'Subtraction',
-  multiplication: 'Multiplication',
-  division: 'Division'
+  addition: t('Addition'),
+  subtraction: t('Subtraction'),
+  multiplication: t('Multiplication'),
+  division: t('Division')
+}
+
+/** @typedef {Readonly<Record<import('../../../kernel/facts.logic.js').Operation, string>>} OpLines */
+
+/** The button that starts a sheet of the facts missed. @type {OpLines} */
+const DRILL_MISSED = {
+  addition: t('Drill the addition facts you missed'),
+  subtraction: t('Drill the subtraction facts you missed'),
+  multiplication: t('Drill the multiplication facts you missed'),
+  division: t('Drill the division facts you missed')
+}
+
+/** The button that starts an untimed sheet. @type {OpLines} */
+const START_UNTIMED = {
+  addition: t('Start the untimed addition sheet'),
+  subtraction: t('Start the untimed subtraction sheet'),
+  multiplication: t('Start the untimed multiplication sheet'),
+  division: t('Start the untimed division sheet')
+}
+
+/** The button that starts a timed sheet. @type {OpLines} */
+const START_TIMED = {
+  addition: t('Start the timed addition sheet'),
+  subtraction: t('Start the timed subtraction sheet'),
+  multiplication: t('Start the timed multiplication sheet'),
+  division: t('Start the timed division sheet')
 }
 
 /** @param {number} seconds */
-const minSec = seconds => `${Math.floor(seconds / 60)} min ${seconds % 60} s`
+const minSec = seconds => t('{min} min {s} s', { min: Math.floor(seconds / 60), s: seconds % 60 })
+
+/**
+ * A sheet's heading: its operation, its kind and how many facts it holds.
+ * @param {import('../../../kernel/facts.logic.js').Sheet} sheet
+ */
+function sheetTitle(sheet) {
+  const gaps = { op: OPS[sheet.op], n: sheet.rows.length }
+  if (sheet.misses) return tn('{op}: the {n} fact you missed', '{op}: the {n} facts you missed', gaps)
+  return sheet.timed
+    ? tn('{op}: timed sheet, {n} fact', '{op}: timed sheet, {n} facts', gaps)
+    : tn('{op}: untimed sheet, {n} fact', '{op}: untimed sheet, {n} facts', gaps)
+}
 
 /**
  * What follows a checked sheet, read from the record it left.
@@ -47,12 +85,14 @@ const minSec = seconds => `${Math.floor(seconds / 60)} min ${seconds % 60} s`
 function nextSheet(rec) {
   if (rec?.misses?.length)
     return rec.missFrom === 'return'
-      ? 'Tomorrow: only the facts you missed. Get them right and it stays passed.'
-      : 'Next: only the facts you missed, until each is right.'
+      ? t('Tomorrow: only the facts you missed. Get them right and it stays passed.')
+      : t('Next: only the facts you missed, until each is right.')
   if (rec?.clean && !factsPassed(rec))
     return rec.cleanSeconds === undefined
-      ? 'Next: the timed sheet.'
-      : `Next: the timed sheet. It must take no longer than your untimed sheet: ${minSec(rec.cleanSeconds)}.`
+      ? t('Next: the timed sheet.')
+      : t('Next: the timed sheet. It must take no longer than your untimed sheet: {time}.', {
+          time: minSec(rec.cleanSeconds)
+        })
   return ''
 }
 
@@ -66,25 +106,26 @@ function standing(all, op, day) {
   const rec = all[op] ?? {}
   const step = factStep(all, op, day)
   if (rec.misses?.length) {
-    const missed = count(rec.misses.length, 'fact', 'facts')
+    const n = rec.misses.length
     const next = factNext(rec)
-    return step === 'misses'
-      ? `${missed} you missed next.`
-      : `${missed} you missed${next ? `, on ${dayName(next)}` : ''}.`
+    if (step === 'misses') return tn('{n} fact you missed next.', '{n} facts you missed next.', { n })
+    return next
+      ? tn('{n} fact you missed, on {day}.', '{n} facts you missed, on {day}.', { n, day: dayName(next) })
+      : tn('{n} fact you missed.', '{n} facts you missed.', { n })
   }
   if (factsPassed(rec)) {
     const next = factNext(rec)
-    if (step === 'return') return 'Passed. The sheet is due today.'
-    return next ? `Passed. Next sheet on ${dayName(next)}.` : 'Passed.'
+    if (step === 'return') return t('Passed. The sheet is due today.')
+    return next ? t('Passed. Next sheet on {day}.', { day: dayName(next) }) : t('Passed.')
   }
-  if (!rec.clean) return 'Untimed sheet next.'
+  if (!rec.clean) return t('Untimed sheet next.')
   const slow = slowSheet(rec)
-  return (
-    'Untimed sheet done. Timed sheet next.' +
-    (slow !== null && rec.cleanSeconds !== undefined
-      ? ` Your timed sheet was slower than the untimed one: ${minSec(slow)} against ${minSec(rec.cleanSeconds)}.`
-      : '')
-  )
+  return slow !== null && rec.cleanSeconds !== undefined
+    ? t(
+        'Untimed sheet done. Timed sheet next. Your timed sheet was slower than the untimed one: {timed} against {untimed}.',
+        { timed: minSec(slow), untimed: minSec(rec.cleanSeconds) }
+      )
+    : t('Untimed sheet done. Timed sheet next.')
 }
 
 /** Typing continues from the new page's first field. */
@@ -201,13 +242,13 @@ export class ArithmeticFactDrill extends StepScreen {
     const pages = Math.ceil(rows.length / SHEET_PAGE)
     const blanks = rows.filter((_, i) => !(answers[i] ?? '').trim()).length
     return [
-      whereIn('Page', page + 1, pages),
+      h('p', { class: 'lrn-ss-note', tabindex: '-1' }, t('Page {n} of {total}', { n: page + 1, total: pages })),
       h(
         'p',
         { class: 'lrn-ss-note' },
         sheet.timed
-          ? 'Work as fast as you can. The time appears after the sheet. A pause over a minute counts as a minute.'
-          : 'Get every fact right.'
+          ? t('Work as fast as you can. The time appears after the sheet. A pause over a minute counts as a minute.')
+          : t('Get every fact right.')
       ),
       h(
         'ol',
@@ -219,18 +260,21 @@ export class ArithmeticFactDrill extends StepScreen {
         h(
           'p',
           { class: 'lrn-ss-note' },
-          count(blanks, 'fact is', 'facts are'),
-          ' blank. A blank counts as an error.'
+          tn(
+            '{n} fact is blank. A blank counts as an error.',
+            '{n} facts are blank. A blank counts as an error.',
+            { n: blanks }
+          )
         ),
       turn({
-        label: 'Sheet pages',
+        label: t('Sheet pages'),
         at: page,
         count: pages,
         onTurn: n => this.#page(n),
         last: h(
           'button',
           { type: 'button', class: PRIMARY, onclick: () => this.#check() },
-          'Check'
+          t('Check')
         )
       })
     ]
@@ -248,23 +292,24 @@ export class ArithmeticFactDrill extends StepScreen {
     const lastRate = r.last?.perMin
     const next = nextSheet(rec)
     return [
-      verdict(r.errors === 0, r.errors === 0 ? 'No errors.' : `${count(r.errors, 'error', 'errors')}.`),
+      verdict(
+        r.errors === 0,
+        r.errors === 0 ? t('No errors.') : tn('{n} error.', '{n} errors.', { n: r.errors })
+      ),
       sheet.timed && [
         h(
           'p',
           null,
-          'Time: ',
-          minSec(r.seconds),
-          '.',
-          lastSeconds === undefined ? '' : ` Last time: ${minSec(lastSeconds)}.`
+          lastSeconds === undefined
+            ? t('Time: {time}.', { time: minSec(r.seconds) })
+            : t('Time: {time}. Last time: {last}.', { time: minSec(r.seconds), last: minSec(lastSeconds) })
         ),
         h(
           'p',
           null,
-          'Rate: ',
-          perMin,
-          ' a minute.',
-          lastRate === undefined ? '' : ` Last time: ${lastRate} a minute.`
+          lastRate === undefined
+            ? t('Rate: {rate} a minute.', { rate: perMin ?? '' })
+            : t('Rate: {rate} a minute. Last time: {last} a minute.', { rate: perMin ?? '', last: lastRate })
         )
       ],
       r.errors > 0 &&
@@ -278,28 +323,26 @@ export class ArithmeticFactDrill extends StepScreen {
               q,
               ' = ',
               a,
-              h('span', null, 'you wrote ', (sheet.answers[i] ?? '').trim() || 'nothing')
+              h(
+                'span',
+                null,
+                (sheet.answers[i] ?? '').trim()
+                  ? t('you wrote {typed}', { typed: (sheet.answers[i] ?? '').trim() })
+                  : t('you wrote nothing')
+              )
             )
           )
         ),
       next && h('p', { key: 'next' }, next),
-      actionsAs('done', choice({ primary: true, label: 'Done', onPress: () => send({ t: 'sheet-done' }) }))
+      actionsAs('done', choice({ primary: true, label: t('Done'), onPress: () => send({ t: 'sheet-done' }) }))
     ]
   }
 
   /** @param {import('../../../kernel/facts.logic.js').Sheet} sheet */
   #sheetView(sheet) {
-    const { rows, result } = sheet
+    const { result } = sheet
     return step([
-      h(
-        'h3',
-        { tabindex: '-1' },
-        OPS[sheet.op],
-        ': ',
-        sheet.misses
-          ? `the ${count(rows.length, 'fact', 'facts')} you missed`
-          : `${sheet.timed ? 'timed' : 'untimed'} sheet, ${rows.length} facts`
-      ),
+      h('h3', { tabindex: '-1' }, sheetTitle(sheet)),
       result ? this.#checked(sheet, result) : this.#working(sheet)
     ])
   }
@@ -326,10 +369,11 @@ export class ArithmeticFactDrill extends StepScreen {
             'start',
             choice({
               primary: true,
-              label:
-                first.step === 'misses'
-                  ? `Drill the ${OPS[first.op].toLowerCase()} facts you missed`
-                  : `Start the ${first.step === 'untimed' ? 'untimed' : 'timed'} ${OPS[first.op].toLowerCase()} sheet`,
+              label: (first.step === 'misses'
+                ? DRILL_MISSED
+                : first.step === 'untimed'
+                  ? START_UNTIMED
+                  : START_TIMED)[first.op],
               onPress: () => this.#begin(first.op)
             })
           )
@@ -337,8 +381,8 @@ export class ArithmeticFactDrill extends StepScreen {
             'p',
             { class: 'lrn-ss-note' },
             allFactsPassed(all)
-              ? 'Every sheet passed. Each comes back on its date.'
-              : 'Nothing left today. Number facts continue tomorrow.'
+              ? t('Every sheet passed. Each comes back on its date.')
+              : t('Nothing left today. Number facts continue tomorrow.')
           )
     ])
   }

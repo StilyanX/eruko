@@ -74,3 +74,11 @@ int main()
     std::println("{} {}", run.seconds / 60, run.seconds % 60);
 }
 ```
+
+## Call
+```cpp
+scores::board b {};
+b.add(40);
+b.add(25);
+std::println("{} {}", b.all(), b.last());
+```

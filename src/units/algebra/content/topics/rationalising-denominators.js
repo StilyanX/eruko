@@ -1,6 +1,6 @@
 export default {
   "number": 140,
-  "title": "Rationalising denominators",
+  "title": "Rationalizing denominators",
   "section": 7,
   "book": {
     "title": "Introduction to Algebra",
@@ -20,9 +20,9 @@ export default {
   },
   "ideas": [
     {
-      "name": "Rationalising the denominator",
+      "name": "Rationalizing the denominator",
       "concrete": "The fraction $\\dfrac{1}{\\sqrt{11}}$ has a root in its denominator. Multiplying its top and its bottom by $\\sqrt{11}$ keeps its value and gives $\\dfrac{\\sqrt{11}}{\\sqrt{11} \\cdot \\sqrt{11}} = \\dfrac{\\sqrt{11}}{11}$, whose denominator is a whole number.",
-      "general": "**Rationalising the denominator** is writing a fraction as an equal fraction with no root in its denominator. The top and the bottom are multiplied by one nonzero number, picked so that the bottom becomes a whole number. For a number $a$ and a number $b$ above $0$, $\\dfrac{a}{\\sqrt{b}} = \\dfrac{a\\sqrt{b}}{b}$."
+      "general": "**Rationalizing the denominator** is writing a fraction as an equal fraction with no root in its denominator. The top and the bottom are multiplied by one nonzero number, picked so that the bottom becomes a whole number. For a number $a$ and a number $b$ above $0$, $\\dfrac{a}{\\sqrt{b}} = \\dfrac{a\\sqrt{b}}{b}$."
     },
     {
       "name": "Conjugate of $a + b\\sqrt{c}$",
@@ -44,7 +44,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{14}{\\sqrt{22}} = \\dfrac{14\\sqrt{22}}{\\sqrt{22} \\cdot \\sqrt{22}}$",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{22}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{22}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{14\\sqrt{22}}{\\sqrt{22} \\cdot \\sqrt{22}} = \\dfrac{14\\sqrt{22}}{22}$",
@@ -68,7 +68,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{10}{\\sqrt{15}} = \\dfrac{10\\sqrt{15}}{\\sqrt{15} \\cdot \\sqrt{15}}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{15}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{15}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{10\\sqrt{15}}{\\sqrt{15} \\cdot \\sqrt{15}} = \\dfrac{10\\sqrt{15}}{15}$",
@@ -91,7 +91,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{12}{\\sqrt{33}} = \\dfrac{12\\sqrt{33}}{\\sqrt{33} \\cdot \\sqrt{33}}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{33}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{33}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{12\\sqrt{33}}{\\sqrt{33} \\cdot \\sqrt{33}} = \\dfrac{12\\sqrt{33}}{33}$",
@@ -114,7 +114,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{4}{\\sqrt{14}} = \\dfrac{4\\sqrt{14}}{\\sqrt{14} \\cdot \\sqrt{14}}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{14}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{14}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{4\\sqrt{14}}{\\sqrt{14} \\cdot \\sqrt{14}} = \\dfrac{4\\sqrt{14}}{14}$",
@@ -138,7 +138,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{6}{\\sqrt[3]{4}} = \\dfrac{6\\sqrt[3]{2}}{\\sqrt[3]{4} \\cdot \\sqrt[3]{2}}$",
-                "reason": "Rationalising the denominator: $4 \\cdot 2 = 8 = 2^3$, so the top and the bottom are multiplied by $\\sqrt[3]{2}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Rationalizing the denominator: $4 \\cdot 2 = 8 = 2^3$, so the top and the bottom are multiplied by $\\sqrt[3]{2}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{6\\sqrt[3]{2}}{\\sqrt[3]{4} \\cdot \\sqrt[3]{2}} = \\dfrac{6\\sqrt[3]{2}}{2}$",
@@ -162,7 +162,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{10}{\\sqrt[3]{5}} = \\dfrac{10\\sqrt[3]{25}}{\\sqrt[3]{5} \\cdot \\sqrt[3]{25}}$",
-                  "reason": "Rationalising the denominator: $5 \\cdot 25 = 125 = 5^3$, so the top and the bottom are multiplied by $\\sqrt[3]{25}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: $5 \\cdot 25 = 125 = 5^3$, so the top and the bottom are multiplied by $\\sqrt[3]{25}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{10\\sqrt[3]{25}}{\\sqrt[3]{5} \\cdot \\sqrt[3]{25}} = \\dfrac{10\\sqrt[3]{25}}{5}$",
@@ -185,7 +185,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{9}{\\sqrt[3]{36}} = \\dfrac{9\\sqrt[3]{6}}{\\sqrt[3]{36} \\cdot \\sqrt[3]{6}}$",
-                  "reason": "Rationalising the denominator: $36 \\cdot 6 = 216 = 6^3$, so the top and the bottom are multiplied by $\\sqrt[3]{6}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: $36 \\cdot 6 = 216 = 6^3$, so the top and the bottom are multiplied by $\\sqrt[3]{6}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{9\\sqrt[3]{6}}{\\sqrt[3]{36} \\cdot \\sqrt[3]{6}} = \\dfrac{9\\sqrt[3]{6}}{6}$",
@@ -208,7 +208,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{14}{\\sqrt[3]{7}} = \\dfrac{14\\sqrt[3]{49}}{\\sqrt[3]{7} \\cdot \\sqrt[3]{49}}$",
-                  "reason": "Rationalising the denominator: $7 \\cdot 49 = 343 = 7^3$, so the top and the bottom are multiplied by $\\sqrt[3]{49}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: $7 \\cdot 49 = 343 = 7^3$, so the top and the bottom are multiplied by $\\sqrt[3]{49}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{14\\sqrt[3]{49}}{\\sqrt[3]{7} \\cdot \\sqrt[3]{49}} = \\dfrac{14\\sqrt[3]{49}}{7}$",
@@ -232,7 +232,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{\\sqrt{10}}{\\sqrt{34}} = \\dfrac{\\sqrt{10} \\cdot \\sqrt{34}}{\\sqrt{34} \\cdot \\sqrt{34}}$",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{34}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{34}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{\\sqrt{10} \\cdot \\sqrt{34}}{\\sqrt{34} \\cdot \\sqrt{34}} = \\dfrac{\\sqrt{340}}{34}$",
@@ -260,7 +260,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{\\sqrt{6}}{\\sqrt{51}} = \\dfrac{\\sqrt{6} \\cdot \\sqrt{51}}{\\sqrt{51} \\cdot \\sqrt{51}}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{51}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{51}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{\\sqrt{6} \\cdot \\sqrt{51}}{\\sqrt{51} \\cdot \\sqrt{51}} = \\dfrac{\\sqrt{306}}{51}$",
@@ -287,7 +287,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{\\sqrt{22}}{\\sqrt{46}} = \\dfrac{\\sqrt{22} \\cdot \\sqrt{46}}{\\sqrt{46} \\cdot \\sqrt{46}}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{46}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{46}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{\\sqrt{22} \\cdot \\sqrt{46}}{\\sqrt{46} \\cdot \\sqrt{46}} = \\dfrac{\\sqrt{1012}}{46}$",
@@ -314,7 +314,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{\\sqrt{15}}{\\sqrt{55}} = \\dfrac{\\sqrt{15} \\cdot \\sqrt{55}}{\\sqrt{55} \\cdot \\sqrt{55}}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{55}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{55}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{\\sqrt{15} \\cdot \\sqrt{55}}{\\sqrt{55} \\cdot \\sqrt{55}} = \\dfrac{\\sqrt{825}}{55}$",
@@ -347,7 +347,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{4}{3 + \\sqrt{5}} = \\dfrac{4(3 - \\sqrt{5})}{(3 + \\sqrt{5})(3 - \\sqrt{5})}$",
-                "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $3 + \\sqrt{5}$ is $3 - \\sqrt{5}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $3 + \\sqrt{5}$ is $3 - \\sqrt{5}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{4(3 - \\sqrt{5})}{(3 + \\sqrt{5})(3 - \\sqrt{5})} = \\dfrac{4(3 - \\sqrt{5})}{3^2 - (\\sqrt{5})^2}$",
@@ -375,7 +375,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{14}{4 + \\sqrt{2}} = \\dfrac{14(4 - \\sqrt{2})}{(4 + \\sqrt{2})(4 - \\sqrt{2})}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $4 + \\sqrt{2}$ is $4 - \\sqrt{2}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $4 + \\sqrt{2}$ is $4 - \\sqrt{2}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{14(4 - \\sqrt{2})}{(4 + \\sqrt{2})(4 - \\sqrt{2})} = \\dfrac{14(4 - \\sqrt{2})}{4^2 - (\\sqrt{2})^2}$",
@@ -402,7 +402,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{6}{4 - \\sqrt{10}} = \\dfrac{6(4 + \\sqrt{10})}{(4 - \\sqrt{10})(4 + \\sqrt{10})}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $4 - \\sqrt{10}$ is $4 + \\sqrt{10}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $4 - \\sqrt{10}$ is $4 + \\sqrt{10}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{6(4 + \\sqrt{10})}{(4 - \\sqrt{10})(4 + \\sqrt{10})} = \\dfrac{6(4 + \\sqrt{10})}{4^2 - (\\sqrt{10})^2}$",
@@ -429,7 +429,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{8}{6 - 2\\sqrt{3}} = \\dfrac{8(6 + 2\\sqrt{3})}{(6 - 2\\sqrt{3})(6 + 2\\sqrt{3})}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $6 - 2\\sqrt{3}$ is $6 + 2\\sqrt{3}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $6 - 2\\sqrt{3}$ is $6 + 2\\sqrt{3}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{8(6 + 2\\sqrt{3})}{(6 - 2\\sqrt{3})(6 + 2\\sqrt{3})} = \\dfrac{8(6 + 2\\sqrt{3})}{6^2 - (2\\sqrt{3})^2}$",
@@ -457,7 +457,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{6}{\\sqrt{2} + \\sqrt{5}} = \\dfrac{6(\\sqrt{2} - \\sqrt{5})}{(\\sqrt{2} + \\sqrt{5})(\\sqrt{2} - \\sqrt{5})}$",
-                "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $\\sqrt{2} + \\sqrt{5}$ is $\\sqrt{2} - \\sqrt{5}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $\\sqrt{2} + \\sqrt{5}$ is $\\sqrt{2} - \\sqrt{5}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{6(\\sqrt{2} - \\sqrt{5})}{(\\sqrt{2} + \\sqrt{5})(\\sqrt{2} - \\sqrt{5})} = \\dfrac{6(\\sqrt{2} - \\sqrt{5})}{(\\sqrt{2})^2 - (\\sqrt{5})^2}$",
@@ -485,7 +485,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{8}{\\sqrt{5} - \\sqrt{13}} = \\dfrac{8(\\sqrt{5} + \\sqrt{13})}{(\\sqrt{5} - \\sqrt{13})(\\sqrt{5} + \\sqrt{13})}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $\\sqrt{5} - \\sqrt{13}$ is $\\sqrt{5} + \\sqrt{13}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $\\sqrt{5} - \\sqrt{13}$ is $\\sqrt{5} + \\sqrt{13}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{8(\\sqrt{5} + \\sqrt{13})}{(\\sqrt{5} - \\sqrt{13})(\\sqrt{5} + \\sqrt{13})} = \\dfrac{8(\\sqrt{5} + \\sqrt{13})}{(\\sqrt{5})^2 - (\\sqrt{13})^2}$",
@@ -512,7 +512,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{4}{\\sqrt{3} + \\sqrt{11}} = \\dfrac{4(\\sqrt{3} - \\sqrt{11})}{(\\sqrt{3} + \\sqrt{11})(\\sqrt{3} - \\sqrt{11})}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $\\sqrt{3} + \\sqrt{11}$ is $\\sqrt{3} - \\sqrt{11}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $\\sqrt{3} + \\sqrt{11}$ is $\\sqrt{3} - \\sqrt{11}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{4(\\sqrt{3} - \\sqrt{11})}{(\\sqrt{3} + \\sqrt{11})(\\sqrt{3} - \\sqrt{11})} = \\dfrac{4(\\sqrt{3} - \\sqrt{11})}{(\\sqrt{3})^2 - (\\sqrt{11})^2}$",
@@ -539,7 +539,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{12}{2\\sqrt{2} - \\sqrt{14}} = \\dfrac{12(2\\sqrt{2} + \\sqrt{14})}{(2\\sqrt{2} - \\sqrt{14})(2\\sqrt{2} + \\sqrt{14})}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $2\\sqrt{2} - \\sqrt{14}$ is $2\\sqrt{2} + \\sqrt{14}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$: the conjugate of $2\\sqrt{2} - \\sqrt{14}$ is $2\\sqrt{2} + \\sqrt{14}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{12(2\\sqrt{2} + \\sqrt{14})}{(2\\sqrt{2} - \\sqrt{14})(2\\sqrt{2} + \\sqrt{14})} = \\dfrac{12(2\\sqrt{2} + \\sqrt{14})}{(2\\sqrt{2})^2 - (\\sqrt{14})^2}$",
@@ -567,7 +567,7 @@ export default {
               },
               {
                 "step": "Each fraction $\\dfrac{1}{\\sqrt{n} + \\sqrt{n + 1}}$, for a whole number $n$, equals $\\dfrac{\\sqrt{n + 1} - \\sqrt{n}}{(\\sqrt{n + 1} + \\sqrt{n})(\\sqrt{n + 1} - \\sqrt{n})}$.",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "Its bottom is $(n + 1) - n = 1$, so each fraction equals $\\sqrt{n + 1} - \\sqrt{n}$.",
@@ -603,7 +603,7 @@ export default {
                 },
                 {
                   "step": "Each fraction $\\dfrac{1}{\\sqrt{n} + \\sqrt{n + 1}}$, for a whole number $n$, equals $\\dfrac{\\sqrt{n + 1} - \\sqrt{n}}{(\\sqrt{n + 1} + \\sqrt{n})(\\sqrt{n + 1} - \\sqrt{n})}$.",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "Its bottom is $(n + 1) - n = 1$, so each fraction equals $\\sqrt{n + 1} - \\sqrt{n}$.",
@@ -638,7 +638,7 @@ export default {
                 },
                 {
                   "step": "Each fraction $\\dfrac{1}{\\sqrt{n} + \\sqrt{n + 1}}$, for a whole number $n$, equals $\\dfrac{\\sqrt{n + 1} - \\sqrt{n}}{(\\sqrt{n + 1} + \\sqrt{n})(\\sqrt{n + 1} - \\sqrt{n})}$.",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "Its bottom is $(n + 1) - n = 1$, so each fraction equals $\\sqrt{n + 1} - \\sqrt{n}$.",
@@ -673,7 +673,7 @@ export default {
                 },
                 {
                   "step": "Each fraction $\\dfrac{1}{\\sqrt{n} + \\sqrt{n + 1}}$, for a whole number $n$, equals $\\dfrac{\\sqrt{n + 1} - \\sqrt{n}}{(\\sqrt{n + 1} + \\sqrt{n})(\\sqrt{n + 1} - \\sqrt{n})}$.",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{n + 1} - \\sqrt{n}$, which is the conjugate of $\\sqrt{n + 1} + \\sqrt{n}$ by conjugate of $a + b\\sqrt{c}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "Its bottom is $(n + 1) - n = 1$, so each fraction equals $\\sqrt{n + 1} - \\sqrt{n}$.",
@@ -714,7 +714,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{6}{\\sqrt{3} + \\sqrt{7} + \\sqrt{10}} = \\dfrac{6\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)}{\\left((\\sqrt{3} + \\sqrt{7}) + \\sqrt{10}\\right)\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)}$",
-                "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{3} + \\sqrt{7}$ taken as one number: the conjugate of $(\\sqrt{3} + \\sqrt{7}) + \\sqrt{10}$ is $(\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{3} + \\sqrt{7}$ taken as one number: the conjugate of $(\\sqrt{3} + \\sqrt{7}) + \\sqrt{10}$ is $(\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{6\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)}{\\left((\\sqrt{3} + \\sqrt{7}) + \\sqrt{10}\\right)\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)} = \\dfrac{6\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)}{(\\sqrt{3} + \\sqrt{7})^2 - 10}$",
@@ -726,7 +726,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{6\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)}{2\\sqrt{21}} = \\dfrac{6\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)\\sqrt{21}}{42}$",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{21}$, and the root of a product gives $2\\sqrt{21} \\cdot \\sqrt{21} = 42$."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{21}$, and the root of a product gives $2\\sqrt{21} \\cdot \\sqrt{21} = 42$."
               },
               {
                 "step": "$\\dfrac{6\\left((\\sqrt{3} + \\sqrt{7}) - \\sqrt{10}\\right)\\sqrt{21}}{42} = \\dfrac{42\\sqrt{3} + 18\\sqrt{7} - 6\\sqrt{210}}{42}$",
@@ -750,7 +750,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{4}{\\sqrt{2} + \\sqrt{11} - \\sqrt{13}} = \\dfrac{4\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)}{\\left((\\sqrt{2} + \\sqrt{11}) - \\sqrt{13}\\right)\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{2} + \\sqrt{11}$ taken as one number: the conjugate of $(\\sqrt{2} + \\sqrt{11}) - \\sqrt{13}$ is $(\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{2} + \\sqrt{11}$ taken as one number: the conjugate of $(\\sqrt{2} + \\sqrt{11}) - \\sqrt{13}$ is $(\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{4\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)}{\\left((\\sqrt{2} + \\sqrt{11}) - \\sqrt{13}\\right)\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)} = \\dfrac{4\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)}{(\\sqrt{2} + \\sqrt{11})^2 - 13}$",
@@ -762,7 +762,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{4\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)}{2\\sqrt{22}} = \\dfrac{4\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)\\sqrt{22}}{44}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{22}$, and the root of a product gives $2\\sqrt{22} \\cdot \\sqrt{22} = 44$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{22}$, and the root of a product gives $2\\sqrt{22} \\cdot \\sqrt{22} = 44$."
                 },
                 {
                   "step": "$\\dfrac{4\\left((\\sqrt{2} + \\sqrt{11}) + \\sqrt{13}\\right)\\sqrt{22}}{44} = \\dfrac{44\\sqrt{2} + 8\\sqrt{11} + 4\\sqrt{286}}{44}$",
@@ -785,7 +785,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{10}{\\sqrt{5} + \\sqrt{6} + \\sqrt{11}} = \\dfrac{10\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)}{\\left((\\sqrt{5} + \\sqrt{6}) + \\sqrt{11}\\right)\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{5} + \\sqrt{6}$ taken as one number: the conjugate of $(\\sqrt{5} + \\sqrt{6}) + \\sqrt{11}$ is $(\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{5} + \\sqrt{6}$ taken as one number: the conjugate of $(\\sqrt{5} + \\sqrt{6}) + \\sqrt{11}$ is $(\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{10\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)}{\\left((\\sqrt{5} + \\sqrt{6}) + \\sqrt{11}\\right)\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)} = \\dfrac{10\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)}{(\\sqrt{5} + \\sqrt{6})^2 - 11}$",
@@ -797,7 +797,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{10\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)}{2\\sqrt{30}} = \\dfrac{10\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)\\sqrt{30}}{60}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{30}$, and the root of a product gives $2\\sqrt{30} \\cdot \\sqrt{30} = 60$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{30}$, and the root of a product gives $2\\sqrt{30} \\cdot \\sqrt{30} = 60$."
                 },
                 {
                   "step": "$\\dfrac{10\\left((\\sqrt{5} + \\sqrt{6}) - \\sqrt{11}\\right)\\sqrt{30}}{60} = \\dfrac{60\\sqrt{5} + 50\\sqrt{6} - 10\\sqrt{330}}{60}$",
@@ -820,7 +820,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{12}{\\sqrt{3} + \\sqrt{10} - \\sqrt{13}} = \\dfrac{12\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)}{\\left((\\sqrt{3} + \\sqrt{10}) - \\sqrt{13}\\right)\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)}$",
-                  "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{3} + \\sqrt{10}$ taken as one number: the conjugate of $(\\sqrt{3} + \\sqrt{10}) - \\sqrt{13}$ is $(\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}$. Rationalising the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Conjugate of $a + b\\sqrt{c}$, with $\\sqrt{3} + \\sqrt{10}$ taken as one number: the conjugate of $(\\sqrt{3} + \\sqrt{10}) - \\sqrt{13}$ is $(\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}$. Rationalizing the denominator: the top and the bottom are multiplied by it, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{12\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)}{\\left((\\sqrt{3} + \\sqrt{10}) - \\sqrt{13}\\right)\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)} = \\dfrac{12\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)}{(\\sqrt{3} + \\sqrt{10})^2 - 13}$",
@@ -832,7 +832,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{12\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)}{2\\sqrt{30}} = \\dfrac{12\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)\\sqrt{30}}{60}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{30}$, and the root of a product gives $2\\sqrt{30} \\cdot \\sqrt{30} = 60$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{30}$, and the root of a product gives $2\\sqrt{30} \\cdot \\sqrt{30} = 60$."
                 },
                 {
                   "step": "$\\dfrac{12\\left((\\sqrt{3} + \\sqrt{10}) + \\sqrt{13}\\right)\\sqrt{30}}{60} = \\dfrac{120\\sqrt{3} + 36\\sqrt{10} + 12\\sqrt{390}}{60}$",
@@ -856,7 +856,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{119}{5 - \\sqrt[3]{6}} = \\dfrac{119(25 + 5\\sqrt[3]{6} + \\sqrt[3]{36})}{(5 - \\sqrt[3]{6})(25 + 5\\sqrt[3]{6} + \\sqrt[3]{36})}$",
-                "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 5$ and $y = \\sqrt[3]{6}$, so the bottom is one factor and $25 + 5\\sqrt[3]{6} + \\sqrt[3]{36}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $25 + 5\\sqrt[3]{6} + \\sqrt[3]{36}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 5$ and $y = \\sqrt[3]{6}$, so the bottom is one factor and $25 + 5\\sqrt[3]{6} + \\sqrt[3]{36}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $25 + 5\\sqrt[3]{6} + \\sqrt[3]{36}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{119(25 + 5\\sqrt[3]{6} + \\sqrt[3]{36})}{(5 - \\sqrt[3]{6})(25 + 5\\sqrt[3]{6} + \\sqrt[3]{36})} = \\dfrac{119(25 + 5\\sqrt[3]{6} + \\sqrt[3]{36})}{5^3 - (\\sqrt[3]{6})^3}$",
@@ -884,7 +884,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{23}{3 - \\sqrt[3]{4}} = \\dfrac{23(9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4})}{(3 - \\sqrt[3]{4})(9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4})}$",
-                  "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 3$ and $y = \\sqrt[3]{4}$, so the bottom is one factor and $9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 3$ and $y = \\sqrt[3]{4}$, so the bottom is one factor and $9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{23(9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4})}{(3 - \\sqrt[3]{4})(9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4})} = \\dfrac{23(9 + 2\\sqrt[3]{2} + 3\\sqrt[3]{4})}{3^3 - (\\sqrt[3]{4})^3}$",
@@ -911,7 +911,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{13}{2\\sqrt[3]{5} - 3} = \\dfrac{13(9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25})}{(2\\sqrt[3]{5} - 3)(9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25})}$",
-                  "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 2\\sqrt[3]{5}$ and $y = 3$, so the bottom is one factor and $9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 2\\sqrt[3]{5}$ and $y = 3$, so the bottom is one factor and $9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{13(9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25})}{(2\\sqrt[3]{5} - 3)(9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25})} = \\dfrac{13(9 + 6\\sqrt[3]{5} + 4\\sqrt[3]{25})}{(2\\sqrt[3]{5})^3 - 3^3}$",
@@ -938,7 +938,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{10}{4 + 2\\sqrt[3]{3} + \\sqrt[3]{9}} = \\dfrac{10(2 - \\sqrt[3]{3})}{(4 + 2\\sqrt[3]{3} + \\sqrt[3]{9})(2 - \\sqrt[3]{3})}$",
-                  "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 2$ and $y = \\sqrt[3]{3}$, so the bottom is one factor and $2 - \\sqrt[3]{3}$ is the first factor. Rationalising the denominator: the top and the bottom are multiplied by $2 - \\sqrt[3]{3}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Difference of cubes: $(x - y)(x^2 + xy + y^2) = x^3 - y^3$, with $x = 2$ and $y = \\sqrt[3]{3}$, so the bottom is one factor and $2 - \\sqrt[3]{3}$ is the first factor. Rationalizing the denominator: the top and the bottom are multiplied by $2 - \\sqrt[3]{3}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{10(2 - \\sqrt[3]{3})}{(4 + 2\\sqrt[3]{3} + \\sqrt[3]{9})(2 - \\sqrt[3]{3})} = \\dfrac{10(2 - \\sqrt[3]{3})}{2^3 - (\\sqrt[3]{3})^3}$",
@@ -966,7 +966,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{75}{4 + \\sqrt[3]{11}} = \\dfrac{75(16 - 4\\sqrt[3]{11} + \\sqrt[3]{121})}{(4 + \\sqrt[3]{11})(16 - 4\\sqrt[3]{11} + \\sqrt[3]{121})}$",
-                "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = 4$ and $y = \\sqrt[3]{11}$, so the bottom is one factor and $16 - 4\\sqrt[3]{11} + \\sqrt[3]{121}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $16 - 4\\sqrt[3]{11} + \\sqrt[3]{121}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = 4$ and $y = \\sqrt[3]{11}$, so the bottom is one factor and $16 - 4\\sqrt[3]{11} + \\sqrt[3]{121}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $16 - 4\\sqrt[3]{11} + \\sqrt[3]{121}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
               },
               {
                 "step": "$\\dfrac{75(16 - 4\\sqrt[3]{11} + \\sqrt[3]{121})}{(4 + \\sqrt[3]{11})(16 - 4\\sqrt[3]{11} + \\sqrt[3]{121})} = \\dfrac{75(16 - 4\\sqrt[3]{11} + \\sqrt[3]{121})}{4^3 + (\\sqrt[3]{11})^3}$",
@@ -994,7 +994,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{3}{1 + \\sqrt[3]{5}} = \\dfrac{3(1 - \\sqrt[3]{5} + \\sqrt[3]{25})}{(1 + \\sqrt[3]{5})(1 - \\sqrt[3]{5} + \\sqrt[3]{25})}$",
-                  "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = \\sqrt[3]{5}$ and $y = 1$, so the bottom is one factor and $1 - \\sqrt[3]{5} + \\sqrt[3]{25}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $1 - \\sqrt[3]{5} + \\sqrt[3]{25}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = \\sqrt[3]{5}$ and $y = 1$, so the bottom is one factor and $1 - \\sqrt[3]{5} + \\sqrt[3]{25}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $1 - \\sqrt[3]{5} + \\sqrt[3]{25}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{3(1 - \\sqrt[3]{5} + \\sqrt[3]{25})}{(1 + \\sqrt[3]{5})(1 - \\sqrt[3]{5} + \\sqrt[3]{25})} = \\dfrac{3(1 - \\sqrt[3]{5} + \\sqrt[3]{25})}{(\\sqrt[3]{5})^3 + 1^3}$",
@@ -1021,7 +1021,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{129}{5 + \\sqrt[3]{4}} = \\dfrac{129(25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4})}{(5 + \\sqrt[3]{4})(25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4})}$",
-                  "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = 5$ and $y = \\sqrt[3]{4}$, so the bottom is one factor and $25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = 5$ and $y = \\sqrt[3]{4}$, so the bottom is one factor and $25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{129(25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4})}{(5 + \\sqrt[3]{4})(25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4})} = \\dfrac{129(25 + 2\\sqrt[3]{2} - 5\\sqrt[3]{4})}{5^3 + (\\sqrt[3]{4})^3}$",
@@ -1048,7 +1048,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{43}{3 + 2\\sqrt[3]{2}} = \\dfrac{43(9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4})}{(3 + 2\\sqrt[3]{2})(9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4})}$",
-                  "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = 2\\sqrt[3]{2}$ and $y = 3$, so the bottom is one factor and $9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4}$ is the other factor. Rationalising the denominator: the top and the bottom are multiplied by $9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
+                  "reason": "Sum of cubes: $(x + y)(x^2 - xy + y^2) = x^3 + y^3$, with $x = 2\\sqrt[3]{2}$ and $y = 3$, so the bottom is one factor and $9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4}$ is the other factor. Rationalizing the denominator: the top and the bottom are multiplied by $9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4}$, and multiplying the top and the bottom by one nonzero number keeps the value, which is cancelling a common factor read backwards."
                 },
                 {
                   "step": "$\\dfrac{43(9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4})}{(3 + 2\\sqrt[3]{2})(9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4})} = \\dfrac{43(9 - 6\\sqrt[3]{2} + 4\\sqrt[3]{4})}{(2\\sqrt[3]{2})^3 + 3^3}$",
@@ -1074,7 +1074,7 @@ export default {
       "forms": [
         {
           "example": {
-            "problem": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{7} + \\sqrt{3}}{\\sqrt{7} - \\sqrt{3}}$, and write that line right.",
+            "problem": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{7} + \\sqrt{3}}{\\sqrt{7} - \\sqrt{3}}$, and write that line right.",
             "given": [
               "$\\dfrac{\\sqrt{7} + \\sqrt{3}}{\\sqrt{7} - \\sqrt{3}}$",
               "$\\dfrac{10}{(\\sqrt{7})^2 - (\\sqrt{3})^2}$",
@@ -1083,7 +1083,7 @@ export default {
             ],
             "lines": [
               {
-                "step": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{7} + \\sqrt{3}}{\\sqrt{7} - \\sqrt{3}}$, and write that line right.",
+                "step": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{7} + \\sqrt{3}}{\\sqrt{7} - \\sqrt{3}}$, and write that line right.",
                 "reason": "This is the problem as given."
               },
               {
@@ -1106,7 +1106,7 @@ export default {
           },
           "fade": [
             {
-              "prompt": "Find the first wrong line in this rationalising of $\\dfrac{6}{2 + \\sqrt{7}}$, and write that line right.",
+              "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{6}{2 + \\sqrt{7}}$, and write that line right.",
               "given": [
                 "$\\dfrac{6}{2 + \\sqrt{7}}$",
                 "$\\dfrac{6(2 - \\sqrt{7})}{2^2 - (\\sqrt{7})^2}$",
@@ -1117,7 +1117,7 @@ export default {
               "answer": "Line 4: 2*sqrt(7)-4",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this rationalising of $\\dfrac{6}{2 + \\sqrt{7}}$, and write that line right.",
+                  "step": "Find the first wrong line in this rationalizing of $\\dfrac{6}{2 + \\sqrt{7}}$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1139,7 +1139,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{11} - \\sqrt{5}}{\\sqrt{11} + \\sqrt{5}}$, and write that line right.",
+              "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{11} - \\sqrt{5}}{\\sqrt{11} + \\sqrt{5}}$, and write that line right.",
               "given": [
                 "$\\dfrac{\\sqrt{11} - \\sqrt{5}}{\\sqrt{11} + \\sqrt{5}}$",
                 "$\\dfrac{(\\sqrt{11} - \\sqrt{5})(\\sqrt{11} - \\sqrt{5})}{(\\sqrt{11} + \\sqrt{5})(\\sqrt{11} - \\sqrt{5})}$",
@@ -1151,7 +1151,7 @@ export default {
               "answer": "Line 4: (16-2*sqrt(55))/(6)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{11} - \\sqrt{5}}{\\sqrt{11} + \\sqrt{5}}$, and write that line right.",
+                  "step": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{11} - \\sqrt{5}}{\\sqrt{11} + \\sqrt{5}}$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -1173,7 +1173,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this rationalising of $\\dfrac{10}{3 - \\sqrt{14}}$, and write that line right.",
+              "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{10}{3 - \\sqrt{14}}$, and write that line right.",
               "given": [
                 "$\\dfrac{10}{3 - \\sqrt{14}}$",
                 "$\\dfrac{10(3 + \\sqrt{14})}{3^2 - (\\sqrt{14})^2}$",
@@ -1185,7 +1185,7 @@ export default {
               "answer": "Line 3: 10*(3+sqrt(14))/(-5)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this rationalising of $\\dfrac{10}{3 - \\sqrt{14}}$, and write that line right.",
+                  "step": "Find the first wrong line in this rationalizing of $\\dfrac{10}{3 - \\sqrt{14}}$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {

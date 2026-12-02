@@ -2,7 +2,7 @@
 // new one with every part kept. The record's move from SQLite's pool to wa-sqlite's plain file:
 // copied byte for byte and checked, the old file kept as it was, and on a failed copy the old
 // store stays in use with nothing lost.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 
 /**
  * Run `body` in a worker with SQLite's pool installed, before the app has opened the record.

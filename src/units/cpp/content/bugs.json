@@ -1,0 +1,443 @@
+{
+  "13.04": {
+    "faults": [
+      ["order", "return children * 12 + adults * 7 + 3;"],
+      ["operator", "return adults + 12 + children * 7 + 3;"],
+      ["constant", "return adults * 12 + children * 7 + 4;"],
+      ["omit", "return adults * 12 + children * 7;"]
+    ],
+    "line": "return adults * 12 + children * 7 + 3;"
+  },
+  "13.05": {
+    "faults": [
+      ["operator", "return paid + price * count - 2;"],
+      ["order", "return price - paid * count - 2;"],
+      ["constant", "return paid - price * count - 3;"],
+      ["omit", "return paid - price * count;"]
+    ],
+    "line": "return paid - price * count - 2;"
+  },
+  "15.01": {
+    "faults": [
+      ["operator", "return on_earth() * 0.2408467;"],
+      ["order", "return 0.2408467 / on_earth();"],
+      ["omit", "return on_earth();"],
+      ["constant", "return on_earth() / 0.61519726;"]
+    ],
+    "line": "return on_earth() / 0.2408467;"
+  },
+  "17.02": {
+    "faults": [
+      ["omit", "} else if (character == ' ') {"],
+      ["join", "} else if (character == ' ' && character == '-') {"],
+      ["value", "} else if (character == '_' || character == '-') {"],
+      ["negate", "} else if (!(character == ' ' || character == '-')) {"]
+    ],
+    "line": "} else if (character == ' ' || character == '-') {"
+  },
+  "19.02": {
+    "faults": [
+      ["operator", "number = number % value;"],
+      ["variable", "number -= number;"],
+      ["step", "number -= value + 1;"],
+      ["order", "number = value - number;"]
+    ],
+    "line": "number -= value;"
+  },
+  "20.02": {
+    "faults": [
+      ["variable", "seen += character;"],
+      ["replace", "seen = letter;"],
+      ["order", "seen = letter + seen;"],
+      ["omit", "seen += \"\";"]
+    ],
+    "line": "seen += letter;"
+  },
+  "21.01": {
+    "faults": [
+      ["negate", "while (value == 1) {"],
+      ["value", "while (value != 2) {"],
+      ["variable", "while (count != 1) {"],
+      ["order", "while (1 != value) {"]
+    ],
+    "line": "while (value != 1) {"
+  },
+  "24.02": {
+    "faults": [
+      ["bound", "if (a <= b) {"],
+      ["negate", "if (a >= b) {"],
+      ["side", "if (a > b) {"],
+      ["value", "if (a < 0) {"]
+    ],
+    "line": "if (a < b) {"
+  },
+  "25.02": {
+    "faults": [
+      ["replace", "amounts_[item] = number;"],
+      ["direction", "amounts_[item] = amounts_[item] - number;"],
+      ["step", "amounts_[item] += number + 1;"],
+      ["operator", "amounts_[item] = amounts_[item] * number;"]
+    ],
+    "line": "amounts_[item] += number;"
+  },
+  "25.03": {
+    "faults": [
+      ["replace", "total_ = number * value;"],
+      ["operator", "total_ += number + value;"],
+      ["direction", "total_ -= number * value;"],
+      ["constant", "total_ += number * value + 1;"]
+    ],
+    "line": "total_ += number * value;"
+  },
+  "26.02": {
+    "faults": [
+      ["replace", "count = 1;"],
+      ["direction", "count = count - 1;"],
+      ["step", "count += 2;"],
+      ["operator", "count = count * 1;"]
+    ],
+    "line": "++count;"
+  },
+  "27.02": {
+    "faults": [
+      ["omit", "|| (character == '\\'')) {"],
+      ["join", "|| (character == '\\'' || !word.empty())) {"],
+      ["negate", "|| (character != '\\'' && !word.empty())) {"],
+      ["value", "|| (character == '-' && !word.empty())) {"]
+    ],
+    "line": "|| (character == '\\'' && !word.empty())) {"
+  },
+  "27.03": {
+    "faults": [
+      ["omit", "++counts[character];"],
+      ["step", "counts[std::tolower(character)] += 2;"],
+      ["replace", "counts[std::tolower(character)] = 1;"],
+      ["direction", "counts[std::tolower(character)] = counts[std::tolower(character)] - 1;"]
+    ],
+    "line": "++counts[std::tolower(character)];"
+  },
+  "28.01": {
+    "faults": [
+      ["replace", "result = to_rna(character);"],
+      ["omit", "result += character;"],
+      ["order", "result = to_rna(character) + result;"],
+      ["character", "result += static_cast<int>(to_rna(character));"]
+    ],
+    "line": "result += to_rna(character);"
+  },
+  "28.02": {
+    "faults": [
+      ["replace", "result = to_leet(character);"],
+      ["omit", "result += character;"],
+      ["order", "result = to_leet(character) + result;"],
+      ["character", "result += static_cast<int>(to_leet(character));"]
+    ],
+    "line": "result += to_leet(character);"
+  },
+  "30.02": {
+    "faults": [
+      ["bound", "if (points > number) {"],
+      ["side", "if (points <= number) {"],
+      ["negate", "if (points < number) {"],
+      ["value", "if (points >= 90) {"]
+    ],
+    "line": "if (points >= number) {"
+  },
+  "32.02": {
+    "faults": [
+      ["omit", "result += character;"],
+      ["replace", "result = swap(character);"],
+      ["variable", "result += swap(text[0]);"],
+      ["order", "result = swap(character) + result;"]
+    ],
+    "line": "result += swap(character);"
+  },
+  "33.01": {
+    "faults": [
+      ["constant", "result[std::tolower(letter)] = 1;"],
+      ["variable", "result[std::tolower(letter)] = letter;"],
+      ["omit", "result[letter] = score;"],
+      ["operator", "result[std::tolower(letter)] += score + 1;"]
+    ],
+    "line": "result[std::tolower(letter)] = score;"
+  },
+  "33.02": {
+    "faults": [
+      ["omit", "result[value];"],
+      ["constant", "result[0] = key;"],
+      ["variable", "result[codes.size()] = key;"],
+      ["replace", "result[value] += key + key;"]
+    ],
+    "line": "result[value] = key;"
+  },
+  "34.01": {
+    "faults": [
+      ["omit", "return true;"],
+      ["negate", "return !needed.empty();"],
+      ["variable", "return expression.empty();"],
+      ["value", "return needed.size() == 1;"]
+    ],
+    "line": "return needed.empty();"
+  },
+  "34.02": {
+    "faults": [
+      ["omit", "== letter) {"],
+      ["negate", "!= std::tolower(letter)) {"],
+      ["variable", "== std::tolower(kept.back())) {"],
+      ["value", "== std::tolower('a')) {"]
+    ],
+    "line": "== std::tolower(letter)) {"
+  },
+  "37.01": {
+    "faults": [
+      ["replace", "total = values.at(std::tolower(letter) - 'a');"],
+      ["direction", "total -= values.at(std::tolower(letter) - 'a');"],
+      ["omit", "total += values.at(letter - 'a');"],
+      ["order", "total += values.at('a' - std::tolower(letter));"]
+    ],
+    "line": "total += values.at(std::tolower(letter) - 'a');"
+  },
+  "43.02": {
+    "faults": [
+      ["bound", "if (data[middle] <= value) {"],
+      ["side", "if (data[middle] > value) {"],
+      ["negate", "if (data[middle] >= value) {"],
+      ["variable", "if (data[low] < value) {"]
+    ],
+    "line": "if (data[middle] < value) {"
+  },
+  "45.01": {
+    "faults": [
+      ["operator", "const int next {(static_cast<int>(bearing_) - 3) % 4};"],
+      ["step", "const int next {(static_cast<int>(bearing_) + 2) % 4};"],
+      ["omit", "const int next {(static_cast<int>(bearing_) + 3)};"],
+      ["constant", "const int next {(static_cast<int>(bearing_) + 3) % 3};"]
+    ],
+    "line": "const int next {(static_cast<int>(bearing_) + 3) % 4};"
+  },
+  "45.02": {
+    "faults": [
+      ["direction", "++north_;"],
+      ["step", "north_ -= 2;"],
+      ["variable", "--east_;"],
+      ["replace", "north_ = -1;"]
+    ],
+    "line": "--north_;"
+  },
+  "46.02": {
+    "faults": [
+      ["operator", "result += digit - '0';"],
+      ["replace", "result = digit - '0';"],
+      ["order", "result *= '0' - digit;"],
+      ["constant", "result *= digit - '1';"]
+    ],
+    "line": "result *= digit - '0';"
+  },
+  "47.01": {
+    "faults": [
+      ["replace", "count = 1;"],
+      ["direction", "--count;"],
+      ["step", "count += 2;"],
+      ["variable", "++data;"]
+    ],
+    "line": "++count;"
+  },
+  "47.02": {
+    "faults": [
+      ["direction", "sum += weight;"],
+      ["replace", "sum = weight;"],
+      ["variable", "sum -= sum;"],
+      ["order", "sum = weight - sum;"]
+    ],
+    "line": "sum -= weight;"
+  },
+  "48.01": {
+    "faults": [
+      ["bound", "sorted.resize(std::min(sorted.size(), std::size_t {2}));"],
+      ["side", "sorted.resize(std::max(sorted.size(), std::size_t {3}));"],
+      ["omit", "sorted.resize(std::size_t {3});"],
+      ["variable", "sorted.resize(std::min(scores_.size(), std::size_t {3}));"]
+    ],
+    "line": "sorted.resize(std::min(sorted.size(), std::size_t {3}));"
+  },
+  "48.02": {
+    "faults": [
+      ["side", "sorted.resize(std::max(sorted.size(), std::size_t {5}));"],
+      ["bound", "sorted.resize(std::min(sorted.size(), std::size_t {4}));"],
+      ["omit", "sorted.resize(std::size_t {5});"],
+      ["variable", "sorted.resize(std::min(temperatures_.size(), std::size_t {5}));"]
+    ],
+    "line": "sorted.resize(std::min(sorted.size(), std::size_t {5}));"
+  },
+  "5.04": {
+    "faults": [
+      ["replace", "result = '1';"],
+      ["constant", "result += '2';"],
+      ["omit", "result += \"\";"],
+      ["variable", "result += character;"]
+    ],
+    "line": "result += '1';"
+  },
+  "5.05": {
+    "faults": [
+      ["replace", "result = \"%20\";"],
+      ["omit", "result += \"%2\";"],
+      ["constant", "result += \"%21\";"],
+      ["order", "result += \"20%\";"]
+    ],
+    "line": "result += \"%20\";"
+  },
+  "55.02": {
+    "faults": [
+      ["omit", "character);"],
+      ["variable", "std::tolower(text[0]));"],
+      ["direction", "std::toupper(character));"],
+      ["constant", "std::tolower(character + 1));"]
+    ],
+    "line": "std::tolower(character));"
+  },
+  "56.01": {
+    "faults": [
+      ["omit", "} else if (capital && last == '?') {"],
+      ["negate", "} else if (capital && !small && last != '?') {"],
+      ["value", "} else if (capital && !small && last == '!') {"],
+      ["variable", "} else if (capital && !capital && last == '?') {"]
+    ],
+    "line": "} else if (capital && !small && last == '?') {"
+  },
+  "57.01": {
+    "faults": [
+      ["omit", "&& sorted(text) == word_) {"],
+      ["negate", "&& sorted(text) != sorted(word_)) {"],
+      ["join", "|| sorted(text) == sorted(word_)) {"],
+      ["variable", "&& sorted(candidate) == sorted(word_)) {"]
+    ],
+    "line": "&& sorted(text) == sorted(word_)) {"
+  },
+  "57.02": {
+    "faults": [
+      ["omit", "if (once) {"],
+      ["join", "if (once || std::ssize(word) == length_) {"],
+      ["negate", "if (once && std::ssize(word) != length_) {"],
+      ["value", "if (once && std::ssize(word) == length_ + 1) {"]
+    ],
+    "line": "if (once && std::ssize(word) == length_) {"
+  },
+  "60.01": {
+    "faults": [
+      ["bound", "for (std::size_t index {list.size()}; index > 1; --index) {"],
+      ["value", "for (std::size_t index {list.size()}; index > 2; --index) {"],
+      ["step", "for (std::size_t index {list.size()}; index > 0; index -= 2) {"],
+      ["replace", "for (std::size_t index {list.size()}; index > 0; index = 0) {"]
+    ],
+    "line": "for (std::size_t index {list.size()}; index > 0; --index) {"
+  },
+  "62.01": {
+    "faults": [
+      ["bound", "if (items_.size() > capacity_) {"],
+      ["negate", "if (items_.size() != capacity_) {"],
+      ["value", "if (items_.size() == capacity_ - 1) {"],
+      ["omit", "if (items_.size()) {"]
+    ],
+    "line": "if (items_.size() == capacity_) {"
+  },
+  "62.02": {
+    "faults": [
+      ["bound", "if (names_.size() > capacity_) {"],
+      ["negate", "if (names_.size() != capacity_) {"],
+      ["value", "if (names_.size() == capacity_ - 1) {"],
+      ["variable", "if (name.size() == capacity_) {"]
+    ],
+    "line": "if (names_.size() == capacity_) {"
+  },
+  "63.01": {
+    "faults": [
+      ["direction", "++size_;"],
+      ["step", "size_ -= 2;"],
+      ["replace", "size_ = 0;"],
+      ["operator", "size_ /= 2;"]
+    ],
+    "line": "--size_;"
+  },
+  "63.02": {
+    "faults": [
+      ["direction", "++size_;"],
+      ["step", "size_ -= 2;"],
+      ["replace", "size_ = 0;"],
+      ["operator", "size_ /= 2;"]
+    ],
+    "line": "--size_;"
+  },
+  "64.01": {
+    "faults": [
+      ["bound", "for (int w {maximum_weight}; w > item.weight; --w) {"],
+      ["start", "for (int w {maximum_weight - 1}; w >= item.weight; --w) {"],
+      ["step", "for (int w {maximum_weight}; w >= item.weight; w -= 2) {"],
+      ["replace", "for (int w {maximum_weight}; w >= item.weight; w = 0) {"]
+    ],
+    "line": "for (int w {maximum_weight}; w >= item.weight; --w) {"
+  },
+  "66.01": {
+    "faults": [
+      ["negate", "if (word.size() <= 1) {"],
+      ["bound", "if (word.size() > 2) {"],
+      ["variable", "if (puzzle.size() > 1) {"],
+      ["value", "if (word.size() > 0) {"]
+    ],
+    "line": "if (word.size() > 1) {"
+  },
+  "66.02": {
+    "faults": [
+      ["negate", "if (equal != digits.end()) {"],
+      ["bound", "if (equal >= digits.end()) {"],
+      ["join", "if (equal == digits.end() || digits.size() > 1) {"],
+      ["side", "if (equal > digits.end()) {"]
+    ],
+    "line": "if (equal == digits.end()) {"
+  },
+  "69.02": {
+    "faults": [
+      ["start", "for (int at {index + 1}; at < std::ssize(text_);"],
+      ["bound", "for (int at {index}; at <= std::ssize(text_);"],
+      ["value", "for (int at {index}; at < std::ssize(text_) - 1;"],
+      ["variable", "for (int at {index}; at < std::ssize(result);"]
+    ],
+    "line": "for (int at {index}; at < std::ssize(text_);"
+  },
+  "70.02": {
+    "faults": [
+      ["negate", "return std::abs(first - second) != 1;"],
+      ["bound", "return std::abs(first - second) <= 1;"],
+      ["operator", "return std::abs(first + second) == 1;"],
+      ["value", "return std::abs(first - second) == 2;"]
+    ],
+    "line": "return std::abs(first - second) == 1;"
+  },
+  "71.01": {
+    "faults": [
+      ["omit", "const int moves {now.moves};"],
+      ["operator", "const int moves {now.moves - 1};"],
+      ["constant", "const int moves {now.moves + 2};"],
+      ["variable", "const int moves {now.two + 1};"]
+    ],
+    "line": "const int moves {now.moves + 1};"
+  },
+  "72.02": {
+    "faults": [
+      ["replace", "passes_ = 1;"],
+      ["direction", "--passes_;"],
+      ["step", "passes_ += 2;"],
+      ["operator", "passes_ *= 2;"]
+    ],
+    "line": "++passes_;"
+  },
+  "74.02": {
+    "faults": [
+      ["value", "word < word_ ? before_ : after_};"],
+      ["variable", "word.size() < word.size() ? before_ : after_};"],
+      ["bound", "word.size() < word_.size() - 1 ? before_ : after_};"],
+      ["constant", "word.size() < word_.size() - 2 ? before_ : after_};"]
+    ],
+    "line": "word.size() < word_.size() ? before_ : after_};"
+  }
+}

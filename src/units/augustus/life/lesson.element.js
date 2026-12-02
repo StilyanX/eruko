@@ -2,6 +2,7 @@
 // question and the forecast, the outcome, the setbacks, the check of the claims, and the record
 // written. Where the learner stands, and all that is typed, is kept in the record (`position`,
 // lesson.logic.js), so a reload lands on the same screen with nothing lost.
+import { t } from '../../../kernel/text.logic.js'
 import { forecastOf, positionIn } from '../core/lesson.logic.js'
 import { lifeId } from '../core/decode.logic.js'
 import { record, send } from '../core/session.dom.js'
@@ -58,7 +59,14 @@ export class AugustusLesson extends LifeScreen {
     const life = lifeOf(this.life)
     const screens = life.lessons[this.n]?.[to] ?? []
     const shown = screens[screen]
-    if (shown) say(`Screen ${screen + 1} of ${screens.length}. ${dateLine(shown.date, life.born)}`)
+    if (shown)
+      say(
+        t('Screen {n} of {total}. {date}', {
+          n: screen + 1,
+          total: screens.length,
+          date: dateLine(shown.date, life.born)
+        })
+      )
   }
 
   /**
@@ -87,7 +95,7 @@ export class AugustusLesson extends LifeScreen {
       back && answerView(lesson, forecast, s),
       screenView(shown, life.born, `${pos.step}-${at}`),
       turn({
-        label: 'Screens',
+        label: t('Screens'),
         primary: true,
         at: back ? 1 : at,
         count: back ? screens.length + 1 : screens.length,
@@ -95,7 +103,7 @@ export class AugustusLesson extends LifeScreen {
           back && k === 0
             ? this.#go('situation', lesson.situation.length - 1)
             : this.#go(outcome ? 'outcome' : 'situation', back ? k - 1 : k),
-        last: choice({ key: 'next', primary: true, label: 'Next', onPress: next })
+        last: choice({ key: 'next', primary: true, label: t('Next'), onPress: next })
       })
     ])
   }
@@ -109,7 +117,8 @@ export class AugustusLesson extends LifeScreen {
       '.life': life,
       '.n': this.n,
       // Back from the question to the situation's last screen is a turn.
-      'on:turned': () => this.#turned('situation', (life.lessons[this.n]?.situation.length ?? 1) - 1)
+      'on:turned': () =>
+        this.#turned('situation', (life.lessons[this.n]?.situation.length ?? 1) - 1)
     })
   }
 }

@@ -4,6 +4,7 @@
 // capture back stands on its point. Pure functions, tested in pages.test.js.
 import { BLACK, WHITE, byPoint, parseCoord, place } from './rules.logic.js'
 import { boardOf, viewOf } from './diagram.logic.js'
+import { t, tn } from '../../../kernel/text.logic.js'
 
 /**
  * @typedef {Readonly<{ side: 'B' | 'W', at: string | null }>} LineMove A move of a line; `at` is null for a pass
@@ -78,12 +79,14 @@ export function pagesOf(position, moves) {
       [move.at]: { n, black: move.side === 'B' }
     }
     now = placed.board
-    pages.push(page(move.side, move.at, taken, was === undefined ? null : `${n} at ${was}.`))
+    pages.push(
+      page(move.side, move.at, taken, was === undefined ? null : t('{n} at {was}.', { n, was }))
+    )
   }
   return pages
 }
 
-const SIDE = { B: 'Black', W: 'White' }
+const SIDE = { B: t('Black'), W: t('White') }
 
 /**
  * The one line that says a page, as a screen reader hears it: "3 of 9: Black C4. White D3 is
@@ -96,14 +99,22 @@ export function pageLine(pages, k) {
   const page = pages[k]
   if (!page?.side) {
     const first = pages[1]?.side
-    return first ? `Before the line. ${SIDE[first]} plays first.` : 'Before the line.'
+    return first
+      ? t('Before the line. {side} plays first.', { side: SIDE[first] })
+      : t('Before the line.')
   }
   const taken = page.captured.length
+  const gaps = { k, total: pages.length - 1, side: SIDE[page.side], at: page.played ?? '' }
   return [
-    `${k} of ${pages.length - 1}:`,
-    `${SIDE[page.side]} ${page.played ?? 'passes'}.`,
+    page.played
+      ? t('{k} of {total}: {side} {at}.', gaps)
+      : t('{k} of {total}: {side} passes.', gaps),
     taken &&
-      `${SIDE[page.side === 'B' ? 'W' : 'B']} ${page.captured.join(', ')} ${taken === 1 ? 'is' : 'are'} captured.`,
+      tn('{side} {points} is captured.', '{side} {points} are captured.', {
+        n: taken,
+        side: SIDE[page.side === 'B' ? 'W' : 'B'],
+        points: page.captured.join(', ')
+      }),
     page.again
   ]
     .filter(Boolean)
@@ -117,5 +128,8 @@ export function pageLine(pages, k) {
  */
 export function playsAfter(pages, k) {
   const next = pages[k + 1]?.side
-  return next ? `${SIDE[next]} plays ${k === 0 ? 'first' : 'next'}.` : undefined
+  if (!next) return undefined
+  return k === 0
+    ? t('{side} plays first.', { side: SIDE[next] })
+    : t('{side} plays next.', { side: SIDE[next] })
 }

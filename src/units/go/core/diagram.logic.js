@@ -3,6 +3,7 @@
 // as a picture. Pure functions, tested in tests/go-data.test.mjs.
 import { assert } from '../../../kernel/invariant.logic.js'
 import { BLACK, COLUMNS, WHITE, byPoint, coord, parseCoord } from './rules.logic.js'
+import { t, tn } from '../../../kernel/text.logic.js'
 
 /**
  * @typedef {[number, number, number, number]} View The cut in view: x and y of its bottom left point, then its width and height.
@@ -98,8 +99,8 @@ export function pointAt(view, fx, fy) {
  * @returns {string[]}
  */
 export const stonesList = ({ black, white }) => [
-  `Black: ${black.join(', ') || 'none'}.`,
-  `White: ${white.join(', ') || 'none'}.`
+  black.length ? t('Black: {points}.', { points: black.join(', ') }) : t('Black: none.'),
+  white.length ? t('White: {points}.', { points: white.join(', ') }) : t('White: none.')
 ]
 
 /**
@@ -112,15 +113,15 @@ export function rowsList({ black, white }) {
   /** @param {string} at */
   const rowOf = at => parseCoord(at)?.[1] ?? -1
   const rows = [...new Set([...black, ...white].map(rowOf))].sort((a, b) => b - a)
-  if (!rows.length) return ['No stone is on the board.']
+  if (!rows.length) return [t('No stone is on the board.')]
   return rows.map(y => {
     const b = black.filter(at => rowOf(at) === y)
     const w = white.filter(at => rowOf(at) === y)
-    return [
-      `Row ${y + 1}:`,
-      ...(b.length ? [`Black ${b.join(', ')}.`] : []),
-      ...(w.length ? [`White ${w.join(', ')}.`] : [])
-    ].join(' ')
+    const gaps = { n: y + 1, black: b.join(', '), white: w.join(', ') }
+    if (!w.length) return t('Row {n}: Black {black}.', gaps)
+    return b.length
+      ? t('Row {n}: Black {black}. White {white}.', gaps)
+      : t('Row {n}: White {white}.', gaps)
   })
 }
 
@@ -164,6 +165,37 @@ export function whereOf({ size, view }) {
   return 'centre'
 }
 
+/** Where a cut stands, as a board's name says it: "Go board, top left". @type {Readonly<Record<string, string>>} */
+export const WHERE_SHOWN = {
+  'whole board': t('whole board'),
+  'bottom left': t('bottom left'),
+  'bottom right': t('bottom right'),
+  'top left': t('top left'),
+  'top right': t('top right'),
+  'bottom side': t('bottom side'),
+  'top side': t('top side'),
+  'left side': t('left side'),
+  'right side': t('right side'),
+  centre: t('centre')
+}
+
+/** @typedef {{ columns: string, rows: string }} Span A cut's columns and rows, in words */
+/**
+ * What a cut has in view, by where it stands: its columns and rows filled in.
+ * @type {Readonly<Record<string, (gaps: Span) => string>>}
+ */
+const VIEW_LINE = {
+  'bottom left': gaps => t('Bottom left corner, {columns} by {rows}', gaps),
+  'bottom right': gaps => t('Bottom right corner, {columns} by {rows}', gaps),
+  'top left': gaps => t('Top left corner, {columns} by {rows}', gaps),
+  'top right': gaps => t('Top right corner, {columns} by {rows}', gaps),
+  'bottom side': gaps => t('Bottom side, {columns} by {rows}', gaps),
+  'top side': gaps => t('Top side, {columns} by {rows}', gaps),
+  'left side': gaps => t('Left side, {columns} by {rows}', gaps),
+  'right side': gaps => t('Right side, {columns} by {rows}', gaps),
+  centre: gaps => t('Centre, {columns} by {rows}', gaps)
+}
+
 /**
  * What a diagram has in view, in words: "Top left corner, A to H by 1 to 8", "Centre, J to N by
  * 7 to 11", "Whole board".
@@ -171,12 +203,16 @@ export function whereOf({ size, view }) {
  */
 export function viewText(diagram) {
   const where = whereOf(diagram)
-  if (where === 'whole board') return 'Whole board'
+  if (where === 'whole board') return t('Whole board')
   const [ox, oy, w, h] = viewOf(diagram.view)
   /** @param {string} a @param {string} b */
-  const span = (a, b) => (a === b ? a : `${a} to ${b}`)
-  const named = `${where.charAt(0).toUpperCase()}${where.slice(1)}${/ (left|right)$/.test(where) ? ' corner' : ''}`
-  return `${named}, ${span(COLUMNS.charAt(ox), COLUMNS.charAt(ox + w - 1))} by ${span(String(oy + 1), String(oy + h))}`
+  const span = (a, b) => (a === b ? a : t('{a} to {b}', { a, b }))
+  const line = VIEW_LINE[where]
+  assert(line, `whereOf names one of the cuts a view line is written for: ${where}`)
+  return line({
+    columns: span(COLUMNS.charAt(ox), COLUMNS.charAt(ox + w - 1)),
+    rows: span(String(oy + 1), String(oy + h))
+  })
 }
 
 /**
@@ -188,8 +224,13 @@ export function viewText(diagram) {
  */
 export function overviewOf(diagram, plays) {
   /** @param {number} n */
-  const stones = n => `${n} ${n === 1 ? 'stone' : 'stones'}`
-  return `${viewText(diagram)}. Black ${stones(diagram.black.length)}, White ${stones(diagram.white.length)}.${plays ? ` ${plays}` : ''}`
+  const stones = n => tn('{n} stone', '{n} stones', { n })
+  const line = t('{view}. Black {black}, White {white}.', {
+    view: viewText(diagram),
+    black: stones(diagram.black.length),
+    white: stones(diagram.white.length)
+  })
+  return plays ? `${line} ${plays}` : line
 }
 
 /**
@@ -206,12 +247,12 @@ export const spacingPx = twoDigitsPx => Math.max(28, Math.ceil(twoDigitsPx) + 6)
  * @returns {{ black: number, white: number }}
  */
 export function threatsOf(ko) {
-  /** @param {string} side */
+  /** @param {RegExp} side the side's name in the sentence, then its count */
   const n = side => {
-    const word = new RegExp(`${side} (none|\\d)`).exec(ko)?.[1]
+    const word = side.exec(ko)?.[1]
     return !word || word === 'none' ? 0 : Number(word)
   }
-  return { black: n('Black'), white: n('White') }
+  return { black: n(/Black (none|\d)/), white: n(/White (none|\d)/) }
 }
 
 /** @typedef {Readonly<Record<string, Readonly<{ n: number, black: boolean }>>>} Numbers A point "D4" and the number its stone carries in a line */

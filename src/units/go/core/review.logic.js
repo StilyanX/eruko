@@ -4,6 +4,7 @@
 // functions, tested in tests/go-review.test.mjs.
 import { assert } from '../../../kernel/invariant.logic.js'
 import { colours } from './game.logic.js'
+import { numeral } from '../../../kernel/text.logic.js'
 
 /**
  * @typedef {readonly ['B' | 'W', string]} Move A side and a point, "D4", as the engine reads a move
@@ -155,7 +156,7 @@ export function typedLoss(game, entry, typed, lead) {
  * Points to one decimal place, as the review screen writes them: "2.1".
  * @param {number} x
  */
-export const points = x => (Math.round(Math.abs(x) * 10) / 10).toFixed(1)
+export const points = x => numeral(Math.round(Math.abs(x) * 10) / 10, 1)
 
 /**
  * @param {import('./decode.logic.js').GoRecord} record

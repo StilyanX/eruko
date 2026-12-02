@@ -80,3 +80,8 @@ int main()
     }
 }
 ```
+
+## Call
+```cpp
+std::println("{}", columns::grid {"abcdef", 2}.by_columns());
+```

@@ -6,6 +6,7 @@
 // which the browser sets every formula's MathML, and the page's sheet are linked from index.html
 // (src/style/maths.css, src/parts/study-page.css).
 import { courseSlot } from '../kernel/pages.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { pageAt } from './page-index.dom.js'
 import { EVENTS, emit } from './events.dom.js'
 import { clock, today } from './clock.dom.js'
@@ -35,7 +36,7 @@ import { Screen, h } from './view.dom.js'
  */
 function turnOf(page) {
   const u = page.unit
-  const home = { label: `Go to ${u.title}`, to: `/${u.slug}` }
+  const home = { label: t('Go to {unit}', { unit: u.title }), to: `/${u.slug}` }
   const slot = page.start || page.review ? null : courseSlot(u, page.slug)
   if (!slot) return { next: home }
   const { course, at } = slot
@@ -45,8 +46,8 @@ function turnOf(page) {
    */
   const way = (p, label) => (p ? { label, to: `/${u.slug}/${p.slug}` } : undefined)
   return {
-    previous: way(course[at - 1], 'Previous lesson'),
-    next: way(course[at + 1], 'Next lesson') ?? home
+    previous: way(course[at - 1], t('Previous lesson')),
+    next: way(course[at + 1], t('Next lesson')) ?? home
   }
 }
 
@@ -71,10 +72,6 @@ function reveal(id) {
     block: 'start'
   })
 }
-
-// Every Start page names the device's own read-aloud, under its first section; the app has none.
-const READ_ALOUD =
-  "To hear any text read aloud, turn on your device's reader: Android, Select to Speak; iPhone and iPad, Spoken Content; Windows, Narrator, or Read aloud in Edge; Mac, Spoken Content; Chromebook, Select-to-speak."
 
 /** The fields and buttons focus may go to once a press removed its control. */
 const CONTROL = 'input:not([type=hidden]), textarea, select, button'
@@ -220,7 +217,7 @@ const contents = sections =>
     h(
       'details',
       null,
-      h('summary', { class: 'contents-title', id: 'contents-title' }, 'Contents'),
+      h('summary', { class: 'contents-title', id: 'contents-title' }, t('Contents')),
       h(
         'ol',
         null,
@@ -243,7 +240,9 @@ function markReading(root) {
     const all = [...root.querySelectorAll('.lrn-section[id]')]
     // At the foot of the page the last section is the one read, though its top never reaches the line.
     const foot = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
-    const at = foot ? all.at(-1) : (all.filter(el => el.getBoundingClientRect().top <= line).pop() ?? all[0])
+    const at = foot
+      ? all.at(-1)
+      : (all.filter(el => el.getBoundingClientRect().top <= line).pop() ?? all[0])
     for (const a of root.querySelectorAll('.contents a')) {
       const on = at !== undefined && a.getAttribute('href') === hashTo(at.id)
       if (on) a.setAttribute('aria-current', 'location')
@@ -351,15 +350,13 @@ export class AeStudyPage extends Screen {
           { role: 'status', class: 'sr-only' },
           this.said.map(p => (typeof p === 'string' ? p : h('span', { lang: 'de' }, p.de)))
         ),
-        many &&
-          contents(sections),
-        sections.map((s, i) =>
+        many && contents(sections),
+        sections.map(s =>
           h(
             'section',
             { key: s.id, id: s.id, 'data-anchor': s.id, class: 'lrn-section' },
             h('h2', { class: many || named ? undefined : 'sr-only' }, s.title),
-            s.content,
-            page.start && i === 0 && h('p', null, READ_ALOUD)
+            s.content
           )
         ),
         page.repeats && alsoToday(page.slug, today()),
@@ -367,7 +364,7 @@ export class AeStudyPage extends Screen {
         (previous || on) &&
           h(
             'nav',
-            { class: 'lrn-section lrn-ss-pager', 'aria-label': 'Pages' },
+            { class: 'lrn-section lrn-ss-pager', 'aria-label': t('Pages') },
             previous && wayLink(previous),
             on && h('span', { class: 'lrn-ss-next' }, wayLink(on))
           )

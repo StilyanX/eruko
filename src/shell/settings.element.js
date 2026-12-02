@@ -1,9 +1,9 @@
-// Hides: Settings: the theme, the language once a translation exists, and the learner's records.
+// Hides: Settings: the theme, the text spacing, the reading speed of Read aloud, the language once a translation exists, and the learner's records.
 // A popover opened by Settings in the top bar, not a modal: the page stays live behind it, so a
 // theme shows as it is chosen; a click outside or Esc closes it, and focus goes back to Settings.
 // Text size is the browser's own. Each opening starts clean: a question or a word left from the
 // last one is gone.
-import { LANGUAGES, languageShown } from './languages.logic.js'
+import { LANGUAGES, TRANSLATED, languageShown } from './languages.logic.js'
 import { allRecords, restore } from '../record/backup.js'
 import { backupDue, backupName, decodeBackup, namesIn } from '../kernel/backup.logic.js'
 import { download, downloadBackup } from './download.js'
@@ -11,8 +11,11 @@ import { damagedRecords, forgetDamaged, health, persistedStore } from '../record
 import { KEYS } from '../kernel/storage.logic.js'
 import { PARTS } from './registry.js'
 import { Screen, h } from '../parts/view.dom.js'
-import { THEMES, deviceContrast, setTheme, theme } from './theme.js'
-import { language, setLanguage } from './language.js'
+import { SPACINGS, THEMES, deviceContrast, setSpacing, setTheme, spacing, theme } from './theme.js'
+import { language, languagePick, setLanguage } from './language.js'
+import { SPEEDS, setSpeed, speed } from './read-aloud.js'
+import { courses, coursesShown, setCourses } from './courses.js'
+import { languageNow, t } from '../kernel/text.logic.js'
 
 /**
  * One radio row per option; an option's third item is the language its text is written in.
@@ -36,20 +39,24 @@ const radios = (name, options, value, onPick) =>
  * @type {Record<import('../kernel/backup.logic.js').BackupError, string>}
  */
 const BACKUP_ERRORS = {
-  'not-backup': 'This file is not an Eruko backup. Choose a file saved with Save a backup file.',
-  newer: 'This backup comes from a newer Eruko. Reload the page to update, then load it.',
-  empty: 'This backup holds no record, so Eruko loads nothing.'
+  'not-backup': t('This file is not an Eruko backup. Choose a file saved with Save a backup file.'),
+  newer: t('This backup comes from a newer Eruko. Reload the page to update, then load it.'),
+  empty: t('This backup holds no record, so Eruko loads nothing.')
 }
 
 /** @param {string} iso */
 const dateOf = iso =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(iso).toLocaleDateString(languageNow() === 'en' ? 'en-GB' : languageNow(), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  })
 /** @param {string[]} names */
 const list = names => names.join(', ')
 // A download is handed to the browser, which may still refuse it: the words claim no more.
-const STARTED = 'Download started. Look in your downloads folder.'
+const STARTED = t('Download started. Look in your downloads folder.')
 // A theme the browser's key store could not keep holds only for this visit.
-const NOT_KEPT = 'This browser is not keeping your choice. It holds until you close the page.'
+const NOT_KEPT = t('This browser is not keeping your choice. It holds until you close the page.')
 
 /** @typedef {{ text: string, yes: string, no?: string, run: () => void }} Ask */
 
@@ -68,6 +75,8 @@ export class ShellSettings extends Screen {
     this.setAttribute('aria-labelledby', 'set-title')
     this.className = 'panel'
     this.watch(theme)
+    this.watch(spacing)
+    this.watch(speed)
     this.watch(deviceContrast)
     this.watch(language)
     this.watch(health)
@@ -80,7 +89,7 @@ export class ShellSettings extends Screen {
         // Closed by a press outside on no control: focus goes back to Settings, as Esc sends it.
         requestAnimationFrame(() => {
           const at = document.activeElement
-          const button = document.querySelector('.lv-topbar-button')
+          const button = document.querySelector('.lv-actions > [popovertarget="settings"]')
           if (!at || at === document.body || at.id === 'main' || this.contains(at))
             if (button instanceof HTMLElement) button.focus()
         })
@@ -112,9 +121,9 @@ export class ShellSettings extends Screen {
     download(new Blob([text], { type: 'application/json' }), backupName(new Date(), 'unreadable'))
     this.msg = ''
     this.ask = {
-      text: `${STARTED} Is the file there? Eruko then forgets the text it could not read.`,
-      yes: 'The file is there',
-      no: 'Keep the text',
+      text: `${STARTED} ${t('Is the file there? Eruko then forgets the text it could not read.')}`,
+      yes: t('The file is there'),
+      no: t('Keep the text'),
       run: () => {
         forgetDamaged()
         this.done('')
@@ -138,16 +147,21 @@ export class ShellSettings extends Screen {
     this.msg = ''
     this.ask = {
       text: [
-        `Load the backup${saved ? ` of ${dateOf(saved)}` : ''}? It holds ${list(held)}.`,
+        saved
+          ? t('Load the backup of {date}? It holds {parts}.', {
+              date: dateOf(saved),
+              parts: list(held)
+            })
+          : t('Load the backup? It holds {parts}.', { parts: list(held) }),
         emptied.length
-          ? `It replaces every record here and empties ${list(emptied)}.`
-          : 'It replaces every record here.',
-        'To keep what is here, save a backup file first.'
+          ? t('It replaces every record here and empties {parts}.', { parts: list(emptied) })
+          : t('It replaces every record here.'),
+        t('To keep what is here, save a backup file first.')
       ].join(' '),
-      yes: 'Load it',
+      yes: t('Load it'),
       run: () => {
         restore(records, PARTS)
-        this.done('Your records now come from the backup.')
+        this.done(t('Your records now come from the backup.'))
       }
     }
     this.update()
@@ -163,45 +177,35 @@ export class ShellSettings extends Screen {
     return h(
       'div',
       { class: 'set-head' },
-      h('h2', { id: 'set-title' }, 'Settings'),
+      h('h2', { id: 'set-title' }, t('Settings')),
       h(
         'button',
         { type: 'button', class: 'btn', popovertarget: 'settings', popovertargetaction: 'hide' },
-        'Close'
+        t('Close', undefined, 'the button that shuts Settings')
       )
     )
   }
 
   /**
-   * The language: one row naming the chosen language in itself, which opens the whole list in
-   * place, each name marked with its own language. Picking one closes the list. It is hidden
-   * until a translation exists: the choice is kept, but it would change nothing.
+   * The language: every listed language in view as a radio row, each named in itself and marked
+   * with its own language. It is hidden until a translation exists: the choice
+   * is kept, but it would change nothing.
    */
   #languages() {
-    const tag = language.get()
-    const current = LANGUAGES.find(([t]) => t === tag)?.[1] ?? tag
     return h(
       'fieldset',
       { class: 'set-group' },
-      h('legend', { class: 'label set-legend' }, 'Language'),
-      h(
-        'details',
-        { class: 'set-lang' },
-        h('summary', { class: 'radio' }, h('span', { lang: tag, dir: 'auto' }, current)),
-        h(
-          'div',
-          { class: 'set-lang-list' },
-          radios(
-            'language',
-            LANGUAGES.map(/** @returns {[string, string, string]} */ ([t, name]) => [t, name, t]),
-            tag,
-            t => {
-              setLanguage(t)
-              const details = this.querySelector('.set-lang')
-              if (details instanceof HTMLDetailsElement) details.open = false
-            }
+      h('legend', { class: 'label set-legend' }, t('Language')),
+      radios(
+        'language',
+        [
+          ['device', t('Your device decides'), ''],
+          ...LANGUAGES.filter(([id]) => TRANSLATED.includes(id)).map(
+            /** @returns {[string, string, string]} */ ([id, name]) => [id, name, id]
           )
-        )
+        ],
+        languagePick,
+        id => setLanguage(id)
       )
     )
   }
@@ -229,7 +233,7 @@ export class ShellSettings extends Screen {
                   this.update()
                 })
             },
-            ask.no ?? 'Keep what is here'
+            ask.no ?? t('Keep what is here')
           ),
           h(
             'button',
@@ -262,32 +266,33 @@ export class ShellSettings extends Screen {
     return h(
       'fieldset',
       { class: 'set-group' },
-      h('legend', { class: 'label set-legend' }, 'Your records'),
+      h('legend', { class: 'label set-legend' }, t('Your records')),
       h(
         'p',
         { class: 'set-note set-lead' },
-        'Only this browser keeps your records. Clearing its data erases them.'
+        t('Only this browser keeps your records. Clearing its data erases them.')
       ),
       h(
         'p',
         { class: 'set-note' },
         typeof saved !== 'string'
-          ? 'You have not saved a backup file yet. Save one now.'
+          ? t('No backup yet.')
           : backupDue(saved, Date.now())
-            ? `Your last backup file is from ${dateOf(saved)}. Save a new one.`
-            : `Your last backup file is from ${dateOf(saved)}.`
+            ? t('Last backup: {date}. Save a new one.', { date: dateOf(saved) })
+            : t('Last backup: {date}', { date: dateOf(saved) })
       ),
       // Two buttons, each one thing to do.
       h(
         'div',
         { class: 'actions' },
-        row('Save a backup file', () => {
+        row(t('Save a backup file'), () => {
           downloadBackup()
           this.done(STARTED)
         }),
-        row('Load a backup file', pick, ' set-load')
+        row(t('Load a backup file'), pick, ' set-load')
       ),
-      damaged.length > 0 && row('Save the record Eruko could not read', () => this.saveDamaged()),
+      damaged.length > 0 &&
+        row(t('Save the record Eruko could not read'), () => this.saveDamaged()),
       this.#asked(),
       h('p', { class: 'set-note', role: 'status' }, this.msg),
       h('input', {
@@ -299,29 +304,81 @@ export class ShellSettings extends Screen {
     )
   }
 
+  /** How fast Read aloud speaks, one radio row per speed. */
+  #speed() {
+    return h(
+      'fieldset',
+      { class: 'set-group' },
+      h('legend', { class: 'label set-legend' }, t('Reading speed of Read aloud')),
+      radios(
+        'read-speed',
+        SPEEDS.map(([id, label]) => [id, label]),
+        speed.get(),
+        id => {
+          const picked = SPEEDS.find(([s]) => s === id)?.[0]
+          if (!picked) return
+          if (!setSpeed(picked)) this.done(NOT_KEPT)
+          else if (this.msg === NOT_KEPT) this.done('')
+        }
+      )
+    )
+  }
+
   view() {
     return [
       this.#head(),
+      languageShown() && [this.#languages(), h('hr', { class: 'set-rule' })],
       h(
         'fieldset',
-        { class: 'set-group set-theme' },
-        h('legend', { class: 'label set-legend' }, 'Theme'),
+        { class: 'set-group' },
+        h('legend', { class: 'label set-legend' }, t('Theme')),
         // Under the device's ask every theme is high contrast, so Dark and Dark, high contrast
         // show one page: the line says why.
         deviceContrast.get() &&
           h(
             'p',
             { class: 'set-note set-lead' },
-            'Your device asks for high contrast. Dark and Light are high contrast too.'
+            t('Your device asks for high contrast. Dark and Light are high contrast too.')
           ),
         radios('theme', THEMES, theme.get(), id => {
-          const picked = THEMES.find(([t]) => t === id)?.[0]
+          const picked = THEMES.find(([theme]) => theme === id)?.[0]
           if (!picked) return
           if (!setTheme(picked)) this.done(NOT_KEPT)
           else if (this.msg === NOT_KEPT) this.done('')
         })
       ),
-      languageShown() && this.#languages(),
+      h('hr', { class: 'set-rule' }),
+      h(
+        'fieldset',
+        { class: 'set-group' },
+        h('legend', { class: 'label set-legend' }, t('Spacing between letters, words and lines')),
+        radios('spacing', SPACINGS, spacing.get(), id => {
+          const picked = SPACINGS.find(([s]) => s === id)?.[0]
+          if (!picked) return
+          if (!setSpacing(picked)) this.done(NOT_KEPT)
+          else if (this.msg === NOT_KEPT) this.done('')
+        })
+      ),
+      h('hr', { class: 'set-rule' }),
+      this.#speed(),
+      coursesShown() && [
+        h('hr', { class: 'set-rule' }),
+        h(
+          'fieldset',
+          { class: 'set-group' },
+          h('legend', { class: 'label set-legend' }, t('Courses')),
+          radios(
+            'courses',
+            [
+              ['all', t('Every course'), ''],
+              ['everyone', t('Only the courses everyone gets'), '']
+            ],
+            courses,
+            pick => void setCourses(pick)
+          )
+        )
+      ],
+      h('hr', { class: 'set-rule' }),
       this.#records()
     ]
   }

@@ -1,5 +1,5 @@
-# 3.05 Explicit specialisation
-Part: explicit specialisation
+# 3.05 Explicit specialization
+Part: explicit specialization
 Clause: [temp.expl.spec], [temp.over], [temp.arg.explicit]
 After: none
 Levels: c++11
@@ -98,7 +98,7 @@ Answer: c++11..c++23 defined
 
 ## Alone 1
 Form: probes
-Write a class template `Bits<T>` with two static constexpr int members, `bytes` equal to sizeof T and `count` equal to 8 times bytes, and an explicit specialisation for bool in which `bytes` is still sizeof bool but `count` is 1.
+Write a class template `Bits<T>` with two static constexpr int members, `bytes` equal to sizeof T and `count` equal to 8 times bytes, and an explicit specialization for bool in which `bytes` is still sizeof bool but `count` is 1.
 Input: none.
 Output: none.
 Limits: none.
@@ -154,7 +154,7 @@ static_assert(Bits<bool>::bytes > 0);
 
 ## Alone 2
 Form: probes
-Write a constexpr function template `code(x)` that returns 0, and an explicit specialisation of it for double that returns 1.
+Write a constexpr function template `code(x)` that returns 0, and an explicit specialization of it for double that returns 1.
 Input: none.
 Output: none.
 Limits: none.

@@ -687,7 +687,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "This time it was while Caesar reorganised Spain.",
+       "text": "This time it was while Caesar reorganized Spain.",
        "page": "I.2 ¶11",
        "evidence": "",
        "dispute": "",
@@ -2416,7 +2416,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "Even so, Octavian had enough money to mobilise the army for his interests.",
+       "text": "Even so, Octavian had enough money to mobilize the army for his interests.",
        "page": "II.1 ¶11",
        "evidence": "",
        "dispute": "",
@@ -3860,7 +3860,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "Antonius marched into Transalpine Gaul and reorganised his troops there without being disturbed.",
+       "text": "Antonius marched into Transalpine Gaul and reorganized his troops there without being disturbed.",
        "page": "II.2 ¶8",
        "evidence": "",
        "dispute": "",
@@ -5676,7 +5676,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "He refused to recognise the decree that pardoned the senator.",
+       "text": "He refused to recognize the decree that pardoned the senator.",
        "page": "II.3 ¶6",
        "evidence": "",
        "dispute": "",
@@ -5697,7 +5697,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "They pointed to the way he had run his office in Rome, which had been criticised.",
+       "text": "They pointed to the way he had run his office in Rome, which had been criticized.",
        "page": "II.3 ¶13",
        "evidence": "",
        "dispute": "",
@@ -7642,7 +7642,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "He organised the building of Octavian's fleet.",
+       "text": "He organized the building of Octavian's fleet.",
        "page": "II.4 ¶14",
        "evidence": "Appian, Civil Wars 5.325-507; Cassius Dio 48.45.4-49.11.1",
        "dispute": "",
@@ -8122,7 +8122,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "Octavian had Gaius Calvisius Sabinus, who had been consul, fight banditry in the countryside in an organised way.",
+       "text": "Octavian had Gaius Calvisius Sabinus, who had been consul, fight banditry in the countryside in an organized way.",
        "page": "II.4 ¶17",
        "evidence": "Appian, Civil Wars 5.547",
        "dispute": "",
@@ -9863,7 +9863,7 @@ export const AUGUSTUS = {
      "d": 31
     },
     "toss": "not taken",
-    "option": "pay the demobilised soldiers off in full with money and land in Italy"
+    "option": "pay the demobilized soldiers off in full with money and land in Italy"
    },
    "outcome": [
     {
@@ -12592,7 +12592,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "From the town of Narbo (modern Narbonne) Augustus organised the first census in Gaul, a count of the people and their property.",
+       "text": "From the town of Narbo (modern Narbonne) Augustus organized the first census in Gaul, a count of the people and their property.",
        "page": "III.3 ¶3",
        "evidence": "Cassius Dio 53.22.5; Livy, Periocha 134",
        "dispute": "",
@@ -14413,7 +14413,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "Augustus sharply criticised them.",
+       "text": "Augustus sharply criticized them.",
        "page": "III.3 ¶26",
        "evidence": "Cassius Dio 54.6.1-3",
        "dispute": "",
@@ -17881,7 +17881,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "In 7 BC fire protection in Rome was reorganised.",
+       "text": "In 7 BC fire protection in Rome was reorganized.",
        "page": "V ¶23",
        "evidence": "Cassius Dio 55.8.6-7",
        "dispute": "",
@@ -17909,7 +17909,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "Besides worship, the street quarters took on the organisation of fire protection.",
+       "text": "Besides worship, the street quarters took on the organization of fire protection.",
        "page": "V ¶23",
        "evidence": "",
        "dispute": "",
@@ -18168,7 +18168,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "The organisation of the equestrian order had 6 divisions.",
+       "text": "The organization of the equestrian order had 6 divisions.",
        "page": "V ¶31",
        "evidence": "D. Kienast, Römische Kaisertabelle, 73-75",
        "dispute": "",
@@ -18431,7 +18431,7 @@ export const AUGUSTUS = {
        "passage": null
       },
       {
-       "text": "Lucius became head of that organisation and leader of the young men of the equestrian order.",
+       "text": "Lucius became head of that organization and leader of the young men of the equestrian order.",
        "page": "V ¶31",
        "evidence": "",
        "dispute": "",

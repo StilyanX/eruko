@@ -87,3 +87,9 @@ test('a swapped pair is one problem in the pool', () => {
   assert.equal(poolKey([123, 456]), '123×456')
   assert.equal(poolKey([971]), '971')
 })
+
+test("every end level line links the lesson that teaches it, a page the course has", async () => {
+  const { LINES } = await import('./end-lines.logic.js')
+  const { PAGES } = await import('./course.gen.js')
+  for (const l of LINES) assert.ok(PAGES.includes(l.lesson.to.replace('/arithmetic/', '')), l.id)
+})

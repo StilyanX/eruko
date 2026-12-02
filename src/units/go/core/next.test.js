@@ -5,12 +5,14 @@ import {
   answerItem,
   caseOf,
   closeItem,
+  datesOf,
   dueToday,
   exampleRead,
   formLack,
   freshToday,
   gameToday,
   isRight,
+  knownStart,
   kindReady,
   nextAction,
   openKind,
@@ -22,10 +24,12 @@ import {
   setUpLack,
   skipGame,
   startGate,
+  testItem,
   waitsOn
 } from './next.logic.js'
+import { courseOf, sectionsOf } from './own.logic.js'
 import { ENGINE, SERVER, kindLine, recordOf, withKind } from './record.logic.js'
-import { kindId, readMove } from './decode.logic.js'
+import { NO_OWN, kindId, readMove } from './decode.logic.js'
 import {
   askedFrom,
   courseFrom,
@@ -627,4 +631,178 @@ test('a kind gives one problem a day: a second problem left wrong brings it back
   // not due again today; step 4 still asks a never-tried problem of it
   assert.deepEqual(noGame(four, r, next), { n: 4, step: 'mixed', id: '1.4', kind: 1 })
   assert.deepEqual(noGame(four, r, '2026-10-10'), { n: 1, step: 'recall', id: '1.3', kind: 1 })
+})
+
+test('I already know this: one never-tried problem alone, before the worked example; right retires the kind, marked known', () => {
+  const r = knownStart(kindId(1), day)(run(fresh(), day, true, item => item.step === 'example'))
+  const item = nextAction(course, r, day)
+  assert.deepEqual(item, { n: 5, step: 'new', id: '1.2', kind: 1 })
+  const right = closeItem(answerItem(course, askedFrom(item), true, day)(r))
+  assert.equal(kindLine(right, kindId(1))?.retired, day)
+  assert.equal(kindLine(right, kindId(1))?.known, 'retired')
+  assert.deepEqual(nextAction(course, right, day), { n: 5, step: 'example', id: '2.1', kind: 2 })
+  // The flag survives a store and a read.
+  assert.equal(kindLine(recordOf(JSON.parse(JSON.stringify(right)), course), kindId(1))?.known, 'retired')
+})
+
+test('I already know this, wrong: the solution, then the worked example and the first run as usual', () => {
+  const r = knownStart(kindId(1), day)(run(fresh(), day, true, item => item.step === 'example'))
+  const wrong = closeItem(answerItem(course, askedFrom(nextAction(course, r, day)), false, day)(r))
+  assert.equal(kindLine(wrong, kindId(1))?.retired, '')
+  assert.equal(kindLine(wrong, kindId(1))?.known, 'again')
+  assert.deepEqual(nextAction(course, wrong, day), { n: 5, step: 'example', id: '1.1', kind: 1 })
+  const read = exampleRead(course, kindId(1), day)(wrong)
+  assert.deepEqual(nextAction(course, read, day), { n: 5, step: 'new', id: '1.3', kind: 1 })
+})
+
+test('a kind I already know this retired, wrong at its first return, opens its first run again ahead of the next kind', () => {
+  const r = knownStart(kindId(1), day)(run(fresh(), day, true, item => item.step === 'example'))
+  const known = closeItem(answerItem(course, askedFrom(nextAction(course, r, day)), true, day)(r))
+  const due = dueToday(course, known, next).find(x => x.kind === 1)
+  assert.deepEqual(due, { n: 1, step: 'recall', id: '1.3', kind: 1 })
+  if (!due) return
+  const wrong = closeItem(answerItem(course, askedFrom(due), false, next)(known))
+  const line = kindLine(wrong, kindId(1))
+  assert.deepEqual([line?.opened, line?.retired, line?.known], ['', '', 'again'])
+  assert.equal(wrong.recall.k1, undefined)
+  assert.equal(openKind(course, wrong)?.id, 1)
+  // Right at the first return, it stays retired; a usual retirement is never reopened.
+  const right = closeItem(answerItem(course, askedFrom(due), true, next)(known))
+  assert.equal(kindLine(right, kindId(1))?.retired, day)
+  const usual = {
+    ...known,
+    course: known.course.map(c => ('kind' in c ? { kind: c.kind, opened: c.opened, retired: c.retired, after: c.after } : c))
+  }
+  assert.equal(kindLine(closeItem(answerItem(course, askedFrom(due), false, next)(usual)), kindId(1))?.retired, day)
+})
+
+test('a due item answered wrong is asked again after the other due items until a retry is right; a retry writes no line', () => {
+  let r = run(fresh(), day, true, item => item.step === 'example')
+  assert.deepEqual(dueToday(course, r, next).map(x => x.id), ['R1.1', 'R1.2', 'R2.1'])
+  r = closeItem(answerItem(course, askedFrom(nextAction(course, r, next)), false, next)(r))
+  const lines = r.recall['R1.1']
+  assert.equal(lines?.length, 2)
+  assert.deepEqual(r.again, { day: next, ids: ['R1.1'] })
+  // after the other due items, and on the unit's dated list as due today
+  assert.deepEqual(dueToday(course, r, next).map(x => x.id), ['R1.2', 'R2.1', 'R1.1'])
+  assert.ok(datesOf(course, r, next).filter(d => d === next).length === 3)
+  r = run(r, next, true, item => fieldsOf(item).id === 'R1.1')
+  assert.deepEqual(nextAction(course, r, next), { n: 1, step: 'recall', id: 'R1.1', kind: null, case: 0 })
+  // a wrong retry: no line, still asked again
+  r = closeItem(answerItem(course, askedFrom(nextAction(course, r, next)), false, next)(r))
+  assert.equal(r.recall['R1.1'], lines)
+  assert.deepEqual(r.again, { day: next, ids: ['R1.1'] })
+  assert.equal(fieldsOf(nextAction(course, r, next)).id, 'R1.1')
+  // the list kept and read back holds it
+  assert.deepEqual(recordOf(JSON.parse(JSON.stringify(r)), course).again, r.again)
+  // a right retry: no line, and the asking ends
+  r = closeItem(answerItem(course, askedFrom(nextAction(course, r, next)), true, next)(r))
+  assert.equal(r.recall['R1.1'], lines)
+  assert.deepEqual(r.again, { day: next, ids: [] })
+  assert.equal(nextAction(course, r, next).step, 'example')
+  assert.equal(datesOf(course, r, next).includes(next), false)
+  // the next day it is due on its wrong line, as before
+  assert.equal(lines?.at(-1)?.next, '2026-10-10')
+  assert.deepEqual(nextAction(course, r, '2026-10-10'), { n: 1, step: 'recall', id: 'R1.1', kind: null, case: 0 })
+  // the list of another day asks nothing again
+  assert.deepEqual(dueToday(course, { ...r, again: { day: next, ids: ['R1.2'] } }, '2026-10-10').map(x => x.id), ['R1.1'])
+})
+
+test('asked again, a due kind gives the problem it missed and a rules item the case it missed', () => {
+  const four = courseFrom({
+    parts: [],
+    kinds: [
+      { id: 1, name: 'capture a stone in atari', after: [], problems: ['1.1', '1.2', '1.3', '1.4'] }
+    ]
+  })
+  let r = recordFrom({
+    ...withKind({ ...recordOf({}, four), start: { counted: '2026-01-01', equal: '' } }, kindId(1), {
+      opened: day,
+      retired: day
+    }),
+    tries: [{ id: '1.2', date: day, right: true, mixed: false }]
+  })
+  r = closeItem(answerItem(four, askedFrom(noGame(four, r, next)), false, next)(r))
+  assert.deepEqual(r.again, { day: next, ids: ['k1'] })
+  // its missed problem again, not a never-tried one
+  assert.deepEqual(noGame(four, r, next), { n: 1, step: 'recall', id: '1.3', kind: 1 })
+  const { recall, tries } = r
+  r = closeItem(answerItem(four, askedFrom(noGame(four, r, next)), true, next)(r))
+  assert.equal(r.recall, recall)
+  assert.equal(r.tries, tries)
+  // the kind has had its problem today: nothing more of it
+  assert.deepEqual(noGame(four, r, next), { n: 6, step: 'nothing' })
+  assert.deepEqual(noGame(four, r, '2026-10-10'), { n: 1, step: 'recall', id: '1.3', kind: 1 })
+
+  const cased = courseFrom({
+    parts: [{ n: 1, name: 'the board and turns', items: ['R1.1'], cases: [3] }],
+    kinds: []
+  })
+  let c = { ...recordOf({}, cased), start: { counted: '2026-01-01', equal: '' } }
+  c = closeItem(answerItem(cased, askedFrom(noGame(cased, c, day)), true, day)(c))
+  c = closeItem(answerItem(cased, askedFrom(noGame(cased, c, next)), false, next)(c))
+  assert.deepEqual(noGame(cased, c, next), { n: 1, step: 'recall', id: 'R1.1', kind: null, case: 1 })
+})
+
+test('only a due item is asked again: not mixed practice, a first run or a rules item met for the first time', () => {
+  let r = fresh()
+  r = closeItem(answerItem(course, askedFrom(nextAction(course, r, day)), false, day)(r))
+  assert.equal(r.again, undefined)
+  r = run(r, day, true, item => item.step === 'example')
+  r = exampleRead(course, kindId(1), day)(r)
+  r = closeItem(answerItem(course, askedFrom(nextAction(course, r, day)), false, day)(r))
+  assert.equal(r.again, undefined)
+  assert.deepEqual(nextAction(course, r, day), { n: 5, step: 'new', id: '1.3', kind: 1 })
+  const two = courseFrom({
+    parts: [],
+    kinds: [{ id: 1, name: 'capture a stone in atari', after: [], problems: ['1.1', '1.2', '1.3'] }]
+  })
+  let m = recordFrom({
+    ...withKind({ ...recordOf({}, two), start: { counted: '2026-01-01', equal: '' } }, kindId(1), {
+      opened: day,
+      retired: day
+    }),
+    recall: { k1: [{ date: day, right: true, next: '2027-01-01' }] },
+    tries: [{ id: '1.2', date: day, right: true, mixed: false }]
+  })
+  assert.equal(noGame(two, m, next).step, 'mixed')
+  m = closeItem(answerItem(two, askedFrom(noGame(two, m, next)), false, next)(m))
+  assert.equal(m.again, undefined)
+  assert.deepEqual(noGame(two, m, next), { n: 6, step: 'nothing' })
+})
+
+test('the section test: seven days after a section is done, one fresh problem of each of its kinds; a miss comes back fresh after the others and its kind is due the next day', () => {
+  const real = courseOf(NO_OWN)
+  const [, first] = sectionsOf(NO_OWN)
+  assert(first)
+  const held = real.kinds.slice(first.first - 1 - real.parts.length, first.last - real.parts.length)
+  /** @type {Record<string, readonly import('./decode.logic.js').GoLine[]>} */
+  const recall = Object.fromEntries(held.map(k => [`k${k.id}`, [{ date: day, right: true, next: '2027-06-01' }]]))
+  let r = recordFrom({ ...recordOf({}, real), recall })
+  for (const k of held) r = withKind(r, k.id, { opened: day, retired: day })
+  assert.equal(testItem(real, r, '2026-10-14'), null, 'six days on, the test is not open')
+  const item = testItem(real, r, '2026-10-15')
+  assert(item)
+  assert.equal(item.section, 1)
+  assert.deepEqual(nextAction(real, r, '2026-10-15'), item)
+  const kind = real.kinds.find(k => k.id === item.kind)
+  assert(kind)
+  // the first never-tried problem of its kind, never the worked example
+  assert.notEqual(item.id, kind.problems[0])
+  r = closeItem(answerItem(real, askedFrom(item), false, '2026-10-15')(r))
+  assert.equal(r.recall[item.id]?.at(-1)?.next, '2026-10-16')
+  assert.ok(dueToday(real, r, '2026-10-16').some(x => x.kind === item.kind), 'the kind is due the next day')
+  const left = r.tests?.[1]?.left ?? []
+  assert.equal(left.length, held.length, 'the miss leaves the test, a fresh problem of its kind joins its end')
+  const retry = left.at(-1)
+  assert.ok(retry && retry !== item.id && kind.problems.some(id => id === retry))
+  // the rest answered right writes no line, and the test is sat
+  for (const id of left) {
+    const at = testItem(real, r, '2026-10-15')
+    assert.equal(at?.id, id)
+    if (at) r = closeItem(answerItem(real, askedFrom(at), true, '2026-10-15')(r))
+    assert.equal(r.recall[id], undefined)
+  }
+  assert.equal(r.tests?.[1]?.done, '2026-10-15')
+  assert.equal(testItem(real, r, '2026-10-16'), null)
 })

@@ -22,9 +22,10 @@ const UNIT_LISTS = readdirSync('scripts/check')
 /** @type {string[]} */
 const SKIP = UNIT_LISTS.flatMap(l => l.skip ?? [])
 
-// Generated or third-party files: a fix goes into their source, or nowhere (ERUKO.md §5).
+// Generated or third-party files: a fix goes into their source, or nowhere (ERUKO.md §5). A unit's
+// content in another language is written from its PO file and follows that language's own marks.
 const GENERATED =
-  /^(src\/units\/[^/]+\/core\/course\.gen\.js|src\/units\/[^/]+\/content\/bank\/index\.js|src\/units\/[^/]+\/content\/mathml\/|LICENSE|NOTICE|package-lock\.json|public\/)|\.gen\.js$/
+  /^(src\/units\/[^/]+\/content\/[a-z]{2}(-[A-Za-z]+)?\/|src\/units\/[^/]+\/core\/course\.gen\.js|src\/units\/[^/]+\/content\/bank\/index\.js|src\/units\/[^/]+\/content\/mathml\/|LICENSE|NOTICE|languages\/|package-lock\.json|public\/|src\/shell\/speech\/)|\.gen\.js$/
 
 const AI = new RegExp(
   '\\b(' +

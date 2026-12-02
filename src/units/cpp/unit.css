@@ -56,6 +56,53 @@
     color: var(--text);
     user-select: none;
   }
+  /* A term: a button that reads as the code around it. */
+  cpp-work .cpp-term,
+  cpp-start .cpp-term,
+  cpp-review .cpp-term {
+    font: inherit;
+    color: inherit;
+    border-radius: var(--radius);
+  }
+  @media (hover: hover) {
+    cpp-work .cpp-term:hover,
+    cpp-start .cpp-term:hover,
+    cpp-review .cpp-term:hover {
+      background: var(--hover);
+    }
+  }
+  cpp-work .cpp-term:has(+ .cpp-term-box:popover-open),
+  cpp-start .cpp-term:has(+ .cpp-term-box:popover-open),
+  cpp-review .cpp-term:has(+ .cpp-term-box:popover-open) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  /* Its meaning, in a box just under it, placed by screens.dom.js; it never moves the line. */
+  cpp-work .cpp-term-box,
+  cpp-start .cpp-term-box,
+  cpp-review .cpp-term-box {
+    box-sizing: border-box;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: max-content;
+    max-width: min(22em, calc(100% - 16px));
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-ui);
+    font-size: var(--type-body);
+    font-weight: var(--weight-text);
+    line-height: var(--leading-body);
+    color: var(--text);
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    white-space: normal;
+  }
+  cpp-work .cpp-term-box::before,
+  cpp-start .cpp-term-box::before,
+  cpp-review .cpp-term-box::before {
+    content: attr(data-meaning);
+  }
   /* A label above its group of lines, in the body face; a group inside a group one level in. */
   cpp-work .lrn .cpp-label,
   cpp-start .lrn .cpp-label {

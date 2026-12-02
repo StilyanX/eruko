@@ -7,8 +7,10 @@ export default {
     form: "Answer as a fraction in lowest terms, or equivalent.",
     solution: [
       "Compute $\\frac{2}{3}\\div\\,\\frac{4}{5}$.",
-      "The quotient $\\frac{2}{3}\\div\\,\\frac{4}{5}$ is, by definition, the unique fraction that gives $\\frac{2}{3}$ when multiplied by $\\frac{4}{5}$.",
-      "$\\frac{2}{3}\\div\\,\\frac{4}{5}=\\frac{2}{3}\\times\\,\\frac{5}{4}=\\frac{10}{12}$, by invert-and-multiply.",
+      "The quotient $\\frac{2}{3}\\div\\,\\frac{4}{5}$ is, by definition, the fraction $C$ so that $\\frac{2}{3}=C\\times\\,\\frac{4}{5}$.",
+      "$C=\\frac{2}{3}\\times\\,\\frac{5}{4}$, by the lemma on the unique factor.",
+      "$C\\times\\,\\frac{4}{5}=\\left(\\frac{2}{3}\\times\\,\\frac{5}{4}\\right)\\times\\,\\frac{4}{5}=\\frac{2}{3}\\times\\,\\left(\\frac{5}{4}\\times\\,\\frac{4}{5}\\right)=\\frac{2}{3}$, by the associative law of multiplication, and $\\frac{5}{4}\\times\\,\\frac{4}{5}=1$.",
+      "$C=\\frac{2}{3}\\times\\,\\frac{5}{4}=\\frac{10}{12}$, by the product formula.",
       "The numerator and the denominator of $\\frac{10}{12}$ have the common divisor $2$, so $\\frac{10}{12}=\\frac{5}{6}$.",
       "$\\frac{5}{6}$."
     ]
@@ -17,11 +19,11 @@ export default {
     {
       name: "Definition of fraction division",
       concrete: "The quotient $5\\div\\,\\frac{1}{3}$ is $15$, because $15\\times\\,\\frac{1}{3}=5$.",
-      general: "For fractions $A$ and $B$, with $B\\ne0$: the **quotient** of $A$ by $B$, written $A\\div\\,B$, is the fraction $C$ so that $A=C\\times\\,B$."
+      general: "For fractions $A$ and $B$, with $B\\ne0$: the **quotient** of $A$ by $B$, written $A\\div\\,B$, is the fraction $C$ so that $A=C\\times\\,B$. This is the definition of division of whole numbers, unchanged: a whole number is a fraction, and $24\\div\\,3=8$ because $24=8\\times\\,3$."
     },
     {
       name: "Invert-and-multiply",
-      concrete: "Dividing $\\frac{2}{7}$ by $\\frac{5}{3}$ gives $\\frac{2}{7}\\times\\,\\frac{3}{5}=\\frac{6}{35}$.",
+      concrete: "Dividing $\\frac{2}{7}$ by $\\frac{5}{3}$ gives $\\frac{2}{7}\\times\\,\\frac{3}{5}=\\frac{6}{35}$, because $\\frac{6}{35}\\times\\,\\frac{5}{3}=\\frac{30}{105}=\\frac{2}{7}$.",
       general: "For fractions $\\frac{m}{n}$ and $\\frac{k}{\\ell}$, with $\\frac{k}{\\ell}\\ne0$: $\\frac{m}{n}\\div\\,\\frac{k}{\\ell}=\\frac{m}{n}\\times\\,\\frac{\\ell}{k}$, a rule called **invert-and-multiply**."
     },
     {
@@ -66,9 +68,10 @@ export default {
           example: {
             problem: "Compute $\\frac{11}{5}\\div\\,\\frac{23}{8}$.",
             lines: [
-              { step: "The quotient $\\frac{11}{5}\\div\\,\\frac{23}{8}$ is the unique fraction that gives $\\frac{11}{5}$ when multiplied by $\\frac{23}{8}$.", reason: "the definition of fraction division" },
-              { step: "$\\frac{11}{5}\\div\\,\\frac{23}{8}=\\frac{11}{5}\\times\\,\\frac{8}{23}$.", reason: "invert-and-multiply" },
-              { step: "$\\frac{11}{5}\\times\\,\\frac{8}{23}=\\frac{11\\times\\,8}{5\\times\\,23}$.", reason: "the product formula" },
+              { step: "The quotient $\\frac{11}{5}\\div\\,\\frac{23}{8}$ is the fraction $C$ so that $\\frac{11}{5}=C\\times\\,\\frac{23}{8}$.", reason: "the definition of fraction division" },
+              { step: "$C=\\frac{11}{5}\\times\\,\\frac{8}{23}$.", reason: "the lemma on the unique factor, inverting the known factor $\\frac{23}{8}$ to $\\frac{8}{23}$ and multiplying by the target $\\frac{11}{5}$" },
+              { step: "$C\\times\\,\\frac{23}{8}=\\left(\\frac{11}{5}\\times\\,\\frac{8}{23}\\right)\\times\\,\\frac{23}{8}=\\frac{11}{5}\\times\\,\\left(\\frac{8}{23}\\times\\,\\frac{23}{8}\\right)=\\frac{11}{5}$.", reason: "the associative law of multiplication, and $\\frac{8}{23}\\times\\,\\frac{23}{8}=\\frac{184}{184}=1$ by the product formula" },
+              { step: "$C=\\frac{11\\times\\,8}{5\\times\\,23}$.", reason: "the product formula" },
               { step: "$\\frac{88}{115}$.", reason: "multiplying the numerators and multiplying the denominators" }
             ]
           },
@@ -78,9 +81,10 @@ export default {
               answer: "20/63",
               form: "Answer as a fraction in lowest terms, or equivalent.",
               lines: [
-                { step: "The quotient $\\frac{4}{9}\\div\\,\\frac{7}{5}$ is the unique fraction that gives $\\frac{4}{9}$ when multiplied by $\\frac{7}{5}$.", reason: "the definition of fraction division" },
-                { step: "$\\frac{4}{9}\\div\\,\\frac{7}{5}=\\frac{4}{9}\\times\\,\\frac{5}{7}$.", reason: "invert-and-multiply" },
-                { step: "$\\frac{4}{9}\\times\\,\\frac{5}{7}=\\frac{4\\times\\,5}{9\\times\\,7}$.", reason: "the product formula" },
+                { step: "The quotient $\\frac{4}{9}\\div\\,\\frac{7}{5}$ is the fraction $C$ so that $\\frac{4}{9}=C\\times\\,\\frac{7}{5}$.", reason: "the definition of fraction division" },
+                { step: "$C=\\frac{4}{9}\\times\\,\\frac{5}{7}$.", reason: "the lemma on the unique factor, inverting the known factor $\\frac{7}{5}$ to $\\frac{5}{7}$ and multiplying by the target $\\frac{4}{9}$" },
+                { step: "$C\\times\\,\\frac{7}{5}=\\left(\\frac{4}{9}\\times\\,\\frac{5}{7}\\right)\\times\\,\\frac{7}{5}=\\frac{4}{9}\\times\\,\\left(\\frac{5}{7}\\times\\,\\frac{7}{5}\\right)=\\frac{4}{9}$.", reason: "the associative law of multiplication, and $\\frac{5}{7}\\times\\,\\frac{7}{5}=\\frac{35}{35}=1$ by the product formula" },
+                { step: "$C=\\frac{4\\times\\,5}{9\\times\\,7}$.", reason: "the product formula" },
                 { step: "$\\frac{20}{63}$.", reason: "multiplying the numerators and multiplying the denominators" }
               ]
             },
@@ -89,9 +93,10 @@ export default {
               answer: "35/72",
               form: "Answer as a fraction in lowest terms, or equivalent.",
               lines: [
-                { step: "The quotient $\\frac{5}{8}\\div\\,\\frac{9}{7}$ is the unique fraction that gives $\\frac{5}{8}$ when multiplied by $\\frac{9}{7}$.", reason: "the definition of fraction division" },
-                { step: "$\\frac{5}{8}\\div\\,\\frac{9}{7}=\\frac{5}{8}\\times\\,\\frac{7}{9}$.", reason: "invert-and-multiply" },
-                { step: "$\\frac{5}{8}\\times\\,\\frac{7}{9}=\\frac{5\\times\\,7}{8\\times\\,9}$.", reason: "the product formula" },
+                { step: "The quotient $\\frac{5}{8}\\div\\,\\frac{9}{7}$ is the fraction $C$ so that $\\frac{5}{8}=C\\times\\,\\frac{9}{7}$.", reason: "the definition of fraction division" },
+                { step: "$C=\\frac{5}{8}\\times\\,\\frac{7}{9}$.", reason: "the lemma on the unique factor, inverting the known factor $\\frac{9}{7}$ to $\\frac{7}{9}$ and multiplying by the target $\\frac{5}{8}$" },
+                { step: "$C\\times\\,\\frac{9}{7}=\\left(\\frac{5}{8}\\times\\,\\frac{7}{9}\\right)\\times\\,\\frac{9}{7}=\\frac{5}{8}\\times\\,\\left(\\frac{7}{9}\\times\\,\\frac{9}{7}\\right)=\\frac{5}{8}$.", reason: "the associative law of multiplication, and $\\frac{7}{9}\\times\\,\\frac{9}{7}=\\frac{63}{63}=1$ by the product formula" },
+                { step: "$C=\\frac{5\\times\\,7}{8\\times\\,9}$.", reason: "the product formula" },
                 { step: "$\\frac{35}{72}$.", reason: "multiplying the numerators and multiplying the denominators" }
               ]
             },
@@ -100,9 +105,10 @@ export default {
               answer: "33/70",
               form: "Answer as a fraction in lowest terms, or equivalent.",
               lines: [
-                { step: "The quotient $\\frac{3}{10}\\div\\,\\frac{7}{11}$ is the unique fraction that gives $\\frac{3}{10}$ when multiplied by $\\frac{7}{11}$.", reason: "the definition of fraction division" },
-                { step: "$\\frac{3}{10}\\div\\,\\frac{7}{11}=\\frac{3}{10}\\times\\,\\frac{11}{7}$.", reason: "invert-and-multiply" },
-                { step: "$\\frac{3}{10}\\times\\,\\frac{11}{7}=\\frac{3\\times\\,11}{10\\times\\,7}$.", reason: "the product formula" },
+                { step: "The quotient $\\frac{3}{10}\\div\\,\\frac{7}{11}$ is the fraction $C$ so that $\\frac{3}{10}=C\\times\\,\\frac{7}{11}$.", reason: "the definition of fraction division" },
+                { step: "$C=\\frac{3}{10}\\times\\,\\frac{11}{7}$.", reason: "the lemma on the unique factor, inverting the known factor $\\frac{7}{11}$ to $\\frac{11}{7}$ and multiplying by the target $\\frac{3}{10}$" },
+                { step: "$C\\times\\,\\frac{7}{11}=\\left(\\frac{3}{10}\\times\\,\\frac{11}{7}\\right)\\times\\,\\frac{7}{11}=\\frac{3}{10}\\times\\,\\left(\\frac{11}{7}\\times\\,\\frac{7}{11}\\right)=\\frac{3}{10}$.", reason: "the associative law of multiplication, and $\\frac{11}{7}\\times\\,\\frac{7}{11}=\\frac{77}{77}=1$ by the product formula" },
+                { step: "$C=\\frac{3\\times\\,11}{10\\times\\,7}$.", reason: "the product formula" },
                 { step: "$\\frac{33}{70}$.", reason: "multiplying the numerators and multiplying the denominators" }
               ]
             }

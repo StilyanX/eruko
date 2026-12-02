@@ -4,5 +4,6 @@
 /** @param {...(string | null | undefined | false)} parts */
 export function setTitle(...parts) {
   const named = parts.filter(Boolean)
+  // Kept: a name
   if (named.length) document.title = [...named, 'Eruko'].join(' | ')
 }

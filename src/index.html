@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-1IUrjyJes54hqo6oambuw6MhwpulIeUMCZa+n4eRSLI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://online-go.com http://127.0.0.1:8766 http://127.0.0.1:8767; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Ei4lD5VZBKSGa8cE4r+EnjI57YXnQcYJCHnVxrQVrbE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://online-go.com http://127.0.0.1:8766 http://127.0.0.1:8767; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <!-- Every address inside the app resolves from its root, however deep the page. -->
     <base href="/eruko/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -50,7 +50,7 @@
       }
     </style>
 
-    <!-- Sets the theme, its contrast and the browser bar's colour before the first paint -->
+    <!-- Sets the theme, its contrast, the text spacing and the browser bar's colour before the first paint -->
     <script>
       ;(function () {
         var t = null
@@ -66,6 +66,9 @@
         if ((m && m[2]) || window.matchMedia('(prefers-contrast: more)').matches) {
           root.setAttribute('data-contrast', 'more')
         }
+        try {
+          if (localStorage.getItem('aether-spacing') === 'wide') root.setAttribute('data-spacing', 'wide')
+        } catch (e) {}
         document
           .querySelector('meta[name="theme-color"]')
           .setAttribute('content', getComputedStyle(root).backgroundColor)
@@ -104,7 +107,9 @@
     <link rel="modulepreload" href="kernel/proofs-decode.logic.js">
     <link rel="modulepreload" href="kernel/proofs.logic.js">
     <link rel="modulepreload" href="kernel/result.logic.js">
+    <link rel="modulepreload" href="kernel/section-test.logic.js">
     <link rel="modulepreload" href="kernel/storage.logic.js">
+    <link rel="modulepreload" href="kernel/text.logic.js">
     <link rel="modulepreload" href="parts/clock.dom.js">
     <link rel="modulepreload" href="parts/dated.dom.js">
     <link rel="modulepreload" href="parts/icons.dom.js">
@@ -116,18 +121,22 @@
     <link rel="modulepreload" href="record/index.js">
     <link rel="modulepreload" href="record/store.js">
     <link rel="modulepreload" href="shell/app.js">
+    <link rel="modulepreload" href="shell/courses.js">
     <link rel="modulepreload" href="shell/download.js">
     <link rel="modulepreload" href="shell/explore.element.js">
     <link rel="modulepreload" href="shell/failure.element.js">
     <link rel="modulepreload" href="shell/find.logic.js">
     <link rel="modulepreload" href="shell/language.js">
+    <link rel="modulepreload" href="shell/languages.gen.js">
     <link rel="modulepreload" href="shell/languages.logic.js">
     <link rel="modulepreload" href="shell/load-failure.js">
     <link rel="modulepreload" href="shell/loading.element.js">
     <link rel="modulepreload" href="shell/main.js">
     <link rel="modulepreload" href="shell/page.js">
+    <link rel="modulepreload" href="shell/read-aloud.js">
     <link rel="modulepreload" href="shell/records.js">
     <link rel="modulepreload" href="shell/registry.js">
+    <link rel="modulepreload" href="shell/report.js">
     <link rel="modulepreload" href="shell/router.js">
     <link rel="modulepreload" href="shell/search-field.element.js">
     <link rel="modulepreload" href="shell/settings.element.js">

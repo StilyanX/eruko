@@ -26,8 +26,10 @@ const course = courseFrom(
 )
 const about = { compiler: 'g++', version: BUILT_WITH.version, standard: 'c++23' }
 
-test("an empty record holds every field of the paper's table, and the track's own five", () => {
+test("an empty record holds every field of the paper's table, the track's own five, and the bug items answered and step 3's turn", () => {
   assert.deepEqual(Object.keys(recordOf({}, course)).sort(), [
+    'bugTurn',
+    'bugs',
     'contests',
     'course',
     'pin',

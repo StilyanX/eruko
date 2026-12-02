@@ -83,3 +83,8 @@ int main()
     std::println("{}", static_cast<int>(size(litres)));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", static_cast<int>(traffic::light_at("RAGR", "west")));
+```

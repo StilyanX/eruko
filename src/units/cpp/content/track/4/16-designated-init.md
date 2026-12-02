@@ -1,5 +1,5 @@
 # 4.16 Naming the members in the braces
-Part: designated initialisers
+Part: designated initializers
 Clause: [dcl.init.aggr], [dcl.init.list], [dcl.init.general]
 After: none
 Levels: c++20

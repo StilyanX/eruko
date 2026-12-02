@@ -113,3 +113,8 @@ int main()
     std::println("{}", inverse(key));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", digit_cipher::encode("123", 3));
+```

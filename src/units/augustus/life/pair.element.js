@@ -3,6 +3,7 @@
 // second below the width that holds three. The learner types every cell beside the record, then
 // one rule under them that rests only on checked claims; Done, or Enter in a field, saves it. What
 // is typed is kept in the record as it is typed (`pair`, session.logic.js).
+import { contentIn, t } from '../../../kernel/text.logic.js'
 import {
   claimVerdict,
   claimWhy,
@@ -24,10 +25,10 @@ import { LifeScreen, ticked, typed } from '../core/screens.dom.js'
 
 /** @type {readonly [string, string][]} */
 const ROWS = [
-  ['problem', 'The problem'],
-  ['knew', 'What he knew'],
-  ['decision', 'The decision'],
-  ['outcome', 'The outcome']
+  ['problem', t('The problem')],
+  ['knew', t('What he knew')],
+  ['decision', t('The decision')],
+  ['outcome', t('The outcome')]
 ]
 
 /**
@@ -35,7 +36,8 @@ const ROWS = [
  * @param {import('../core/decode.logic.js').LivesRecord} record
  * @param {import('../core/decode.logic.js').LifeId} id
  */
-const nameOf = (record, id) => record.lives[id]?.name || findLife(id)?.name || 'A life with no name'
+const nameOf = (record, id) =>
+  record.lives[id]?.name || findLife(id)?.name || t('A life with no name')
 
 /** @typedef {typeof import('../content/era.gen.js').ERA} Era */
 
@@ -54,8 +56,8 @@ function eraView(lesson, born, all) {
   return h(
     'div',
     { key: `era-${lesson}` },
-    h('p', { class: 'lrn-ss-note' }, 'The era at this decision'),
-    era.from === 'main' && h('p', { class: 'lrn-ss-note' }, 'From the main account.'),
+    h('p', { class: 'lrn-ss-note' }, t('The era at this decision')),
+    era.from === 'main' && h('p', { class: 'lrn-ss-note' }, t('From the main account.')),
     era.screens.map((sc, k) =>
       h(
         'div',
@@ -66,7 +68,11 @@ function eraView(lesson, born, all) {
     ),
     era.map && [
       h('div', { class: 'lrn-bio-map', '.innerHTML': era.map.file, 'aria-hidden': 'true' }),
-      h('ul', null, era.map.alt.map((line, k) => h('li', { key: k }, line)))
+      h(
+        'ul',
+        null,
+        era.map.alt.map((line, k) => h('li', { key: k }, line))
+      )
     ]
   )
 }
@@ -96,7 +102,7 @@ export class AugustusPair extends LifeScreen {
     if (!pair) return null
     const { shape, draft, lives } = pair
     if (pair.level === 'raised' && !this.era)
-      void import('../content/era.gen.js').then(m => {
+      void import(`../content/${contentIn('augustus')}era.gen.js`).then(m => {
         this.era = m.ERA
         this.update()
       })
@@ -106,7 +112,7 @@ export class AugustusPair extends LifeScreen {
     const shownLives = paged ? (this.third ? [lives[0], lives[2]] : lives.slice(0, 2)) : lives
     const full = lives.every(l => ROWS.every(([k]) => draft.cells[`${l}.${k}`]?.trim()))
     return step([
-      h('h3', { tabindex: '-1' }, 'Compare two lives'),
+      h('h3', { tabindex: '-1' }, t('Compare two lives')),
       h('p', null, shape.text),
       h(
         'form',
@@ -124,14 +130,18 @@ export class AugustusPair extends LifeScreen {
         paged &&
           actions(
             choice({
-              label: this.third ? 'The second life' : 'The third life',
+              label: this.third ? t('The second life') : t('The third life'),
               onPress: () => {
                 this.third = !this.third
                 this.update()
               }
             })
           ),
-        h('label', { class: 'label', for: 'au-rule' }, 'The one rule both show, in your own words'),
+        h(
+          'label',
+          { class: 'label', for: 'au-rule' },
+          t('The one rule both show, in your own words')
+        ),
         h('input', {
           id: 'au-rule',
           class: 'field',
@@ -156,16 +166,16 @@ export class AugustusPair extends LifeScreen {
       choice({
         label:
           gateFour(shape, pair.lives, pair.level) === 'no rule' || draft.extra.length
-            ? 'No rule'
-            : 'No rule yet: add a life',
+            ? t('No rule')
+            : t('No rule yet: add a life'),
         onPress: () => send({ t: 'no-rule', shape: shape.id })
       }),
       choice({
         type: 'submit',
         primary: true,
         disabled: !full || !draft.rule.trim(),
-        why: 'Fill in every cell and the rule.',
-        label: 'Done'
+        why: t('Fill in every cell and the rule.'),
+        label: t('Done')
       })
     )
   }
@@ -204,12 +214,15 @@ export class AugustusPair extends LifeScreen {
         h(
           'p',
           { key: f.id, class: 'lrn-ss-note' },
-          'In the record, ',
-          yearName(f.lifeDate?.y ?? 0),
-          ': ',
-          f.question,
-          ' ',
-          f.answer ? 'Yes.' : 'No.'
+          f.answer
+            ? t('In the record, {year}: {question} Yes.', {
+                year: yearName(f.lifeDate?.y ?? 0),
+                question: f.question
+              })
+            : t('In the record, {year}: {question} No.', {
+                year: yearName(f.lifeDate?.y ?? 0),
+                question: f.question
+              })
         ),
         pair.level === 'raised' && eraView(f.lesson, findLife(l)?.born, this.era)
       ])
@@ -228,7 +241,7 @@ export class AugustusPair extends LifeScreen {
       h(
         'fieldset',
         { class: 'lrn-bio-entry' },
-        h('legend', { class: 'label' }, 'The checked claims it rests on'),
+        h('legend', { class: 'label' }, t('The checked claims it rests on')),
         claims.map(c =>
           h(
             'label',
@@ -239,8 +252,11 @@ export class AugustusPair extends LifeScreen {
               onchange: (/** @type {Event} */ e) =>
                 send({ t: 'rest', shape, claim: c.id, on: ticked(e) })
             }),
-            c.text,
-            claimVerdict(c) === 'contested' ? ` (contested${claimWhy(c) ? `: ${claimWhy(c)}` : ''})` : ''
+            claimVerdict(c) !== 'contested'
+              ? c.text
+              : claimWhy(c)
+                ? t('{claim} (contested: {why})', { claim: c.text, why: claimWhy(c) })
+                : t('{claim} (contested)', { claim: c.text })
           )
         )
       )

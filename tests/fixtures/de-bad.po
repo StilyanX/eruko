@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: fixture\n"
+"PO-Revision-Date: 2026-11-18 12:00+0000\n"
+"Last-Translator: none\n"
+"Language-Team: none\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/shell/app.js:3
+msgid "Add $3$ to **both** sides, {n} times, 4 steps."
+msgstr "Addieren Sie $4$ auf beiden Seiten, {k}-mal, 5 Schritte."
+
+#: src/shell/app.js:4
+#, fuzzy
+msgid "Add 7."
+msgstr "Addieren Sie 8."

@@ -73,3 +73,8 @@ int main()
     std::println("{}", coin_index(coin));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", week::day_index("sunday"));
+```

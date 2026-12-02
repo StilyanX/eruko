@@ -1,10 +1,11 @@
 // The frame and the pages every unit shares (Explore, the unit page, Settings, the failure
 // screens), on whichever units the registry lists. What one unit's pages say is in its own spec.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { DISCIPLINES, UNITS } from '../src/shell/registry.js'
 import { lockNote } from '../src/shell/unit-view.js'
 import { viewOf } from '../src/shell/views.js'
+import { ASIDE } from '../src/shell/units.gen.js'
 
 const [FIRST] = UNITS
 if (!FIRST) throw new Error('No unit is listed.')
@@ -62,8 +63,8 @@ test('Settings sets the theme as it is chosen, and Esc closes it', async ({ page
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await page.getByLabel('Dark', { exact: true }).check()
   await expect(page.locator('html')).not.toHaveAttribute('data-contrast', 'more')
-  // No translation exists yet, so the language is not offered.
-  await expect(page.getByRole('group', { name: 'Language' })).toHaveCount(0)
+  // A second language is listed, so the language is offered.
+  await expect(page.getByRole('group', { name: 'Language' })).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
 })
@@ -225,7 +226,7 @@ test('Enter on arriving at a topic presses its first primary, below the fold too
 /** The first locked row of the course a fresh record shows: its unit, title and reason. */
 const LOCKED = UNITS.flatMap(u =>
   viewOf(u.slug)
-    .rows({})
+    .rows({}, '')
     .items.map((it, i) => ({ slug: u.slug, title: it.title, why: lockNote(it, i) }))
     .filter(r => r.why)
 )[0]
@@ -273,4 +274,34 @@ test('in forced colours a locked row keeps its reason, and at 320 px it wraps', 
   const row = await lockedRow(page)
   await expect(row.locator('.hm-state')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('a language picked in Settings is kept: the page reloads in it and stays in it', async ({
+  page
+}) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('group', { name: 'Language' }).getByLabel('Deutsch').click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de', { timeout: 15000 })
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de')
+})
+
+test('Courses: only the courses everyone gets leaves the set-aside ones out of the list, and Every course brings them back', async ({
+  page
+}) => {
+  test.skip(ASIDE.length === 0, 'this copy sets no course aside, so Settings has no Courses choice')
+  await page.goto('./')
+  const cards = page.locator('main h3')
+  await expect(cards.first()).toBeVisible()
+  const all = await cards.count()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page
+    .getByRole('group', { name: 'Courses' })
+    .getByLabel('Only the courses everyone gets')
+    .click()
+  await expect.poll(() => cards.count(), { timeout: 15000 }).toBeLessThan(all)
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('group', { name: 'Courses' }).getByLabel('Every course').click()
+  await expect.poll(() => cards.count(), { timeout: 15000 }).toBe(all)
 })

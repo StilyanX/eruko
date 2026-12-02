@@ -66,3 +66,8 @@ int main()
     std::println("{}", cube_root(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", root::square_root(0));
+```

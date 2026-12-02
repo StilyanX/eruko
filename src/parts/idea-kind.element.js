@@ -5,6 +5,7 @@
 import { today } from './clock.dom.js'
 import { dayName } from '../kernel/days.logic.js'
 import { kindId } from '../kernel/maths-decode.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { TRY_AGAIN } from '../kernel/maths-session.logic.js'
 import { heading, noSend, practiceOf } from './maths-steps.dom.js'
 import {
@@ -63,7 +64,7 @@ export class AeIdeaKind extends StepScreen {
     return actionsAs(
       'change',
       choice({
-        label: ['Change the last mark to ', right ? 'Right' : 'Wrong'],
+        label: right ? t('Change the last mark to Right') : t('Change the last mark to Wrong'),
         onPress: () => this.#marked(right)
       })
     )
@@ -89,7 +90,7 @@ export class AeIdeaKind extends StepScreen {
       h(
         'div',
         null,
-        h('label', { class: 'label', for: field }, 'The idea and your example (optional)'),
+        h('label', { class: 'label', for: field }, t('The idea and your example (optional)')),
         h('textarea', {
           id: field,
           class: 'field',
@@ -105,10 +106,10 @@ export class AeIdeaKind extends StepScreen {
       ),
       !this.written
         ? actions(
-            choice({ primary: true, label: 'Show the check', onPress: () => this.#showCheck() })
+            choice({ primary: true, label: t('Show the check'), onPress: () => this.#showCheck() })
           )
         : mark({
-            when: 'Right when your example holds, checked line by line against the definition.',
+            when: t('Right when your example holds, checked line by line against the definition.'),
             onWrong: () => this.#marked(false),
             onRight: () => this.#marked(true)
           })
@@ -128,9 +129,9 @@ export class AeIdeaKind extends StepScreen {
             h(
               'p',
               { key: 'retired' },
-              'You stated this idea on ',
-              dayName(retired),
-              '. Its problems now come in mixed practice.'
+              t('You stated this idea on {day}. Its problems now come in mixed practice.', {
+                day: dayName(retired)
+              })
             ),
             retired === today() && this.#change(false)
           ]
@@ -143,7 +144,9 @@ export class AeIdeaKind extends StepScreen {
             h(
               'p',
               { id: `inst-${id}-q` },
-              'State the idea in your own words: aloud, on paper, or in the box. Give one example of your own that the text above does not show.'
+              t(
+                'State the idea in your own words: aloud, on paper, or in the box. Give one example of your own that the text above does not show.'
+              )
             ),
             this.#box(`inst-${id}`)
           ]

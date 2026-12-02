@@ -3,6 +3,7 @@
 // practice game, and the practice game's count by area. Pure functions over the server's JSON,
 // tested in tests/go-game.test.mjs.
 import { studyDay } from '../../../kernel/days.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { assert } from '../../../kernel/invariant.logic.js'
 import { BLACK, WHITE, areaScore, coord, emptyBoard, parseCoord, place } from './rules.logic.js'
 
@@ -147,21 +148,21 @@ export function diagramOf(board) {
  */
 export function ratedLack(game, server) {
   const why = game.cancelled
-    ? 'The server cancelled that game.'
+    ? t('The server cancelled that game.')
     : !game.ranked
-      ? 'That game is not ranked.'
+      ? t('That game is not ranked.')
       : game.bot
-        ? 'That game is against a bot.'
+        ? t('That game is against a bot.')
         : game.handicap !== 0
-          ? 'That game has a handicap.'
+          ? t('That game has a handicap.')
           : game.size !== server.size || !game.square
-            ? 'That game is not on a 19×19 board.'
+            ? t('That game is not on a 19×19 board.')
             : game.rules !== server.rules
-              ? 'That game is not under the AGA rules.'
+              ? t('That game is not under the AGA rules.')
               : game.time !== 'absolute' || game.main !== server.main
-                ? 'That game is not at 30 minutes each in absolute time with no overtime.'
+                ? t('That game is not at 30 minutes each in absolute time with no overtime.')
                 : ''
-  return why && `${why} Eruko reviews it and does not count it as a rated game.`
+  return why && `${why} ${t('Eruko reviews it and does not count it as a rated game.')}`
 }
 
 /**
@@ -183,11 +184,11 @@ export const ratedCount = record => {
  * @param {Pick<import('./decode.logic.js').Game, 'ranked' | 'size' | 'square' | 'bot' | 'handicap' | 'initial' | 'passed'>} game
  */
 export function practiceLack(game) {
-  if (game.ranked) return 'That game is ranked. A practice game is a private game that is not ranked.'
-  if (game.size !== 19 || !game.square) return 'That game is not on a 19×19 board.'
-  if (!game.bot) return `That game is not against a bot. Play the practice game against ${PRACTICE.bot}.`
-  if (game.handicap || game.initial.black.length || game.initial.white.length) return 'That game did not begin on an empty board.'
-  if (!game.passed) return 'That game did not end by two passes, so it has no count. Eruko reviews it. The next practice game is the one you count.'
+  if (game.ranked) return t('That game is ranked. A practice game is a private game that is not ranked.')
+  if (game.size !== 19 || !game.square) return t('That game is not on a 19×19 board.')
+  if (!game.bot) return t('That game is not against a bot. Play the practice game against {bot}.', { bot: PRACTICE.bot })
+  if (game.handicap || game.initial.black.length || game.initial.white.length) return t('That game did not begin on an empty board.')
+  if (!game.passed) return t('That game did not end by two passes, so it has no count. Eruko reviews it. The next practice game is the one you count.')
   return ''
 }
 

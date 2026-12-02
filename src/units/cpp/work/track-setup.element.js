@@ -2,6 +2,7 @@
 // in turn, its name and what it gave shown as it comes, Setup stopped at the first form whose
 // outcome is not the known one, and the pin stored once every form gave its own. It also counts,
 // stage by stage, the items that met their entry checks.
+import { t } from '../../../kernel/text.logic.js'
 import { actions, choice } from '../../../parts/study.dom.js'
 import { Screen, h } from '../../../parts/view.dom.js'
 import { aboutRunner, runAsk } from '../core/runner.dom.js'
@@ -40,12 +41,14 @@ export class CppTrackSetup extends Screen {
       this.update()
       if (!ok)
         return this.#stop(
-          `Setup stops at "${check.name}". The track opens once this check gives its known outcome.`
+          t('Setup stops at "{name}". The track opens once this check gives its known outcome.', {
+            name: check.name
+          })
         )
     }
     const about = await aboutRunner()
     const pin = about.ok ? pinOf(about.value, this.deviceOut) : null
-    if (!pin) return this.#stop('The runner reports no g++ 16. The track needs g++ 16.')
+    if (!pin) return this.#stop(t('The runner reports no g++ 16. The track needs g++ 16.'))
     this.running = false
     this.update()
     send({ t: 'track-setup-stored', pin })
@@ -64,28 +67,41 @@ export class CppTrackSetup extends Screen {
       const kinds = course.track.filter(k => k.stage === st.n)
       return kinds.length
         ? [
-            `Stage ${st.n}: ${kinds.length} kinds, ${kinds.reduce((n, k) => n + itemsOf(k).length, 0)} items.`
+            t('Stage {stage}: {kinds} kinds, {items} items.', {
+              stage: st.n,
+              kinds: kinds.length,
+              items: kinds.reduce((n, k) => n + itemsOf(k).length, 0)
+            })
           ]
         : []
     })
     return [
-      heading('Setup for the track'),
+      heading(t('Setup for the track')),
       h(
         'p',
         null,
-        'The track checks every answer by the machine. Setup runs a fixed program for each kind of check and shows what it gave.'
+        t(
+          'The track checks every answer by the machine. Setup runs a fixed program for each kind of check and shows what it gave.'
+        )
       ),
       this.done.length > 0 &&
         h(
           'ul',
           { key: 'done' },
           this.done.map(d =>
-            h('li', { key: d.name }, `${d.name}: ${d.ok ? 'right' : 'wrong'}. ${d.said}`)
+            h(
+              'li',
+              { key: d.name },
+              d.ok
+                ? t('{name}: right. {said}', { name: d.name, said: d.said })
+                : t('{name}: wrong. {said}', { name: d.name, said: d.said })
+            )
           )
         ),
-      this.running && busy(`${this.done.length + 1} of ${CHECKS.length} checks run.`),
+      this.running &&
+        busy(t('{n} of {total} checks run.', { n: this.done.length + 1, total: CHECKS.length })),
       why(this.why, 'cpp-track-setup-why'),
-      h('p', { key: 'items' }, 'Items that met their entry checks:'),
+      h('p', { key: 'items' }, t('Items that met their entry checks:')),
       h(
         'ul',
         { key: 'counts' },
@@ -95,7 +111,7 @@ export class CppTrackSetup extends Screen {
         actions(
           choice({
             primary: true,
-            label: this.done.length ? 'Run Setup again' : 'Run Setup',
+            label: this.done.length ? t('Run Setup again') : t('Run Setup'),
             onPress: () => void this.#run()
           })
         )

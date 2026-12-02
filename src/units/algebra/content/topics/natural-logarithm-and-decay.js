@@ -189,7 +189,7 @@ export default {
               },
               {
                 "step": "$y = \\dfrac{29\\sqrt{2}}{2}$",
-                "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
+                "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
               }
             ]
           },
@@ -229,7 +229,7 @@ export default {
                 },
                 {
                   "step": "$y = \\dfrac{23\\sqrt{2}}{2}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
                 }
               ]
             },
@@ -268,7 +268,7 @@ export default {
                 },
                 {
                   "step": "$y = \\dfrac{27\\sqrt{2}}{2}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
                 }
               ]
             },
@@ -307,7 +307,7 @@ export default {
                 },
                 {
                   "step": "$y = \\dfrac{25\\sqrt{2}}{2}$",
-                  "reason": "Rationalising the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
+                  "reason": "Rationalizing the denominator: the top and the bottom are multiplied by $\\sqrt{2}$, and $\\sqrt{2} \\cdot \\sqrt{2} = 2$."
                 }
               ]
             }

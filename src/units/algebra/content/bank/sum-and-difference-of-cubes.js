@@ -719,7 +719,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $-10\\,368x^3 + 29\\,478$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $-10\\,368x^3 + 29\\,478$, and write that line right.",
     "given": [
       "$-10\\,368x^3 + 29\\,478$",
       "$-6(1728x^3 - 4913)$",
@@ -729,7 +729,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: -6*(12*x-17)*((12*x)^2+(12*x)*(17)+(17)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $-10\\,368x^3 + 29\\,478$, and write that line right.",
+      "Find the first wrong line in this factorization of $-10\\,368x^3 + 29\\,478$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes the difference of two cubes $(12x)^3 - 17^3$ with the brackets of a sum of cubes, $12x + 17$ and a middle term with the sign $-$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -742,7 +742,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $2744z^3 + 6859y^3$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $2744z^3 + 6859y^3$, and write that line right.",
     "given": [
       "$2744z^3 + 6859y^3$",
       "$(14z)^3 + (19y)^3$",
@@ -752,7 +752,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (14*z+19*y)*((14*z)^2-(14*z)*(19*y)+(19*y)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $2744z^3 + 6859y^3$, and write that line right.",
+      "Find the first wrong line in this factorization of $2744z^3 + 6859y^3$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the sum of two cubes $(14z)^3 + (19y)^3$ with the brackets of a difference of cubes, $14z - 19y$ and a middle term with the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -765,7 +765,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $2401t^3 - 3584$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $2401t^3 - 3584$, and write that line right.",
     "given": [
       "$2401t^3 - 3584$",
       "$7(343t^3 - 512)$",
@@ -776,7 +776,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: 7*(7*t-8)*((7*t)^2+(7*t)*(8)+(8)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $2401t^3 - 3584$, and write that line right.",
+      "Find the first wrong line in this factorization of $2401t^3 - 3584$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes the difference of two cubes $(7t)^3 - 8^3$ with the brackets of a sum of cubes, $7t + 8$ and a middle term with the sign $-$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -789,7 +789,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $1000s^3 + 1331$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $1000s^3 + 1331$, and write that line right.",
     "given": [
       "$1000s^3 + 1331$",
       "$(10s)^3 + 11^3$",
@@ -798,7 +798,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (10*s+11)*((10*s)^2-(10*s)*(11)+(11)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $1000s^3 + 1331$, and write that line right.",
+      "Find the first wrong line in this factorization of $1000s^3 + 1331$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the sum of two cubes $(10s)^3 + 11^3$ with the brackets of a difference of cubes, $10s - 11$ and a middle term with the sign $+$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -811,7 +811,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $648x^3 - 6591y^3$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $648x^3 - 6591y^3$, and write that line right.",
     "given": [
       "$648x^3 - 6591y^3$",
       "$3(216x^3 - 2197y^3)$",
@@ -822,7 +822,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: 3*(6*x-13*y)*((6*x)^2+(6*x)*(13*y)+(13*y)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $648x^3 - 6591y^3$, and write that line right.",
+      "Find the first wrong line in this factorization of $648x^3 - 6591y^3$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes the difference of two cubes $(6x)^3 - (13y)^3$ with the brackets of a sum of cubes, $6x + 13y$ and a middle term with the sign $-$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -835,7 +835,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $-16\\,875z^3 - 24\\,565$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $-16\\,875z^3 - 24\\,565$, and write that line right.",
     "given": [
       "$-16\\,875z^3 - 24\\,565$",
       "$-5(3375z^3 + 4913)$",
@@ -845,7 +845,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: -5*(15*z+17)*((15*z)^2-(15*z)*(17)+(17)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $-16\\,875z^3 - 24\\,565$, and write that line right.",
+      "Find the first wrong line in this factorization of $-16\\,875z^3 - 24\\,565$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes the sum of two cubes $(15z)^3 + 17^3$ with the brackets of a difference of cubes, $15z - 17$ and a middle term with the sign $+$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -858,7 +858,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $5832t^3 - 6859$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $5832t^3 - 6859$, and write that line right.",
     "given": [
       "$5832t^3 - 6859$",
       "$(18t)^3 - 19^3$",
@@ -868,7 +868,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (18*t-19)*((18*t)^2+(18*t)*(19)+(19)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $5832t^3 - 6859$, and write that line right.",
+      "Find the first wrong line in this factorization of $5832t^3 - 6859$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the difference of two cubes $(18t)^3 - 19^3$ with the brackets of a sum of cubes, $18t + 19$ and a middle term with the sign $-$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -881,7 +881,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $27z^3 - 4913y^3$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $27z^3 - 4913y^3$, and write that line right.",
     "given": [
       "$27z^3 - 4913y^3$",
       "$(3z)^3 - (17y)^3$",
@@ -890,7 +890,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (3*z-17*y)*((3*z)^2+(3*z)*(17*y)+(17*y)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $27z^3 - 4913y^3$, and write that line right.",
+      "Find the first wrong line in this factorization of $27z^3 - 4913y^3$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes $(3z)^3 - (17y)^3$ as $(3z - 17y)^3$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -903,7 +903,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $-384t^3 - 41\\,154$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $-384t^3 - 41\\,154$, and write that line right.",
     "given": [
       "$-384t^3 - 41\\,154$",
       "$-6(64t^3 + 6859)$",
@@ -913,7 +913,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: -6*(4*t+19)*((4*t)^2-(4*t)*(19)+(19)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $-384t^3 - 41\\,154$, and write that line right.",
+      "Find the first wrong line in this factorization of $-384t^3 - 41\\,154$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes $(4t)^3 + 19^3$ as $(4t + 19)^3$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -926,7 +926,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $8s^3 - 9261$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $8s^3 - 9261$, and write that line right.",
     "given": [
       "$8s^3 - 9261$",
       "$(2s)^3 - 21^3$",
@@ -936,7 +936,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (2*s-21)*((2*s)^2+(2*s)*(21)+(21)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $8s^3 - 9261$, and write that line right.",
+      "Find the first wrong line in this factorization of $8s^3 - 9261$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes $(2s)^3 - 21^3$ as $(2s - 21)^3$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -949,7 +949,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $6655x^3 + 13\\,720y^3$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $6655x^3 + 13\\,720y^3$, and write that line right.",
     "given": [
       "$6655x^3 + 13\\,720y^3$",
       "$5(1331x^3 + 2744y^3)$",
@@ -959,7 +959,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: 5*(11*x+14*y)*((11*x)^2-(11*x)*(14*y)+(14*y)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $6655x^3 + 13\\,720y^3$, and write that line right.",
+      "Find the first wrong line in this factorization of $6655x^3 + 13\\,720y^3$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes $(11x)^3 + (14y)^3$ as $(11x + 14y)^3$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",
@@ -972,7 +972,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $343z^3 - 4096$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $343z^3 - 4096$, and write that line right.",
     "given": [
       "$343z^3 - 4096$",
       "$(7z)^3 - 16^3$",
@@ -982,7 +982,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (7*z-16)*((7*z)^2+(7*z)*(16)+(16)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $343z^3 - 4096$, and write that line right.",
+      "Find the first wrong line in this factorization of $343z^3 - 4096$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes $(7z)^3 - 16^3$ as $(7z - 16)^3$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -995,7 +995,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $125t^3 + 12\\,167$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $125t^3 + 12\\,167$, and write that line right.",
     "given": [
       "$125t^3 + 12\\,167$",
       "$(5t)^3 + 23^3$",
@@ -1005,7 +1005,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (5*t+23)*((5*t)^2-(5*t)*(23)+(23)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $125t^3 + 12\\,167$, and write that line right.",
+      "Find the first wrong line in this factorization of $125t^3 + 12\\,167$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes $(5t)^3 + 23^3$ as $(5t + 23)^3$.",
       "Lines 1 and 2 are right and line 3 is not, so line 3 is the first wrong line.",
@@ -1018,7 +1018,7 @@ export default [
     "kind": "t139-k4",
     "formNo": 2,
     "calc": "no",
-    "prompt": "Find the first wrong line in this factorisation of $-54s^3 + 13\\,718y^3$, and write that line right.",
+    "prompt": "Find the first wrong line in this factorization of $-54s^3 + 13\\,718y^3$, and write that line right.",
     "given": [
       "$-54s^3 + 13\\,718y^3$",
       "$-2(27s^3 - 6859y^3)$",
@@ -1028,7 +1028,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: -2*(3*s-19*y)*((3*s)^2+(3*s)*(19*y)+(19*y)^2)",
     "solution": [
-      "Find the first wrong line in this factorisation of $-54s^3 + 13\\,718y^3$, and write that line right.",
+      "Find the first wrong line in this factorization of $-54s^3 + 13\\,718y^3$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes $(3s)^3 - (19y)^3$ as $(3s - 19y)^3$.",
       "Lines 1 to 3 are right and line 4 is not, so line 4 is the first wrong line.",

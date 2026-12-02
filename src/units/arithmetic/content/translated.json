@@ -1,0 +1,33 @@
+{
+  "about": "What is translated of the content (23.01 Other languages: Translated, Kept), read by scripts/lib/translated-fields.mjs. A form is a key the checks read: it stays English in the content, its translation goes to the language table.",
+  "files": [
+    "{topics,bank}/*.js",
+    "../core/course.gen.js"
+  ],
+  "keys": [
+    "solution",
+    "reason",
+    "step",
+    "line",
+    "prompt",
+    "form",
+    "alt",
+    "method",
+    "statement",
+    "problem",
+    "idea",
+    "name",
+    "concrete",
+    "general",
+    "definitions",
+    "given",
+    "intercepts",
+    "turning",
+    "shaded",
+    "asymptotes",
+    "title"
+  ],
+  "table": [
+    "form"
+  ]
+}

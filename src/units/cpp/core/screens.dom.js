@@ -9,11 +9,13 @@ import { CPP_PART, UNIT } from './entry.logic.js'
 import { KINDS, SECTIONS } from './course.gen.js'
 import { READING, READING_GAPS, STAGES, TRACK } from './track.gen.js'
 import { partsOf, stageOf } from './track-decode.logic.js'
+import { linesOf, piecesOf } from './terms.logic.js'
 import { courseFrom, kindContentOf } from './decode.logic.js'
 import { recordOf } from './record.logic.js'
 import { createStore, persistedStore } from '../../../record/store.js'
 import { actionsAs, choice } from '../../../parts/study.dom.js'
-import { h } from '../../../parts/view.dom.js'
+import { fill, h } from '../../../parts/view.dom.js'
+import { languageNow, t, contentIn } from '../../../kernel/text.logic.js'
 
 /** The unit page's address. */
 export const HOME = `/${UNIT.slug}`
@@ -46,7 +48,7 @@ export function loadKind(id) {
   const held = loading.get(id)
   if (held) return held
   /** @type {Promise<Loaded>} */
-  const made = import(`../content/k${String(id).padStart(2, '0')}.gen.js`)
+  const made = import(`../content/${contentIn('cpp')}k${String(id).padStart(2, '0')}.gen.js`)
     .then(kindContentOf, () => /** @type {const} */ ('failed'))
     .then(k => {
       loaded.set(id, k)
@@ -86,7 +88,7 @@ export function trackKindNow(kind) {
   if (held) return held[kind] ?? 'failed'
   if (!stageLoading.has(stage)) {
     stageLoading.add(stage)
-    void import(`../content/t${stage}.gen.js`)
+    void import(`../content/${contentIn('cpp')}t${stage}.gen.js`)
       .then(stageOf, () => /** @type {const} */ ('failed'))
       .then(k => {
         stages.set(stage, k)
@@ -111,8 +113,9 @@ export function trackItemNow(item) {
 }
 
 /** What a screen says when a kind's file did not arrive. */
-export const NOT_LOADED =
+export const NOT_LOADED = t(
   'This part of the course did not load. Check your connection, then reload the page.'
+)
 
 /**
  * Name each box of code wider than its column as a region the keyboard can reach, which
@@ -124,7 +127,10 @@ export function markScroll(root) {
     if (!(box instanceof HTMLElement)) continue
     if (box.scrollWidth > box.clientWidth) {
       box.setAttribute('role', 'region')
-      box.setAttribute('aria-label', `${box.dataset.name ?? ''}, scrolls sideways`)
+      box.setAttribute(
+        'aria-label',
+        t('{name}, scrolls sideways', { name: box.dataset.name ?? '' })
+      )
       box.tabIndex = 0
     } else {
       box.removeAttribute('role')
@@ -155,39 +161,205 @@ export const label = text => h('p', { class: 'label cpp-name', key: `n ${text}` 
 export const away = (href, text) => h('a', { href, target: '_blank', rel: 'noreferrer' }, text)
 
 /**
- * A label's text with each span between backticks in the code face.
+ * A label's text with each span between backticks in the code face, its terms in `group` (a
+ * program's labels share the program's group).
  * @param {string} text
+ * @param {{ first: boolean }} [group]
  */
-export const codeSpans = text =>
-  text.split('`').map((piece, i) => (i % 2 ? h('code', { key: `s${i}` }, piece) : piece))
+export const codeSpans = (text, group = { first: true }) => {
+  return text
+    .split('`')
+    .map((piece, i) =>
+      i % 2
+        ? h('code', { key: `s${i}` }, termed(piece.length ? piecesOf(piece) : [], group))
+        : piece
+    )
+}
+
+/** Each term's meaning once content/terms.gen.js has arrived; empty until then. @type {ReadonlyMap<string, string>} */
+let meanings = new Map()
+void import(`../content/${contentIn('cpp')}terms.gen.js`).then(
+  m => {
+    meanings = new Map(
+      m.TERMS.map((/** @type {{ term: string, meaning: string }} */ x) => [x.term, x.meaning])
+    )
+    kindsLoaded.set(n => n + 1)
+  },
+  () => {}
+)
+
+/** A number for each term's box on the page. */
+let boxes = 0
+
+/**
+ * A line's pieces, each term with a meaning as a button that opens its meaning in a box at the term
+ *. Only the first term of a group is a Tab stop; the arrow keys
+ * move between the rest (`moveTerm`).
+ * @param {readonly (string | { term: string })[]} pieces
+ * @param {{ first: boolean }} group
+ */
+function termed(pieces, group) {
+  return pieces.map((p, i) => {
+    if (typeof p === 'string') return p
+    const meaning = meanings.get(p.term)
+    if (!meaning) return p.term
+    const id = `cpp-term-${(boxes += 1)}`
+    const stop = group.first
+    group.first = false
+    return [
+      h(
+        'button',
+        {
+          key: `t${i}`,
+          type: 'button',
+          class: 'cpp-term',
+          popovertarget: id,
+          tabindex: stop ? '0' : '-1'
+        },
+        p.term
+      ),
+      // The meaning is drawn from its attribute, so a closed box adds nothing to the code's text.
+      h('span', {
+        key: `b${i}`,
+        id,
+        popover: 'auto',
+        class: 'cpp-term-box',
+        'data-meaning': meaning
+      })
+    ]
+  })
+}
+
+/**
+ * Keeps a term's open box just under its term, inside the window, as it opens and as the page or
+ * its box of code scrolls. Escape and a press elsewhere close it by the popover's own rules; Tab
+ * closes it here.
+ */
+const openBoxes = () =>
+  [...document.querySelectorAll('.cpp-term-box:popover-open')].filter(b => b instanceof HTMLElement)
+/** @param {HTMLElement} box */
+function place(box) {
+  const term = box.previousElementSibling?.getBoundingClientRect()
+  if (!term) return
+  // the width the box may stand in: the window less the space kept for the scrollbar
+  // (scrollbar-gutter), which no window measure leaves out, so the box measures it itself
+  box.style.cssText = 'left: 0; width: 100%; max-width: none'
+  const width = box.offsetWidth
+  box.style.cssText = `top: ${term.bottom + 4}px`
+  box.style.left = `${Math.max(8, Math.min(term.left, width - box.offsetWidth - 8))}px`
+}
+// The box is placed as it opens, before the page is next drawn: beforetoggle comes while it is still
+// hidden, so the place is set in the next frame's callback, which runs once it shows and before
+// that frame is drawn, so its width can be measured.
+document.addEventListener(
+  'beforetoggle',
+  e => {
+    const box = e.target
+    if (
+      box instanceof HTMLElement &&
+      box.matches('.cpp-term-box') &&
+      e instanceof ToggleEvent &&
+      e.newState === 'open'
+    )
+      requestAnimationFrame(() => place(box))
+  },
+  true
+)
+document.addEventListener('scroll', () => openBoxes().forEach(place), true)
+document.addEventListener(
+  'keydown',
+  e => e.key === 'Tab' && openBoxes().forEach(b => b.hidePopover()),
+  true
+)
+
+/** The step each arrow key takes through a group's term buttons. @type {Readonly<Record<string, number>>} */
+const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
+/**
+ * Moves the focus between the term buttons of one box of code with the arrow keys, Home and End,
+ * the button left becoming the group's Tab stop.
+ */
+document.addEventListener('keydown', e => {
+  const at = e.target
+  if (!(at instanceof HTMLElement) || !at.matches('.cpp-term')) return
+  const to = ARROWS[e.key]
+  if (to === undefined && e.key !== 'Home' && e.key !== 'End') return
+  const group = at.closest('.cpp-code') ?? at.closest('p, li, td') ?? at.parentElement
+  const all = [...(group?.querySelectorAll('.cpp-term') ?? [])]
+  const i = all.indexOf(at)
+  const next =
+    all[
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? all.length - 1
+          : Math.max(0, Math.min(all.length - 1, i + (to ?? 0)))
+    ]
+  if (!(next instanceof HTMLElement)) return
+  e.preventDefault()
+  at.tabIndex = -1
+  next.tabIndex = 0
+  next.focus()
+})
 
 /**
  * A program as text: each line in the code face, its number in the margin where a step cites its
  * lines, and each label above the line it stands over, a label inside a group one level in.
- * @param {{ lines: readonly string[], name: string, numbered?: boolean, labels?: readonly import('./decode.logic.js').Label[] }} p
+ * Given `onLine`, each line is pressed: its number is a button named by the line, and a press on
+ * the line outside a term presses it too. The line `marked` carries a mark at its edge.
+ * @param {{ lines: readonly string[], name: string, numbered?: boolean, labels?: readonly import('./decode.logic.js').Label[], onLine?: (at: number) => void, marked?: number }} p
  */
-export const codeBlock = ({ lines, name, numbered = false, labels = [] }) =>
-  h(
+export const codeBlock = ({ lines, name, numbered = false, labels = [], onLine, marked }) => {
+  const pieces = linesOf(lines)
+  const group = { first: true }
+  return h(
     'div',
     { class: 'cpp-code cpp-scroll', 'data-name': name, key: `code ${name}` },
-    lines.map((line, at) => [
+    lines.map((_, at) => [
       labels
         .filter(l => l.at === at)
         .map((l, i) =>
           h(
             'p',
             { key: `l${at} ${i}`, class: l.level === 2 ? 'cpp-label cpp-label-in' : 'cpp-label' },
-            codeSpans(l.text)
+            codeSpans(l.text, group)
           )
         ),
-      h(
-        'code',
-        { key: `c${at}`, class: 'cpp-line' },
-        numbered && h('span', { class: 'cpp-num' }, at + 1),
-        line
-      )
+      onLine
+        ? h(
+            'code',
+            {
+              key: `c${at}`,
+              class: 'cpp-line cpp-press',
+              onclick: (/** @type {MouseEvent} */ e) => {
+                if (!(e.target instanceof Element && e.target.closest('.cpp-term, .cpp-term-box')))
+                  onLine(at)
+              }
+            },
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'cpp-num',
+                'aria-label': t('Line {n}', { n: at + 1 }),
+                onclick: (/** @type {MouseEvent} */ e) => {
+                  e.stopPropagation()
+                  onLine(at)
+                }
+              },
+              at + 1
+            ),
+            termed(pieces[at] ?? [], group)
+          )
+        : h(
+            'code',
+            { key: `c${at}`, class: at === marked ? 'cpp-line cpp-marked' : 'cpp-line' },
+            numbered && h('span', { class: 'cpp-num' }, at + 1),
+            termed(pieces[at] ?? [], group)
+          )
     ])
   )
+}
 
 /**
  * A text a program reads or prints, as it stands, in the code face; its last line end dropped.
@@ -201,14 +373,14 @@ export const printed = (text, name) =>
         { class: 'cpp-out cpp-scroll', 'data-name': name, key: `out ${name}` },
         text.replace(/\n$/, '')
       )
-    : h('p', { class: 'lrn-ss-note', key: `out ${name}` }, 'Nothing printed.')
+    : h('p', { class: 'lrn-ss-note', key: `out ${name}` }, t('Nothing printed.'))
 
 /**
  * The compiler's or the program's error text, copied exactly, in the code face.
  * @param {string} text
  * @param {string} [name]
  */
-export const errorText = (text, name = 'Error text') =>
+export const errorText = (text, name = t('Error text')) =>
   h('pre', { class: 'cpp-out cpp-scroll', 'data-name': name, key: `error ${name}` }, text)
 
 /**
@@ -220,13 +392,28 @@ export const statement = problem =>
     'div',
     { key: 'statement' },
     problem.statement.map(line => h('p', { key: line }, codeSpans(line))),
-    problem.found &&
-      h(
-        'p',
-        { class: 'lrn-ss-note', key: 'found' },
-        `From ${problem.found.contest === 'nwerc' ? 'NWERC' : problem.found.contest === 'bapc' ? 'BAPC' : 'the BAPC preliminaries'} ${problem.found.year}, problem ${problem.found.problem.toUpperCase()}, under ${problem.found.licence}; the statement is rewritten.`
-      )
+    problem.found && h('p', { class: 'lrn-ss-note', key: 'found' }, foundLine(problem.found))
   )
+
+/**
+ * Where a problem was found, and that its statement is rewritten; the contest's name is kept.
+ * @param {NonNullable<import('./decode.logic.js').Problem['found']>} found
+ */
+function foundLine({ contest, year, problem, licence }) {
+  const gaps = { year: String(year), problem: problem.toUpperCase(), licence }
+  if (contest === 'nwerc' || contest === 'bapc')
+    return t(
+      'From {contest} {year}, problem {problem}, under {licence}; the statement is rewritten.',
+      {
+        ...gaps,
+        contest: contest.toUpperCase()
+      }
+    )
+  return t(
+    'From the BAPC preliminaries {year}, problem {problem}, under {licence}; the statement is rewritten.',
+    gaps
+  )
+}
 
 /**
  * A problem's examples: a function problem's as calls with the value each must give, after the
@@ -239,18 +426,18 @@ export const examplesOf = problem =>
         h(
           'p',
           { key: 'whole' },
-          `Type the whole file ${problem.fn.header}, as the tests include it.`
+          t('Type the whole file {header}, as the tests include it.', { header: problem.fn.header })
         ),
         problem.fn.setup.length > 0 && [
-          label('Example'),
-          codeBlock({ lines: problem.fn.setup, name: 'Example' })
+          label(t('Example')),
+          codeBlock({ lines: problem.fn.setup, name: t('Example') })
         ],
         problem.fn.calls.map((c, i) =>
           h(
             'div',
             { class: 'cpp-pair', key: `call ${i}` },
-            h('div', null, label('Call'), printed(c.call, 'Call')),
-            h('div', null, label('Expected'), printed(c.expected, 'Expected'))
+            h('div', null, label(t('Call')), printed(c.call, t('Call'))),
+            h('div', null, label(t('Expected')), printed(c.expected, t('Expected')))
           )
         )
       ]
@@ -261,16 +448,18 @@ export const examplesOf = problem =>
  * @param {readonly import('./decode.logic.js').Test[]} examples
  */
 export const examples = examples =>
-  examples.map((t, i) =>
-    h(
+  examples.map((test, i) => {
+    const input = t('Example {n}: input', { n: i + 1 })
+    const output = t('Example {n}: output', { n: i + 1 })
+    return h(
       'div',
       { class: 'cpp-example', key: `example ${i}` },
-      label(`Example ${i + 1}: input`),
-      printed(t.input, `Example ${i + 1}: input`),
-      label(`Example ${i + 1}: output`),
-      printed(t.output, `Example ${i + 1}: output`)
+      label(input),
+      printed(test.input, input),
+      label(output),
+      printed(test.output, output)
     )
-  )
+  })
 
 /**
  * The state table: one column per name, one row per line run, the line's number first. Given
@@ -291,7 +480,7 @@ export const stateTable = ({ columns, rows, name, edit }) =>
         h(
           'tr',
           null,
-          h('th', { scope: 'col' }, 'Line'),
+          h('th', { scope: 'col' }, t('Line')),
           columns.map(c => h('th', { scope: 'col', key: c }, h('code', null, c)))
         )
       ),
@@ -326,7 +515,10 @@ export const stateTable = ({ columns, rows, name, edit }) =>
 const cellField = (r, c, value, columns, edit) =>
   h('input', {
     class: c === 0 ? 'field cpp-cell cpp-cell-line' : 'field cpp-cell',
-    'aria-label': `Row ${r + 1}, ${c === 0 ? 'line' : columns[c - 1]}`,
+    'aria-label':
+      c === 0
+        ? t('Row {n}, line', { n: r + 1 })
+        : t('Row {n}, {name}', { n: r + 1, name: columns[c - 1] ?? '' }),
     '.value': value,
     autocomplete: 'off',
     autocapitalize: 'none',
@@ -350,14 +542,15 @@ export const programBeside = (lines, table) =>
     h(
       'div',
       { style: `--cpp-columns: ${Math.max(0, ...lines.map(l => l.length))}` },
-      codeBlock({ lines, numbered: true, name: 'The program' })
+      codeBlock({ lines, numbered: true, name: t('The program') })
     ),
     h('div', null, table)
   )
 
 /** What a cell of the state table holds, said once above every state table. */
-const CELL_RULE =
+const CELL_RULE = t(
   'Each cell holds what `std::println("{}", name)` prints for that name after its line runs; leave it empty while the name does not exist.'
+)
 
 /** The one fixed line above a state table, its code in the code face. */
 export const cellRule = () => h('p', { key: 'cell-rule' }, codeSpans(CELL_RULE))
@@ -372,34 +565,34 @@ export const cellRule = () => h('p', { key: 'cell-rule' }, codeSpans(CELL_RULE))
  * @param {{ onRow: () => void, onNext: () => void }} p
  */
 export const filledTrace = (trace, shown, { onRow, onNext }) => [
-  heading('A program traced line by line'),
+  heading(t('A program traced line by line')),
   h(
     'p',
     { key: 'how' },
-    'Read the program and its input. Then read its state table, one row at a time.'
+    t('Read the program and its input. Then read its state table, one row at a time.')
   ),
   h(
     'p',
     { key: 'rows' },
-    'Each row is one line as it runs: its number, then the value of each name after it.'
+    t('Each row is one line as it runs: its number, then the value of each name after it.')
   ),
-  label('Input'),
-  printed(trace.input, 'Input'),
+  label(t('Input')),
+  printed(trace.input, t('Input')),
   cellRule(),
   programBeside(
     trace.lines,
     stateTable({
       columns: trace.columns,
       rows: trace.rows.slice(0, shown).map(r => [String(r.line), ...r.values]),
-      name: 'The state table'
+      name: t('The state table')
     })
   ),
   // one control in one place: "Next" shows the next row until every row shows, then moves on
   actionsAs(
     'start',
     shown < trace.rows.length
-      ? choice({ key: 'go', primary: true, label: 'Next', onPress: onRow })
-      : choice({ key: 'go', primary: true, label: 'Next', onPress: onNext })
+      ? choice({ key: 'go', primary: true, label: t('Next'), onPress: onRow })
+      : choice({ key: 'go', primary: true, label: t('Next'), onPress: onNext })
   )
 ]
 
@@ -412,8 +605,13 @@ export const filledTrace = (trace, shown, { onRow, onNext }) => [
 export function rowSaid(trace, at) {
   const row = trace.rows[at]
   if (!row) return ''
-  const cells = trace.columns.map((c, i) => `${c} ${row.values[i] || 'empty'}`)
-  return `Line ${row.line}: ${cells.join(', ')}.`
+  const cells = trace.columns.map((c, i) =>
+    row.values[i]
+      ? t('{name} {value}', { name: c, value: row.values[i] })
+      : t('{name} empty', { name: c })
+  )
+  // the cells are a list of a name and its value each, parted by commas as in the state table
+  return t('Line {n}: {cells}.', { n: row.line, cells: cells.join(', ') })
 }
 
 /**
@@ -421,23 +619,32 @@ export function rowSaid(trace, at) {
  * @param {() => void} onAccepted
  */
 export const practice = onAccepted => [
-  heading('Practice contest'),
+  heading(t('Practice contest')),
   h(
     'p',
     { key: 'what' },
-    'Submit one answer to ',
-    away('https://atcoder.jp/contests/practice', "AtCoder's practice contest"),
-    ", which AtCoder never rates. Write it in the contest page's own editor."
+    fill(
+      t(
+        "Submit one answer to {contest}, which AtCoder never rates. Write it in the contest page's own editor."
+      ),
+      {
+        contest: away('https://atcoder.jp/contests/practice', t("AtCoder's practice contest"))
+      }
+    )
   ),
-  h('p', { key: 'when' }, 'Press Accepted once the page shows your submission accepted.'),
-  actionsAs('practice', choice({ primary: true, label: 'Accepted', onPress: onAccepted }))
+  h('p', { key: 'when' }, t('Press Accepted once the page shows your submission accepted.')),
+  actionsAs('practice', choice({ primary: true, label: t('Accepted'), onPress: onAccepted }))
 ]
 
 /** The contest series by their prefixes, as the server names them. @type {Readonly<Record<string, string>>} */
 const SERIES = {
+  // Kept: a name
   abc: 'AtCoder Beginner Contest',
+  // Kept: a name
   arc: 'AtCoder Regular Contest',
+  // Kept: a name
   agc: 'AtCoder Grand Contest',
+  // Kept: a name
   ahc: 'AtCoder Heuristic Contest'
 }
 
@@ -445,7 +652,7 @@ const SERIES = {
  * A series by its prefix: its name where the server's list names it, else the prefix.
  * @param {string} series
  */
-export const seriesName = series => SERIES[series] ?? `the AtCoder series ${series}`
+export const seriesName = series => SERIES[series] ?? t('the AtCoder series {series}', { series })
 
 /**
  * A start as typed in the stored zone ("2026-11-07T13:00"), as the learner reads it:
@@ -453,11 +660,14 @@ export const seriesName = series => SERIES[series] ?? `the AtCoder series ${seri
  * @param {string} next
  */
 export const startText = next =>
-  `${new Date(`${next.slice(0, 10)}T12:00:00`).toLocaleDateString('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long'
-  })}, ${next.slice(11, 16)}`
+  `${new Date(`${next.slice(0, 10)}T12:00:00`).toLocaleDateString(
+    languageNow() === 'en' ? 'en-GB' : languageNow(),
+    {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    }
+  )}, ${next.slice(11, 16)}`
 
 /**
  * What is being waited on, in words, for as long as the wait lasts.

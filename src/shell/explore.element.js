@@ -6,7 +6,8 @@ import { DISCIPLINES, UNITS, cardLine } from './registry.js'
 import { finds } from './find.logic.js'
 import { continueOf } from './unit-view.js'
 import { clock, today } from '../parts/clock.dom.js'
-import { Screen, h } from '../parts/view.dom.js'
+import { Screen, fill, h } from '../parts/view.dom.js'
+import { t } from '../kernel/text.logic.js'
 import { recordsNow, watchRecords } from './records.js'
 import { entryState, keepInEntry, linkTo } from './router.js'
 import { searchField } from './search-field.element.js'
@@ -30,12 +31,13 @@ const todayLine = due =>
           h(
             'span',
             {},
-            'Continue to ',
-            h('span', { lang: due.lang }, due.title),
-            due.waits && `: ${due.waits} today`
+            fill(due.waits ? t('Continue to {title}: {waits} today') : t('Continue to {title}'), {
+              title: h('span', { lang: due.lang }, due.title),
+              waits: due.waits
+            })
           )
         )
-      : 'Nothing due today.'
+      : t('Nothing due today.')
   )
 
 /**
@@ -45,11 +47,11 @@ const todayLine = due =>
 const disciplineNav = active =>
   h(
     'nav',
-    { class: 'ep-sidebar', 'aria-label': 'Disciplines' },
+    { class: 'ep-sidebar', 'aria-label': t('Disciplines') },
     h(
       'ul',
       null,
-      [{ id: 'all', name: 'All units' }, ...DISCIPLINES].map(d => {
+      [{ id: 'all', name: t('All units') }, ...DISCIPLINES].map(d => {
         const on = d.id === 'all' ? !active : active?.id === d.id
         return h(
           'li',
@@ -126,7 +128,7 @@ export class ShellExplore extends Screen {
 
   view() {
     const active = DISCIPLINES.find(d => d.id === this.filter) ?? null
-    setTitle(active ? active.name : 'Units')
+    setTitle(active ? active.name : t('Units'))
     const records = recordsNow()
     const day = today()
     const query = this.query
@@ -143,17 +145,21 @@ export class ShellExplore extends Screen {
     return h(
       'main',
       { id: 'main', tabindex: '-1', class: 'page' },
-      h('h1', { class: 'page-title ep-title' }, active ? active.name : 'Units'),
+      h('h1', { class: 'page-title ep-title' }, active ? active.name : t('Units')),
       disciplineNav(active),
       h(
         'div',
         { class: 'page-col' },
         searchField({
           id: 'ep-search',
-          label: 'Search the units',
+          label: t('Search the units'),
           value: query,
           found: shown,
-          where: active ? `in ${active.name}` : '',
+          nothing: active
+            ? t('Nothing found in {name}. Check the spelling, or search All units.', {
+                name: active.name
+              })
+            : undefined,
           onChange: text => this.type(text)
         }),
         sections.map(section => unitSection(section, active, records, day))

@@ -5,6 +5,7 @@
 // never holds new kinds. The end level (The end level) is read from the same readings and stores
 // nothing. Pure functions, tested in tests/go-readings.test.mjs.
 import { assert } from '../../../kernel/invariant.logic.js'
+import { languageNow, numeral, t, tn } from '../../../kernel/text.logic.js'
 
 /** The games between two readings, and how far back the rating arm looks. */
 export const EVERY_GAMES = 15
@@ -139,7 +140,7 @@ const backOf = (record, all, games) =>
  * A difference with its sign: "+6", "−70", "0".
  * @param {number} x
  */
-const signed = x => (x === 0 ? '0' : `${x < 0 ? '−' : '+'}${Math.abs(x)}`)
+const signed = x => (x === 0 ? numeral(0) : `${x < 0 ? '−' : '+'}${numeral(Math.abs(x))}`)
 
 /**
  * The reading screen's one plain line for the last reading: kept as the first to compare with,
@@ -150,10 +151,10 @@ export function readingSummary(record) {
   const now = record.readings.at(-1)
   if (!now) return ''
   if (!now.then)
-    return 'Eruko keeps this reading and compares the next one with it. New kinds stay open.'
+    return t('Eruko keeps this reading and compares the next one with it. New kinds stay open.')
   return now.state === 'held'
-    ? 'Your rating or your first answers in mixed practice dropped since the last reading. New kinds stay open.'
-    : 'No drop since the last reading. New kinds stay open.'
+    ? t('Your rating or your first answers in mixed practice dropped since the last reading. New kinds stay open.')
+    : t('No drop since the last reading. New kinds stay open.')
 }
 
 /**
@@ -171,29 +172,42 @@ export function readingLines(record) {
   /** @param {import('./decode.logic.js').Share} x */
   const points = x => r(x.p * 100)
   /** @param {import('./decode.logic.js').Share} x */
-  const right = x => (x.n ? `${r(x.p * x.n)} of ${x.n}, ${points(x)} points` : '0 of 0')
-  const tries = [`Right at the first try: ${right(now)}.`]
+  const right = x =>
+    x.n
+      ? t('{right} of {tries}, {points} points', { right: r(x.p * x.n), tries: x.n, points: points(x) })
+      : t('{right} of {tries}', { right: 0, tries: 0 })
+  const tries = [t('Right at the first try: {now}.', { now: right(now) })]
   if (!now.before && now.then) {
     const line = shareLine(now, now.then)
-    tries[0] = `Right at the first try: ${right(now)}. Last: ${right(now.then)}.`
+    const difference = signed(points(now) - points(now.then))
+    tries[0] = t('Right at the first try: {now}. Last: {last}.', { now: right(now), last: right(now.then) })
     tries.push(
-      `Difference: ${signed(points(now) - points(now.then))}. Noise line: ${line === null ? 'none' : r(line * 100)}.`
+      line === null
+        ? t('Difference: {difference}. Noise line: none.', { difference })
+        : t('Difference: {difference}. Noise line: {line}.', { difference, line: r(line * 100) })
     )
   }
-  if (!record.first)
-    return [`Rating ${r(now.rating)}.`, `Deviation ${r(now.deviation)}.`, 'Not settled.', ...tries]
+  const rating = t('Rating {n}.', { n: r(now.rating) })
+  const deviation = t('Deviation {n}.', { n: r(now.deviation) })
+  if (!record.first) return [rating, deviation, t('Not settled.'), ...tries]
   const back = now.before ? undefined : backOf(record, live(record), now.games)
   const lines = back
     ? [
-        `Rating ${r(now.rating)}. 45 games ago: ${r(back.rating)}.`,
-        `Deviation ${r(now.deviation)}. 45 games ago: ${r(back.deviation)}.`,
-        `Difference: ${signed(r(now.rating) - r(back.rating))}. Noise line: ${r(ratingLine(now.deviation, back.deviation))}.`
+        t('Rating {n}. 45 games ago: {then}.', { n: r(now.rating), then: r(back.rating) }),
+        t('Deviation {n}. 45 games ago: {then}.', { n: r(now.deviation), then: r(back.deviation) }),
+        t('Difference: {difference}. Noise line: {line}.', {
+          difference: signed(r(now.rating) - r(back.rating)),
+          line: r(ratingLine(now.deviation, back.deviation))
+        })
       ]
-    : [`Rating ${r(now.rating)}.`, `Deviation ${r(now.deviation)}.`]
+    : [rating, deviation]
   lines.push(...tries)
   if (now.games > record.first.games)
     lines.push(
-      `Gain since the first line: ${signed(r(now.rating) - r(record.first.rating))}. Gain line: ${r(ratingLine(now.deviation, record.first.deviation))}.`
+      t('Gain since the first line: {gain}. Gain line: {line}.', {
+        gain: signed(r(now.rating) - r(record.first.rating)),
+        line: r(ratingLine(now.deviation, record.first.deviation))
+      })
     )
   return lines
 }
@@ -208,7 +222,7 @@ const rankOf = rating => 23.15 * Math.log(rating / 525)
  * A rank as the server names it: 30 kyu at rank 0, 1 kyu at 29, 1 dan at 30.
  * @param {number} rank
  */
-export const rankName = rank => (rank >= 30 ? `${rank - 29} dan` : `${30 - rank} kyu`)
+export const rankName = rank => (rank >= 30 ? t('{n} dan', { n: rank - 29 }) : t('{n} kyu', { n: 30 - rank }))
 
 /**
  * The rank range a rated game is posted for: the ranks at the shown rating minus 300 and plus
@@ -293,20 +307,23 @@ export function endLevelLines(record) {
   if (!record.first) return []
   const { passed, window } = endLevel(record)
   if (passed === null && window.length < WINDOW)
-    return [`End level: unpassed, ${window.length} of ${WINDOW} readings.`]
+    return [t('End level: unpassed, {n} of {total} readings.', { n: window.length, total: WINDOW })]
+  // English writes the day as Britain does, "5 March"; another language as its own region does
+  const tag = languageNow() === 'en' ? 'en-GB' : languageNow()
   const day = (/** @type {string} */ iso) =>
-    new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })
-  const lines = [passed === null ? 'End level: unpassed.' : `End level: passed on ${day(passed)}.`]
+    new Date(`${iso}T12:00:00`).toLocaleDateString(tag, { day: 'numeric', month: 'long' })
+  const lines = [passed === null ? t('End level: unpassed.') : t('End level: passed on {day}.', { day: day(passed) })]
   const mean = (/** @type {typeof window} */ b) => Math.floor(b.reduce((s, y) => s + y.rating, 0) / BLOCK)
   const newer = mean(window.slice(BLOCK))
   const older = mean(window.slice(0, BLOCK))
   const rank = Math.max(0, Math.floor(rankOf(Math.min(newer, older))))
   lines.push(
-    `Mean of the last 24 readings ${newer}.`,
-    `Mean of the 24 before ${older}.`,
-    `Server rank of the lower mean ${rank} (${rankName(rank)}).`
+    t('Mean of the last 24 readings {n}.', { n: newer }),
+    t('Mean of the 24 before {n}.', { n: older }),
+    t('Server rank of the lower mean {n} ({name}).', { n: rank, name: rankName(rank) })
   )
   const unsettled = window.filter(y => !y.settled).length
-  if (unsettled) lines.push(`${unsettled} of the 48 readings ${unsettled === 1 ? 'is' : 'are'} not settled.`)
+  if (unsettled)
+    lines.push(tn('{n} of the 48 readings is not settled.', '{n} of the 48 readings are not settled.', { n: unsettled }))
   return lines
 }

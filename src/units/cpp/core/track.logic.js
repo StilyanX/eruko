@@ -3,7 +3,8 @@
 // how each track answer is judged against what the machine gave. Pure: the runner's replies come
 // in, the next record goes out.
 import { assert, unreachable } from '../../../kernel/invariant.logic.js'
-import { isDue, nextOf, writeLine } from '../../../kernel/days.logic.js'
+import { askAgain, askedAgain, isDue, nextOf, writeLine } from '../../../kernel/days.logic.js'
+import { t, tn } from '../../../kernel/text.logic.js'
 import { errorLines, hostReport, deviceReport } from './check.logic.js'
 import { readingFirst } from './reading.logic.js'
 import { scanFlags, scanHits } from './scan.logic.js'
@@ -23,12 +24,12 @@ export { itemsOf, partsOf }
 
 /** The six verdicts, in the paper's words, by their stored names. */
 export const VERDICTS = {
-  defined: 'well-formed with one defined result',
-  'ill-formed': 'ill-formed, a diagnostic required',
-  ndr: 'ill-formed, no diagnostic required',
-  undefined: 'undefined behaviour',
-  unspecified: 'unspecified behaviour',
-  implementation: 'implementation-defined behaviour'
+  defined: t('well-formed with one defined result'),
+  'ill-formed': t('ill-formed, a diagnostic required'),
+  ndr: t('ill-formed, no diagnostic required'),
+  undefined: t('undefined behaviour'),
+  unspecified: t('unspecified behaviour'),
+  implementation: t('implementation-defined behaviour')
 }
 
 /**
@@ -70,7 +71,7 @@ export function countOf(result, reports) {
  * @param {Pick<import('./track-decode.logic.js').TrackRecord, 'track'>} record
  * @param {string} kind
  */
-const trackLine = (record, kind) => record.track.find(t => t.kind === kind)
+const trackLine = (record, kind) => record.track.find(x => x.kind === kind)
 
 /**
  * The open track kind: the first in track order not retired, since gate C opens them in order and
@@ -108,7 +109,7 @@ const unitLines = (record, kind, unit) => {
 function unitGives(k, unit, record) {
   const ids = unitItems(k, unit)
   const last = (/** @type {string} */ id) => record.recall[id]?.at(-1)
-  const tried = (/** @type {string} */ id) => record.trackTries.find(t => t.id === id)?.date
+  const tried = (/** @type {string} */ id) => record.trackTries.find(x => x.id === id)?.date
   const seen = (/** @type {string} */ id) => [last(id)?.date ?? '', tried(id) ?? ''].sort()[1] ?? ''
   const oldest = (/** @type {string[]} */ list, /** @type {(id: string) => string} */ at) =>
     list.reduce(
@@ -127,8 +128,9 @@ function unitGives(k, unit, record) {
 }
 
 /**
- * What the track brings back, each with its next date: each unit of a retired kind by the item
- * it gives, and while a kind is not retired each of its items answered wrong, alone.
+ * What the track brings back, each with its key on the dated list and its next date: each unit
+ * of a retired kind by the item it gives, and while a kind is not retired each of its items
+ * answered wrong, alone.
  * @param {readonly import('./track-decode.logic.js').TrackKind[]} kinds
  * @param {Pick<import('./decode.logic.js').CppRecord, 'recall' | 'track' | 'trackTries'>} record
  */
@@ -136,50 +138,64 @@ function trackDated(kinds, record) {
   return kinds.flatMap((k, at) => {
     const dated = (
       /** @type {string} */ id,
+      /** @type {string} */ key,
       /** @type {readonly import('../../../kernel/days.logic.js').Line[] | undefined} */ lines
     ) => {
       const next = nextOf(lines)
       const p = partsOf(id)
-      return next === undefined ? [] : [{ id, next, at: [at, unitAt(p.unit), p.n] }]
+      return next === undefined ? [] : [{ id, key, next, at: [at, unitAt(p.unit), p.n] }]
     }
     if (trackLine(record, k.id)?.retired)
       return unitsHeld(k).flatMap(unit => {
         const id = unitGives(k, unit, record)
-        return id ? dated(id, unitLines(record, k.id, unit)) : []
+        return id ? dated(id, unitKey(k.id, unit), unitLines(record, k.id, unit)) : []
       })
     return itemsOf(k).flatMap(id =>
-      record.recall[id]?.at(-1)?.right === false ? dated(id, record.recall[id]) : []
+      record.recall[id]?.at(-1)?.right === false ? dated(id, id, record.recall[id]) : []
     )
   })
 }
 
 /**
- * The next date of everything the track brings back, for the unit's dated list.
+ * The next date of everything the track brings back, for the unit's dated list. With `today`,
+ * an item asked again today counts as due today.
  * @param {readonly import('./track-decode.logic.js').TrackKind[]} kinds
- * @param {Pick<import('./decode.logic.js').CppRecord, 'recall' | 'track' | 'trackTries'>} record
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'recall' | 'track' | 'trackTries' | 'again'>} record
+ * @param {string} [today]
  */
-export const trackDates = (kinds, record) => trackDated(kinds, record).map(x => x.next)
+export const trackDates = (kinds, record, today = '') =>
+  trackDated(kinds, record).map(x =>
+    today && askedAgain(record.again, x.key, today) ? today : x.next
+  )
+
+/**
+ * Two of the track's places in its order: the kind earlier in the track order, then the unit
+ * earlier in the list of units, then the item.
+ * @param {{ at: readonly number[] }} a
+ * @param {{ at: readonly number[] }} b
+ */
+const trackOrder = (a, b) =>
+  (a.at[0] ?? 0) - (b.at[0] ?? 0) ||
+  (a.at[1] ?? 0) - (b.at[1] ?? 0) ||
+  (a.at[2] ?? 0) - (b.at[2] ?? 0)
 
 /**
  * Step A: what is due today, as the items to answer, oldest date first; on one date, the kind
- * earlier in the track order, and within a kind the unit earlier in the list of units.
+ * earlier in the track order, and within a kind the unit earlier in the list of units. After
+ * them, each item asked again today, in track order.
  * @param {readonly import('./track-decode.logic.js').TrackKind[]} kinds
- * @param {Pick<import('./decode.logic.js').CppRecord, 'recall' | 'track' | 'trackTries'>} record
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'recall' | 'track' | 'trackTries' | 'again'>} record
  * @param {string} day
  */
 export function trackDue(kinds, record, day) {
-  return trackDated(kinds, record)
+  const all = trackDated(kinds, record)
+  const due = all
     .filter(x => x.next <= day)
-    .sort((a, b) =>
-      a.next < b.next
-        ? -1
-        : a.next > b.next
-          ? 1
-          : (a.at[0] ?? 0) - (b.at[0] ?? 0) ||
-            (a.at[1] ?? 0) - (b.at[1] ?? 0) ||
-            (a.at[2] ?? 0) - (b.at[2] ?? 0)
-    )
-    .map(x => x.id)
+    .sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : trackOrder(a, b)))
+  const again = all
+    .filter(x => x.next > day && askedAgain(record.again, x.key, day))
+    .sort(trackOrder)
+  return [...due, ...again].map(x => x.id)
 }
 
 /**
@@ -188,7 +204,7 @@ export function trackDue(kinds, record, day) {
  * @param {Pick<import('./track-decode.logic.js').TrackRecord, 'trackTries'>} record
  */
 const untriedOf = (k, record) => {
-  const tried = new Set(record.trackTries.map(t => t.id))
+  const tried = new Set(record.trackTries.map(x => x.id))
   return itemsOf(k)
     .filter(id => !tried.has(id))
     .sort((a, b) => unitAt(partsOf(a).unit) - unitAt(partsOf(b).unit))
@@ -204,9 +220,9 @@ const untriedOf = (k, record) => {
 export function trackMixed(kinds, record) {
   /** @type {Map<string, string>} */
   const latest = new Map()
-  for (const t of record.trackTries) {
-    const k = partsOf(t.id).kind
-    if ((latest.get(k) ?? '') < t.date) latest.set(k, t.date)
+  for (const x of record.trackTries) {
+    const k = partsOf(x.id).kind
+    if ((latest.get(k) ?? '') < x.date) latest.set(k, x.date)
   }
   let best = null
   for (const k of kinds) {
@@ -307,7 +323,7 @@ export function sideToday(record, now, day) {
  */
 const withLine = (record, kind, change) => ({
   ...record,
-  track: record.track.map(t => (t.kind === kind ? { ...t, ...change } : t))
+  track: record.track.map(x => (x.kind === kind ? { ...x, ...change } : x))
 })
 
 /**
@@ -361,16 +377,28 @@ const partAfter = (k, line, unit) =>
  * @returns {import('./decode.logic.js').CppRecord}
  */
 export function trackAnswered(kinds, record, { item, right, day }) {
-  const tried = record.trackTries.some(t => t.id === item.id)
+  const tried = record.trackTries.some(x => x.id === item.id)
+  const studied = {
+    side: { day, side: /** @type {const} */ ('track') },
+    sessions: record.sessions.includes(day) ? record.sessions : [...record.sessions, day]
+  }
+  // a due item answered wrong is asked again later today, and the answer to one asked again is a
+  // retry, which writes nothing but whether it is still asked
+  const key =
+    item.unit === 'bound' || !trackLine(record, item.kind)?.retired
+      ? item.id
+      : unitKey(item.kind, item.unit)
+  const again = item.n === 'A' ? askAgain(record.again, key, !right, day) : record.again
+  if (item.n === 'A' && askedAgain(record.again, key, day)) return { ...record, ...studied, again }
   /** @type {import('./decode.logic.js').CppRecord} */
   let next = {
     ...record,
+    again,
     recall: gateA(record, item, right, day),
     trackTries: tried
       ? record.trackTries
       : [...record.trackTries, { id: item.id, date: day, right }],
-    side: { day, side: 'track' },
-    sessions: record.sessions.includes(day) ? record.sessions : [...record.sessions, day]
+    ...studied
   }
   if (item.n === 'B') return { ...next, trackTurn: 'B' }
   if (item.n === 'A') return next
@@ -381,7 +409,7 @@ export function trackAnswered(kinds, record, { item, right, day }) {
   if (item.unit !== 'witness') return withLine(next, k.id, { part: partAfter(k, line, item.unit) })
   const alone = item.id.replace(/w(\d+)$/, 'a$1')
   // gate C reads the first check of each: the item alone's first try, and the witness's
-  const firstRight = (/** @type {string} */ id) => next.trackTries.find(t => t.id === id)?.right
+  const firstRight = (/** @type {string} */ id) => next.trackTries.find(x => x.id === id)?.right
   if (firstRight(item.id) && firstRight(alone)) {
     const at = kinds.indexOf(k)
     const after = kinds[at + 1]
@@ -451,9 +479,9 @@ export function verdictRight(item, typed) {
   let first = null
   for (const level of item.levels) {
     const a = item.answers[level] ?? { verdict: '' }
-    const t = typed[level] ?? { verdict: '', lines: [], results: [] }
+    const own = typed[level] ?? { verdict: '', lines: [], results: [] }
     const stored = said(a, item.results ?? [])
-    const given = said({ verdict: t.verdict, lines: t.lines }, t.results)
+    const given = said({ verdict: own.verdict, lines: own.lines }, own.results)
     if (given === stored) passed++
     else first ??= { level, given, stored }
   }
@@ -466,14 +494,20 @@ export function verdictRight(item, typed) {
  * @param {readonly string[]} results
  */
 function said(a, results) {
-  const words = Object.entries(VERDICTS).find(([k]) => k === a.verdict)?.[1] ?? 'no verdict'
+  const words = Object.entries(VERDICTS).find(([k]) => k === a.verdict)?.[1] ?? t('no verdict')
   if (a.verdict === 'ill-formed')
-    return `${words}, lines ${[...(a.lines ?? [])].sort((x, y) => x - y).join(', ')}`
+    return t('{verdict}, lines {lines}', {
+      verdict: words,
+      lines: [...(a.lines ?? [])].sort((x, y) => x - y).join(', ')
+    })
   if (a.verdict === 'unspecified')
-    return `${words}: ${[...results]
-      .map(r => r.trim())
-      .sort()
-      .join(' | ')}`
+    return t('{verdict}: {results}', {
+      verdict: words,
+      results: [...results]
+        .map(r => r.trim())
+        .sort()
+        .join(' | ')
+    })
   return words
 }
 
@@ -499,9 +533,9 @@ export function countRight(item, typed) {
 
 /** @typedef {import('./decode.logic.js').RunnerResult & { reports?: Readonly<Record<string, string>> }} Reply The runner's reply, with the reports asked */
 
-/** The text compared by "a test passes": end-of-line spaces and final blank lines dropped. @param {string} t */
-const compared = t =>
-  t
+/** The text compared by "a test passes": end-of-line spaces and final blank lines dropped. @param {string} text */
+const compared = text =>
+  text
     .split('\n')
     .map(l => l.replace(/[ \t\r]+$/, ''))
     .join('\n')
@@ -571,7 +605,7 @@ export function aloneAsks(item, code) {
  */
 function formAsks(item, code) {
   const file = item.device ? 'main.cu' : 'main.cpp'
-  const tests = [...item.examples, ...item.tests].map(t => ({ input: t.input }))
+  const tests = [...item.examples, ...item.tests].map(test => ({ input: test.input }))
   const base = {
     ...(item.device ? {} : { std: /** @type {const} */ ('c++23') }),
     ...item.settings,
@@ -649,8 +683,8 @@ export function aloneJudged(item, code, replies, lines = []) {
         total: j.total + 1,
         first: j.first ?? {
           level: 'c++20',
-          expected: `rejected at ${linesSaid(lines)}`,
-          given: old?.compiled ? 'accepted' : `rejected at ${linesSaid(at)}`
+          expected: rejectedAt(lines),
+          given: old?.compiled ? t('accepted') : rejectedAt(at)
         }
       }
 }
@@ -666,11 +700,14 @@ const sameLines = (a, b) => {
   return x.length === y.length && x.every((v, i) => v === y[i])
 }
 
-/** @param {readonly number[]} lines */
-const linesSaid = lines =>
+/** Where a compiler rejected a program, as one line. @param {readonly number[]} lines */
+const rejectedAt = lines =>
   lines.length
-    ? `line${lines.length > 1 ? 's' : ''} ${[...new Set(lines)].sort((p, q) => p - q).join(', ')}`
-    : 'no line'
+    ? tn('rejected at line {lines}', 'rejected at lines {lines}', {
+        n: lines.length,
+        lines: [...new Set(lines)].sort((p, q) => p - q).join(', ')
+      })
+    : t('rejected at no line')
 
 /**
  * An item alone judged by its own form.
@@ -699,8 +736,8 @@ function ordersJudged(item, code, replies) {
     const run = runJudged({ ...item, form: 'sanitizer' }, replies)
     const typed = slotsTyped(item, code)
     const same = (/** @type {import('./track-decode.logic.js').Slot} */ s) => {
-      const t = typed.find(x => x.n === s.n)
-      return t?.order === s.order && (!item.device || t.scope === s.scope)
+      const slot = typed.find(x => x.n === s.n)
+      return slot?.order === s.order && (!item.device || slot.scope === s.scope)
     }
     const slots = item.slots ?? []
     const wrong = slots.find(s => !same(s))
@@ -744,20 +781,22 @@ function runJudged(item, replies) {
     let passed = 0
     /** @type {Readonly<Record<string, string>> | null} */
     let first = null
-    tests.forEach((t, i) => {
+    tests.forEach((test, i) => {
       const g = gave(item, mine, i)
       const r = ref?.compiled ? gave(item, ref, i) : null
-      const want = r ? r.out : t.output
+      const want = r ? r.out : test.output
       // a counted item also prints: what it prints must be the reference's too
       const printedOk = item.result === 'output' || !r || g.printed === r.printed
       const ok = g.clean && g.out === want && printedOk && !(item.form === 'sanitizer' && g.report)
       if (ok) passed++
       else
         first ??= {
-          input: t.input,
+          input: test.input,
           expected: want,
           given: g.out,
-          ...(g.report ? { report: `${g.report.kind}, line ${g.report.line}` } : {}),
+          ...(g.report
+            ? { report: t('{report}, line {line}', { report: g.report.kind, line: g.report.line }) }
+            : {}),
           error: g.error
         }
     })
@@ -787,8 +826,8 @@ function flagJudged(item, replies, lines) {
     else
       first ??= {
         level,
-        expected: want === 'accept' ? 'accepted' : `rejected at ${linesSaid(lines)}`,
-        given: got === 'accept' ? 'accepted' : `rejected at ${linesSaid(at)}`,
+        expected: want === 'accept' ? t('accepted') : rejectedAt(lines),
+        given: got === 'accept' ? t('accepted') : rejectedAt(at),
         error: r && !r.compiled ? r.error : ''
       }
   })
@@ -813,9 +852,9 @@ function probesJudged(item, code, replies) {
   if (all?.compiled) passed++
   else
     first = {
-      probe: p.accept.map(n => `line ${n}`).join(', '),
-      expected: 'accepted',
-      given: 'rejected',
+      probe: p.accept.map(n => t('line {n}', { n })).join(', '),
+      expected: t('accepted'),
+      given: t('rejected'),
       error: all && !all.compiled ? all.error : ''
     }
   p.reject.forEach((n, i) => {
@@ -827,9 +866,11 @@ function probesJudged(item, code, replies) {
     if (r && !r.compiled && at.includes(n)) passed++
     else
       first ??= {
-        probe: `line ${n}`,
-        expected: 'rejected at its own line',
-        given: r?.compiled ? 'accepted' : `rejected at ${at.map(a => `line ${a}`).join(', ')}`,
+        probe: t('line {n}', { n }),
+        expected: t('rejected at its own line'),
+        given: r?.compiled
+          ? t('accepted')
+          : t('rejected at {lines}', { lines: at.map(a => t('line {n}', { n: a })).join(', ') }),
         error: r && !r.compiled ? r.error : ''
       }
   })
@@ -858,11 +899,11 @@ export function slotsTyped(item, code) {
     raw = {}
   }
   return (item.slots ?? []).map(s => {
-    const t = raw[String(s.n)] ?? {}
+    const own = raw[String(s.n)] ?? {}
     return {
       ...s,
-      order: typeof t.order === 'string' ? t.order : '',
-      scope: typeof t.scope === 'string' ? t.scope : ''
+      order: typeof own.order === 'string' ? own.order : '',
+      scope: typeof own.scope === 'string' ? own.scope : ''
     }
   })
 }
@@ -970,7 +1011,12 @@ export function scanned(judged, scans, code, replies, device) {
       ? { total: j.total + 1, passed: j.passed + (hit ? 0 : 1) }
       : {}
   return hit
-    ? { ...judged, ...counted(judged), right: false, scan: `${hit.rule} flags line ${hit.line}` }
+    ? {
+        ...judged,
+        ...counted(judged),
+        right: false,
+        scan: t('{rule} flags line {line}', { rule: hit.rule, line: hit.line })
+      }
     : { ...judged, ...counted(judged) }
 }
 
@@ -1039,21 +1085,23 @@ export function witnessJudged(item, replies) {
   if (item.witness.kind === 'scan')
     return {
       right: Boolean(r?.compiled),
-      right_gave: r?.compiled ? 'builds' : 'no build',
+      right_gave: r?.compiled ? t('builds') : t('no build'),
       wrong_gave: '',
       error: r && !r.compiled ? r.error : ''
     }
   if (!r || !w) return { right: false, right_gave: '', wrong_gave: '' }
   if (item.witness.kind === 'probe') {
-    const word = (/** @type {Reply} */ x) => (x.compiled ? 'accepted' : 'rejected')
+    const word = (/** @type {Reply} */ x) => (x.compiled ? t('accepted') : t('rejected'))
     return { right: word(r) !== word(w), right_gave: word(r), wrong_gave: word(w) }
   }
   const a = gave(item, r, 0)
   const b = gave(item, w, 0)
   const loud = (/** @type {ReturnType<typeof gave>} */ g) =>
-    g.report ? `${g.report.kind}, line ${g.report.line}` : ''
+    g.report ? t('{report}, line {line}', { report: g.report.kind, line: g.report.line }) : ''
   const show = (/** @type {ReturnType<typeof gave>} */ g) =>
-    !g.compiled ? 'no build' : loud(g) || (g.clean ? g.out : `${g.out} (it fails)`)
+    !g.compiled
+      ? t('no build')
+      : loud(g) || (g.clean ? g.out : t('{output} (it fails)', { output: g.out }))
   const rightOk = a.compiled && a.clean && !a.report
   // an orders item settled by its stored verdict: the wrong version gives the reference's result
   // and the ones its weaker slot adds, which no run shows
@@ -1062,7 +1110,8 @@ export function witnessJudged(item, replies) {
     return {
       right: rightOk && gives.length > 1,
       right_gave: show(a),
-      wrong_gave: gives.join(' or ')
+      // each output is program text; the "or" between them is a line of its own
+      wrong_gave: gives.reduce((a, b) => t('{a} or {b}', { a, b }))
     }
   }
   const differs = !b.compiled || !b.clean || Boolean(b.report) || b.out !== a.out

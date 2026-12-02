@@ -3,6 +3,7 @@
 // (session.logic.js). The telling and its marks are kept in the record (`telling`), so a reload
 // or the end of a session loses none of them.
 import { unreachable } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { claimVerdict, claimWhy, learningNow, recallItems, yearName } from '../core/next.logic.js'
 import { tellingOf } from '../core/session.logic.js'
 import { nameSoFar } from '../core/unit.logic.js'
@@ -15,6 +16,20 @@ import { LifeScreen, lifeOf, typed } from '../core/screens.dom.js'
 /** @typedef {ReturnType<typeof recallItems>[number]} Told An item recall asks back. */
 
 /**
+ * A contested claim's label, with its lesson's year and the reason, where it has them.
+ * @param {string | undefined} year
+ * @param {string} why
+ */
+const contestedLabel = (year, why) =>
+  year
+    ? why
+      ? t('Claim · {year} · contested: {why}', { year, why })
+      : t('Claim · {year} · contested', { year })
+    : why
+      ? t('Claim · contested: {why}', { why })
+      : t('Claim · contested')
+
+/**
  * What counts as right for one record item, in the words gate 1 checks it by: its label, its
  * fields as [name, text] lines, and the test for Right. The label names the year of the item's
  * lesson, the one cue left when the item is told again before it is shown.
@@ -25,68 +40,102 @@ import { LifeScreen, lifeOf, typed } from '../core/screens.dom.js'
 function counts(i, life) {
   const y =
     i.kind === 'rule' ? undefined : lifeOf(life).lessons.find(l => l.id === i.lesson)?.date.y
-  const year = y === undefined ? '' : ` · ${yearName(y)}`
+  const year = y === undefined ? undefined : yearName(y)
   switch (i.kind) {
     case 'forecast':
       return {
-        what: `Decision · ${yearName(i.lifeDate?.y ?? 0)}${i.known ? ' · I already know' : ''}`,
+        what: i.known
+          ? t('Decision · {year} · I already know', { year: yearName(i.lifeDate?.y ?? 0) })
+          : t('Decision · {year}', { year: yearName(i.lifeDate?.y ?? 0) }),
         say: [
-          ['Question', i.question],
-          ['What happened', i.answer ? 'Yes.' : 'No.']
+          [t('Question'), i.question],
+          [t('What happened'), i.answer ? t('Yes.') : t('No.')]
         ],
-        by: 'Right when you told the decision and what he did.'
+        by: t('Right when you told the decision and what he did.')
       }
     case 'claim':
       return claimVerdict(i) === 'contested'
         ? {
-            what: `Claim${year} · contested${claimWhy(i) ? `: ${claimWhy(i)}` : ''}`,
-            say: [['Claim', i.text]],
-            by: 'Right when you told the fact, its year if it has one, and the word contested.'
+            what: contestedLabel(year, claimWhy(i)),
+            say: [[t('Claim'), i.text]],
+            by: t('Right when you told the fact, its year if it has one, and the word contested.')
           }
         : {
-            what: `Claim${year}`,
-            say: [['Claim', i.text]],
-            by: 'Right when you told the fact, with its year if it has one.'
+            what: year ? t('Claim · {year}', { year }) : t('Claim'),
+            say: [[t('Claim'), i.text]],
+            by: t('Right when you told the fact, with its year if it has one.')
           }
     case 'setback':
       return {
-        what: `Setback${year}`,
+        what: year ? t('Setback · {year}', { year }) : t('Setback'),
         say: [
-          ['Setback', i.setback],
-          ['Cost', i.cost],
-          ['Next move', i.next]
+          [t('Setback'), i.setback],
+          [t('Cost'), i.cost],
+          [t('Next move'), i.next]
         ],
-        by: 'Right when you told all three: the setback, its cost, and the next move.'
+        by: t('Right when you told all three: the setback, its cost, and the next move.')
       }
     case 'rule':
-      return { what: 'Rule', say: [['Rule', i.text]], by: 'Right when you told the rule.' }
+      return { what: t('Rule'), say: [[t('Rule'), i.text]], by: t('Right when you told the rule.') }
     default:
       return unreachable(i)
   }
 }
+
+/**
+ * How to tell the life, with how much of it the telling covers while it is learned.
+ * @param {boolean} learning
+ * @param {number} n the lessons done
+ * @param {number} total
+ */
+const howToTell = (learning, n, total) =>
+  learning
+    ? t(
+        'Tell everything in your record from memory and in your own words, before you look at it again. Tell it aloud, on paper, or type it here. It covers {n} of {total} lessons.',
+        { n, total }
+      )
+    : t(
+        'Tell everything in your record from memory and in your own words, before you look at it again. Tell it aloud, on paper, or type it here.'
+      )
+
+/**
+ * What a telling holds, with the word for a contested claim when the record has one.
+ * @param {boolean} contested
+ * @param {string} name the person as named so far
+ */
+const whatToTell = (contested, name) =>
+  contested
+    ? t(
+        'For each decision, say what it was and what {name} did. Add the claims you kept, the setbacks and your rules. Say "contested" for a contested claim. Leave out what your record does not hold.',
+        { name }
+      )
+    : t(
+        'For each decision, say what it was and what {name} did. Add the claims you kept, the setbacks and your rules. Leave out what your record does not hold.',
+        { name }
+      )
 
 export class AugustusRecall extends LifeScreen {
   /** The life told. */
   life = lifeId('')
 
   view() {
-    const t = tellingOf(record(), this.life)
-    switch (t.phase) {
+    const telling = tellingOf(record(), this.life)
+    switch (telling.phase) {
       case 'tell':
-        return this.#tell(t)
+        return this.#tell(telling)
       case 'judge':
       case 'retry':
-        return this.#judge(t)
+        return this.#judge(telling)
       default:
-        return unreachable(t.phase)
+        return unreachable(telling.phase)
     }
   }
 
   /**
    * The telling, typed here or told aloud or on paper.
-   * @param {import('../core/decode.logic.js').Telling} t
+   * @param {import('../core/decode.logic.js').Telling} telling
    */
-  #tell(t) {
+  #tell(telling) {
     const s = record()
     const life = this.life
     const r = s.recall[life]
@@ -94,48 +143,42 @@ export class AugustusRecall extends LifeScreen {
     // The first day a life is in recall it is told until it is right three times.
     const learning = learningNow(r)
     return step([
-      h('h3', { tabindex: '-1' }, 'Tell the whole life'),
+      h('h3', { tabindex: '-1' }, t('Tell the whole life')),
       h(
         'p',
         null,
-        'Tell everything in your record from memory and in your own words, before you look at it again. Tell it aloud, on paper, or type it here.',
-        learning
-          ? ` It covers ${(s.lives[life]?.lastLesson ?? -1) + 1} of ${lifeOf(life).lessons.length} lessons.`
-          : ''
+        howToTell(learning, (s.lives[life]?.lastLesson ?? -1) + 1, lifeOf(life).lessons.length)
       ),
       h(
         'p',
         null,
-        'For each decision, say what it was and what ',
-        nameSoFar(life, s),
-        ' did. Add the claims you kept, the setbacks and your rules.',
-        items.some(i => i.kind === 'claim' && claimVerdict(i) === 'contested')
-          ? ' Say "contested" for a contested claim.'
-          : '',
-        ' ',
-        'Leave out what your record does not hold.'
+        whatToTell(
+          items.some(i => i.kind === 'claim' && claimVerdict(i) === 'contested'),
+          nameSoFar(life, s) ?? ''
+        )
       ),
       learning &&
         h(
           'p',
           null,
-          'You tell it right three times today. A telling with misses counts once you have told the missed items right again. Then the next lesson opens. You have told it right ',
-          r.learning,
-          ' of 3 times.'
+          t(
+            'You tell it right three times today. A telling with misses counts once you have told the missed items right again. Then the next lesson opens. You have told it right {n} of 3 times.',
+            { n: r.learning }
+          )
         ),
       // The app never reads the telling: it is shown beside the record only when typed.
-      h('label', { class: 'label', for: 'au-told' }, 'Your telling, if you type it'),
+      h('label', { class: 'label', for: 'au-told' }, t('Your telling, if you type it')),
       h('textarea', {
         id: 'au-told',
         class: 'field',
         rows: '12',
-        '.value': t.text,
+        '.value': telling.text,
         oninput: (/** @type {Event} */ e) => send({ t: 'tell-text', life, text: typed(e) })
       }),
       actions(
         choice({
           primary: true,
-          label: 'Show the record',
+          label: t('Show the record'),
           onPress: () => {
             send({ t: 'tell-show', life })
             // Every item is marked Wrong or Right: focus goes to the heading, never to a mark, so
@@ -149,31 +192,33 @@ export class AugustusRecall extends LifeScreen {
 
   /**
    * Each item judged against what was told; after a miss, only the wrong ones come back.
-   * @param {import('../core/decode.logic.js').Telling} t
+   * @param {import('../core/decode.logic.js').Telling} telling
    */
-  #judge(t) {
+  #judge(telling) {
     const life = this.life
     const items = recallItems(record(), life)
-    const retry = t.phase === 'retry'
-    const shownItems = retry ? items.filter(i => t.retry?.includes(i.id)) : items
-    const firstUnmarked = shownItems.findIndex(i => t.marks[i.id] === undefined)
-    const told = !retry && t.text.trim()
+    const retry = telling.phase === 'retry'
+    const shownItems = retry ? items.filter(i => telling.retry?.includes(i.id)) : items
+    const firstUnmarked = shownItems.findIndex(i => telling.marks[i.id] === undefined)
+    const told = !retry && telling.text.trim()
     return step([
       h(
         'h3',
         { tabindex: '-1' },
-        retry ? 'Tell again only the items marked wrong' : 'Check it against the record'
+        retry ? t('Tell again only the items marked wrong') : t('Check it against the record')
       ),
       retry
         ? h(
             'p',
             null,
-            'For each item, tell it from memory, aloud or on paper, then show it and mark it.'
+            t('For each item, tell it from memory, aloud or on paper, then show it and mark it.')
           )
         : h(
             'p',
             null,
-            'Compare your telling with each item of your record. Mark Right where you said the same thing in your own words. Mark Wrong where you left it out or said something else.'
+            t(
+              'Compare your telling with each item of your record. Mark Right where you said the same thing in your own words. Mark Wrong where you left it out or said something else.'
+            )
           ),
       // Every item on one list; the telling stays in view beside it, or above it on a narrow screen.
       h(
@@ -188,13 +233,13 @@ export class AugustusRecall extends LifeScreen {
               'aria-labelledby': 'au-told-name',
               tabindex: '0'
             },
-            h('p', { class: 'lrn-ss-note', id: 'au-told-name' }, 'What you told'),
-            h('p', { class: 'lrn-bio-told' }, t.text)
+            h('p', { class: 'lrn-ss-note', id: 'au-told-name' }, t('What you told')),
+            h('p', { class: 'lrn-bio-told' }, telling.text)
           ),
         h(
           'ol',
           { class: 'lrn-bio-items' },
-          shownItems.map(i => this.#item(t, i, retry))
+          shownItems.map(i => this.#item(telling, i, retry))
         )
       ),
       actions(
@@ -202,8 +247,8 @@ export class AugustusRecall extends LifeScreen {
           key: 'next',
           primary: true,
           disabled: firstUnmarked >= 0,
-          why: `Mark every item, from item ${firstUnmarked + 1}.`,
-          label: 'Done',
+          why: t('Mark every item, from item {n}.', { n: firstUnmarked + 1 }),
+          label: t('Done'),
           onPress: () => send({ t: retry ? 'retry-done' : 'judge', life })
         })
       )
@@ -213,21 +258,21 @@ export class AugustusRecall extends LifeScreen {
   /**
    * One item of the record to mark; told again, it stays covered until the learner has told it
    * and asks to see it.
-   * @param {import('../core/decode.logic.js').Telling} t
+   * @param {import('../core/decode.logic.js').Telling} telling
    * @param {Told} i
    * @param {boolean} retry
    */
-  #item(t, i, retry) {
+  #item(telling, i, retry) {
     const life = this.life
     const c = counts(i, life)
-    if (retry && !t.shown?.includes(i.id))
+    if (retry && !telling.shown?.includes(i.id))
       return h(
         'li',
         { key: i.id },
         h('p', { class: 'lrn-ss-note' }, c.what),
         actions(
           choice({
-            label: ['Show the item', h('span', { class: 'sr-only' }, ': ', c.what)],
+            label: [t('Show the item'), h('span', { class: 'sr-only' }, ': ', c.what)],
             onPress: () => {
               send({ t: 'retry-show', life, item: i.id })
               this.focusSoon(`#au-said-${CSS.escape(i.id)}`)
@@ -239,7 +284,7 @@ export class AugustusRecall extends LifeScreen {
       when: c.by,
       name: `mark-${i.id}`,
       labelledBy: `au-said-${i.id} au-say-${i.id}`,
-      value: t.marks[i.id] ?? null,
+      value: telling.marks[i.id] ?? null,
       onChange: right => send({ t: 'mark', life, item: i.id, right })
     })
     return h(
@@ -250,9 +295,7 @@ export class AugustusRecall extends LifeScreen {
         h(
           'p',
           { key: field, class: 'lrn-bio-say', id: k ? undefined : `au-say-${i.id}` },
-          field,
-          ': ',
-          text
+          t('{field}: {text}', { field, text: text ?? '' })
         )
       ),
       marks
