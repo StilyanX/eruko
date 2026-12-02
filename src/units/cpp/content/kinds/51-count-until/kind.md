@@ -71,3 +71,8 @@ int main()
     std::println("{}", number);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", even_digits::nth(5));
+```

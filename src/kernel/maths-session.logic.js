@@ -1,12 +1,14 @@
 // Hides: what each move on the steps every maths unit shares does to the record, as one pure step: the try-first problem, a kind's worked example and its
-// fading, an idea stated, mixed practice, and the item in view of a run of pages. Each unit's
+// fading, "I already know this", an idea stated, mixed practice, and the item in view of a run of pages. Each unit's
 // core/session.logic.js hands these moves here and its core/session.dom.js runs what comes back:
 // the record to write, and the effects as data. Pure functions, tested in
 // tests/study-session.test.mjs.
-import { writeLine } from './days.logic.js'
+import { askAgain, askedAgain, writeLine } from './days.logic.js'
 import { unreachable } from './invariant.logic.js'
 import { START, kindLines, placeOf } from './practice.logic.js'
 import { afterAnswer, freshProblem } from './steps.logic.js'
+import { answerTest } from './section-test.logic.js'
+import { t } from './text.logic.js'
 
 /**
  * What a move asks of the world beyond the record: a line for the screen reader (`say`), and the
@@ -25,10 +27,13 @@ import { afterAnswer, freshProblem } from './steps.logic.js'
 /**
  * A learner's move on a shared maths step. A worked example's moves carry the kind's facts
  * (`kind`) and whether the unit keeps a wrong answer's solution shown in the record (`inRecord`).
+ * A section test's answer carries the test's items left as shown, and on a miss a never-tried
+ * problem of the same kind to ask after the others (`retry`).
  * @typedef {Readonly<
  *   | { t: 'example-line', kind: import('./steps.logic.js').KindFacts, day: string }
  *   | { t: 'example-done', kind: import('./steps.logic.js').KindFacts, inRecord: boolean, day: string }
- *   | { t: 'stage-answer', kind: import('./steps.logic.js').KindFacts, inRecord: boolean, right: boolean, day: string }
+ *   | { t: 'known-start', kind: import('./steps.logic.js').KindFacts, inRecord: boolean, day: string }
+ *   | { t: 'stage-answer', kind: import('./steps.logic.js').KindFacts, inRecord: boolean, right: boolean, day: string, topic?: import('./maths-decode.logic.js').TopicSlug }
  *   | { t: 'stage-wrong', kind: import('./maths-decode.logic.js').KindId, day: string }
  *   | { t: 'stage-open', kind: import('./maths-decode.logic.js').KindId, day: string }
  *   | { t: 'idea-wrong', kind: import('./maths-decode.logic.js').KindId, day: string }
@@ -37,7 +42,8 @@ import { afterAnswer, freshProblem } from './steps.logic.js'
  *   | { t: 'turn', key: string, at: number }
  *   | { t: 'mix-answer', problem: Picked, lost: Lost, right: boolean, day: string }
  *   | { t: 'mix-change', problem: Picked, lost: Lost, day: string }
- *   | { t: 'mix-show', id: import('./maths-decode.logic.js').ProblemId, phase: import('./practice.logic.js').MixPhase, day: string }
+ *   | { t: 'mix-show', id: import('./maths-decode.logic.js').ProblemId, phase: import('./practice.logic.js').MixPhase, day: string, test?: boolean }
+ *   | { t: 'test-answer', problem: Picked, right: boolean, day: string, section: number, left: readonly string[], retry?: import('./maths-decode.logic.js').ProblemId }
  *   | { t: 'mix-next' }
  *   | { t: 'short', kinds: readonly import('./maths-decode.logic.js').KindId[] }
  *   | { t: 'draft', id: string, text: string }
@@ -100,12 +106,104 @@ function fresh(record, { kind, inRecord, day }, extra) {
  */
 const nextWords = then =>
   then.t === 'form'
-    ? 'The next form of this kind opens with its worked example.'
+    ? t('The next form of this kind opens with its worked example.')
     : then.t === 'stage' && then.stage === 3
-      ? 'The next problem hides the last two lines.'
+      ? t('The next problem hides the last two lines.')
       : then.t === 'stage' && then.streak
-        ? "Solve one more fresh problem alone, so that this kind's problems come in mixed practice."
-        : 'The next problem hides every line. Solve it alone.'
+        ? t(
+            "Solve one more fresh problem alone, so that this kind's problems come in mixed practice."
+          )
+        : t('The next problem hides every line. Solve it alone.')
+
+/**
+ * The record with a kind at a form's problem alone in "I already know this", fresh from the form's
+ * fading problems on (`next`), then its never-tried bank problems.
+ * @template {import('./practice.logic.js').PracticeRecord} R
+ * @param {R} record
+ * @param {Readonly<{ kind: import('./steps.logic.js').KindFacts, inRecord: boolean, day: string }>} move
+ * @param {Readonly<{ form: number, next: number, streak: number }>} at
+ * @returns {R}
+ */
+function alone(record, { kind, inRecord, day }, { form, next, streak }) {
+  const f = freshProblem(kind, { form, next }, record)
+  const place = {
+    form,
+    stage: /** @type {const} */ (4),
+    next: f.next,
+    line: 0,
+    problem: f.id,
+    streak,
+    alone: true
+  }
+  return {
+    ...record,
+    used: f.used && !record.used?.includes(f.used) ? [...(record.used ?? []), f.used] : record.used,
+    stage: { ...record.stage, [kind.id]: { ...place, ...(inRecord ? { shown: false } : {}), day } }
+  }
+}
+
+/**
+ * An answer in "I already know this". Right: the next form's
+ * problem alone, a Yes/No kind's second, or the kind retired as step 1 retires it, marked `known`.
+ * Wrong, its solution read: step 1 starts at that form's worked example, and the answer counts as
+ * the topic's try-first problem.
+ * @template {import('./practice.logic.js').PracticeRecord} R
+ * @param {R} record
+ * @param {Extract<MathsEvent, { t: 'stage-answer' }>} move
+ * @param {import('./practice.logic.js').StagePlace} st
+ * @returns {Moved<R>}
+ */
+function aloneAnswered(record, move, st) {
+  const { kind, right, day, inRecord, topic } = move
+  if (!right) {
+    const place = {
+      form: st.form,
+      stage: /** @type {const} */ (1),
+      next: st.next,
+      line: 0,
+      problem: null
+    }
+    return {
+      record: {
+        ...record,
+        stage: {
+          ...record.stage,
+          [kind.id]: { ...place, ...(inRecord ? { shown: false } : {}), day }
+        },
+        gate:
+          topic && !record.gate?.[topic] ? { ...record.gate, [topic]: { tried: day } } : record.gate
+      },
+      effects: [say(t('The worked example is open.')), show('')]
+    }
+  }
+  if (st.form + 1 < kind.fades.length) {
+    const said = t("Solve the next form's problem alone.")
+    return {
+      record: alone(record, move, { form: st.form + 1, next: 0, streak: 0 }),
+      effects: [say(`${t('Right.')} ${said}`), show(said)]
+    }
+  }
+  if (kind.twice && !st.streak) {
+    const said = t('Solve one more fresh problem alone.')
+    return {
+      record: alone(record, move, { form: st.form, next: st.next, streak: 1 }),
+      effects: [say(`${t('Right.')} ${said}`), show(said)]
+    }
+  }
+  return {
+    record: {
+      ...record,
+      stage: { ...record.stage, [kind.id]: { day, known: true } },
+      retired: { ...record.retired, [kind.id]: day }
+    },
+    effects: [
+      say(
+        t("Right. You skip this kind's worked example. Its problems now come in mixed practice.")
+      ),
+      show('')
+    ]
+  }
+}
 
 /**
  * What follows an answer at stages 2 to 4: the kind retired, its next form, or a fresh problem.
@@ -117,6 +215,7 @@ const nextWords = then =>
 function answered(record, move) {
   const { kind, right, day, inRecord } = move
   const st = placeOf(record, kind.id)
+  if (st.alone) return aloneAnswered(record, move, st)
   const then = afterAnswer(st, right, kind.fades.length, kind.twice)
   if (then.t === 'retire')
     return {
@@ -128,13 +227,15 @@ function answered(record, move) {
       },
       effects: [
         say(
-          'Right. This kind has no more worked examples. Its problems now come in mixed practice.'
+          t(
+            'Right. This kind has no more worked examples. Its problems now come in mixed practice.'
+          )
         ),
         show('')
       ]
     }
   const said = right ? nextWords(then) : ''
-  const effects = right ? [say(`Right. ${said}`), show(said)] : [show('')]
+  const effects = right ? [say(`${t('Right.')} ${said}`), show(said)] : [show('')]
   if (then.t === 'form')
     return {
       record: placed(
@@ -163,7 +264,14 @@ export const sourceOf = lost =>
  * What to read after a wrong answer: the solution, or for a lost question what it is checked against.
  * @param {Lost} lost
  */
-export const readAgain = lost => (lost ? `Read ${sourceOf(lost)} again.` : 'Read the solution.')
+export const readAgain = lost =>
+  lost === 'official'
+    ? t('Read the official solution again.')
+    : lost === 'feedback'
+      ? t("Read the module's feedback on it again.")
+      : lost
+        ? t("Read the returned script and your tutor's notes on it again.")
+        : t('Read the solution.')
 
 /**
  * The lines without today's, when the last is today's: a mark about to be written again.
@@ -211,22 +319,118 @@ function marked(record, problem, lost, right, day, again) {
 }
 
 /**
- * An answer in mixed practice: its dated lines, the kind answered last, and the problem held in hand.
+ * A dated list without one key's lines.
+ * @param {import('./practice.logic.js').PracticeRecord['list']} list
+ * @param {import('./maths-decode.logic.js').KindId} key
+ */
+function withoutKey(list, key) {
+  const { [key]: _, ...rest } = list ?? {}
+  return rest
+}
+
+/**
+ * The record after a kind's return was marked: a kind "I already know this" retired whose first
+ * return is wrong opens its first run again, with no line kept, so its next retirement starts its
+ * dated list afresh. Any other kind is left as it is.
+ * @template {import('./practice.logic.js').PracticeRecord} R
+ * @param {R} record
+ * @param {Picked} problem
+ * @param {boolean} lost
+ * @param {string} day
+ * @returns {R}
+ */
+function reopened(record, problem, lost, day) {
+  const kind = problem.kind
+  const met = record.stage?.[kind]
+  const first = record.list?.[kind]
+  if (lost || !met || !('known' in met) || first?.length !== 1 || first[0]?.right !== false)
+    return record
+  const { [kind]: _r, ...retired } = record.retired ?? {}
+  return { ...record, retired, list: withoutKey(record.list, kind), stage: { ...record.stage, [kind]: { ...START, day } } }
+}
+
+/**
+ * The key a problem's return keeps its lines under: a lost question's own, else its kind's.
+ * @param {Picked} problem
+ * @param {Lost} lost
+ */
+const keyOf = (problem, lost) => (lost === null ? problem.kind : problem.id)
+
+/**
+ * An answer in mixed practice: its dated lines, the kind answered last, and the problem held in
+ * hand. A due problem answered wrong is asked again later the same session, and the answer to a
+ * problem asked again is a retry: it writes no line, and a right one ends the asking for today
+ *.
  * @template {import('./practice.logic.js').PracticeRecord} R
  * @param {R} record
  * @param {Extract<MathsEvent, { t: 'mix-answer' }>} move
  * @returns {Moved<R>}
  */
 function mixAnswered(record, { problem, lost, right, day }) {
+  const key = keyOf(problem, lost)
+  const retry = askedAgain(record.again, key, day)
+  const kept = retry ? record : marked(record, problem, lost !== null, right, day, false)
+  const after = retry ? record : reopened(kept, problem, lost !== null, day)
+  const again = retry || kept !== record ? askAgain(record.again, key, !right, day) : record.again
   return {
     record: {
-      ...marked(record, problem, lost !== null, right, day, false),
+      ...after,
+      ...(again ? { again } : {}),
       lastKind: { day, kind: problem.kind },
-      mix: { day, id: problem.id, phase: right ? 'right' : 'wrong' }
+      mix: { day, id: problem.id, phase: right ? 'right' : 'wrong', ...(retry ? { again: /** @type {const} */ (true) } : {}) }
     },
-    effects: [say(right ? 'Right.' : `Wrong. ${readAgain(lost)}`)]
+    effects: [
+      say(right ? t('Right.') : wrongWords(t('Wrong.'), lost, opensAgain(record, after, problem)))
+    ]
   }
 }
+
+/**
+ * An answer to an item of a section test. Right, it writes
+ * no line: the problem only stops being never-tried. Wrong, the problem and its kind get the
+ * day's line, wrong, so the kind is due the next day, and a fresh problem of the kind comes after
+ * the others. The problem stays in hand with its mark until Next.
+ * @template {import('./practice.logic.js').PracticeRecord} R
+ * @param {R} record
+ * @param {Extract<MathsEvent, { t: 'test-answer' }>} move
+ * @returns {Moved<R>}
+ */
+function testAnswered(record, { problem, right, day, section, left, retry }) {
+  const kept = !right
+    ? marked(record, problem, false, false, day, false)
+    : record.used?.includes(problem.id)
+      ? record
+      : { ...record, used: [...(record.used ?? []), problem.id] }
+  return {
+    record: {
+      ...kept,
+      tests: { ...record.tests, [section]: answerTest(left, problem.id, right, retry, day) },
+      lastKind: { day, kind: problem.kind },
+      mix: { day, id: problem.id, phase: right ? 'right' : 'wrong', test: true }
+    },
+    effects: [say(right ? t('Right.') : t('Wrong. Read the solution.'))]
+  }
+}
+
+/**
+ * The words a reopened kind adds to its wrong verdict.
+ * @param {import('./practice.logic.js').PracticeRecord} before
+ * @param {import('./practice.logic.js').PracticeRecord} after
+ * @param {Picked} problem
+ */
+const opensAgain = (before, after, problem) =>
+  before.retired?.[problem.kind] && !after.retired?.[problem.kind]
+    ? t("This kind's worked example is open again.")
+    : ''
+
+/**
+ * A wrong verdict in whole sentences: the verdict, what to read again, and a kind opened again.
+ * @param {string} verdict
+ * @param {Lost} lost
+ * @param {string} opens
+ */
+const wrongWords = (verdict, lost, opens) =>
+  [verdict, readAgain(lost), opens].filter(Boolean).join(' ')
 
 /**
  * The mark just given, pressed by mistake, changed before the next problem: today's lines are
@@ -237,22 +441,42 @@ function mixAnswered(record, { problem, lost, right, day }) {
  * @returns {Moved<R>}
  */
 function mixChanged(record, { problem, lost, day }) {
-  const held = record.mix?.day === day && record.mix.id === problem.id ? record.mix.phase : null
-  const right = held !== 'right'
+  const mix = record.mix?.day === day && record.mix.id === problem.id ? record.mix : null
+  const right = mix?.phase !== 'right'
+  // Wrong, the problem is asked again later today; right, it is not.
+  const again = askAgain(record.again, keyOf(problem, lost), !right, day)
+  // A retry's mark changed changes only that.
+  if (mix?.again) {
+    return {
+      record: { ...record, again, mix: { ...mix, phase: right ? 'right' : 'wrong' } },
+      effects: [say(right ? t('The mark is now right.') : wrongWords(t('The mark is now wrong.'), lost, ''))]
+    }
+  }
+  // A kind its wrong first return opened again stays open, the mark changed or not: its first
+  // run is owed, and it keeps no kind's line until it retires again.
+  const open = lost === null && record.stage?.[problem.kind] && !record.retired?.[problem.kind]
+  const changed = marked(record, problem, lost !== null, right, day, true)
+  const after = open
+    ? { ...changed, list: withoutKey(changed.list, problem.kind) }
+    : reopened(changed, problem, lost !== null, day)
   return {
-    record: {
-      ...marked(record, problem, lost !== null, right, day, true),
-      mix: { day, id: problem.id, phase: right ? 'right' : 'wrong' }
-    },
-    effects: [say(right ? 'The mark is now right.' : `The mark is now wrong. ${readAgain(lost)}`)]
+    record: { ...after, again, mix: { day, id: problem.id, phase: right ? 'right' : 'wrong' } },
+    effects: [
+      say(
+        right
+          ? t('The mark is now right.')
+          : wrongWords(t('The mark is now wrong.'), lost, opensAgain(record, after, problem))
+      )
+    ]
   }
 }
 
 /**
- * The moves of a worked example: a line read, the example done, and a stage's answer.
+ * The moves of a worked example: a line read, the example done, a stage's answer, and "I already
+ * know this" begun.
  * @template {import('./practice.logic.js').PracticeRecord} R
  * @param {R} record
- * @param {Extract<MathsEvent, { t: 'example-line' | 'example-done' | 'stage-answer' | 'stage-wrong' | 'stage-open' }>} move
+ * @param {Extract<MathsEvent, { t: 'example-line' | 'example-done' | 'stage-answer' | 'stage-wrong' | 'stage-open' | 'known-start' }>} move
  * @returns {Moved<R>}
  */
 function workedStep(record, move) {
@@ -269,10 +493,12 @@ function workedStep(record, move) {
       // Kept in the record, a wrong answer cannot be taken back by a reload.
       return {
         record: placed(record, move.kind, { shown: true }, move.day),
-        effects: [say(`Wrong. ${readAgain(null)}`)]
+        effects: [say(t('Wrong. Read the solution.'))]
       }
     case 'stage-open':
       return { record: placed(record, move.kind, { open: true }, move.day), effects: [] }
+    case 'known-start':
+      return { record: alone(record, move, { form: 0, next: 0, streak: 0 }), effects: [show('')] }
     default:
       return unreachable(move)
   }
@@ -291,7 +517,22 @@ function drafted(draft, id, text) {
 }
 
 /** What an idea marked wrong asks next. */
-export const TRY_AGAIN = 'Read the idea again, then state it with another example of your own.'
+export const TRY_AGAIN = t('Read the idea again, then state it with another example of your own.')
+
+/**
+ * An idea marked wrong, also a right mark changed to wrong: the kind it retired comes back.
+ * @template {import('./practice.logic.js').PracticeRecord} R
+ * @param {R} record
+ * @param {Extract<MathsEvent, { t: 'idea-wrong' }>} move
+ * @returns {Moved<R>}
+ */
+function ideaWrong(record, move) {
+  const { [move.kind]: _, ...retired } = record.retired ?? {}
+  return {
+    record: { ...record, retired, stage: { ...record.stage, [move.kind]: { day: move.day } } },
+    effects: [say(TRY_AGAIN)]
+  }
+}
 
 /**
  * One move on a shared maths step: the record it leaves and its effects.
@@ -307,15 +548,10 @@ export function mathsStep(record, move) {
     case 'stage-answer':
     case 'stage-wrong':
     case 'stage-open':
+    case 'known-start':
       return workedStep(record, move)
-    case 'idea-wrong': {
-      // Also a right mark changed to wrong: the kind it retired comes back.
-      const { [move.kind]: _, ...retired } = record.retired ?? {}
-      return {
-        record: { ...record, retired, stage: { ...record.stage, [move.kind]: { day: move.day } } },
-        effects: [say(TRY_AGAIN)]
-      }
-    }
+    case 'idea-wrong':
+      return ideaWrong(record, move)
     case 'idea-right':
       return {
         record: {
@@ -324,7 +560,7 @@ export function mathsStep(record, move) {
           stage: { ...record.stage, [move.kind]: { day: move.day } },
           draft: drafted(record.draft, move.kind, '')
         },
-        effects: [say('Right. Problems on this idea now come in mixed practice.')]
+        effects: [say(t('Right. Problems on this idea now come in mixed practice.'))]
       }
     case 'tried':
       return {
@@ -332,8 +568,8 @@ export function mathsStep(record, move) {
         effects: [
           say(
             move.right
-              ? 'Right. The worked example is open.'
-              : 'Wrong. Read the solution. The worked example is open.'
+              ? t('Right. The worked example is open.')
+              : t('Wrong. Read the solution. The worked example is open.')
           )
         ]
       }
@@ -345,9 +581,11 @@ export function mathsStep(record, move) {
       return mixChanged(record, move)
     case 'mix-show':
       return {
-        record: { ...record, mix: { day: move.day, id: move.id, phase: move.phase } },
+        record: { ...record, mix: { day: move.day, id: move.id, phase: move.phase, ...(move.test ? { test: /** @type {const} */ (true) } : {}) } },
         effects: []
       }
+    case 'test-answer':
+      return testAnswered(record, move)
     case 'mix-next':
       return { record: { ...record, mix: null }, effects: [] }
     case 'short':

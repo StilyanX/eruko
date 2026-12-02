@@ -4,6 +4,7 @@
 // open.
 import { TOOLS, deviceReport } from './check.logic.js'
 import { countOf } from './track.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /**
  * One fixed check: what it runs, whether the replies give its known outcome, and what it shows.
@@ -15,15 +16,27 @@ const text = lines => `${lines.join('\n')}\n`
 
 /** One program per level: a feature the level brings, which the level before rejects. */
 const FEATURES = {
+  // Kept: program text
   'c++11': 'int main() { auto f = [](int x) { return x; }; return f(0); }',
+  // Kept: program text
   'c++14': 'int main() { auto f = [](auto x) { return x; }; return f(0); }',
+  // Kept: program text
   'c++17': 'int main() { if constexpr (true) { return 0; } }',
+  // Kept: program text
   'c++20': 'consteval int f() { return 0; } int main() { return f(); }',
   'c++23':
+    // Kept: program text
     'constexpr int f() { if consteval { return 0; } else { return 1; } }\nint main() { return f(); }',
+  // Kept: program text
   'c++26': 'void f() = delete("no");\nint main() {}'
 }
 const LEVELS = /** @type {const} */ (['c++11', 'c++14', 'c++17', 'c++20', 'c++23'])
+
+/** A check's answer, as its line shows it. @param {boolean} ok */
+const yes = ok => (ok ? t('yes') : t('no'))
+
+/** The device check's name, by which its index in CHECKS is found. */
+const DEVICE_NAME = t("The device's memory and attributes")
 
 /** @param {import('./track.logic.js').Reply | undefined} r */
 const built = r => Boolean(r?.compiled)
@@ -67,6 +80,7 @@ const TOOL_KERNELS = {
     ]),
   initcheck: (/** @type {boolean} */ bad) =>
     text([
+      // Kept: program text
       '__global__ void k(const int* a, int* b) { b[threadIdx.x] = a[threadIdx.x]; }',
       'int main()',
       '{',
@@ -108,6 +122,7 @@ const DEVICE = text([
   '{',
   '    cudaDeviceProp p {};',
   '    cudaGetDeviceProperties(&p, 0);',
+  // Kept: program text
   '    auto at = [](cudaDeviceAttr a) {',
   '        int v {0};',
   '        cudaDeviceGetAttribute(&v, a, 0);',
@@ -116,6 +131,7 @@ const DEVICE = text([
   '    std::size_t free {0};',
   '    std::size_t total {0};',
   '    cudaMemGetInfo(&free, &total);',
+  // Kept: program text
   '    int driver {0};',
   '    cudaDriverGetVersion(&driver);',
   '    std::printf("name=%s\\n", p.name);',
@@ -138,6 +154,7 @@ const DEVICE = text([
 /** The registers of a kernel by cudaFuncGetAttributes, beside what --resource-usage prints. */
 const REGISTERS = text([
   '#include <cstdio>',
+  // Kept: program text
   '__global__ void axpy(float a, const float* x, float* y)',
   '{',
   '    int i = blockIdx.x * blockDim.x + threadIdx.x;',
@@ -155,6 +172,7 @@ const REGISTERS = text([
 const FIXED_SUM = text([
   '#include <cstdio>',
   '#include <cstring>',
+  // Kept: program text
   '__global__ void sum(const float* x, float* out)',
   '{',
   '    __shared__ float s[256];',
@@ -184,7 +202,9 @@ const FIXED_SUM = text([
   '    sum<<<1, 256>>>(x, r);',
   '    float s {0};',
   '    cudaMemcpy(&s, r, sizeof s, cudaMemcpyDeviceToHost);',
+  // Kept: program text
   '    unsigned bits {0};',
+  // Kept: program text
   '    std::memcpy(&bits, &s, sizeof bits);',
   '    std::printf("%08x\\n", bits);',
   '}'
@@ -245,6 +265,7 @@ const GDB = text([
   '{',
   '    int n {0};',
   '    std::cin >> n;',
+  // Kept: program text
   '    int twice {n * 2};',
   '    std::cout << twice << "\\n";',
   '}'
@@ -263,7 +284,7 @@ const device = (code, more = {}) => ({
 /** The fixed checks, in the paper's order. @type {readonly Check[]} */
 export const CHECKS = [
   ...LEVELS.map((lv, i) => ({
-    name: `g++ at -std=${lv}`,
+    name: t('g++ at {flag}', { flag: `-std=${lv}` }),
     asks: [
       host(FEATURES[lv], { std: lv, flags: ['-c'] }),
       host(FEATURES[i < 4 ? (LEVELS[i + 1] ?? 'c++26') : 'c++26'], { std: lv, flags: ['-c'] })
@@ -271,10 +292,13 @@ export const CHECKS = [
     ok: (/** @type {readonly import('./track.logic.js').Reply[]} */ r) =>
       built(r[0]) && !built(r[1]),
     said: (/** @type {readonly import('./track.logic.js').Reply[]} */ r) =>
-      `accepts its program: ${built(r[0]) ? 'yes' : 'no'}; rejects the next level's: ${built(r[1]) ? 'no' : 'yes'}.`
+      t("accepts its program: {accepts}; rejects the next level's: {rejects}.", {
+        accepts: yes(built(r[0])),
+        rejects: yes(!built(r[1]))
+      })
   })),
   {
-    name: 'nvcc with g++ 16 as its host compiler',
+    name: t('nvcc with g++ 16 as its host compiler'),
     asks: [
       device(KERNEL),
       device(KERNEL.replace('a[threadIdx.x] = 2 * threadIdx.x;', 'a[threadIdx.x] = undeclared;'), {
@@ -286,10 +310,14 @@ export const CHECKS = [
     ],
     ok: r => out(r[0]) === '62\n' && !built(r[1]) && built(r[2]) && built(r[3]),
     said: r =>
-      `runs a kernel: ${out(r[0]).trim() || 'no'}; rejects a wrong one: ${built(r[1]) ? 'no' : 'yes'}; levels it accepts: ${['c++17', 'c++20', 'c++23'].filter((_, i) => built(r[i + 2])).join(', ')}.`
+      t('runs a kernel: {runs}; rejects a wrong one: {rejects}; levels it accepts: {levels}.', {
+        runs: out(r[0]).trim() || t('no'),
+        rejects: yes(!built(r[1])),
+        levels: ['c++17', 'c++20', 'c++23'].filter((_, i) => built(r[i + 2])).join(', ')
+      })
   },
   {
-    name: "The device's memory and attributes",
+    name: DEVICE_NAME,
     asks: [device(DEVICE)],
     ok: r => /^memory=\d+$/m.test(out(r[0])) && /^warp=32$/m.test(out(r[0])),
     said: r => out(r[0]).trim().split('\n').join('; ')
@@ -299,7 +327,10 @@ export const CHECKS = [
     asks: [host(HOST_OOB, { sanitize: 'address' }), host(HOST_CLEAN, { sanitize: 'address' })],
     ok: r => /AddressSanitizer/.test(err(r[0])) && !/Sanitizer/.test(err(r[1])),
     said: r =>
-      `loud on an out-of-bounds read: ${/AddressSanitizer/.test(err(r[0])) ? 'yes' : 'no'}; silent on a clean program: ${/Sanitizer/.test(err(r[1])) ? 'no' : 'yes'}.`
+      t('loud on an out-of-bounds read: {loud}; silent on a clean program: {silent}.', {
+        loud: yes(/AddressSanitizer/.test(err(r[0]))),
+        silent: yes(!/Sanitizer/.test(err(r[1])))
+      })
   },
   {
     name: '-fsanitize=thread',
@@ -309,7 +340,10 @@ export const CHECKS = [
     ],
     ok: r => /data race/.test(err(r[0])) && !/ThreadSanitizer/.test(err(r[1])),
     said: r =>
-      `loud on a race: ${/data race/.test(err(r[0])) ? 'yes' : 'no'}; silent on a clean program: ${/ThreadSanitizer/.test(err(r[1])) ? 'no' : 'yes'}.`
+      t('loud on a race: {loud}; silent on a clean program: {silent}.', {
+        loud: yes(/data race/.test(err(r[0]))),
+        silent: yes(!/ThreadSanitizer/.test(err(r[1])))
+      })
   },
   ...TOOLS.map(tool => ({
     name: `compute-sanitizer --tool ${tool}`,
@@ -320,10 +354,13 @@ export const CHECKS = [
       deviceReport(err(r[0]), tool) !== null &&
       deviceReport(err(r[1]), tool) === null,
     said: (/** @type {readonly import('./track.logic.js').Reply[]} */ r) =>
-      `loud on its wrong kernel: ${deviceReport(err(r[0]), tool) ? 'yes' : 'no'}; silent on a clean one: ${built(r[1]) && !deviceReport(err(r[1]), tool) ? 'yes' : 'no'}.`
+      t('loud on its wrong kernel: {loud}; silent on a clean one: {silent}.', {
+        loud: yes(Boolean(deviceReport(err(r[0]), tool))),
+        silent: yes(built(r[1]) && !deviceReport(err(r[1]), tool))
+      })
   })),
   {
-    name: 'cudaFuncGetAttributes against --resource-usage',
+    name: t('{call} against {flag}', { call: 'cudaFuncGetAttributes', flag: '--resource-usage' }),
     asks: [device(REGISTERS, { report: ['resource-usage'] })],
     ok: r =>
       out(r[0]).trim() !== '' &&
@@ -332,30 +369,37 @@ export const CHECKS = [
       `cudaFuncGetAttributes: ${out(r[0]).trim()}; --resource-usage: ${countOf('registers axpy', r[0]?.compiled ? (r[0].reports ?? {}) : {})}.`
   },
   {
-    name: 'cuobjdump lists the machine code of a kernel',
+    name: t('cuobjdump lists the machine code of a kernel'),
     asks: [device(KERNEL, { report: ['sass'] })],
     ok: r => countOf('sass ^STG', r[0]?.compiled ? (r[0].reports ?? {}) : {}) > 0,
-    said: r => `stores listed: ${countOf('sass ^STG', r[0]?.compiled ? (r[0].reports ?? {}) : {})}.`
+    said: r =>
+      t('stores listed: {n}.', {
+        n: countOf('sass ^STG', r[0]?.compiled ? (r[0].reports ?? {}) : {})
+      })
   },
   {
-    name: 'gdb reads a name after a stated line',
+    name: t('gdb reads a name after a stated line'),
     asks: [
       { files: { 'main.cpp': GDB }, tests: [{ input: '21\n' }], gdb: { line: 7, name: 'twice' } }
     ],
     ok: r => out(r[0]).trim() === '42',
-    said: r => `twice after line 7: ${out(r[0]).trim() || 'nothing'}.`
+    said: r => t('twice after line 7: {value}.', { value: out(r[0]).trim() || t('nothing') })
   },
   {
-    name: 'Threads with -pthread, and a parallel algorithm with TBB',
+    name: t('Threads with -pthread, and a parallel algorithm with TBB'),
     asks: [host(THREADS(false), { flags: ['-pthread'] }), host(PARALLEL, { flags: ['-ltbb'] })],
     ok: r => out(r[0]) === '200000\n' && out(r[1]) === '100000\n',
-    said: r => `threads: ${out(r[0]).trim() || 'no'}; parallel reduce: ${out(r[1]).trim() || 'no'}.`
+    said: r =>
+      t('threads: {threads}; parallel reduce: {reduce}.', {
+        threads: out(r[0]).trim() || t('no'),
+        reduce: out(r[1]).trim() || t('no')
+      })
   },
   {
-    name: 'The same fixed kernel twice: the same bits',
+    name: t('The same fixed kernel twice: the same bits'),
     asks: [device(FIXED_SUM), device(FIXED_SUM)],
     ok: r => out(r[0]) !== '' && out(r[0]) === out(r[1]),
-    said: r => `${out(r[0]).trim()} then ${out(r[1]).trim()}.`
+    said: r => t('{first} then {second}.', { first: out(r[0]).trim(), second: out(r[1]).trim() })
   }
 ]
 
@@ -384,4 +428,4 @@ export function pinOf(about, deviceOut) {
 }
 
 /** The index of the device check in CHECKS, whose output gives the pin. */
-export const DEVICE_CHECK = CHECKS.findIndex(c => c.name.startsWith("The device's"))
+export const DEVICE_CHECK = CHECKS.findIndex(c => c.name === DEVICE_NAME)

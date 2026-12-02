@@ -1,7 +1,7 @@
 // Every address of the app opens: home, each discipline, each unit and each of its pages,
 // from the registry. A page fails on any page error, a failed request for the app's own files, a
 // breach of its Content-Security-Policy, or a failure screen in place of the page.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import { DISCIPLINES, UNITS } from '../src/shell/registry.js'
 
 const ROUTES = [
@@ -22,7 +22,11 @@ for (const route of ROUTES)
   test(`/${route} opens with no page error`, async ({ page, baseURL }) => {
     /** @type {string[]} */
     const errors = []
-    page.on('pageerror', e => errors.push(e.message))
+    page.on('pageerror', e => {
+      // Safari's engine reports a refused fetch of a local service that is not running (the
+      // C++ runner) as a page error; the page itself handles it.
+      if (!/127\.0\.0\.1:876\d.*access control checks/.test(e.message)) errors.push(e.message)
+    })
     page.on('response', r => {
       if (r.url().startsWith(baseURL ?? '') && r.status() >= 400)
         errors.push(`${r.status()} ${r.url()}`)

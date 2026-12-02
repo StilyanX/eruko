@@ -1,5 +1,5 @@
-# 8.25 The serialised reads of constant memory by one warp
-Part: the reads of constant memory by one warp at one address and at many addresses, the serialised reads counted
+# 8.25 The serialized reads of constant memory by one warp
+Part: the reads of constant memory by one warp at one address and at many addresses, the serialized reads counted
 Clause: CUDA C++ Programming Guide: Device Memory Accesses (Constant Memory), CUDA C++ Best Practices Guide 10.2.5 Constant Memory, CUDA C++ Programming Guide: __constant__
 After: 8.16
 Levels: c++23
@@ -134,7 +134,7 @@ int main()
 Form: run
 Write a program that reads k and launches one warp of 32 threads.
 Lane l reads the int c[l / k], with integer division, from a `__constant__` array c of 32 ints.
-Print the number of serialised reads of constant memory that the warp's access makes, counted from the addresses.
+Print the number of serialized reads of constant memory that the warp's access makes, counted from the addresses.
 Input: one line, k.
 Output: one line, the number of reads.
 Limits: 1 ≤ k ≤ 32.
@@ -246,7 +246,7 @@ int main()
 Form: run
 Write a program that reads n and k and launches one block of n threads.
 Thread t reads the int c[t / k], with integer division, from a `__constant__` array c of 1024 ints.
-Print the serialised reads of constant memory that the block's warps make, all warps added together, counted from the addresses.
+Print the serialized reads of constant memory that the block's warps make, all warps added together, counted from the addresses.
 Input: one line, n and k.
 Output: one line, the number of reads.
 Limits: n is a multiple of 32, 32 ≤ n ≤ 1024; 1 ≤ k ≤ 1024.

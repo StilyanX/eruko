@@ -1,6 +1,64 @@
+This document exists only in English.
+
 # Changelog
 
 Each release, newest first, with its download size. [`RELEASES.md`](RELEASES.md) says how releases are numbered.
+
+## 0.4.0
+
+Download: fetched once in the background after the first page. A browser that already holds 0.3.0 fetches only the files that changed.
+
+### Languages
+
+- Eruko is in German, French and Italian as well as English: the app and every course. Settings picks the language, and the pick takes effect at once.
+- Report a wrong translation sits at the foot of every page. Dates follow the page's language.
+
+### Read aloud
+
+- A button in the top bar reads the page a sentence at a time, from what you selected or from the first block in view, and marks the sentence it reads. Pause, Resume and Stop work while it reads.
+- The voices run on your device, in every browser and offline once fetched: one voice each for English, German, French and Italian. A formula is read as words, a program a line at a time.
+- Settings sets the reading speed: Faster, Usual, Slower or Much slower.
+- Latin names in the Augustus course and dates are said right.
+- Where the device has no sound output, Read aloud says it failed.
+
+### Studying
+
+- "I already know this" on a kind you have not begun asks one problem of it alone. Right retires the kind; wrong shows the solution and the kind is taught as usual.
+- Each section of kinds ends on a section test, seven days after the section is done: one new problem of each of its kinds and as many from earlier sections. A miss shows where the kind is taught and brings the kind back the next day.
+- A due item answered wrong is asked again later the same session, until it is right.
+- In the maths units, an answer the app checks is typed before any answer shows. A first miss offers I made a typo, one more try, or Show the answer.
+- The unit page holds a plan line, your own "When X happens, I study Y".
+- Settings offers wider spacing between letters, words and lines.
+
+### Maths
+
+- Formulas are set after the best-typeset maths books: a formula in a sentence breaks after = or +, a chain on its own line stacks with its = signs aligned, lines run about 66 letters, and no page is wider than a phone, in Firefox and Safari too.
+- A screen reader reads an interval such as [−2, 5) as an interval, not bracket by bracket.
+- A formula's scroll box keeps room above and below when spacing is raised, so a tall bracket is never cut.
+
+### Arithmetic
+
+- A checked end-level sheet with a miss links the topic that teaches the line.
+- Dividing fractions starts from the definition of division before invert-and-multiply.
+- A new worked example for subtraction.
+
+### Go course
+
+- Old SGF files with lower-case property names give their stones and moves.
+- Requests to OGS carry and keep no cookie.
+
+### C++ course
+
+- Every keyword and every standard, CUDA and CUB name in a program is a button: pressed, it shows its meaning in one sentence.
+- After the trace comes a changed example: type the output, Run, and the lines that differ are marked.
+- After a kind is retired come bug items: a failing test, press the line, pick the cause, fix it. Every kind of program has at least two.
+- Three trace items (T38, T42, T56) that could never be passed can now be passed.
+
+### The app
+
+- On a phone, the top bar no longer covers the question while you type.
+- A change saved just before the page reloads or closes is no longer lost in Firefox and Safari.
+- Offline, a font never used before leaves the page on its fallback font instead of an error.
 
 ## 0.3.0
 

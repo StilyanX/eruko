@@ -1,5 +1,5 @@
-# 1.02 Default initialisation
-Part: default initialisation
+# 1.02 Default initialization
+Part: default initialization
 Clause: [dcl.init.general], [basic.indet], [class.default.ctor], [expr.const]
 After: none
 Levels: c++23

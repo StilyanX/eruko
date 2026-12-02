@@ -10,6 +10,7 @@ import { InvariantError } from '../kernel/invariant.logic.js'
 import { decodePractice } from '../kernel/practice.logic.js'
 import { decodeProofs } from '../kernel/proofs-decode.logic.js'
 import { spoken } from '../kernel/maths-text.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { say } from './say.dom.js'
 import { h } from './view.dom.js'
 
@@ -76,9 +77,11 @@ export const shownBy = effects => {
  * @param {string | null | undefined} answer
  */
 export function sayCorrected(effects, answer) {
+  // The verdict opens with the kernel's own "Wrong." (maths-session.logic.js), in any language.
+  const wrong = t('Wrong.')
   for (const e of effects)
-    if (answer && e.t === 'say' && e.text.startsWith('Wrong.'))
-      say(`Wrong. The answer is ${spoken(answer)}.${e.text.slice('Wrong.'.length)}`)
+    if (answer && e.t === 'say' && e.text.startsWith(wrong))
+      say(t('Wrong. The answer is {answer}.', { answer: spoken(answer) }) + e.text.slice(wrong.length))
 }
 
 /**

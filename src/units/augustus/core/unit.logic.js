@@ -2,6 +2,7 @@
 // learner's records: the place line, the pages done, the unit page's rows and the dated list.
 // `r` holds every unit's part of the record by its name; this unit reads its own, `lives`,
 // decoded once (decode.logic.js).
+import { t } from '../../../kernel/text.logic.js'
 import { UNIT } from './entry.logic.js'
 import { firstLife, place as placeLine, recallDate } from './next.logic.js'
 import { COURSE } from './course.gen.js'
@@ -28,6 +29,7 @@ export function nameSoFar(life, record) {
   const name = COURSE.lives.find(l => l.id === life)?.name
   if (life !== 'augustus') return name
   const date = COURSE.lessons[record.lives[life]?.lastLesson ?? -1]?.date
+  // Kept: a name
   return date !== undefined && date.y >= -27 ? name : 'Octavian'
 }
 
@@ -53,13 +55,13 @@ const finished = r => {
  * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
  */
 const rows = r => ({
-  start: { key: 'start', title: 'Start', to: `${BASE}/start`, done: false },
+  start: { key: 'start', title: t('Start'), to: `${BASE}/start`, done: false },
   top: [],
   items: [],
   after: [
     {
       key: 'life',
-      title: 'The life of Augustus',
+      title: t('The life of Augustus'),
       to: `${BASE}/life`,
       done: finished(r).has('life')
     }
@@ -78,10 +80,10 @@ function dated(r) {
   const round = roundDate(first?.end ?? NO_END, first?.closed)
   return [
     ...COURSE.lives.map(l => ({
-      one: 'life',
-      many: 'lives',
+      one: t('life'),
+      many: t('lives'),
       // the Review row is named as the life's page names the telling
-      name: `Tell the whole life of ${l.name}`,
+      name: t('Tell the whole life of {name}', { name: l.name }),
       to: `${BASE}/life`,
       where: l.name,
       dates: [recallDate(record.recall[l.id])].flatMap(d => (d ? [d] : []))
@@ -90,9 +92,9 @@ function dated(r) {
     ...(round
       ? [
           {
-            one: 'round',
-            many: 'rounds',
-            name: 'The end level',
+            one: t('round'),
+            many: t('rounds'),
+            name: t('The end level'),
             to: `${BASE}/life`,
             where: firstLife(COURSE).name,
             dates: [round]

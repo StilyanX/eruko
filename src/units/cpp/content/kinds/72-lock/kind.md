@@ -94,3 +94,12 @@ int main()
     std::println("{}", total);
 }
 ```
+
+## Call
+```cpp
+vote::box box {};
+box.open();
+for (int count {0}; count < 3; ++count) { box.cast(); }
+box.close();
+std::println("{}", box.votes());
+```

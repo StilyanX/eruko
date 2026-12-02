@@ -9,13 +9,20 @@ import { finds } from './find.logic.js'
 import { datedView, dayName, waiting } from '../kernel/days.logic.js'
 import { lockNote, nextWork } from './unit-view.js'
 import { clock, today } from '../parts/clock.dom.js'
-import { Screen, h } from '../parts/view.dom.js'
+import { Screen, fill, h } from '../parts/view.dom.js'
+import { languageNow, t } from '../kernel/text.logic.js'
 import { recordsNow, watchRecords } from './records.js'
+import { persistedStore } from '../record/store.js'
+import { KEYS } from '../kernel/storage.logic.js'
 import { entryState, keepInEntry, linkTo } from './router.js'
 import { searchField } from './search-field.element.js'
 import { setTitle } from './title.js'
 import { viewOf } from './views.js'
 import { failure } from './failure.element.js'
+
+/** Where a row or a section stands when Continue opens it, and when it is done. */
+const NEXT = () => t('Next', undefined, 'the row to do next')
+const DONE = () => t('Done', undefined, 'a row whose work is done')
 
 /**
  * One row: its number where it has one, the title, and at its end where it stands: Next on the
@@ -28,7 +35,7 @@ import { failure } from './failure.element.js'
  */
 function row(item, n, before = n ? n - 1 : 0) {
   const state =
-    (item.next ? 'Next' : (item.state ?? (item.done ? 'Done' : ''))) || lockNote(item, before)
+    (item.next ? NEXT() : (item.state ?? (item.done ? DONE() : ''))) || lockNote(item, before)
   const inner = [
     n !== undefined && n !== null && h('span', { class: 'hm-num' }, n),
     n === null && h('span', { class: 'hm-num' }),
@@ -37,10 +44,10 @@ function row(item, n, before = n ? n - 1 : 0) {
       { class: 'hm-row-title', lang: item.lang },
       item.title,
       // The space keeps the two lines apart when they are read as one name.
-      item.note && h('span', { class: 'hm-row-note', lang: 'en' }, ` ${item.note}`)
+      item.note && h('span', { class: 'hm-row-note', lang: languageNow() }, ` ${item.note}`)
     ),
     // The space, as the note's, keeps the title and where it stands apart when read as one name.
-    state && h('span', { class: item.next ? 'hm-state hm-next' : 'hm-state', lang: 'en' }, ` ${state}`)
+    state && h('span', { class: item.next ? 'hm-state hm-next' : 'hm-state', lang: languageNow() }, ` ${state}`)
   ]
   return h(
     'li',
@@ -77,10 +84,10 @@ const rows = (items, first, tail = [], before = 0) =>
  * @param {readonly import('../kernel/pages.logic.js').Item[]} held
  */
 function sectionState(held) {
-  if (held.some(i => i.next)) return 'Next'
+  if (held.some(i => i.next)) return NEXT()
   const done = held.filter(i => i.done).length
-  if (held.length && done === held.length) return 'Done'
-  return done ? `${done} of ${held.length} done` : null
+  if (held.length && done === held.length) return DONE()
+  return done ? t('{done} of {total} done', { done, total: held.length }) : null
 }
 
 /**
@@ -133,7 +140,7 @@ function searchHits(query, all) {
  * @param {import('../kernel/pages.logic.js').Unit} unit
  */
 const sourceList = unit => [
-  h('h2', { class: 'hm-sources-label' }, 'Sources'),
+  h('h2', { class: 'hm-sources-label' }, t('Sources')),
   h(
     'ul',
     { class: 'hm-sources' },
@@ -161,19 +168,19 @@ function leadRows(unit, rowsNow, dated, day) {
       key: 'start',
       title: rowsNow.start.title,
       to: rowsNow.start.to ?? `/${unit.slug}/start`,
-      ...(begun ? {} : { note: 'What you need before the first session' })
+      ...(begun ? {} : { note: t('What you need before the first session') })
     },
     review: {
       key: 'review',
-      title: 'Review',
+      title: t('Review'),
       to: `/${unit.slug}/review`,
       // Short words, as every row's state: no full stop.
       state:
         dueCount + freshCount
-          ? `${waiting(dueCount, freshCount)} today`
+          ? t('{waits} today', { waits: waiting(dueCount, freshCount) })
           : kinds.some(k => k.away === 'In Anki')
-            ? 'In Anki'
-            : 'Nothing due today'
+            ? t('In Anki')
+            : t('Nothing due today')
     },
     begun
   }
@@ -219,6 +226,63 @@ function markNext(rows, lead, next) {
   }
 }
 
+/**
+ * The learner's plan for this unit, one line they write and change in place: when they study it.
+ * Eruko only keeps it here; it never reminds, counts or judges it.
+ * @param {string} slug
+ */
+function planLine(slug) {
+  const plans = persistedStore(KEYS.plans)
+  const kept = plans.get()[slug]
+  return h(
+    'div',
+    { class: 'hm-plan' },
+    h('label', { class: 'label', for: 'hm-plan' }, t('Your plan')),
+    h('input', {
+      id: 'hm-plan',
+      class: 'field',
+      type: 'text',
+      autocomplete: 'off',
+      '.value': typeof kept === 'string' ? kept : '',
+      placeholder: t('When I finish breakfast, I study.'),
+      onchange: (/** @type {Event} */ e) => {
+        const text = e.target instanceof HTMLInputElement ? e.target.value.trim() : ''
+        plans.set(all => {
+          const { [slug]: _, ...rest } = all
+          return text ? { ...rest, [slug]: text } : rest
+        })
+      }
+    })
+  )
+}
+
+/**
+ * The unit's one choice, as a button that turns it on or off: the field is written in the unit's
+ * own part, so it holds on every device; the page is drawn again as the record changes.
+ * @param {NonNullable<import('../kernel/pages.logic.js').View['option']>} option
+ * @param {import('../kernel/pages.logic.js').UnitRecords} records
+ */
+function optionButton({ key, field, on, label }, records) {
+  const now = on(records)
+  return h(
+    'div',
+    { class: 'actions' },
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn',
+        onclick: () =>
+          persistedStore(key).set(json => {
+            const { [field]: _, ...rest } = json
+            return now ? rest : { ...rest, [field]: true }
+          })
+      },
+      label(now)
+    )
+  )
+}
+
 export class ShellUnitPage extends Screen {
   slug = ''
   query = ''
@@ -229,6 +293,7 @@ export class ShellUnitPage extends Screen {
 
   setup() {
     watchRecords(this)
+    this.watch(persistedStore(KEYS.plans))
     this.watch(clock)
     this.reread()
   }
@@ -251,7 +316,7 @@ export class ShellUnitPage extends Screen {
 
   #rows() {
     const unit = unitBySlug[this.slug]
-    const r = viewOf(this.slug).rows(recordsNow())
+    const r = viewOf(this.slug).rows(recordsNow(), today())
     // A unit whose course grows with the learner's record (Go) gives its sections with its rows.
     return { ...r, sections: r.sections ?? unit?.sections ?? [] }
   }
@@ -359,29 +424,30 @@ export class ShellUnitPage extends Screen {
       .flatMap(g => g.dates)
       .filter(d => d > day)
       .sort()[0]
+    const title = next && h('span', { lang: next.lang }, next.title)
     return [
       // With nothing to go on to, the card stays in its place and says so, so the cards never move.
       next
         ? h(
             'a',
             { class: 'hm-start', href: linkTo(next.to) },
-            h('span', { class: 'hm-start-title' }, 'Continue'),
+            h('span', { class: 'hm-start-title' }, t('Continue')),
             h(
               'span',
               { class: 'hm-start-note' },
-              h('span', { lang: next.lang }, next.title),
-              next.waits && `: ${next.waits} today`
+              next.waits ? fill(t('{title}: {waits} today'), { title, waits: next.waits }) : title
             )
           )
         : h(
             'div',
             { class: 'hm-start' },
-            h('span', { class: 'hm-start-title' }, 'Continue'),
+            h('span', { class: 'hm-start-title' }, t('Continue')),
             h(
               'span',
               { class: 'hm-start-note' },
-              'Nothing left.',
-              back && ` The next item comes back on ${dayName(back)}.`
+              back
+                ? t('Nothing left. The next item comes back on {day}.', { day: dayName(back) })
+                : t('Nothing left.')
             )
           )
     ]
@@ -435,12 +501,12 @@ export class ShellUnitPage extends Screen {
     return h(
       'section',
       { class: 'hm-block', 'aria-labelledby': 'hm-course' },
-      h('h2', { class: 'hm-block-label', id: 'hm-course' }, 'Contents'),
+      h('h2', { class: 'hm-block-label', id: 'hm-course' }, t('Contents')),
       // A unit with no sections lists only Start and Review: nothing to search.
       sections.length > 0 &&
         searchField({
           id: 'hm-find',
-          label: 'Search this unit',
+          label: t('Search this unit'),
           value: query,
           found: found?.total ?? 0,
           onChange: text => {
@@ -505,9 +571,11 @@ export class ShellUnitPage extends Screen {
         { class: 'page-col' },
         h('h1', { class: 'page-title hm-title' }, unit.title),
         place && h('p', { class: 'hm-place' }, place),
+        planLine(unit.slug),
+        view.option && optionButton(view.option, records),
         h(
           'nav',
-          { class: 'hm-list', 'aria-label': `${unit.title}: pages` },
+          { class: 'hm-list', 'aria-label': t('{unit}: pages', { unit: unit.title }) },
           this.#cards(next, dated, day),
           this.#contents(all, lead)
         ),

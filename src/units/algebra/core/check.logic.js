@@ -188,6 +188,7 @@ function intervalRun(text) {
 }
 
 /** The inequality form that also takes All, None and x = number. */
+// Kept: a content key
 const SET_INEQUALITY = 'Answer as an inequality, parts joined by or, or as All or None, as in x < -1 or x >= 4.'
 
 /**

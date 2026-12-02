@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: eruko ACCESSIBILITY\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-English-Date: 2026-11-25\n"
+
+#: ACCESSIBILITY.md
+msgid "Accessibility"
+msgstr "Accessibilité"
+
+#: ACCESSIBILITY.md
+msgid "Eruko is built to meet WCAG 2.2 at level AA, in every theme, by keyboard, with a screen reader, at 400% zoom and with reduced motion."
+msgstr "Eruko est conçue pour respecter les WCAG 2.2 au niveau AA, dans chaque thème, au clavier, avec un lecteur d’écran, avec un zoom à 400 % et avec la réduction des animations."
+
+#: ACCESSIBILITY.md
+msgid "What the browser tests check on every page, at 320 pixels wide (the width of 400% zoom):"
+msgstr "Ce que les tests de navigateur vérifient sur chaque page, à 320 pixels de large (la largeur d’un zoom à 400 %) :"
+
+#: ACCESSIBILITY.md
+msgid "axe finds no WCAG 2.2 A or AA failure, in the light, dark and both high-contrast themes."
+msgstr "axe ne trouve aucun échec WCAG 2.2 de niveau A ou AA, dans les thèmes clair et sombre et dans les deux thèmes à contraste élevé."
+
+#: ACCESSIBILITY.md
+msgid "Nothing scrolls sideways, and no text is cut off when line, letter and word spacing are raised to the figures of WCAG 1.4.12."
+msgstr "Rien ne défile horizontalement, et aucun texte n’est coupé quand l’interligne et l’espacement des lettres et des mots sont portés aux valeurs de WCAG 1.4.12."
+
+#: ACCESSIBILITY.md
+msgid "Nothing moves when the device asks for reduced motion."
+msgstr "Rien ne bouge quand l’appareil demande la réduction des animations."
+
+#: ACCESSIBILITY.md
+msgid "What else is built in:"
+msgstr "Ce qui est aussi intégré :"
+
+#: ACCESSIBILITY.md
+msgid "A skip link first on every page. A new page puts focus on its title, and each page has its own title."
+msgstr "Un lien d’évitement en premier sur chaque page. Une nouvelle page place le focus sur son titre, et chaque page a son propre titre."
+
+#: ACCESSIBILITY.md
+msgid "A ring in the accent colour on every control that has keyboard focus, and on anything focus is moved to that is not a title."
+msgstr "Un anneau de la couleur d’accent sur chaque commande qui a le focus clavier, et sur tout élément qui reçoit le focus et n’est pas un titre."
+
+#: ACCESSIBILITY.md
+msgid "When a press removes its own button, focus moves to the next thing to press in the same step and is scrolled into view."
+msgstr "Quand un appui retire son propre bouton, le focus passe à l’élément suivant sur lequel appuyer, dans la même étape, et la page défile jusqu’à lui."
+
+#: ACCESSIBILITY.md
+msgid "One status line on each study page tells a screen reader what changed: a new step's first line, what a reveal shows, and the right answer after a wrong one."
+msgstr "Une ligne d’état sur chaque page d’étude indique à un lecteur d’écran ce qui a changé : la première ligne d’une nouvelle étape, ce que montre un dévoilement, et la bonne réponse après une mauvaise."
+
+#: ACCESSIBILITY.md
+msgid "A question is the label or the description of its answer field, and stays in view when the field takes focus on a phone."
+msgstr "Une question est le libellé ou la description de son champ de réponse, et reste visible quand le champ prend le focus sur un téléphone."
+
+#: ACCESSIBILITY.md
+msgid "A locked button shows its reason under it, read as its description, from the moment it is drawn."
+msgstr "Un bouton verrouillé affiche sa raison en dessous, lue comme sa description, dès qu’il s’affiche."
+
+#: ACCESSIBILITY.md
+msgid "A formula, board or figure wider than its column scrolls inside a box the keyboard can reach, named by what it holds and \"scrolls sideways\"."
+msgstr "Une formule, un plateau ou une figure plus large que sa colonne défile dans une zone que le clavier peut atteindre, nommée par ce qu’elle contient et « défile horizontalement »."
+
+#: ACCESSIBILITY.md
+msgid "No control is smaller than 44 pixels either way, save a link inside a sentence. Nothing plays sound by itself."
+msgstr "Aucune commande ne fait moins de 44 pixels dans un sens ou dans l’autre, sauf un lien dans une phrase. Rien ne joue de son tout seul."
+
+#: ACCESSIBILITY.md
+msgid "Read aloud, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words."
+msgstr "« Lire à voix haute », en haut de chaque page, lit la page phrase par phrase et surligne la phrase lue. Les voix sont produites sur votre appareil : cela fonctionne hors ligne et dans tous les navigateurs, et les formules mathématiques sont lues en mots."
+
+#: ACCESSIBILITY.md
+msgid "Automated checks find only part of what blocks a learner. No screen reader has been tested by a person yet, so no unit is labelled Ready ([{code1}]({link1})) until disabled learners, as volunteers, have studied it in a testing round and found no barrier left open."
+msgstr "Les contrôles automatiques ne trouvent qu’une partie de ce qui bloque un apprenant. Aucun lecteur d’écran n’a encore été testé par une personne, donc aucune unité n’est classée « Ready » ([{code1}]({link1})) tant que des apprenants handicapés, bénévoles, ne l’ont pas étudiée lors d’une série de tests sans y trouver d’obstacle non résolu."
+
+#: ACCESSIBILITY.md
+msgid "Report a barrier as an issue: the page, what you used (browser, screen reader, zoom) and what stopped you."
+msgstr "Signalez un obstacle dans une issue : la page, ce que vous avez utilisé (navigateur, lecteur d’écran, zoom) et ce qui vous a arrêté."

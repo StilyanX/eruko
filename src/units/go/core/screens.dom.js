@@ -16,15 +16,24 @@ import { SITE } from './server.dom.js'
 import { unit } from './unit.logic.js'
 import { linkTo } from '../../../parts/links.dom.js'
 import { actions, actionsAs, choice, verdict } from '../../../parts/study.dom.js'
-import { h } from '../../../parts/view.dom.js'
+import { h, fill } from '../../../parts/view.dom.js'
+import { t, tn } from '../../../kernel/text.logic.js'
 import { board } from './board.dom.js'
 
 /** A side as the screens name it, by its letter or its colour. @type {Readonly<Record<string, string>>} */
-export const SIDE = { B: 'Black', W: 'White', black: 'Black', white: 'White' }
+export const SIDE = { B: t('Black'), W: t('White'), black: t('Black'), white: t('White') }
 const CLAUSE = Object.fromEntries(REASONS)
+/** A result word as the screens show it; the record and the answer keep the English word. @type {Readonly<Record<string, string>>} */
+const RESULT_SHOWN = { lives: t('lives'), dies: t('dies'), ko: t('ko'), seki: t('seki') }
+
+/**
+ * Points joined by "or": "D4 or E5".
+ * @param {readonly string[]} points
+ */
+const orList = points => points.reduce((a, b) => t('{a} or {b}', { a, b }))
 export const HOME = `/${unit.slug}`
-export const POINT_WHY = 'Type the move as a letter and a number, such as D4. There is no column I.'
-export const READING_SERVER = 'Eruko is reading the server.'
+export const POINT_WHY = t('Type the move as a letter and a number, such as D4. There is no column I.')
+export const READING_SERVER = t('Eruko is reading the server.')
 
 /** The Go record's store: one copy in memory for every screen. */
 export const goStore = () => persistedStore(GO_PART.key)
@@ -45,7 +54,9 @@ export function goView() {
  * @param {import('./decode.logic.js').Problem} p
  */
 const taskOf = p =>
-  `${SIDE[p.toMove]} plays first. What happens to the ${p.group.colour} group that includes ${p.group.at}?`
+  p.group.colour === 'black'
+    ? t('{side} plays first. What happens to the black group that includes {at}?', { side: SIDE[p.toMove] ?? '', at: p.group.at })
+    : t('{side} plays first. What happens to the white group that includes {at}?', { side: SIDE[p.toMove] ?? '', at: p.group.at })
 
 /** The id of the question an answer field is asked by: its fields' description (`field`). */
 export const QUESTION = 'go-q'
@@ -57,7 +68,7 @@ export const QUESTION = 'go-q'
  * @param {{ onPoint?: (at: string) => void, chosen?: readonly string[] }} [pick]
  */
 export const asked = (problem, pick = {}) => [
-  board({ diagram: problem, plays: `${SIDE[problem.toMove]} plays first.`, ...pick }),
+  board({ diagram: problem, plays: t('{side} plays first.', { side: SIDE[problem.toMove] ?? '' }), ...pick }),
   h('div', { id: QUESTION }, h('p', null, taskOf(problem)), h('p', { class: 'lrn-ss-note' }, problem.ko))
 ]
 
@@ -102,17 +113,20 @@ export const toggled = (text, at) => {
  * @param {import('./decode.logic.js').SolutionMove} m
  * @param {number} n
  */
-const moveLine = (m, n) => `${n}. ${SIDE[m.side]} ${m.at ?? 'passes'}. ${CLAUSE[m.reason]}.`
+const moveLine = (m, n) => {
+  const gaps = { n, side: SIDE[m.side] ?? '', at: m.at ?? '', reason: CLAUSE[m.reason] ?? '' }
+  return m.at ? t('{n}. {side} {at}. {reason}.', gaps) : t('{n}. {side} passes. {reason}.', gaps)
+}
 
 // The four results and the ko field, each explained once, where it first appears: under the
 // first worked example the learner reads, whichever kind it is.
 export const RESULTS = [
-  'Lives: with best play, the other side cannot capture the group.',
-  'Dies: with best play, the other side captures the group.',
-  'Ko: best play ends in a ko that the stated ko threats do not settle.',
-  "Seki: neither side can capture the other side's group, and both groups stay on the board.",
-  'Ko threat: a move elsewhere that the other side must answer, or lose more than the ko is worth.',
-  'A side uses each of its threats once. The side with a threat left when the other has none wins the ko.'
+  t('Lives: with best play, the other side cannot capture the group.'),
+  t('Dies: with best play, the other side captures the group.'),
+  t('Ko: best play ends in a ko that the stated ko threats do not settle.'),
+  t("Seki: neither side can capture the other side's group, and both groups stay on the board."),
+  t('Ko threat: a move elsewhere that the other side must answer, or lose more than the ko is worth.'),
+  t('A side uses each of its threats once. The side with a threat left when the other has none wins the ko.')
 ]
 
 /**
@@ -125,16 +139,9 @@ function variation(v) {
   return h(
     'p',
     { key: `${v.at}${first.at}` },
-    'Variation: at move ',
-    v.at,
-    ', ',
-    SIDE[first.side],
-    ' ',
-    first.at ?? 'passes',
-    '.',
-    ' ',
-    CLAUSE[first.reason],
-    '.',
+    first.at
+      ? t('Variation: at move {n}, {side} {at}. {reason}.', { n: v.at, side: SIDE[first.side] ?? '', at: first.at, reason: CLAUSE[first.reason] ?? '' })
+      : t('Variation: at move {n}, {side} passes. {reason}.', { n: v.at, side: SIDE[first.side] ?? '', reason: CLAUSE[first.reason] ?? '' }),
     ' ',
     rest.map((m, i) => moveLine(m, v.at + 1 + i)).join(' ')
   )
@@ -173,26 +180,36 @@ export function solution(problem, course) {
     h(
       'p',
       { key: 'first' },
-      'First ',
-      problem.answers.length > 1 ? 'moves' : 'move',
-      ': ',
-      problem.answers.join(' or '),
-      '. Result: ',
-      problem.result,
-      '.',
+      firstMoves(problem),
       ' ',
-      changes
-        .map(
-          c =>
-            `With ko threats elsewhere Black ${c.black || 'none'}, White ${c.white || 'none'}: ${c.result}. `
-        )
-        .join(''),
-      'Kind: ',
+      changes.map(c => `${threatsLine(c)} `).join(''),
       // every problem the bank or the learner's games hold is of a kind of the course
-      kind?.name ?? '',
-      '.'
+      t('Kind: {kind}.', { kind: kind?.name ?? '' })
     )
   ]
+}
+
+/**
+ * A problem's answer in one sentence: its best first moves and its result.
+ * @param {Pick<import('./decode.logic.js').Problem, 'answers' | 'result'>} problem
+ */
+export const firstMoves = problem =>
+  tn('First move: {moves}. Result: {result}.', 'First moves: {moves}. Result: {result}.', {
+    n: problem.answers.length,
+    moves: orList(problem.answers),
+    result: RESULT_SHOWN[problem.result] ?? problem.result
+  })
+
+/**
+ * The result at one count of ko threats, a sentence for each side that has none.
+ * @param {{ black: number, white: number, result: string }} c
+ */
+function threatsLine(c) {
+  const gaps = { black: c.black, white: c.white, result: RESULT_SHOWN[c.result] ?? c.result }
+  if (!c.black && !c.white) return t('With ko threats elsewhere Black none, White none: {result}.', gaps)
+  if (!c.black) return t('With ko threats elsewhere Black none, White {white}: {result}.', gaps)
+  if (!c.white) return t('With ko threats elsewhere Black {black}, White none: {result}.', gaps)
+  return t('With ko threats elsewhere Black {black}, White {white}: {result}.', gaps)
 }
 
 /**
@@ -236,6 +253,7 @@ export const busy = children =>
   children ? h('p', { class: 'lrn-ss-note', role: 'status' }, children) : null
 
 /** The server's name, a link to it. */
+// Kept: a name
 export const ogs = () => h('a', { href: SITE, target: '_blank', rel: 'noreferrer' }, 'OGS')
 
 /**
@@ -248,14 +266,14 @@ export const stuck = record =>
     : h(
         'p',
         { class: 'lrn-ss-note' },
-        'Keep trying until you see no further move. Then press "No further move" and read the answer. Pressing "No further move" counts as wrong.'
+        t('Keep trying until you see no further move. Then press "No further move" and read the answer. Pressing "No further move" counts as wrong.')
       )
 
 /**
  * The one way on: Next.
  * @param {() => void} onPress
  */
-export const next = onPress => actionsAs('next', choice({ primary: true, label: 'Next', onPress }))
+export const next = onPress => actionsAs('next', choice({ primary: true, label: t('Next'), onPress }))
 
 /**
  * The verdict of a problem or a rules item, with what was typed.
@@ -264,18 +282,18 @@ export const next = onPress => actionsAs('next', choice({ primary: true, label: 
 export const judged = item =>
   verdict(
     item.right,
-    item.given ? `You typed ${item.given}.` : 'No further move counts as wrong.',
+    item.given ? t('You typed {given}.', { given: item.given }) : t('No further move counts as wrong.'),
     'judged'
   )
 
 /** Why Check is locked while a field is empty. */
-const FILL = 'Fill in every field.'
+const FILL = t('Fill in every field.')
 
 /**
  * Check, locked until every field is filled.
  * @param {boolean} filled
  */
-export const check = filled => choice({ primary: true, type: 'submit', disabled: !filled, why: FILL, label: 'Check' })
+export const check = filled => choice({ primary: true, type: 'submit', disabled: !filled, why: FILL, label: t('Check') })
 
 /**
  * The two ways to answer a problem or a rules item.
@@ -283,7 +301,7 @@ export const check = filled => choice({ primary: true, type: 'submit', disabled:
  * @param {boolean} filled
  */
 export const answering = (onNone, filled) =>
-  actions(choice({ label: 'No further move', onPress: onNone }), check(filled))
+  actions(choice({ label: t('No further move'), onPress: onNone }), check(filled))
 
 /**
  * The course's problems by id, with the ones built from the learner's own games.
@@ -297,11 +315,10 @@ export const bankOf = (problems, record) => ({
 })
 
 /** The one line a study screen says while the engine does not answer, with the way to the Start page. */
-const engineWaits = () => [
-  'Game review is waiting for the engine. Start it from the ',
-  h('a', { href: linkTo(`${HOME}/start`) }, 'Start page'),
-  '.'
-]
+const engineWaits = () =>
+  fill(t('Game review is waiting for the engine. Start it from the {start}.'), {
+    start: h('a', { href: linkTo(`${HOME}/start`) }, t('Start page'))
+  })
 
 /**
  * Where the engine stands, in one plain line, while a game waits on it.
@@ -316,6 +333,6 @@ export function passLine(record, stalled) {
     { class: 'lrn-ss-note', key: 'pass' },
     stalled
       ? engineWaits()
-      : `The engine is reading your game of ${dayName(now.game.date)}. The review opens when the engine is done.`
+      : t('The engine is reading your game of {day}. The review opens when the engine is done.', { day: dayName(now.game.date) })
   )
 }

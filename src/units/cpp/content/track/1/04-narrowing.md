@@ -1,5 +1,5 @@
-# 1.04 Narrowing in braced initialisation
-Part: narrowing in braced initialisation
+# 1.04 Narrowing in braced initialization
+Part: narrowing in braced initialization
 Clause: [dcl.init.list], [expr.const]
 After: 1.01, 1.03
 Levels: c++23

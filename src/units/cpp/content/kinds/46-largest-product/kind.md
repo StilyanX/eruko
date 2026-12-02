@@ -78,3 +78,8 @@ int main()
     std::println("{}", largest);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", window::largest_product({1, 3, 2, 4}, 2));
+```

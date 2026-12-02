@@ -4,11 +4,21 @@
 // answer is judged against, and every reply come in with the event. A reply that comes after
 // its item was stopped or left changes nothing.
 import { assert, unreachable } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { allPassed, traceRight, verdictOf } from './judge.logic.js'
-import { answered, contestToday, exampleRead, firstKindsRetired, startRead } from './next.logic.js'
+import { bugRight } from './bug.logic.js'
+import {
+  answered,
+  changeRead,
+  contestToday,
+  exampleRead,
+  firstKindsRetired,
+  knownStart,
+  startRead
+} from './next.logic.js'
 import { withReading } from './readings.logic.js'
 import { readingAnswered } from './reading.logic.js'
-import { formText } from './decode.logic.js'
+import { bugForm, formText } from './decode.logic.js'
 import {
   aloneJudged,
   countRight,
@@ -36,12 +46,14 @@ import {
  * @typedef {Readonly<{ t: 'start-read', day: string }>} StartRead The first kind's filled trace read
  * @typedef {Readonly<{ t: 'start-row' }>} StartRow "Next" on the filled trace before its last row: one more row shows
  * @typedef {Readonly<{ t: 'example-read', kind: import('./decode.logic.js').KindId, day: string }>} ExampleRead
+ * @typedef {Readonly<{ t: 'known-start', kind: import('./decode.logic.js').KindId, day: string }>} KnownStart "I already know this" on the open kind's worked example
+ * @typedef {Readonly<{ t: 'change-read', kind: import('./decode.logic.js').KindId, day: string }>} ChangeRead "Next" on the open kind's changed example, once run
  * @typedef {Readonly<{ t: 'trace-answered', item: import('./decode.logic.js').Asked, trace: import('./decode.logic.js').Trace, cells: readonly (readonly string[])[], output: string, day: string }>} TraceAnswered "Answer" on a trace item: each row typed, its line's number first, and the second input's output
  * @typedef {Readonly<{ t: 'code-kept', item: import('./decode.logic.js').Asked, code: string }>} CodeKept The screen left with a program typed
  * @typedef {Readonly<{ t: 'run-examples', item: import('./decode.logic.js').Asked, code: string, tests: Tests }>} RunExamples "Run on the examples"
  * @typedef {Readonly<{ t: 'examples-ran', item: import('./decode.logic.js').Asked, reply: import('./decode.logic.js').RunnerResult }>} ExamplesRan The runner's reply to a run on the examples
- * @typedef {Readonly<{ t: 'submit', item: import('./decode.logic.js').Asked, code: string, tests: Tests }>} Submit "Submit", on a problem or a Parsons problem (its program from judge.logic.js `parsonsProgram`)
- * @typedef {Readonly<{ t: 'submitted', item: import('./decode.logic.js').Asked, code: string, tests: Tests, reply: import('./decode.logic.js').RunnerResult, day: string }>} Submitted The runner's reply to a submit
+ * @typedef {Readonly<{ t: 'submit', item: import('./decode.logic.js').Asked, code: string, tests: Tests, bug?: import('./decode.logic.js').Bug }>} Submit "Submit", on a problem or a Parsons problem (its program from judge.logic.js `parsonsProgram`), or on a bug item, whose `code` is its form (decode.logic.js `bugForm`) and whose content comes along to judge it
+ * @typedef {Readonly<{ t: 'submitted', item: import('./decode.logic.js').Asked, code: string, tests: Tests, reply: import('./decode.logic.js').RunnerResult, day: string, bug?: import('./decode.logic.js').Bug }>} Submitted The runner's reply to a submit
  * @typedef {Readonly<{ t: 'stop', item: import('./decode.logic.js').Asked, total: number, day: string }>} Stop "Stop", which counts a submit running as wrong; `total` its tests
  * @typedef {Readonly<{ t: 'runner-down', item: import('./decode.logic.js').Asked }>} RunnerDown The runner did not answer
  * @typedef {Readonly<{ t: 'run-lost', item: import('./decode.logic.js').Asked }>} RunLost A run the record holds that no page waits on any more, as after a reload: let go, its program kept
@@ -61,7 +73,7 @@ import {
  * @typedef {Readonly<{ t: 'track-down' | 'track-lost', item: import('./track-decode.logic.js').TrackAsked }>} TrackDown The runner did not answer a track submit, or no page waits on it any more
  * @typedef {Readonly<{ t: 'track-bound', item: import('./track-decode.logic.js').TrackAsked, typed: string, day: string }>} TrackBound A reading task's bound, typed before any run
  * @typedef {TrackExampleRead | TrackVerdict | TrackCount | TrackSubmit | TrackRan | TrackKept | TrackStop | TrackDown | TrackBound} TrackEvent
- * @typedef {StartRead | StartRow | ExampleRead | TraceAnswered | CodeKept | RunExamples | ExamplesRan | Submit | Submitted | Stop | RunnerDown | RunLost | NoFurtherStep | Next | TrackEvent} StudyEvent
+ * @typedef {StartRead | StartRow | ExampleRead | KnownStart | ChangeRead | TraceAnswered | CodeKept | RunExamples | ExamplesRan | Submit | Submitted | Stop | RunnerDown | RunLost | NoFurtherStep | Next | TrackEvent} StudyEvent
  * @typedef {Readonly<{ t: 'runtime-checked', about: import('./decode.logic.js').About, refused: readonly import('./decode.logic.js').ProblemId[] }>} RuntimeChecked The runner reported another compiler or version, and every reference solution ran against its tests under it; `refused` those that failed
  * @typedef {Readonly<{ t: 'setup-changed', user: string, zone: string }>} SetupChanged "Change set-up": the user name and the time zone typed again
  * @typedef {Readonly<{ t: 'track-setup-stored', pin: import('./track-decode.logic.js').Pin }>} TrackSetupStored The track's Setup passed every form: its pin
@@ -70,7 +82,7 @@ import {
  */
 /**
  * What the interpreter runs after the record is set.
- * @typedef {Readonly<{ t: 'run', item: import('./decode.logic.js').Asked, code: string, tests: Tests, why: 'examples' | 'submit' }>} RunEffect Run the program as main.cpp on each test's input, and send its reply back as `examples-ran` or `submitted`, or `runner-down`
+ * @typedef {Readonly<{ t: 'run', item: import('./decode.logic.js').Asked, code: string, program: string, tests: Tests, why: 'examples' | 'submit', bug?: import('./decode.logic.js').Bug }>} RunEffect Run `program` as main.cpp on each test's input, and send its reply back with `code` and `bug` as `examples-ran` or `submitted`, or `runner-down`
  * @typedef {Readonly<{ t: 'stop' }>} StopEffect Stop every run on the runner
  * @typedef {Readonly<{ t: 'say', text: string }>} SayEffect A line said to a screen reader
  * @typedef {Readonly<{ t: 'track-run', item: import('./track-decode.logic.js').TrackAsked, code: string, lines?: readonly number[], asks: readonly import('./track.logic.js').RunAsk[] }>} TrackRunEffect Run each ask on the runner, and send the replies back as `track-ran`, or `track-down`
@@ -79,8 +91,10 @@ import {
 /** @typedef {Readonly<{ state: import('./decode.logic.js').CppRecord, effects: readonly Effect[] }>} Stepped */
 
 /** What a screen reader says when the runner does not answer. */
-export const RUNNER_DOWN =
-  'The runner does not answer. Start it with npm run cpp-runner, then run the program again.'
+export const RUNNER_DOWN = t(
+  'The runner does not answer. Start it with {command}, then run the program again.',
+  { command: 'npm run cpp-runner' }
+)
 
 /**
  * The item open as it is being worked, when it is this item and, where given, runs this run.
@@ -123,7 +137,7 @@ function working(record, item, change) {
  */
 const judged = (course, record, answer, before = []) => ({
   state: onCourse(course, answered(course, record, answer), answer.day),
-  effects: [...before, { t: 'say', text: answer.right ? 'Right.' : 'Wrong.' }]
+  effects: [...before, { t: 'say', text: answer.right ? t('Right.') : t('Wrong.') }]
 })
 
 /**
@@ -182,7 +196,7 @@ function trackJudged(course, record, item, { right, code, verdict, day }, before
     : trackAnswered(course.track, record, { item, right, day })
   return {
     state: { ...next, position: { ...next.position, open: { ...item, code, right, verdict } } },
-    effects: [...before, { t: 'say', text: right ? 'Right.' : 'Wrong.' }]
+    effects: [...before, { t: 'say', text: right ? t('Right.') : t('Wrong.') }]
   }
 }
 
@@ -259,7 +273,7 @@ function tracked(course, record, event) {
       })
     }
     case 'track-bound': {
-      const answer = course.reading.find(t => t.id === event.item.kind)?.bound.answer
+      const answer = course.reading.find(task => task.id === event.item.kind)?.bound.answer
       const typed = event.typed.trim()
       const right = typed !== '' && Number(typed) === answer
       return trackJudged(course, record, event.item, {
@@ -328,9 +342,21 @@ function ran(course, record, event) {
   switch (event.t) {
     case 'run-examples':
     case 'submit': {
+      /** @type {'submit' | 'examples'} */
       const why = event.t === 'submit' ? 'submit' : 'examples'
       const state = working(record, item, { code: event.code, running: why })
-      return { state, effects: [{ t: 'run', item, code: event.code, tests: event.tests, why }] }
+      const bug = event.t === 'submit' ? event.bug : undefined
+      // a bug item's code is its form; what runs is the program in its editor
+      const program = bug ? bugForm(event.code).program : event.code
+      const run = {
+        t: /** @type {const} */ ('run'),
+        item,
+        code: event.code,
+        program,
+        tests: event.tests,
+        why
+      }
+      return { state, effects: [bug ? { ...run, bug } : run] }
     }
     case 'examples-ran':
       if (!workingOn(record, item, 'examples')) return same
@@ -338,7 +364,9 @@ function ran(course, record, event) {
     case 'submitted': {
       if (!workingOn(record, item, 'submit')) return same
       const verdict = verdictOf(event.reply, event.tests)
-      const right = allPassed(verdict)
+      const right = event.bug
+        ? bugRight(event.bug, bugForm(event.code), verdict)
+        : allPassed(verdict)
       return judged(course, record, { item, right, code: event.code, verdict, day: event.day })
     }
     case 'stop': {
@@ -385,10 +413,18 @@ function studied(course, record, event) {
       return { state: { ...record, position }, effects: [] }
     }
     case 'example-read':
+    case 'known-start':
+    case 'change-read': {
+      const move = {
+        'example-read': exampleRead,
+        'known-start': knownStart,
+        'change-read': changeRead
+      }[event.t]
       return {
-        state: onCourse(course, exampleRead(course, record, event.kind, event.day), event.day),
+        state: onCourse(course, move(course, record, event.kind, event.day), event.day),
         effects: []
       }
+    }
     case 'track-example-read':
     case 'track-verdict':
     case 'track-count':
@@ -400,13 +436,8 @@ function studied(course, record, event) {
     case 'track-down':
     case 'track-lost':
       return tracked(course, record, event)
-    case 'trace-answered': {
-      const { item, trace, cells, output, day } = event
-      const right = traceRight(trace, cells, output)
-      // what was typed stays with the verdict, so the screen shows it beside the run's own table
-      const code = formText({ cells, output })
-      return judged(course, record, { item, right, code, verdict: null, day })
-    }
+    case 'trace-answered':
+      return traceAnswered(course, record, event)
     case 'code-kept':
       return { state: working(record, event.item, { code: event.code }), effects: [] }
     case 'no-further-step': {
@@ -426,6 +457,20 @@ function studied(course, record, event) {
     default:
       return unreachable(event)
   }
+}
+
+/**
+ * A trace item answered: judged by its table; what was typed stays with the verdict, so the
+ * screen shows it beside the run's own table.
+ * @param {import('./decode.logic.js').Course} course
+ * @param {import('./decode.logic.js').CppRecord} record
+ * @param {Extract<StudyEvent, { t: 'trace-answered' }>} event
+ * @returns {Stepped}
+ */
+function traceAnswered(course, record, { item, trace, cells, output, day }) {
+  const right = traceRight(trace, cells, output)
+  const code = formText({ cells, output })
+  return judged(course, record, { item, right, code, verdict: null, day })
 }
 
 /**

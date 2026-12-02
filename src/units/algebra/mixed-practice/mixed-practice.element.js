@@ -1,6 +1,7 @@
 // Hides: what Algebra's mixed practice loads: every topic's bank, in course order, and every
 // bank's formulas as MathML, since mixed practice holds every bank.
 import { bankOf, mathmlOf } from '../../../kernel/maths-decode.logic.js'
+import { contentIn, t } from '../../../kernel/text.logic.js'
 import { addMathml } from '../../../parts/mathml.dom.js'
 import { TOPICS } from '../core/course.gen.js'
 import '../../../parts/study-page.element.js'
@@ -9,13 +10,15 @@ import { warmable } from '../../../parts/warmable.dom.js'
 import { mixedPractice } from '../core/screens.dom.js'
 
 const DATA = '../content'
+// The content in the chosen language once the unit is open in it.
+const UNIT = 'algebra'
 
 const bank = warmable(() =>
   Promise.all(
-    TOPICS.map(t =>
+    TOPICS.map(topic =>
       Promise.all([
-        import(`${DATA}/bank/${t.slug}.js`),
-        import(`${DATA}/mathml/bank/${t.slug}.gen.js`)
+        import(`${DATA}/${contentIn(UNIT)}bank/${topic.slug}.js`),
+        import(`${DATA}/mathml/${contentIn(UNIT)}bank/${topic.slug}.gen.js`)
       ])
     )
   ).then(files =>
@@ -36,7 +39,7 @@ export class AlgebraMixedPractice extends Screen {
 
   view() {
     this.#config ??= {
-      sections: [{ id: 'al-practice', title: 'Mixed practice', content: mixedPractice(bank.loaded()) }]
+      sections: [{ id: 'al-practice', title: t('Mixed practice'), content: mixedPractice(bank.loaded()) }]
     }
     return h('ae-study-page', { '.slug': this.slug, '.config': this.#config })
   }

@@ -119,3 +119,11 @@ int main()
     std::println("{}", digit_sum(number));
 }
 ```
+
+## Call
+```cpp
+ordered::tree<int> tree {5};
+tree.insert(8);
+tree.insert(2);
+for (const int value : tree) { std::print("{} ", value); }
+```

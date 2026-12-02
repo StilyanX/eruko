@@ -1,6 +1,7 @@
 // Hides: how a proof problem of mixed practice is answered, for every maths unit with proofs: it is
 // written on paper, the published proof is shown, and the learner marks their own against it. A
 // unit hands its proof form; any other problem gets the shared answer box.
+import { t } from '../kernel/text.logic.js'
 import { STUCK, lines } from './maths-screens.dom.js'
 import { actionsAs, choice, mark, say } from './study.dom.js'
 import { h } from './view.dom.js'
@@ -20,17 +21,17 @@ export const proofProblem =
             h(
               'p',
               { key: 'proof-say' },
-              'Write the proof on paper, with the reason for each line beside it.'
+              t('Write the proof on paper, with the reason for each line beside it.')
             ),
             actionsAs(
               'proof-choose',
               choice({ label: STUCK, onPress: () => answer(false) }),
               choice({
                 primary: true,
-                label: 'Show the published proof',
+                label: t('Show the published proof'),
                 onPress: () => {
                   show('proof')
-                  say('The published proof is below.')
+                  say(t('The published proof is below.'))
                 }
               })
             )
@@ -41,11 +42,13 @@ export const proofProblem =
                 lines: problem.solution,
                 under: problem.prompt,
                 figures,
-                label: 'Published proof',
+                label: t('Published proof'),
                 key: 'proof-lines'
               }),
               mark({
-                when: 'Right when every line of your proof holds, with its reason, checked line by line against the published one.',
+                when: t(
+                  'Right when every line of your proof holds, with its reason, checked line by line against the published one.'
+                ),
                 onWrong: () => answer(false),
                 onRight: () => answer(true)
               })

@@ -1,3 +1,5 @@
+<!-- This form exists only in English. -->
+
 **What changes, and why:**
 
 **The pages it touches:** each seen at 390 px and 1440 px wide, in every theme.

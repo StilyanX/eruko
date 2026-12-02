@@ -106,6 +106,7 @@ export const hostLibs = (s, tools) => {
   return [
     `-isystem${tools}/tbb-dev/include`,
     `-L${tools}/tbb/lib`,
+    // Kept: program text (a g++ flag)
     `-Wl,-rpath,${tools}/tbb/lib`,
     '-ltbb'
   ]
@@ -209,7 +210,15 @@ export function deviceReport(text, tool, file = 'main.cu') {
   if (!errors || (errors[1] ?? errors[2]) === '0') return null
   const at = (/** @type {RegExp} */ re) => {
     const m = text.match(re)
-    return m ? { kind: (m[1] ?? '').trim(), line: lineIn(text.slice(m.index ?? 0), file) } : null
+    if (!m) return null
+    const rest = text.slice(m.index ?? 0)
+    // the report's own block, up to compute-sanitizer's blank "=========" line; after a read of
+    // freed device memory its frame can name another file ("in libcuda.so.1:39") with the
+    // program's right line, so that frame's line comes before a line of a later report
+    const block = rest.split(/\n=+ *\n/)[0] ?? ''
+    const frame = block.match(/^=+\s+at .* in \S+:(\d+)$/m)
+    const line = lineIn(block, file) || (frame ? Number(frame[1]) : lineIn(rest, file))
+    return { kind: (m[1] ?? '').trim(), line }
   }
   const found = at(/=+ (Invalid __\w+__ (?:read|write)) of size/) ??
     at(/=+ (Uninitialized __\w+__ memory read) of size/) ??

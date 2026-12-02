@@ -10,6 +10,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameS
 import { availableParallelism, homedir } from 'node:os'
 import path from 'node:path'
 import { callOf, catch2Cases } from '../../src/units/cpp/core/judge.logic.js'
+import { bugsOf, changeOf } from './cpp-bugs.mjs'
+import { partsUsed } from './cpp-mutate.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..')
 export const CONTENT = path.join(ROOT, 'src', 'units', 'cpp', 'content')
@@ -96,6 +98,7 @@ const BOOST = process.env.ERUKO_BOOST ? ['-isystem', process.env.ERUKO_BOOST] : 
  * @property {Program} exampleProgram
  * @property {TraceSource} trace
  * @property {TraceSource | null} start the Start screen's filled trace (kind 1 only)
+ * @property {Program | null} call a header kind's lines of main that call its worked example (Changed example)
  * @property {ProblemSource[]} problems
  */
 /**
@@ -694,6 +697,17 @@ function testCases(full, file) {
 }
 
 /**
+ * Each case of a function problem's test file by its name, as its statements, comments left out.
+ * @param {Fn} fn
+ */
+const caseBodies = fn =>
+  new Map(testCases(fn.test, fn.name).map(c => [c.name, statementsOf(uncommented(c.body))]))
+
+/** @param {string} source a case's body without its line comments */
+const uncommented = source =>
+  source.replace(/("(?:[^"\\\n]|\\.)*")|\/\/[^\n]*/g, (/** @type {string} */ _m, /** @type {string | undefined} */ str) => str ?? '')
+
+/**
  * A test file with `#if defined(EXERCISM_RUN_ALL_TESTS)` standing right after its first case and
  * its `#endif` at the end: as the track writes it, or with the guard moved there (an
  * `#ifdef EXERCISM_RUN_ALL_TESTS`, a guard after the last case, or none). Nothing else changes.
@@ -755,7 +769,7 @@ function statementsOf(body) {
  */
 function exampleOf(source) {
   // a comment of the test file is no line of the example
-  const body = source.replace(/("(?:[^"\\\n]|\\.)*")|\/\/[^\n]*/g, (/** @type {string} */ _m, /** @type {string | undefined} */ str) => str ?? '')
+  const body = uncommented(source)
   /** @type {string[]} */
   const setup = []
   /** @type {{ call: string, expected: string }[]} */
@@ -981,6 +995,12 @@ function readKind(folder, names, course) {
   const traceFence = r.fence(['cpp'], 'a ```cpp block holding the trace program')
   const program = traceProgram(traceFence, cols, file, course)
   const columns = (cols.m[1] ?? '').split(', ')
+  // a header kind's changed example calls its function from a short main (Changed example)
+  const callHeading = r.peek()
+  const call =
+    header && callHeading?.type === 'heading' && callHeading.text === 'Call'
+      ? (r.heading(2, /^Call$/, 'the heading "## Call"'), { text: r.fence(['cpp'], "a ```cpp block holding the lines of main that call the worked example").body, file, line: callHeading.line + 1 })
+      : null
   const start = id === 1 ? readStart(r, file, course, program) : null
   r.end('the end of the file')
 
@@ -997,6 +1017,7 @@ function readKind(folder, names, course) {
     example: { id: `E${id}`, kind: id, source: 'aether', statement, examples: [], tests: [], solution: code },
     exampleProgram,
     trace: { id: `T${id}`, columns, inputs, program },
+    call,
     start,
     problems
   }
@@ -1111,12 +1132,22 @@ function courseOrder(dir, kinds) {
 }
 
 /**
- * The small course file's data: SECTIONS and KINDS.
+ * The small course file's data: SECTIONS and KINDS; once built, each kind's bug items' ids and
+ * whether it has a changed example.
  * @param {Course} course
+ * @param {readonly { bugs: readonly { id: string }[], change: unknown }[] | null} [built]
  */
-export const courseShape = course => ({
+export const courseShape = (course, built = null) => ({
   sections: course.sections,
-  kinds: course.kinds.map(k => ({ id: k.id, name: k.name, after: k.after, plan: k.plan, problems: k.problems.map(p => p.problem.id), trace: k.trace.id }))
+  kinds: course.kinds.map((k, i) => ({
+    id: k.id,
+    name: k.name,
+    after: k.after,
+    plan: k.plan,
+    problems: k.problems.map(p => p.problem.id),
+    trace: k.trace.id,
+    ...(built ? { bugs: (built[i]?.bugs ?? []).map(b => b.id), change: Boolean(built[i]?.change) } : {})
+  }))
 })
 
 // ---------------------------------------------------------------- compiling and running
@@ -1202,6 +1233,32 @@ const run = (command, args, options = {}) =>
   )
 
 /**
+ * The program compiled, from the cache when its text and flags are unchanged, with the warnings
+ * the compiler wrote; or the compiler's text when it does not compile.
+ * @param {string} text
+ * @param {string[]} flags
+ * @returns {Promise<{ binary: string, source: string, warnings: string } | { error: string }>}
+ */
+export async function built(text, flags) {
+  const all = ['-std=c++23', ...flags, '-pipe', '-fdiagnostics-color=never']
+  const dir = path.join(CACHE, sha(JSON.stringify([versionOf(), all, text])))
+  const binary = path.join(dir, 'program')
+  const source = path.join(dir, 'main.cpp')
+  const said = path.join(dir, 'warnings.txt')
+  if (existsSync(binary)) return { binary, source, warnings: existsSync(said) ? readFileSync(said, 'utf8') : '' }
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(source, text)
+  // Two runs may compile the same program at once: each writes its own part file, and the
+  // rename that finishes it is atomic.
+  const part = `program.${process.pid}.${Math.random().toString(36).slice(2)}.part`
+  const made = await run(COMPILER, [...all, '-o', part, 'main.cpp'], { cwd: dir, env: { ...process.env, LANG: 'C', LC_ALL: 'C' } })
+  if (made.code !== 0) return { error: made.stderr }
+  writeFileSync(said, made.stderr)
+  renameSync(path.join(dir, part), binary)
+  return { binary, source, warnings: made.stderr }
+}
+
+/**
  * The program compiled, from the cache when its text and flags are unchanged.
  * @param {Program} program
  * @param {string[]} flags
@@ -1209,20 +1266,10 @@ const run = (command, args, options = {}) =>
  * @returns {Promise<{ binary: string, source: string }>}
  */
 async function compile(program, flags, what) {
-  const all = ['-std=c++23', ...flags, '-pipe', '-fdiagnostics-color=never']
-  const dir = path.join(CACHE, sha(JSON.stringify([versionOf(), all, program.text])))
-  const binary = path.join(dir, 'program')
-  const source = path.join(dir, 'main.cpp')
-  if (existsSync(binary)) return { binary, source }
-  mkdirSync(dir, { recursive: true })
-  writeFileSync(source, program.text)
-  // Two runs may compile the same program at once: each writes its own part file, and the
-  // rename that finishes it is atomic.
-  const part = `program.${process.pid}.${Math.random().toString(36).slice(2)}.part`
-  const made = await run(COMPILER, [...all, '-o', part, 'main.cpp'], { cwd: dir, env: { ...process.env, LANG: 'C', LC_ALL: 'C' } })
-  if (made.code !== 0) fail(program.file, program.line, 'Entry check', `the ${what} does not compile with ${COMPILER} -std=c++23 (main.cpp line 1 is line ${program.line + 1} of this file):\n${made.stderr}`)
-  renameSync(path.join(dir, part), binary)
-  return { binary, source }
+  // the release checks compile every reference with stricter flags (c26)
+  const made = await built(program.text, [...flags, ...(process.env.ERUKO_CPP_FLAGS?.split(' ').filter(Boolean) ?? [])])
+  if ('error' in made) fail(program.file, program.line, 'Entry check', `the ${what} does not compile with ${COMPILER} -std=c++23 (main.cpp line 1 is line ${program.line + 1} of this file):\n${made.error}`)
+  return made
 }
 
 /**
@@ -1231,7 +1278,7 @@ async function compile(program, flags, what) {
  * @param {string} input
  * @param {number} ms
  */
-const output = async (binary, input, ms) => {
+export const output = async (binary, input, ms) => {
   const r = await run(binary, [], { input, ms, env: { LANG: 'C' } })
   return { ...r, ok: r.finished && r.code === 0 }
 }
@@ -1403,6 +1450,46 @@ const catchObject = () =>
   })())
 
 /**
+ * A header built with a function problem's test file and Catch2 the way the runner builds it,
+ * every case or (`all` false) the example alone, from the cache when nothing changed; with the
+ * warnings the compiler wrote (with `flags`), or the compiler's text when it does not build.
+ * @param {string} text the header
+ * @param {Fn} fn
+ * @param {boolean} all
+ * @param {string[]} [flags]
+ * @returns {Promise<{ binary: string, dir: string, warnings: string } | { error: string }>}
+ */
+export async function catchBuilt(text, fn, all, flags = []) {
+  const main = await catchObject()
+  const dir = path.join(CACHE, sha(JSON.stringify([versionOf(), all, fn.test, text, 'catch2', ...flags])))
+  const binary = path.join(dir, 'program')
+  const said = path.join(dir, 'warnings.txt')
+  if (existsSync(binary)) return { binary, dir, warnings: existsSync(said) ? readFileSync(said, 'utf8') : '' }
+  mkdirSync(path.join(dir, 'test'), { recursive: true })
+  writeFileSync(path.join(dir, 'test', 'catch.hpp'), readFileSync(CATCH))
+  writeFileSync(path.join(dir, 'test', 'catch_amalgamated.hpp'), readFileSync(CATCH_V3))
+  writeFileSync(path.join(dir, fn.header), text)
+  writeFileSync(path.join(dir, fn.name), fn.test)
+  const part = `program.${process.pid}.${Math.random().toString(36).slice(2)}.part`
+  const made = await run(COMPILER, ['-std=c++23', '-O2', ...flags, '-pipe', '-fdiagnostics-color=never', ...BOOST, ...(all ? ['-DEXERCISM_RUN_ALL_TESTS'] : []), '-I.', '-o', part, fn.name, main], { cwd: dir, env: { ...process.env, LANG: 'C', LC_ALL: 'C' } })
+  if (made.code !== 0) return { error: made.stderr }
+  writeFileSync(said, made.stderr)
+  renameSync(path.join(dir, part), binary)
+  return { binary, dir, warnings: made.stderr }
+}
+
+/**
+ * A header's Catch2 build run: every case it reached, in order; `finished` false when it did not
+ * end in `ms`.
+ * @param {{ binary: string, dir: string }} made
+ * @param {number} ms
+ */
+export async function catchRun({ binary, dir }, ms) {
+  const r = await run(binary, ['-r', 'xml'], { cwd: dir, ms, env: { LANG: 'C' } })
+  return { cases: catch2Cases(r.stdout), finished: r.finished }
+}
+
+/**
  * A function problem's Entry check: its reference, as the header the test file includes, built
  * with the test file and Catch2 the way the runner builds it, passes every test case; built
  * without EXERCISM_RUN_ALL_TESTS it runs the example case alone.
@@ -1411,7 +1498,6 @@ const catchObject = () =>
  * @returns {Promise<Problem>}
  */
 async function checkFunctionProblem(p, fn) {
-  const main = await catchObject()
   const names = [...p.problem.examples, ...p.problem.tests].map(t => t.input)
   // a written problem's slow solution, written apart, passes every case too
   const builds = [
@@ -1420,19 +1506,9 @@ async function checkFunctionProblem(p, fn) {
     ...(p.slow ? [{ program: p.slow, all: true, what: 'slow solution' }] : [])
   ]
   for (const { program, all, what } of builds) {
-    const dir = path.join(CACHE, sha(JSON.stringify([versionOf(), all, fn.test, program.text, 'catch2'])))
-    const binary = path.join(dir, 'program')
-    if (!existsSync(binary)) {
-      mkdirSync(path.join(dir, 'test'), { recursive: true })
-      writeFileSync(path.join(dir, 'test', 'catch.hpp'), readFileSync(CATCH))
-      writeFileSync(path.join(dir, 'test', 'catch_amalgamated.hpp'), readFileSync(CATCH_V3))
-      writeFileSync(path.join(dir, fn.header), program.text)
-      writeFileSync(path.join(dir, fn.name), fn.test)
-      const part = `program.${process.pid}.part`
-      const made = await run(COMPILER, ['-std=c++23', '-O2', '-pipe', '-fdiagnostics-color=never', ...BOOST, ...(all ? ['-DEXERCISM_RUN_ALL_TESTS'] : []), '-I.', '-o', part, fn.name, main], { cwd: dir, env: { ...process.env, LANG: 'C', LC_ALL: 'C' } })
-      if (made.code !== 0) fail(p.file, program.line, 'Entry check', `the ${what} does not build as ${fn.header} with ${fn.name} and Catch2:\n${made.stderr.slice(0, 3000)}`)
-      renameSync(path.join(dir, part), binary)
-    }
+    const made = await catchBuilt(program.text, fn, all)
+    if ('error' in made) fail(p.file, program.line, 'Entry check', `the ${what} does not build as ${fn.header} with ${fn.name} and Catch2:\n${made.error.slice(0, 3000)}`)
+    const { binary, dir } = made
     const r = await run(binary, ['-r', 'xml'], { cwd: dir, ms: SLOW_MS, env: { LANG: 'C' } })
     const cases = catch2Cases(r.stdout)
     const want = all ? names : names.slice(0, 1)
@@ -1486,18 +1562,20 @@ async function returningTraces(kind, problems) {
 }
 
 /**
- * One kind, every program checked: what k<NN>.gen.js holds.
+ * One kind, every program checked: what k<NN>.gen.js holds, with its changed example and its
+ * bug items (scripts/lib/cpp-bugs.mjs).
  * @param {KindSource} kind
+ * @param {ReadonlySet<string>} taught the parts of the language the kinds up to this one teach
  */
-async function buildKind(kind) {
+export async function buildKind(kind, taught) {
   const [, trace, start, problems] = await Promise.all([
     compile(kind.exampleProgram, kind.example.statement[0]?.startsWith('Write a program') ? ['-O2'] : ['-O2', '-c'], 'worked example'),
     recordTrace(kind, kind.trace),
     kind.start ? recordTrace(kind, kind.start) : null,
     Promise.all(kind.problems.map(checkProblem))
   ])
-  const traces = await returningTraces(kind, problems)
-  const built = { id: kind.id, example: kind.example, trace, traces, problems: Object.fromEntries(problems.map(p => [p.id, p])) }
+  const [traces, change, bugs] = await Promise.all([returningTraces(kind, problems), changeOf(kind, problems), bugsOf(problems, taught, caseBodies)])
+  const built = { id: kind.id, example: kind.example, trace, traces, change, bugs, problems: Object.fromEntries(problems.map(p => [p.id, p])) }
   return start ? { ...built, start: { id: start.id, lines: start.lines, columns: start.columns, input: start.inputs[0], rows: start.rows } } : built
 }
 
@@ -1508,6 +1586,14 @@ async function buildKind(kind) {
  */
 export async function buildCourse(dir = CONTENT, options = {}) {
   const course = readCourse(dir, options)
-  const kinds = await Promise.all(course.kinds.map(buildKind))
+  // a fault of a part of the language waits for the kind whose worked example teaches it
+  /** @type {Set<string>} */
+  const taught = new Set()
+  const upTo = course.kinds.map(k => {
+    const labels = k.example.solution.labels.filter(l => l.level === 0).map(l => l.text)
+    for (const part of partsUsed(k.example.solution.lines, labels)) taught.add(part)
+    return new Set(taught)
+  })
+  const kinds = await Promise.all(course.kinds.map((k, i) => buildKind(k, upTo[i] ?? taught)))
   return { course, kinds }
 }

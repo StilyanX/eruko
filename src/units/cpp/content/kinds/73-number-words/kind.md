@@ -81,3 +81,8 @@ int main()
     std::println("{}", grouped(number));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", spaced::write(12345));
+```

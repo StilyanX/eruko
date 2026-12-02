@@ -5,7 +5,6 @@ import { isRecord, parseRecord } from '../kernel/decode.logic.js'
 import { InvariantError, assert } from '../kernel/invariant.logic.js'
 import { onRecord, recordState, saveText, storedText, storedVersion } from './index.js'
 
-
 // Minimal external store: one value, many subscribers.
 
 /**
@@ -136,7 +135,37 @@ function load(key) {
 const WRITE_MS = 400
 /** @type {Set<PersistedStore>} */
 const unsaved = new Set()
-const flushAll = () => unsaved.forEach(store => store.flush())
+// Firefox and WebKit end the record's worker as the page goes, so a write sent from pagehide can
+// be lost. The changes not yet saved are also put in the key store at once, which is synchronous,
+// and the next page to open the part saves them, unless the part was saved elsewhere since.
+/** @returns {{ [key: string]: { text: string, version: number } }} */
+const journal = () => {
+  try {
+    return JSON.parse(localStorage.getItem(KEYS.unsaved) ?? '{}')
+  } catch {
+    return {}
+  }
+}
+/** @param {string} key @param {{ text: string, version: number } | null} entry */
+const journalSet = (key, entry) => {
+  try {
+    const j = journal()
+    if (entry) j[key] = entry
+    else if (key in j) delete j[key]
+    else return
+    if (Object.keys(j).length) localStorage.setItem(KEYS.unsaved, JSON.stringify(j))
+    else localStorage.removeItem(KEYS.unsaved)
+  } catch {
+    // Key store off: the write sent to the worker is all there is.
+    return
+  }
+}
+/** Every part with changes not yet saved. @type {Set<PartStore>} */
+const dirty = new Set()
+const flushAll = () => {
+  unsaved.forEach(store => store.flush())
+  dirty.forEach(store => store.journal())
+}
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', flushAll)
   document.addEventListener('visibilitychange', () => {
@@ -191,6 +220,12 @@ class PartStore {
     this.#key = key
     this.#base = createStore(load(key))
     this.#version = storedVersion(key)
+    // Changes the last page could not save: saved now, when nothing was saved over them since.
+    const left = journal()[key]
+    if (left && left.version === this.#version && left.text !== storedText(key)) {
+      const value = parseRecord(left.text).value
+      this.set(() => value)
+    } else if (left) journalSet(key, null)
     onRecord(e => {
       // A change from another tab: a write still out comes back refused and rebases then.
       if (e.type === 'changed' && e.key === key && !this.#out && storedVersion(key) > this.#version)
@@ -220,9 +255,16 @@ class PartStore {
     }
     this.#base.set(checked)
     this.#pending.push(checked)
+    dirty.add(this)
     if (this.#timer) return
     unsaved.add(this)
     this.#timer = setTimeout(this.#write, WRITE_MS)
+  }
+
+  /** Put the changes not yet saved in the key store, for the next page if this one goes now. */
+  journal = () => {
+    if (this.#pending.length > 0 && !health.get().stopped)
+      journalSet(this.#key, { text: JSON.stringify(this.#base.get()), version: this.#version })
   }
 
   /** Write now what is not yet written. */
@@ -266,6 +308,10 @@ class PartStore {
       this.#pending.splice(0, sending)
       this.#unanswered = null
       if (this.#pending.length > 0) this.#write()
+      else {
+        dirty.delete(this)
+        journalSet(this.#key, null)
+      }
     } else if ('now' in reply) {
       // The part holds just what the unanswered write sent: it was committed, so its changes
       // are saved and must not be replayed a second time.

@@ -13,6 +13,14 @@
     color: var(--text-2);
   }
 
+  .hm-plan {
+    margin-top: var(--space-5);
+  }
+  .hm-plan > .label {
+    display: block;
+    margin-bottom: var(--space-2);
+  }
+
   .hm-list {
     margin-top: var(--space-7);
   }

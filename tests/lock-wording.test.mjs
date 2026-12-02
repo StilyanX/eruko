@@ -1,5 +1,5 @@
 // The wording of every lock reason: a wait is worded with
-// "opens" and a condition, "once", "after" or "when"; a missing act is an order, "Play the clip
+// "opens" and a condition, "once", "after" or "when", or the day it opens; a missing act is an order, "Play the clip
 // first."; no other form. The reasons are gathered from the source by pattern: every string that
 // says "opens", and every `why` of a locked button (a `why:` beside a `disabled:`), followed
 // through a constant or a function of its file.
@@ -75,7 +75,8 @@ const orders = files.flatMap(({ f, lines }) => {
 const VERB =
   /^(Choose|Enter|Fill|Finish|Mark|Pick|Place|Play|Put|Record|Stop|Store|Try|Type|Use|Wait|Write)\b/
 
-const WAIT = /\bopens\b.*\b(once|after|when)\b|\b(once|after|when)\b.*\bopens\b/i
+// A wait for a day names the day: "Opens on 5 Dec".
+const WAIT = /\bopens\b.*\b(once|after|when)\b|\b(once|after|when)\b.*\bopens\b|^Opens on \{day\}$/i
 
 test('the reasons are found: waits on rows, parts and pages, and locked buttons', () => {
   assert.ok(waits.length >= 10, `${waits.length} waits`)

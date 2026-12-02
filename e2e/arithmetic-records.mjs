@@ -5,6 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { addDays, studyDay } from '../src/kernel/days.logic.js'
 import { factSet } from '../src/kernel/facts.logic.js'
+import { COURSE } from '../src/units/arithmetic/core/decode.logic.js'
 
 const today = studyDay(Date.now())
 /** @param {number} n */
@@ -92,6 +93,22 @@ const timed = (days, seconds) => ({
  * The number facts: addition passed with its next sheet ahead, subtraction passed and due today,
  * multiplication clean untimed with a timed sheet slower than it, division not begun.
  */
+/**
+ * Arithmetic's record with its first section, Whole numbers, done eight days ago: every kind
+ * retired and back in forty days, every proof read and checked right, every statement proved. Its
+ * section test is open.
+ */
+export function sectionTestRecord() {
+  const held = COURSE.slice(0, 10)
+  const back = [{ date: ago(8), right: true, next: addDays(today, 40) }]
+  return {
+    retired: Object.fromEntries(held.flatMap(topic => topic.kinds.map(k => [k.id, ago(8)]))),
+    list: Object.fromEntries(held.flatMap(topic => topic.kinds.map(k => [k.id, back]))),
+    proofs: Object.fromEntries(held.flatMap(topic => topic.proofs.map(id => [id, { read: ago(9), checks: back, known: true }]))),
+    proved: Object.fromEntries(held.flatMap(topic => topic.prove.map(st => [st.id, { done: ago(8) }])))
+  }
+}
+
 export function factsRecord() {
   return {
     addition: {
@@ -171,6 +188,7 @@ const RECORDS = {
   'math.json': mathRecord,
   'math-plain.json': mathPlainFirst,
   'math-resting.json': mathResting,
+  'math-section-test.json': sectionTestRecord,
   'facts.json': factsRecord,
   'facts-passed.json': factsAllPassed,
   'facts-sheet.json': factsSheet,

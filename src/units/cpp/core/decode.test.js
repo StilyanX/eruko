@@ -10,8 +10,10 @@ import {
   deviceDayOf,
   parsonsForm,
   traceForm,
+  bugForm,
   courseFrom,
   decodeRecord,
+  isBug,
   isTrace,
   itemId,
   kindContentOf,
@@ -32,14 +34,16 @@ const course = courseFrom(
   ]
 )
 
-test('ids: a trace item by its T, a problem otherwise; a kind content module read as it is, its filled trace or none', () => {
+test('ids: a trace item by its T, a bug item by its B, a problem otherwise; a kind content module read as it is, its filled trace or none', () => {
   assert.equal(isTrace(itemId('T7')), true)
   assert.equal(isTrace(itemId('7.03')), false)
+  assert.equal(isBug(itemId('B7.03')), true)
+  assert.equal(isBug(itemId('7.03')), false)
   const KIND = { id: 1 }
   assert.deepEqual(
     kindContentOf({ KIND }),
-    { start: null, traces: [], id: 1 },
-    'a kind with no filled trace and no returning trace'
+    { start: null, traces: [], change: null, bugs: [], id: 1 },
+    'a kind with no filled trace, no returning trace, no changed example and no bug item'
   )
   const start = { id: 'S1', lines: [], columns: [], input: '', rows: [] }
   assert.deepEqual(kindContentOf({ KIND: { ...KIND, start } }).start, start)
@@ -56,6 +60,8 @@ test('an empty or odd record reads as a fresh one, the first kind at its filled 
     ],
     recall: {},
     tries: [],
+    bugs: [],
+    bugTurn: false,
     runs: [],
     contests: [],
     practice: '',
@@ -286,6 +292,17 @@ test('the fields typed: a user name, a series prefix, a time zone, a contest dat
       ok: false,
       error: 'Type the start time of the contest.'
     })
+})
+
+test('a bug item as answered so far is kept as text and read back; odd text reads as nothing pressed', () => {
+  const form = { line: 4, cause: 2, program: 'int main() {}' }
+  assert.deepEqual(bugForm(formText(form)), form)
+  assert.deepEqual(bugForm(''), { line: null, cause: null, program: '' })
+  assert.deepEqual(bugForm('{"line":"3","cause":1.5,"program":2}'), {
+    line: null,
+    cause: null,
+    program: ''
+  })
 })
 
 test('what is typed on a trace item or a Parsons problem is kept as text and read back; odd text reads as nothing typed', () => {

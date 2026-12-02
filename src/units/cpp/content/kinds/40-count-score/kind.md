@@ -76,3 +76,8 @@ int main()
     std::println("{}", asked * counts[asked]);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", dice::score({2, 2, 5}, "pair"));
+```

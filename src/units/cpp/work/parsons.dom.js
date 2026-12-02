@@ -3,6 +3,7 @@
 // blanks of a placed line as fields; under it the lines left to place, each one press that puts
 // it in the next empty place. A placed line is taken out with one press, and the lines after it
 // move up. C++ does not set its blocks by indentation, so every line keeps its own.
+import { t } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'
 import { label } from '../core/screens.dom.js'
 
@@ -26,7 +27,7 @@ const blankField = (blank, b) =>
   h('input', {
     key: `b${blank}`,
     class: 'field cpp-blank',
-    'aria-label': `Blank ${blank + 1}`,
+    'aria-label': t('Blank {n}', { n: blank + 1 }),
     '.value': b.fills[blank] ?? '',
     autocomplete: 'off',
     autocapitalize: 'none',
@@ -52,10 +53,10 @@ const placed = (line, slot, at, b) =>
       {
         type: 'button',
         class: 'btn',
-        'aria-label': `Take out line ${at + 1}`,
+        'aria-label': t('Take out line {n}', { n: at + 1 }),
         onclick: () => b.onTake(slot)
       },
-      'Take out'
+      t('Take out')
     ),
     h(
       'code',
@@ -100,19 +101,19 @@ export function parsonsBoard(b) {
       : h(
           'code',
           { class: 'cpp-line cpp-slot', key: `e${k}` },
-          h('span', { class: 'sr-only' }, 'An empty place')
+          h('span', { class: 'sr-only' }, t('An empty place'))
         )
   })
   const left = parsons.lines.filter(l => !order.includes(l.at))
   return [
-    label('The program'),
+    label(t('The program')),
     h(
       'div',
-      { class: 'cpp-code cpp-board cpp-scroll', 'data-name': 'The program', key: 'board' },
+      { class: 'cpp-code cpp-board cpp-scroll', 'data-name': t('The program'), key: 'board' },
       rows
     ),
     left.length > 0 && [
-      label('The lines to place'),
+      label(t('The lines to place')),
       h(
         'div',
         { class: 'cpp-pool', key: 'pool' },

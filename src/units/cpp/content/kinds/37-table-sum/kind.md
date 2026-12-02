@@ -64,3 +64,8 @@ int main()
     std::println("{}", cost(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", segments::count("17"));
+```

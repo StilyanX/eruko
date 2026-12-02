@@ -1,0 +1,11 @@
+{
+  "name": "Piper voice de_DE-thorsten-medium",
+  "version": "1.0.0",
+  "licence": "CC0 (dataset); Piper MIT",
+  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+  "fetchedBy": "node scripts/voices.mjs (the model is too large for the repository)",
+  "files": {
+    "model.onnx": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+    "model.onnx.json": "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9"
+  }
+}

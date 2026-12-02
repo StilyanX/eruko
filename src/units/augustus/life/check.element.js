@@ -5,6 +5,7 @@
 // account holds ("No second account."), or one whose only witness has a stake is contested, with
 // no choice, and says why. What is chosen is kept in the
 // record as it is chosen (the position's `chosen`, `verdicts`, `shape` and `beside`).
+import { t } from '../../../kernel/text.logic.js'
 import { checkOf, positionIn } from '../core/lesson.logic.js'
 import { dateLine, forcedWhy, pageName } from '../core/next.logic.js'
 import { screensOf } from '../core/lives.logic.js'
@@ -22,14 +23,36 @@ import { LifeScreen, ticked } from '../core/screens.dom.js'
  */
 const notesOf = x => [
   x.dispute &&
-    h('p', { class: 'lrn-ss-note', id: `au-dispute-${x.id}` }, 'In dispute: ', x.dispute),
+    h(
+      'p',
+      { class: 'lrn-ss-note', id: `au-dispute-${x.id}` },
+      t('In dispute: {dispute}', { dispute: x.dispute })
+    ),
   x.evidence &&
     h(
       'p',
       { class: 'lrn-ss-note', id: `au-evidence-${x.id}` },
-      'The main account names: ',
-      x.evidence
+      t('The main account names: {evidence}', { evidence: x.evidence })
     )
+]
+
+/**
+ * The second account's passage beside a claim: its witness, when it was written and what was at
+ * stake for its writer, its words, and its note.
+ * @param {import('../core/decode.logic.js').Passage} passage
+ */
+const passageView = passage => [
+  h(
+    'p',
+    { class: 'lrn-ss-note' },
+    t('{witness}, {written}. At stake for the writer: {stake}.', {
+      witness: passage.witness,
+      written: passage.written,
+      stake: passage.stake
+    })
+  ),
+  h('p', null, t('"{words}" (in translation)', { words: passage.words })),
+  passage.note && h('p', { class: 'lrn-ss-note' }, passage.note)
 ]
 
 export class AugustusCheck extends LifeScreen {
@@ -61,11 +84,13 @@ export class AugustusCheck extends LifeScreen {
   #choose(at, life, c) {
     const chosen = c.picked.map(x => x.id)
     return step([
-      h('h3', { tabindex: '-1' }, 'Choose the claims'),
+      h('h3', { tabindex: '-1' }, t('Choose the claims')),
       h(
         'p',
         null,
-        'Choose each sentence that your reason or a setback rests on. Those are the claims you keep.'
+        t(
+          'Choose each sentence that your reason or a setback rests on. Those are the claims you keep.'
+        )
       ),
       screensOf(c.lesson).map((screen, k) =>
         h(
@@ -99,7 +124,7 @@ export class AugustusCheck extends LifeScreen {
       actions(
         choice({
           primary: true,
-          label: 'Done',
+          label: t('Done'),
           onPress: () => {
             send({ t: 'claims-chosen', ...at })
             // The claims beside their witnesses are marked Contested or Agrees: focus goes to the
@@ -124,7 +149,7 @@ export class AugustusCheck extends LifeScreen {
       h(
         'h3',
         { tabindex: '-1' },
-        c.witnessed.length ? 'Each claim beside another account' : 'The kind of problem'
+        c.witnessed.length ? t('Each claim beside another account') : t('The kind of problem')
       ),
       c.witnessed.map(x => this.#witness(at, x)),
       notes.length > 0 && this.#notes(at, notes, shape),
@@ -132,13 +157,17 @@ export class AugustusCheck extends LifeScreen {
       // to a Previous drawn in its place, which Enter by habit would press
       actionsAs(
         'beside',
-        choice({ key: 'previous', label: 'Previous', onPress: () => send({ t: 'beside-back', ...at }) }),
+        choice({
+          key: 'previous',
+          label: t('Previous'),
+          onPress: () => send({ t: 'beside-back', ...at })
+        }),
         choice({
           key: 'done',
           primary: true,
           disabled: !judged || (notes.length > 0 && !shape),
-          why: judged ? 'Choose a note, or write a new one.' : 'Mark every claim.',
-          label: 'Done',
+          why: judged ? t('Choose a note, or write a new one.') : t('Mark every claim.'),
+          label: t('Done'),
           onPress: () => send({ t: 'check-done', ...at })
         })
       )
@@ -160,36 +189,30 @@ export class AugustusCheck extends LifeScreen {
       h(
         'div',
         null,
-        h('p', { class: 'lrn-ss-note' }, 'Your claim · ', pageName(x.page)),
+        h('p', { class: 'lrn-ss-note' }, t('Your claim · {page}', { page: pageName(x.page) })),
         h('p', null, x.text),
         x.dispute &&
-          h('p', { class: 'lrn-ss-note' }, "The account's notes record a dispute: ", x.dispute),
-        x.evidence && h('p', { class: 'lrn-ss-note' }, 'The main account names: ', x.evidence)
+          h(
+            'p',
+            { class: 'lrn-ss-note' },
+            t("The account's notes record a dispute: {dispute}", { dispute: x.dispute })
+          ),
+        x.evidence &&
+          h(
+            'p',
+            { class: 'lrn-ss-note' },
+            t('The main account names: {evidence}', { evidence: x.evidence })
+          )
       ),
       h(
         'div',
         null,
-        passage
-          ? [
-              h(
-                'p',
-                { class: 'lrn-ss-note' },
-                passage.witness,
-                ', ',
-                passage.written,
-                '. At stake for the writer: ',
-                passage.stake,
-                '.'
-              ),
-              h('p', null, '"', passage.words, '" (in translation)'),
-              passage.note && h('p', { class: 'lrn-ss-note' }, passage.note)
-            ]
-          : h('p', null, 'No second account.'),
+        passage ? passageView(passage) : h('p', null, t('No second account.')),
         why
-          ? h('p', null, 'Contested: ', why, '.')
+          ? h('p', null, t('Contested: {why}.', { why }))
           : mark({
-              labels: ['Contested', 'Agrees'],
-              when: 'Does the other account state the same event, date, and person?',
+              labels: [t('Contested'), t('Agrees')],
+              when: t('Does the other account state the same event, date, and person?'),
               name: `mark-${x.id}`,
               value: verdict === undefined ? null : verdict === 'agrees',
               onChange: right =>
@@ -233,10 +256,10 @@ export class AugustusCheck extends LifeScreen {
       h(
         'legend',
         { class: 'label' },
-        "Is this decision's problem the same kind as one in your notes?"
+        t("Is this decision's problem the same kind as one in your notes?")
       ),
       notes.map(n => option(n.id, n.text)),
-      option('new', 'No: note a new kind of problem')
+      option('new', t('No: note a new kind of problem'))
     )
   }
 }

@@ -5,10 +5,11 @@
 import { fail, ok } from '../../../kernel/result.logic.js'
 import { aboutOf, answerOf } from './decode.logic.js'
 import { COLUMNS } from './rules.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /** The relay is not running: nothing answers at its address. Said on the Start page, whose step 4 holds the command. */
 export const RELAY_DOWN =
-  'The engine did not answer. Start it as step 4 under What you need says, then press Check the engine again.'
+  t('The engine did not answer. Start it as step 4 under What you need says, then press Check the engine again.')
 
 /** How long a call may wait: the relay's word of itself, in seconds; a query at the engine's setting, in minutes. */
 const ABOUT_WAIT_MS = 20000

@@ -4,7 +4,8 @@
 // Contest screen after each record is pasted, so it is one element both pages draw.
 import { today } from '../../../parts/clock.dom.js'
 import { actions, choice } from '../../../parts/study.dom.js'
-import { Screen, h } from '../../../parts/view.dom.js'
+import { Screen, fill, h } from '../../../parts/view.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { readNext, readSeries } from './decode.logic.js'
 import { away, cppStore, cppView, field, heading, seriesName, why } from './screens.dom.js'
 import { send } from './session.dom.js'
@@ -60,12 +61,12 @@ export class CppNextContest extends Screen {
               this.#set({ changed: e.target.checked, series: this.series || stored })
           }
         }),
-        'The series or its rating method changed'
+        t('The series or its rating method changed')
       ),
       this.changed &&
         field({
           id: 'cpp-series',
-          label: 'The series prefix, the new one or the same one',
+          label: t('The series prefix, the new one or the same one'),
           value: this.series,
           onChange: v => this.#set({ series: v }),
           why: this.why,
@@ -78,15 +79,20 @@ export class CppNextContest extends Screen {
     const { server } = cppView().record
     if (!server) return null
     return [
-      heading('Next contest'),
+      heading(t('Next contest')),
       h(
         'p',
         { key: 'what' },
-        'Type the date and start time of the next rated contest of ',
-        seriesName(server.series),
-        ', from ',
-        away('https://atcoder.jp/contests/', "AtCoder's list of upcoming contests"),
-        `, in your own time zone, ${server.zone}.`
+        fill(
+          t(
+            'Type the date and start time of the next rated contest of {series}, from {list}, in your own time zone, {zone}.'
+          ),
+          {
+            series: seriesName(server.series),
+            list: away('https://atcoder.jp/contests/', t("AtCoder's list of upcoming contests")),
+            zone: server.zone
+          }
+        )
       ),
       h(
         'form',
@@ -98,7 +104,7 @@ export class CppNextContest extends Screen {
         },
         field({
           id: 'cpp-date',
-          label: 'Date',
+          label: t('Date'),
           type: 'date',
           value: this.date,
           onChange: v => this.#set({ date: v }),
@@ -107,7 +113,7 @@ export class CppNextContest extends Screen {
         }),
         field({
           id: 'cpp-time',
-          label: 'Start time',
+          label: t('Start time'),
           type: 'time',
           value: this.time,
           onChange: v => this.#set({ time: v }),
@@ -117,7 +123,7 @@ export class CppNextContest extends Screen {
         }),
         this.#series(server.series),
         why(this.why, WHY),
-        actions(choice({ primary: true, type: 'submit', label: 'Store' }))
+        actions(choice({ primary: true, type: 'submit', label: t('Store') }))
       )
     ]
   }

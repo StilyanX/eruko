@@ -38,6 +38,7 @@ const u32 = (a, i) => a[i] ?? outside('Uint32Array', i)
 /** @param {Float64Array} a @param {number} i */
 const f64 = (a, i) => a[i] ?? outside('Float64Array', i)
 /** @param {number[]} a @param {number} i */
+// Kept: program text
 const num = (a, i) => a[i] ?? outside('Array', i)
 
 /**
@@ -807,8 +808,8 @@ class Search {
     if (this.over) return false
     if (outer === undefined) this.onPath.delete(pk)
     else this.onPath.set(pk, outer)
-    const maximise = side === this.defender
-    const answer = best.move ? maximise : !maximise
+    const maximize = side === this.defender
+    const answer = best.move ? maximize : !maximize
     this.t1[slot] = k1
     this.t2[slot] = k2
     this.tv[slot] = best.mine === FAR ? (answer ? 2 : 1) : 0
@@ -828,7 +829,7 @@ class Search {
    * @param {number} first the move that settled this position before
    */
   bestOf(side, passes, a, d, depth, first) {
-    const maximise = side === this.defender
+    const maximize = side === this.defender
     const { moves, count } = this.ordered(side, depth, first)
     const base = (side - 1) * this.n
     let mine = FAR
@@ -837,14 +838,14 @@ class Search {
       const v = this.tryMove(i, side, a, d, depth)
       if (this.over) return { move: 0, mine }
       if (this.met < mine) mine = this.met
-      if (v === maximise) {
+      if (v === maximize) {
         this.history[base + i] = i32(this.history, base + i) + 1 + (count >> 1)
         return { move: i + 2, mine }
       }
     }
     const v = this.wins(3 - side, passes + 1, a, d, depth + 1)
     if (this.low < mine) mine = this.low
-    return { move: v === maximise ? 1 : 0, mine }
+    return { move: v === maximize ? 1 : 0, mine }
   }
 
   /**

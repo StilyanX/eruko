@@ -2,7 +2,7 @@
 // punctuation after a formula is never parted from it, a formula of one token is tied to the word
 // before it, and a formula of running prose stands on a line of its own when it is a chain of
 // relations or follows a colon or an opening "For all …," with one, and nowhere else.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 
 /**
  * Draws with the app's own modules in the page: `draw(build)` puts what `build` returns into a
@@ -31,6 +31,10 @@ async function kit(page) {
       '{}= 1': eq('<mn>1</mn>'),
       '{}= b': eq('<mi>b</mi>'),
       '{}= c': eq('<mi>c</mi>'),
+      // A side with no + outside its brackets, too wide for a narrow column.
+      '{}= (x + y)(x + y)(x + y)(x + y)': eq(
+        '<mo>(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo>)</mo>'.repeat(4)
+      ),
       '{}= x^2': eq('<msup><mi>x</mi><mn>2</mn></msup>'),
       '{}+ 1': m('<mrow><mrow></mrow><mo>+</mo><mn>1</mn></mrow>'),
       '\\sum_{i=1}^{n} i': m(
@@ -123,10 +127,10 @@ test('a formula in the line has no margin of its own, and one of one token is ti
 
 const RULES = [
   ['a relation after a colon', 'It gives: $x = 1$, as said.', 1],
-  ['a chain of two relations', 'Then $a = b = c$ holds.', 1],
+  ['a chain of two relations', 'Then $a = b = c$ holds for every one of them.', 1],
   ['display maths of the content', 'Then $$a = b$$, as said.', 1],
   ['one relation and no colon', 'Then $x = 1$ holds.', 0],
-  ['a relation after the clause For all', 'It holds. For all numbers, $x = 1$ holds.', 1],
+  ['a relation after the clause For all', 'It holds. For all numbers, $x = 1$ holds, whatever they are.', 1],
   ['a relation after a comma, no For all', 'Then, as said, $x = 1$ holds.', 0],
   ['no relation after a colon', 'The sum: $a + 1$.', 0],
   ['a relation only in a script, after a colon', 'The sum: $\\sum_{i=1}^{n} i$.', 0],
@@ -141,11 +145,17 @@ test('in running prose a formula stands on its own line by the three rules, its 
     const found = await page.evaluate(text => {
       const w = /** @type {any} */ (window)
       const host = w.draw((/** @type {any} */ k) => k.h('p', null, k.rich(text, true)))
-      const own = [...host.querySelectorAll('.lrn-display')]
+      const own = [...host.querySelectorAll('.lrn-display, .lrn-chain')]
       const p = host.querySelector('p').getBoundingClientRect()
       return {
         own: own.length,
-        maths: host.querySelectorAll('math').length,
+        // One maths object: a formula's pieces (it breaks after = or +) and a chain's sides
+        // stand in one box.
+        maths: new Set(
+          [...host.querySelectorAll('math')].map(
+            m => m.closest('.lrn-whole, .lrn-display, .lrn-chain') ?? m
+          )
+        ).size,
         text: own.map(o => o.textContent),
         centred: own.map(o => {
           const r = o.firstElementChild.getBoundingClientRect()
@@ -155,7 +165,7 @@ test('in running prose a formula stands on its own line by the three rules, its 
       }
     }, text)
     expect(found.own, String(name)).toBe(lines)
-    expect(found.maths, `${name}: one <math> for the formula`).toBe(1)
+    expect(found.maths, `${name}: one maths object for the formula`).toBe(1)
     if (!lines) continue
     expect(found.centred, String(name)).toEqual([true])
     if (/, as said/.test(String(text))) {
@@ -188,7 +198,7 @@ test('outside running prose only the content’s own display maths stands on its
     /** @type {Record<string, number>} */
     const out = {}
     for (const [name, build] of Object.entries(contexts))
-      out[name] = w.draw(build).querySelectorAll('.lrn-display').length
+      out[name] = w.draw(build).querySelectorAll('.lrn-display, .lrn-chain').length
     out['display maths of the content, in a line'] = w
       .draw((/** @type {any} */ k) => k.lines({ lines: ['So $$a = b$$'] }))
       .querySelectorAll('.lrn-display').length
@@ -196,7 +206,7 @@ test('outside running prose only the content’s own display maths stands on its
       .draw((/** @type {any} */ k) =>
         k.idea({ name: 'N', concrete: text, general: text, definitions: [text] }, 'Idea 1')
       )
-      .querySelectorAll('.lrn-display').length
+      .querySelectorAll('.lrn-display, .lrn-chain').length
     return out
   }, text)
   expect(found).toEqual({
@@ -210,7 +220,7 @@ test('outside running prose only the content’s own display maths stands on its
   })
 })
 
-test('a formula on its own line wider than the column scrolls in a box the keyboard reaches; a formula in the line moves whole', async ({
+test('a chain on its own line stacks at its signs, and a side still wider than the column scrolls in a box the keyboard reaches; a formula in the line moves whole', async ({
   page
 }) => {
   await kit(page)
@@ -218,30 +228,35 @@ test('a formula on its own line wider than the column scrolls in a box the keybo
     const w = /** @type {any} */ (window)
     const frame = () =>
       new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+    // A chain on its own line stacks at its relation signs; a side with no + or − outside
+    // brackets that is still wider than the column scrolls in its own box.
     const host = w.draw(
       (/** @type {any} */ k) =>
         k.h(
           'p',
           null,
-          k.rich('So: $a = b = c$. A long line of words, then $a = b = c$ again.', true)
+          k.rich('So: $a = (x + y)(x + y)(x + y)(x + y)$. A long line of words, then more.', true)
         ),
       '60px'
     )
     await frame()
-    const own = host.querySelector('.lrn-display')
+    const chain = host.querySelector('.lrn-chain')
+    const own = host.querySelector('.lrn-side-scroll')
     const narrow = {
-      role: own.getAttribute('role'),
-      tab: own.getAttribute('tabindex'),
-      name: own.getAttribute('aria-label'),
-      scrolls: own.scrollWidth > own.clientWidth,
+      stacked: chain.classList.contains('lrn-stacked'),
+      role: own?.getAttribute('role') ?? null,
+      tab: own?.getAttribute('tabindex') ?? null,
+      name: own?.getAttribute('aria-label') ?? null,
+      scrolls: own ? own.scrollWidth > own.clientWidth : false,
       page: document.documentElement.scrollWidth <= window.innerWidth
     }
     host.style.width = '30rem'
     await frame()
-    // The second formula is a chain too: on its own line. The first inline one of SENTENCE is used below.
-    return { narrow, wide: { role: own.getAttribute('role'), tab: own.getAttribute('tabindex') } }
+    const side = host.querySelectorAll('.lrn-chain-side')[1]
+    return { narrow, wide: { role: side.getAttribute('role'), tab: side.getAttribute('tabindex') } }
   })
   expect(found.narrow).toEqual({
+    stacked: true,
     role: 'region',
     tab: '0',
     name: 'Formula, scrolls sideways',

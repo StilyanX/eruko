@@ -566,7 +566,7 @@ export default {
               },
               {
                 "step": "$\\dfrac{1}{\\sqrt{k} + \\sqrt{k + 6}} = \\dfrac{\\sqrt{k + 6} - \\sqrt{k}}{(\\sqrt{k + 6} + \\sqrt{k})(\\sqrt{k + 6} - \\sqrt{k})}$",
-                "reason": "Rationalising the denominator: top and bottom are multiplied by $\\sqrt{k + 6} - \\sqrt{k}$."
+                "reason": "Rationalizing the denominator: top and bottom are multiplied by $\\sqrt{k + 6} - \\sqrt{k}$."
               },
               {
                 "step": "$(\\sqrt{k + 6} + \\sqrt{k})(\\sqrt{k + 6} - \\sqrt{k}) = (k + 6) - k$",
@@ -614,7 +614,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{1}{\\sqrt{k} + \\sqrt{k + 3}} = \\dfrac{\\sqrt{k + 3} - \\sqrt{k}}{(\\sqrt{k + 3} + \\sqrt{k})(\\sqrt{k + 3} - \\sqrt{k})}$",
-                  "reason": "Rationalising the denominator: top and bottom are multiplied by $\\sqrt{k + 3} - \\sqrt{k}$."
+                  "reason": "Rationalizing the denominator: top and bottom are multiplied by $\\sqrt{k + 3} - \\sqrt{k}$."
                 },
                 {
                   "step": "$(\\sqrt{k + 3} + \\sqrt{k})(\\sqrt{k + 3} - \\sqrt{k}) = (k + 3) - k$",
@@ -661,7 +661,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{1}{\\sqrt{k} + \\sqrt{k + 2}} = \\dfrac{\\sqrt{k + 2} - \\sqrt{k}}{(\\sqrt{k + 2} + \\sqrt{k})(\\sqrt{k + 2} - \\sqrt{k})}$",
-                  "reason": "Rationalising the denominator: top and bottom are multiplied by $\\sqrt{k + 2} - \\sqrt{k}$."
+                  "reason": "Rationalizing the denominator: top and bottom are multiplied by $\\sqrt{k + 2} - \\sqrt{k}$."
                 },
                 {
                   "step": "$(\\sqrt{k + 2} + \\sqrt{k})(\\sqrt{k + 2} - \\sqrt{k}) = (k + 2) - k$",
@@ -708,7 +708,7 @@ export default {
                 },
                 {
                   "step": "$\\dfrac{1}{\\sqrt{k} + \\sqrt{k + 8}} = \\dfrac{\\sqrt{k + 8} - \\sqrt{k}}{(\\sqrt{k + 8} + \\sqrt{k})(\\sqrt{k + 8} - \\sqrt{k})}$",
-                  "reason": "Rationalising the denominator: top and bottom are multiplied by $\\sqrt{k + 8} - \\sqrt{k}$."
+                  "reason": "Rationalizing the denominator: top and bottom are multiplied by $\\sqrt{k + 8} - \\sqrt{k}$."
                 },
                 {
                   "step": "$(\\sqrt{k + 8} + \\sqrt{k})(\\sqrt{k + 8} - \\sqrt{k}) = (k + 8) - k$",

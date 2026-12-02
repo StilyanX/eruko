@@ -70,3 +70,8 @@ int main()
     std::println("{}", rotate(word));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", sides::swap("a=bc"));
+```

@@ -2,6 +2,7 @@
 // days 'YYYY-MM-DD'. Pure functions over plain data, tested in tests/study-days.test.mjs.
 import { intervalDays } from './fsrs.logic.js'
 import { assert } from './invariant.logic.js'
+import { languageNow, t } from './text.logic.js'
 
 /**
  * One answer on a dated list: the study day it was given, whether it was right, and the day the
@@ -176,18 +177,55 @@ export const isDue = (lines, today) => {
  * @param {string} iso
  */
 export const dayName = iso =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  new Date(`${iso}T12:00:00`).toLocaleDateString(languageNow() === 'en' ? 'en-GB' : languageNow(), {
+    day: 'numeric',
+    month: 'short'
+  })
 
-/**
- * "1 card", "3 cards".
- * @param {number} n
- * @param {string} one
- * @param {string} many
- */
-export const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 /** @param {readonly Line[] | undefined} lines */
 export const nextOf = lines => lines?.at(-1)?.next
+
+/**
+ * The items asked again today, by their key
+ * on the dated list: each due item answered wrong today, until a retry of it is right.
+ * @typedef {Readonly<{ day: string, ids: readonly string[] }>} Again
+ */
+
+/**
+ * Whether the item under `id` is asked again today. Its answer then is a retry and writes no
+ * line, so the item still comes back the next day.
+ * @param {Again | undefined} again
+ * @param {string} id
+ * @param {string} today
+ */
+export const askedAgain = (again, id, today) => again?.day === today && again.ids.includes(id)
+
+/**
+ * The items asked again today with `id` among them (`on`) or not.
+ * @param {Again | undefined} again
+ * @param {string} id
+ * @param {boolean} on
+ * @param {string} today
+ * @returns {Again}
+ */
+export function askAgain(again, id, on, today) {
+  const ids = (again?.day === today ? again.ids : []).filter(x => x !== id)
+  return { day: today, ids: on ? [...ids, id] : ids }
+}
+
+/**
+ * The items asked again as stored, or nothing when the field is not of its shape.
+ * @param {unknown} v
+ * @returns {Again | undefined}
+ */
+export function againOf(v) {
+  if (typeof v !== 'object' || v === null || !('day' in v) || !('ids' in v)) return undefined
+  const { day, ids } = v
+  return typeof day === 'string' && Array.isArray(ids) && ids.every(x => typeof x === 'string')
+    ? { day, ids }
+    : undefined
+}
 
 /**
  * What of a unit's dated list waits today, for its Review card and page. `groups` is [{ one,
@@ -257,7 +295,13 @@ export function datedView(groups, today) {
  * @param {number} fresh
  */
 export const waiting = (due, fresh) =>
-  [due ? `${due} due` : '', fresh ? `${fresh} new` : ''].filter(Boolean).join(', ')
+  due && fresh
+    ? t('{due} due, {fresh} new', { due, fresh })
+    : due
+      ? t('{n} due', { n: due })
+      : fresh
+        ? t('{n} new', { n: fresh })
+        : ''
 
 /**
  * The Review page's rows. `pages` is [{ title, to }]: the unit's pages done every session. Each
@@ -305,3 +349,19 @@ export function reviewRows(groups, today, pages = []) {
     }))
   return [...own, ...rest]
 }
+
+/**
+ * Whether an item is mastered: right at its last three lines in a row, each on a day of its own
+ * after `since`, the day it was first done (a list writes one line a day). A wrong line starts the
+ * count again, and nothing leaves the list.
+ * @param {readonly Line[] | undefined} lines
+ * @param {string | undefined} since
+ */
+export function mastered(lines, since) {
+  if (!since) return false
+  const after = (lines ?? []).filter(l => l.date > since)
+  return after.length >= 3 && after.slice(-3).every(l => l.right)
+}
+
+/** The word at the end of a row whose every item is mastered, in place of Done. */
+export const MASTERED = () => t('Mastered', undefined, 'a lesson right at three reviews in a row after it was done')

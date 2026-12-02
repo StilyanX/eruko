@@ -803,11 +803,11 @@ export default {
               },
               {
                 "step": "$1728 = 2^6 \\cdot 3^3$",
-                "reason": "The prime factorisation of $1728$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
+                "reason": "The prime factorization of $1728$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
               },
               {
                 "step": "$1728^{1/3} = \\left(2^6 \\cdot 3^3\\right)^{1/3}$",
-                "reason": "Substituting the factorisation for $1728$ changes only the way the base is written."
+                "reason": "Substituting the factorization for $1728$ changes only the way the base is written."
               },
               {
                 "step": "$\\left(2^6 \\cdot 3^3\\right)^{1/3} = \\left(2^6\\right)^{1/3} \\cdot \\left(3^3\\right)^{1/3}$",
@@ -835,11 +835,11 @@ export default {
                 },
                 {
                   "step": "$1296 = 2^4 \\cdot 3^4$",
-                  "reason": "The prime factorisation of $1296$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
+                  "reason": "The prime factorization of $1296$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
                 },
                 {
                   "step": "$1296^{1/4} = \\left(2^4 \\cdot 3^4\\right)^{1/4}$",
-                  "reason": "Substituting the factorisation for $1296$ changes only the way the base is written."
+                  "reason": "Substituting the factorization for $1296$ changes only the way the base is written."
                 },
                 {
                   "step": "$\\left(2^4 \\cdot 3^4\\right)^{1/4} = \\left(2^4\\right)^{1/4} \\cdot \\left(3^4\\right)^{1/4}$",
@@ -866,11 +866,11 @@ export default {
                 },
                 {
                   "step": "$3375 = 3^3 \\cdot 5^3$",
-                  "reason": "The prime factorisation of $3375$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
+                  "reason": "The prime factorization of $3375$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
                 },
                 {
                   "step": "$3375^{1/3} = \\left(3^3 \\cdot 5^3\\right)^{1/3}$",
-                  "reason": "Substituting the factorisation for $3375$ changes only the way the base is written."
+                  "reason": "Substituting the factorization for $3375$ changes only the way the base is written."
                 },
                 {
                   "step": "$\\left(3^3 \\cdot 5^3\\right)^{1/3} = \\left(3^3\\right)^{1/3} \\cdot \\left(5^3\\right)^{1/3}$",
@@ -897,11 +897,11 @@ export default {
                 },
                 {
                   "step": "$2025 = 3^4 \\cdot 5^2$",
-                  "reason": "The prime factorisation of $2025$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
+                  "reason": "The prime factorization of $2025$, which the fundamental theorem of arithmetic gives, writes the base as a product of powers."
                 },
                 {
                   "step": "$2025^{1/2} = \\left(3^4 \\cdot 5^2\\right)^{1/2}$",
-                  "reason": "Substituting the factorisation for $2025$ changes only the way the base is written."
+                  "reason": "Substituting the factorization for $2025$ changes only the way the base is written."
                 },
                 {
                   "step": "$\\left(3^4 \\cdot 5^2\\right)^{1/2} = \\left(3^4\\right)^{1/2} \\cdot \\left(5^2\\right)^{1/2}$",

@@ -11,7 +11,7 @@ import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const GEN = path.join(ROOT, 'scripts', 'gen')
-const SHARED = ['mathml', 'figures', 'units', 'preload', 'csp', 'sw-manifest']
+const SHARED = ['translations', 'mathml', 'figures', 'units', 'preload', 'csp', 'sw-manifest']
 
 const skip = (process.env.ERUKO_GEN_SKIP ?? '').split(',')
 const units = readdirSync(path.join(ROOT, 'src', 'units')).filter(

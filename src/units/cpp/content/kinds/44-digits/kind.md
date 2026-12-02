@@ -81,3 +81,8 @@ int main()
     std::println("{}", read_binary(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", plus_one::plus_one({1, 9}));
+```

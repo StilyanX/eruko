@@ -5,6 +5,7 @@
 // dropped and the second input's output passes by the same rule. A Parsons answer is turned back
 // into the program it stands for before it is run.
 import { assert } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { piecesOf, staysInPlace } from './parsons.logic.js'
 
 /**
@@ -36,9 +37,9 @@ export const samePrint = (given, expected) => plain(given) === plain(expected)
 export function verdictOf(reply, tests) {
   if (reply.compiled && reply.catch2) return catch2Verdict(reply, tests)
   const runs = reply.compiled ? reply.runs : []
-  const passes = tests.map((t, i) => {
+  const passes = tests.map((test, i) => {
     const run = runs[i]
-    return run !== undefined && samePrint(run.stdout, t.output)
+    return run !== undefined && samePrint(run.stdout, test.output)
   })
   const at = passes.indexOf(false)
   const test = tests[at]
@@ -65,9 +66,21 @@ export function verdictOf(reply, tests) {
 export const allPassed = verdict => verdict.total > 0 && verdict.passed === verdict.total
 
 /**
+ * One trace cell as typed against its recorded value. Runs of spaces and line breaks count as one
+ * space and the ends are dropped, on both sides: a value that holds spaces or lines (a char ' ',
+ * text printed so far) can then be typed. A value of spaces alone wants spaces typed, not nothing.
+ * @param {string} typed
+ * @param {string} value
+ */
+const sameCell = (typed, value) => {
+  const flat = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim()
+  return value !== '' && flat(value) === '' ? typed !== '' && flat(typed) === '' : flat(typed) === flat(value)
+}
+
+/**
  * Gate 1 for a trace item: every row as typed, its line's number first and then each column's
- * value, equals the recorded row once the spaces at the ends of each cell are dropped, and the
- * output typed for the second input passes as a test would.
+ * value, equals the recorded row cell by cell (sameCell), and the output typed for the second
+ * input passes as a test would.
  * @param {import('./decode.logic.js').Trace} trace
  * @param {readonly (readonly string[])[]} cells
  * @param {string} output
@@ -75,7 +88,7 @@ export const allPassed = verdict => verdict.total > 0 && verdict.passed === verd
 export const traceRight = (trace, cells, output) =>
   cells.length === trace.rows.length &&
   trace.rows.every((row, i) =>
-    [String(row.line), ...row.values].every((value, j) => (cells[i]?.[j] ?? '').trim() === value)
+    [String(row.line), ...row.values].every((value, j) => sameCell(cells[i]?.[j] ?? '', value))
   ) &&
   samePrint(output, trace.output)
 
@@ -148,10 +161,13 @@ export function catch2Cases(xml) {
     ].map(e => ({
       ok: e[1] === 'true',
       type: e[2] ?? '',
+      // Kept: program text (the tags of Catch2's report)
       original: inner(e[3] ?? '', 'Original') ?? '',
+      // Kept: program text (the tags of Catch2's report)
       expanded: inner(e[3] ?? '', 'Expanded') ?? ''
     }))
     const failed = all.find(a => !a.ok)
+    // Kept: program text (the tags of Catch2's report)
     const error = inner(body, 'Exception') ?? inner(body, 'FatalErrorCondition') ?? ''
     out.push({
       name: unescaped(m[1] ?? ''),
@@ -170,7 +186,7 @@ export function catch2Cases(xml) {
  * The two sides of an expression's top-level `==`, or null when it has none.
  * @param {string} text
  */
-function sidesOf(text) {
+export function sidesOf(text) {
   let depth = 0
   let quote = ''
   for (let i = 0; i < text.length - 1; i++) {
@@ -217,7 +233,7 @@ function topComma(text) {
 
 /** Whether a side reads as a value the test names, not a call of your code. @param {string} side */
 const valueLike = side =>
-  /^(-?\d|"|'|\{|true\b|false\b|nullptr\b|std::(vector|string|array|map|set|pair|optional|nullopt)|expected\w*\b|[A-Z_][A-Z0-9_]*\b)/.test(
+  /^(-?\d|"|'|\{|true\b|false\b|nullptr\b|std::(vector|string|array|map|set|pair|optional|nullopt)|expected\w*\b|[A-Z_][A-Z0-9_]*\b|[A-Za-z_]\w*(::\w+)+$)/.test(
     side
   )
 
@@ -250,14 +266,14 @@ export function callOf(type, original, expanded = '') {
     const at = original.lastIndexOf(',')
     return {
       call: original.slice(0, at).trim(),
-      expected: `throws ${original.slice(at + 1).trim()}`,
-      given: expanded ? 'throws no such exception' : ''
+      expected: t('throws {exception}', { exception: original.slice(at + 1).trim() }),
+      given: expanded ? t('throws no such exception') : ''
     }
   }
   if (/_THROWS$/.test(type))
-    return { call: original, expected: 'throws', given: expanded ? 'throws nothing' : '' }
+    return { call: original, expected: t('throws'), given: expanded ? t('throws nothing') : '' }
   if (/_NOTHROW$/.test(type))
-    return { call: original, expected: 'throws nothing', given: expanded ? 'throws' : '' }
+    return { call: original, expected: t('throws nothing'), given: expanded ? t('throws') : '' }
   // REQUIRE_THAT(call, matcher): the matcher's own words are the value it must give
   if (/_THAT$/.test(type)) {
     const at = topComma(original)
@@ -275,11 +291,12 @@ export function callOf(type, original, expanded = '') {
     const named = sides[1 - c] ?? ''
     return {
       call: sides[c] ?? '',
-      expected: negated ? `not ${named}` : named,
+      expected: negated ? t('not {value}', { value: named }) : named,
       given: given ? (given[c] ?? '') : expanded
     }
   }
   const call = negated ? original.replace(/^!\s*/, '') : original
+  // Kept: program text (true and false as C++ writes them)
   return {
     call,
     expected: negated ? 'false' : 'true',
@@ -297,11 +314,12 @@ export function callOf(type, original, expanded = '') {
  */
 export function catch2Verdict(reply, tests) {
   const cases = reply.compiled ? catch2Cases(reply.runs[0]?.stdout ?? '') : []
-  const passes = tests.map(t => cases.find(c => c.name === t.input)?.success === true)
+  const passes = tests.map(test => cases.find(c => c.name === test.input)?.success === true)
   const at = passes.indexOf(false)
   const test = tests[at]
   const c = test ? cases.find(x => x.name === test.input) : undefined
   const shown = c?.failed ? callOf(c.failed.type, c.failed.original, c.failed.expanded) : null
+  const stderr = reply.compiled ? (reply.runs[0]?.stderr ?? '') : ''
   return {
     passed: passes.filter(Boolean).length,
     total: tests.length,
@@ -314,7 +332,8 @@ export function catch2Verdict(reply, tests) {
             given: '',
             error:
               c?.error ||
-              `The tests stopped before the case "${test.input}" finished.${reply.compiled && reply.runs[0]?.stderr ? `\n${reply.runs[0].stderr}` : ''}`
+              t('The tests stopped before the case "{name}" finished.', { name: test.input }) +
+                (stderr ? `\n${stderr}` : '')
           }
       : null,
     error: reply.compiled ? '' : reply.error

@@ -1,3 +1,5 @@
+This document exists only in English.
+
 # Put Eruko on a web server
 
 These steps serve Eruko from your own server and upload new versions over a slow or unsteady link. Each command can run again after a dropped connection: it picks up where it stopped.

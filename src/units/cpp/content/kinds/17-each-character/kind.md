@@ -57,3 +57,8 @@ int main()
     std::println("{}", doubled(line));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", upper::shout("Hi 5"));
+```

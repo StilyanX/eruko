@@ -75,3 +75,9 @@ int main()
     std::println("{}", area(width, height));
 }
 ```
+
+## Call
+```cpp
+const shapes::rectangle r {3, 4};
+std::println("{}", r.area());
+```

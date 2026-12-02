@@ -442,6 +442,8 @@
 - Throw `std::domain_error` when the lengths differ.
 - Add one for each index where the 2 letters differ.
 - Give back the words `Hello, World!`.
+- Give back the two prices added, with the fee.
+- Give back what was paid, less the items and the bag.
 - Add each digit to 16 times the total, and give back 0 at any other character.
 - Write a member function that gives back the largest values of a list, largest first.
 - Copy the list, and sort it from largest to smallest.
@@ -551,11 +553,11 @@
 - Add `Plang` when 5 divides the number.
 - Add `Plong` when 7 divides the number.
 - Give back the number in digits for an empty result, else the result.
-- Make the list of colors, in the order of their codes.
-- Give back the index of the first color in the list equal to the color, else -1.
-- Give back 10 times the code of the first color plus the code of the second.
-- Give back the table of colors.
-- Give back the index of the first entry equal to the color.
+- Make the list of colours, in the order of their codes.
+- Give back the index of the first colour in the list equal to the colour, else -1.
+- Give back 10 times the code of the first colour plus the code of the second.
+- Give back the table of colours.
+- Give back the index of the first entry equal to the colour.
 - Give back -1 when no entry is equal to it.
 - Start the place to add at 0.
 - For each byte, add it at the front, or just after the bytes before it in its own character.
@@ -644,8 +646,8 @@
 - Give back the name of the nation in the house.
 - Give back whether the 2 houses are side by side.
 - Change the list to its next order, and give back false after the last.
-- Try each order of the colors with green just right of ivory.
-- Try each order of the nations that fits the colors.
+- Try each order of the colours with green just right of ivory.
+- Try each order of the nations that fits the colours.
 - Try each order of the drinks that fits.
 - Try each order of the hobbies that fits.
 - Give back the answer for the first order of pets that fits.
@@ -793,10 +795,10 @@
 - Stop with an error when the gate is locked, else add one pass and lock it.
 - Start the verse with the line that names its number.
 - Add a line for each fruit from the first to this one, with its colour.
-- Give back the name of the color of the house.
-- Try each order of the colors with green just right of red.
-- Try each order of the colors with blue just right of green.
-- Try each order of the pets that fits the colors.
+- Give back the name of the colour of the house.
+- Try each order of the colours with green just right of red.
+- Try each order of the colours with blue just right of green.
+- Try each order of the pets that fits the colours.
 - Give back the answer for the first order of drinks that fits.
 - Make the list of ranks, from lowest to highest.
 - Give back the index of the first rank in the list equal to the rank, else -1.

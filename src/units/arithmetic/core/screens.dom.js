@@ -3,7 +3,7 @@
 // learner did to the unit's session (session.dom.js). Topic files give plain strings, with $...$
 // for maths and **term** for a term at its definition.
 import { practiceOrder } from '../../../kernel/practice.logic.js'
-import { PLACE_FORM, PROOF_FORM } from './check.logic.js'
+import { FORMS, PLACE_FORM, PROOF_FORM, matchAnswer } from './check.logic.js'
 import { FIGURES } from './figures.gen.js'
 import { figureSet } from './figures.logic.js'
 import './place-line.element.js'
@@ -14,7 +14,8 @@ import '../../../parts/mixed-practice.element.js'
 import { rich } from '../../../parts/maths-screens.dom.js'
 import { proofProblem } from '../../../parts/proof-problem.dom.js'
 import { h } from '../../../parts/view.dom.js'
-import { send } from './session.dom.js'
+import { mathNow, send } from './session.dom.js'
+import { unit } from './unit.logic.js'
 
 /**
  * Text set as mathematics where the generator set every piece of it; otherwise null.
@@ -72,7 +73,13 @@ export const mixedPractice = bank =>
     '.proof': proofProblem(PROOF_FORM),
     // A place on the line is checked by the app: no Change the mark follows it.
     '.checked': (/** @type {import('../../../kernel/maths-decode.logic.js').BankProblem} */ p) => p.form === PLACE_FORM,
+    // A form with a match is typed and checked by the app.
+    '.check': (/** @type {import('../../../kernel/maths-decode.logic.js').BankProblem} */ p) =>
+      FORMS[p.form] ? (/** @type {string} */ typed) => matchAnswer(typed, p.answer, p.form) : null,
     '.setAnswer': setAnswer,
     '.setForm': setForm,
-    '.send': send
+    '.send': send,
+    // The section test in hand, after the day's problems.
+    '.test': (/** @type {string} */ day) => unit.test(mathNow(), day),
+    '.taught': unit.taught
   })

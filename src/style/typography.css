@@ -27,6 +27,25 @@
     --weight-head: 600;
   }
 
+  /* Wider spacing, picked in Settings: letters 18% of the letter size apart, the extra-large
+     spacing that cut reading errors for readers with dyslexia (Zorzi and colleagues, PNAS 2012);
+     words 0.16 of it further, WCAG 1.4.12's figure; every line twice the letter size, and headings
+     at 1.5, the standard's line height. A formula keeps its own spacing. */
+  :root[data-spacing='wide'] {
+    --leading-body: 2;
+    --leading-h3: 1.5;
+    --leading-h2: 1.5;
+    --leading-h1: 1.5;
+  }
+  :root[data-spacing='wide'] body {
+    letter-spacing: 0.18em;
+    word-spacing: 0.16em;
+  }
+  :root[data-spacing='wide'] math {
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+
   /* Wider screens get the larger heading steps; body and interface sizes stay. */
   @media (min-width: 48em) {
     :root {

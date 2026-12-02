@@ -1,7 +1,9 @@
 // Hides: how a screen's DOM is kept in step with its state. A custom element describes what it
 // shows as a tree of `h()` nodes (`view()`); `update()` brings its children into line with that tree
 // in place, so a field keeps its focus, its caret and its typed text, and nothing flickers. There is
-// no framework: this file is the whole of it.
+// no framework: this file is the whole of it. A line shown in English while another language is
+// chosen is marked as English here, once for every screen.
+import { isEnglish } from '../kernel/text.logic.js'
 
 /**
  * A description of one element or text: what `view()` returns.
@@ -35,6 +37,16 @@ const textOf = v =>
  * @returns {Node}
  */
 export const h = (tag, props, ...children) => ({ tag, props: props ?? {}, children })
+
+/**
+ * A line with elements in its gaps: `fill(t('No page at {path}.'), { path: h('span', null, p) })`.
+ * A translation moves its gaps where its own word order puts them.
+ * @param {string} line a line from `t()`, its `{name}` gaps still open
+ * @param {Readonly<Record<string, Child>>} parts what stands in each gap
+ * @returns {Child[]}
+ */
+export const fill = (line, parts) =>
+  line.split(/\{(\w+)\}/).map((piece, i) => (i % 2 ? (parts[piece] ?? `{${piece}}`) : piece))
 
 const SVG = 'http://www.w3.org/2000/svg'
 
@@ -164,7 +176,11 @@ export function morph(
   children,
   ns = parent instanceof Element && parent.namespaceURI === SVG ? SVG : null
 ) {
-  const want = flat(children)
+  // An English line under a page in another language says it is English.
+  const marked = parent instanceof Element && parent.closest('[lang]')?.getAttribute('lang') === 'en'
+  const want = flat(children).map(c =>
+    typeof c === 'string' && !marked && isEnglish(c) ? h('span', { lang: 'en' }, c) : c
+  )
   const have = [...parent.childNodes]
   /** @type {Map<string, ChildNode[]>} */
   const pool = new Map()

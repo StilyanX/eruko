@@ -10,9 +10,45 @@ import { recordState } from '../record/index.js'
 import { PARTS } from './registry.js'
 import { downloadBackup } from './download.js'
 import { Screen, h } from '../parts/view.dom.js'
+import { t, tn } from '../kernel/text.logic.js'
 
 /** @param {string} key */
 const nameOf = key => PARTS.find(p => p.key === key)?.title ?? key
+
+/**
+ * The notes that hold now, each a paragraph's text; false for one that does not.
+ * @param {{ names: string[], stopped: boolean, waiting: boolean, readOnly: boolean, kept: boolean, unsaved: boolean }} now
+ */
+const notesNow = ({ names, stopped, waiting, readOnly, kept, unsaved }) => [
+  kept &&
+    t(
+      'Eruko could not move your record to its new store, so it keeps using the old one. Nothing is lost. Eruko tries again when you next open it.'
+    ),
+  names.length > 0 &&
+    tn(
+      'Eruko could not read your saved {names} record, so it starts empty here. Eruko keeps the old text. Open Settings to save that text as a file.',
+      'Eruko could not read your saved {names} records, so they start empty here. Eruko keeps the old text. Open Settings to save that text as a file.',
+      { n: names.length, names: names.reduce((a, b) => t('{a} and {b}', { a, b })) }
+    ),
+  waiting &&
+    t(
+      'Another Eruko tab is not answering. That tab holds your record. Eruko keeps your changes here and saves them once that tab answers. Switch to it, or close it.'
+    ),
+  stopped &&
+    readOnly &&
+    t(
+      'Eruko opened your record read-only, because it found damage when it checked the record. Eruko saves nothing here. Save a backup file now.'
+    ),
+  stopped &&
+    !readOnly &&
+    t(
+      'Eruko has stopped saving, because a save failed. Your work since then is still on this page. Save a backup file before you close the page.'
+    ),
+  unsaved &&
+    t(
+      'This is a private window, so Eruko cannot save anything. You can still study, but your work is gone when you close the tab. Save a backup file to keep it.'
+    )
+]
 
 export class ShellStoreNote extends Screen {
   /** What the backup button said once pressed: the download is the browser's, which may refuse it. */
@@ -35,11 +71,11 @@ export class ShellStoreNote extends Screen {
           class: 'btn',
           onclick: () => {
             downloadBackup()
-            this.said = 'Download started. Look in your downloads folder.'
+            this.said = t('Download started. Look in your downloads folder.')
             this.update()
           }
         },
-        'Save a backup file'
+        t('Save a backup file')
       ),
       this.said && ` ${this.said}`
     )
@@ -58,44 +94,9 @@ export class ShellStoreNote extends Screen {
         h(
           'div',
           { class: 'page-col' },
-          kept &&
-            h(
-              'p',
-              null,
-              'Eruko could not move your record to its new store, so it keeps using the old one. Nothing is lost. Eruko tries again when you next open it.'
-            ),
-          names.length > 0 &&
-            h(
-              'p',
-              null,
-              `Eruko could not read your saved ${names.join(' and ')} ${names.length > 1 ? 'records, so they start' : 'record, so it starts'} empty here. Eruko keeps the old text. Open Settings to save that text as a file.`
-            ),
-          waiting &&
-            h(
-              'p',
-              null,
-              'Another Eruko tab is not answering. That tab holds your record. Eruko keeps your changes here and saves them once that tab answers. Switch to it, or close it.'
-            ),
-          stopped &&
-            readOnly &&
-            h(
-              'p',
-              null,
-              'Eruko opened your record read-only, because it found damage when it checked the record. Eruko saves nothing here. Save a backup file now.'
-            ),
-          stopped &&
-            !readOnly &&
-            h(
-              'p',
-              null,
-              'Eruko has stopped saving, because a save failed. Your work since then is still on this page. Save a backup file before you close the page.'
-            ),
-          unsaved &&
-            h(
-              'p',
-              null,
-              'This is a private window, so Eruko cannot save anything. You can still study, but your work is gone when you close the tab. Save a backup file to keep it.'
-            ),
+          notesNow({ names, stopped, waiting, readOnly, kept, unsaved }).map(
+            text => text && h('p', null, text)
+          ),
           (stopped || unsaved) && this.#backupButton()
         )
     )

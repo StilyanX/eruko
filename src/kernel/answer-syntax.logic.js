@@ -5,6 +5,7 @@
 // as typed. Pure functions, tested in answer-syntax.test.js.
 import { unreachable } from './invariant.logic.js'
 import { fail, ok } from './result.logic.js'
+import { t } from './text.logic.js'
 
 /**
  * A reason a typed answer is not read that names nothing more.
@@ -19,32 +20,32 @@ import { fail, ok } from './result.logic.js'
  * @type {Readonly<Record<Why, string>>}
  */
 const WORDS = {
-  star: 'Use * between factors.',
-  point: 'Write a digit on each side of the decimal point.',
-  shape: 'Check the brackets and the signs.',
-  open: 'A bracket ( has no ) after it.',
-  close: 'A bracket ) has no ( before it.',
-  after: 'A sign has nothing after it.',
-  edge: 'Write something on both sides of each =, comma and semicolon.',
-  empty: 'There is nothing inside the brackets.',
-  'too-long': 'This answer is too long to read.',
-  'small-letters': 'Write sqrt and pi in small letters.',
-  times: 'Use * for times.',
-  divide: 'Use / for divide.',
-  root: 'Use sqrt( ) for a square root.',
-  pi: 'Write pi in small letters.',
-  power: 'Use ^ for a power, as in x^2.',
-  round: 'Use round brackets ( ) only.',
-  plus: 'Leave out a + sign that has nothing before it.',
-  'double-star': 'Use ^ for a power, not **.',
-  'division-by-zero': 'A division by zero has no value.',
-  index: 'Write an index as a number, or as numbers and letters added, such as 2*k + 1.',
-  'sum-index': 'Give a sum in brackets a number as its index, not a letter.',
-  'zero-power': 'Zero has a power only for an index above zero.',
-  'negative-power': 'A negative number has a power only for a whole index.',
-  equation: 'Type the whole equation, with its = sign.',
-  'no-equation': 'Type the answer with no = sign.',
-  comma: 'Use a point in a decimal. This answer has no comma.'
+  star: t('Use * between factors.'),
+  point: t('Write a digit on each side of the decimal point.'),
+  shape: t('Check the brackets and the signs.'),
+  open: t('A bracket ( has no ) after it.'),
+  close: t('A bracket ) has no ( before it.'),
+  after: t('A sign has nothing after it.'),
+  edge: t('Write something on both sides of each =, comma and semicolon.'),
+  empty: t('There is nothing inside the brackets.'),
+  'too-long': t('This answer is too long to read.'),
+  'small-letters': t('Write sqrt and pi in small letters.'),
+  times: t('Use * for times.'),
+  divide: t('Use / for divide.'),
+  root: t('Use sqrt( ) for a square root.'),
+  pi: t('Write pi in small letters.'),
+  power: t('Use ^ for a power, as in x^2.'),
+  round: t('Use round brackets ( ) only.'),
+  plus: t('Leave out a + sign that has nothing before it.'),
+  'double-star': t('Use ^ for a power, not **.'),
+  'division-by-zero': t('A division by zero has no value.'),
+  index: t('Write an index as a number, or as numbers and letters added, such as 2*k + 1.'),
+  'sum-index': t('Give a sum in brackets a number as its index, not a letter.'),
+  'zero-power': t('Zero has a power only for an index above zero.'),
+  'negative-power': t('A negative number has a power only for a whole index.'),
+  equation: t('Type the whole equation, with its = sign.'),
+  'no-equation': t('Type the answer with no = sign.'),
+  comma: t('Use a point in a decimal. This answer has no comma.')
 }
 /**
  * Why a typed answer is not read: a fixed reason, a character the syntax does not use, or a sign
@@ -59,9 +60,9 @@ const WORDS = {
  */
 export const readMessage = e =>
   e.why === 'character'
-    ? `An answer does not use the character ${e.c}.`
+    ? t('An answer does not use the character {c}.', { c: e.c })
     : e.why === 'before'
-      ? `Write something before the ${e.sign} sign.`
+      ? t('Write something before the {sign} sign.', { sign: e.sign })
       : WORDS[e.why]
 
 /**

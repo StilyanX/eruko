@@ -4,7 +4,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
 import { mathsStep, readAgain, sourceOf } from './maths-session.logic.js'
-import { START, draw, practiceOrder } from './practice.logic.js'
+import { START, draw, kindLines, placeOf, practiceOrder } from './practice.logic.js'
+import { decodeProofs } from './proofs-decode.logic.js'
+import { proofTopicState } from './proofs.logic.js'
 import { bank as bankOf, practice } from '../../tests/lib/maths-content.mjs'
 
 const day = '2026-09-22'
@@ -157,7 +159,8 @@ test('mixed practice: a wrong answer dates the problem and its kind for tomorrow
     { id: 'k1-p1', kind: 'k1' },
     { id: 'k1-p2', kind: 'k1' }
   ])
-  assert.deepEqual(practiceOrder(bank, wrong.record, day), [])
+  // Asked again later the same day, after the other due items, on the problem it missed.
+  assert.deepEqual(practiceOrder(bank, wrong.record, day).map(p => p.id), ['k1-p1'])
   assert.deepEqual(
     practiceOrder(bank, wrong.record, '2026-09-23').map(p => p.id),
     ['k1-p1']
@@ -172,6 +175,34 @@ test('mixed practice: a wrong answer dates the problem and its kind for tomorrow
   const shown = mathsStep(wrong.record, { t: 'mix-show', id: P1.id, phase: 'proof', day })
   assert.deepEqual(shown.record.mix, { day, id: P1.id, phase: 'proof' })
   assert.equal(mathsStep(wrong.record, { t: 'mix-next' }).record.mix, null)
+})
+
+test('mixed practice: a problem missed today is asked again until a retry is right, and the retry writes no line', () => {
+  const bank = bankOf([
+    { id: 'k1-p1', kind: 'k1' },
+    { id: 'k1-p2', kind: 'k1' },
+    { id: 'k2-p1', kind: 'k2' }
+  ])
+  const wrong = answer(practice({ retired: { ...retired, k2: '2026-09-01' } }), false)
+  assert.deepEqual(wrong.record.again, { day, ids: ['k1'] })
+  // The other due kind comes first; the miss waits behind it.
+  assert.deepEqual(practiceOrder(bank, wrong.record, day).map(p => p.id), ['k2-p1', 'k1-p1'])
+  const missedAgain = answer(wrong.record, false)
+  assert.deepEqual(missedAgain.record.list, wrong.record.list)
+  assert.deepEqual(missedAgain.record.mix, { day, id: P1.id, phase: 'wrong', again: true })
+  assert.deepEqual(practiceOrder(bank, missedAgain.record, day).map(p => p.id), ['k2-p1', 'k1-p1'])
+  const right = answer(missedAgain.record, true)
+  assert.deepEqual(right.record.list, wrong.record.list)
+  assert.deepEqual(right.record.again, { day, ids: [] })
+  assert.deepEqual(practiceOrder(bank, right.record, day).map(p => p.id), ['k2-p1'])
+  // The next day the kind is due on its wrong line, after the kind due since earlier.
+  assert.deepEqual(practiceOrder(bank, right.record, '2026-09-23').map(p => p.id), ['k2-p1', 'k1-p1'])
+  // A retry's mark changed only puts the item back among those asked again; today's line stays.
+  const changed = mathsStep(right.record, { t: 'mix-change', problem: P1, lost: null, day })
+  assert.deepEqual(changed.record.list, wrong.record.list)
+  assert.deepEqual(changed.record.again, { day, ids: ['k1'] })
+  assert.deepEqual(changed.record.mix, { day, id: P1.id, phase: 'wrong', again: true })
+  assert.deepEqual(practiceOrder(bank, changed.record, day).map(p => p.id), ['k2-p1', 'k1-p1'])
 })
 
 test('mixed practice: a lost question keeps lines of its own and writes none for a kind', () => {
@@ -246,4 +277,157 @@ test('an idea marked right and changed to wrong comes back, and changed again it
   assert.equal(wrong.retired?.[K], undefined)
   assert.equal(wrong.stage?.[K]?.day, day)
   assert.equal(mathsStep(wrong, { t: 'idea-right', kind: K, day }).record.retired?.[K], day)
+})
+
+// "I already know this".
+const startKnown = (
+  /** @type {import('./practice.logic.js').PracticeRecord} */ record,
+  /** @type {import('./steps.logic.js').KindFacts} */ facts = kind
+) => mathsStep(record, { t: 'known-start', kind: facts, inRecord: true, day }).record
+const aloneAnswer = (
+  /** @type {import('./practice.logic.js').PracticeRecord} */ record,
+  /** @type {boolean} */ right,
+  /** @type {import('./steps.logic.js').KindFacts} */ facts = kind
+) =>
+  mathsStep(record, {
+    t: 'stage-answer',
+    kind: facts,
+    inRecord: true,
+    right,
+    day,
+    topic: topicSlug('t1')
+  })
+const one = { ...kind, fades: [1] }
+
+test('I already know this: one problem alone, the first form first, from its fading problems', () => {
+  assert.deepEqual(startKnown(practice({})).stage?.[K], {
+    form: 0,
+    stage: 4,
+    next: 1,
+    line: 0,
+    problem: 'fade-0-0',
+    streak: 0,
+    alone: true,
+    shown: false,
+    day
+  })
+})
+
+test('I already know this, right at the first try: the kind retires as step 1 retires it, with its first line that day', () => {
+  const r = aloneAnswer(startKnown(practice({}), one), true, one)
+  assert.deepEqual(r.record.stage?.[K], { day, known: true })
+  assert.equal(r.record.retired?.[K], day)
+  assert.deepEqual(kindLines(r.record, K), [{ date: day, right: true, next: '2026-09-23' }])
+  assert.deepEqual(says(r.effects), [
+    "Right. You skip this kind's worked example. Its problems now come in mixed practice."
+  ])
+  // The flag survives a store and a read.
+  assert.deepEqual(practice(JSON.parse(JSON.stringify(r.record))).stage?.[K], { day, known: true })
+})
+
+test('I already know this, wrong: the solution is shown, then step 1 starts at that form and the topic counts as tried', () => {
+  const at = aloneAnswer(startKnown(practice({})), true)
+  // Right on form 1: the second form's problem alone, never its worked example.
+  const second = at.record.stage?.[K]
+  assert.ok(
+    second && 'form' in second && second.form === 1 && second.alone && second.problem === 'fade-1-0'
+  )
+  const shown = mathsStep(at.record, { t: 'stage-wrong', kind: K, day }).record
+  assert.equal(placeOf(shown, K).shown, true)
+  const r = aloneAnswer(shown, false)
+  assert.deepEqual(r.record.stage?.[K], {
+    form: 1,
+    stage: 1,
+    next: 1,
+    line: 0,
+    problem: null,
+    shown: false,
+    day
+  })
+  assert.equal(r.record.retired?.[K], undefined)
+  assert.deepEqual(r.record.gate, { t1: { tried: day } })
+  // Its worked example done, the fading goes on past the problem tried alone.
+  const done = mathsStep(r.record, { t: 'example-done', kind, inRecord: true, day }).record
+  assert.equal(placeOf(done, K).problem, 'k1-p1')
+})
+
+test('I already know this on a Yes/No kind takes two right in a row, each on a fresh problem', () => {
+  const yn = { ...one, twice: true }
+  const first = aloneAnswer(startKnown(practice({}), yn), true, yn)
+  assert.equal(first.record.retired?.[K], undefined)
+  const at = placeOf(first.record, K)
+  assert.ok(at.alone && at.streak === 1 && at.problem === 'k1-p1')
+  const second = aloneAnswer(first.record, true, yn)
+  assert.equal(second.record.retired?.[K], day)
+  // A wrong second one starts step 1.
+  assert.equal(placeOf(aloneAnswer(first.record, false, yn).record, K).stage, 1)
+})
+
+test('a kind I already know this retired, wrong at its first return, opens its first run again; right, it stays retired', () => {
+  const known = aloneAnswer(startKnown(practice({}), one), true, one).record
+  const later = '2026-09-23'
+  const wrong = answer(known, false, later)
+  assert.equal(wrong.record.retired?.[K], undefined)
+  assert.equal(wrong.record.list?.[K], undefined)
+  assert.deepEqual(wrong.record.stage?.[K], { ...START, day: later })
+  assert.deepEqual(says(wrong.effects), [
+    "Wrong. Read the solution. This kind's worked example is open again."
+  ])
+  const right = answer(known, true, later)
+  assert.equal(right.record.retired?.[K], day)
+  // Marked right again the same day, it stays open, with no kind's line kept.
+  const back = mathsStep(wrong.record, { t: 'mix-change', problem: P1, lost: null, day: later })
+  assert.equal(back.record.retired?.[K], undefined)
+  assert.equal(back.record.list?.[K], undefined)
+  assert.deepEqual(back.record.stage?.[K], { ...START, day: later })
+  // A mark changed to wrong at that first return opens it too.
+  const changed = mathsStep(right.record, { t: 'mix-change', problem: P1, lost: null, day: later })
+  assert.equal(changed.record.retired?.[K], undefined)
+  // Only the first return: a wrong second return leaves it retired.
+  const third = answer(answer(known, true, later).record, false, '2026-10-30', P2)
+  assert.equal(third.record.retired?.[K], day)
+  // A kind retired the usual way is never reopened.
+  assert.equal(answer(practice({ retired: { k1: day } }), false, later).record.retired?.[K], day)
+})
+
+test('a topic whose kinds are all retired by I already know this goes on to step 3', () => {
+  const k2 = { ...one, id: kindId('k2') }
+  const both = aloneAnswer(
+    startKnown(aloneAnswer(startKnown(practice({}), one), true, one).record, k2),
+    true,
+    k2
+  ).record
+  const topic = {
+    slug: topicSlug('t1'),
+    bare: true,
+    kinds: [
+      { id: K, forms: 1 },
+      { id: kindId('k2'), forms: 1 }
+    ],
+    proofs: [],
+    prove: []
+  }
+  assert.deepEqual(proofTopicState(topic, { ...both, ...decodeProofs({}) }), {
+    finished: true,
+    waits: false
+  })
+})
+
+test('a section test item: right writes no line and leaves the test; wrong writes the problem and its kind wrong, due the next day, and a fresh problem joins the end', () => {
+  const retired = practice({ retired: { [K]: '2026-09-01' }, list: { [K]: [{ date: '2026-09-02', right: true, next: '2026-12-01' }] } })
+  const p1 = { id: problemId('k1-p1'), kind: K }
+  const left = ['k1-p1', 'k2-p1']
+  const right = mathsStep(retired, { t: 'test-answer', problem: p1, right: true, day, section: 1, left })
+  assert.deepEqual(right.record.list, retired.list)
+  assert.deepEqual(right.record.used, ['k1-p1'])
+  assert.deepEqual(right.record.tests, { 1: { left: ['k2-p1'] } })
+  assert.deepEqual(right.record.mix, { day, id: 'k1-p1', phase: 'right', test: true })
+  const wrong = mathsStep(retired, { t: 'test-answer', problem: p1, right: false, day, section: 1, left, retry: problemId('k1-p2') })
+  assert.equal(wrong.record.list?.[p1.id]?.at(-1)?.right, false)
+  assert.equal(wrong.record.list?.[K]?.at(-1)?.next, '2026-09-23')
+  assert.deepEqual(wrong.record.tests, { 1: { left: ['k2-p1', 'k1-p2'] } })
+  assert.deepEqual(says(wrong.effects), ['Wrong. Read the solution.'])
+  // the last item answered sits the test
+  const last = mathsStep(retired, { t: 'test-answer', problem: p1, right: true, day, section: 1, left: ['k1-p1'] })
+  assert.deepEqual(last.record.tests, { 1: { left: [], done: day } })
 })

@@ -97,3 +97,8 @@ int main()
     }
 }
 ```
+
+## Call
+```cpp
+std::println("{}", alphabet::finder {3}.ordered({"abc", "cab", "all"}));
+```

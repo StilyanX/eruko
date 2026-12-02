@@ -75,3 +75,8 @@ int main()
     std::println("{}", top.back());
 }
 ```
+
+## Call
+```cpp
+std::println("{}", rod::best_price(5, {{2, 3}, {3, 5}}));
+```

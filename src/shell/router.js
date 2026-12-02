@@ -102,6 +102,15 @@ function focusTitle() {
   h1.focus({ preventScroll: true })
 }
 
+/** @type {Set<() => void>} */
+const newPage = new Set()
+
+/**
+ * Run `listener` each time another page is shown (not the same page with a new query).
+ * @param {() => void} listener
+ */
+export const onNewPage = listener => void newPage.add(listener)
+
 /**
  * Start the router. `show(url, same)` draws the page `url` names; `same` is true when only its
  * query or its history state changed, for the page shown to read again in place.
@@ -121,6 +130,8 @@ export function startRouter(show) {
   )
   navigation.addEventListener('navigate', e => {
     if (!e.canIntercept || e.hashChange || e.downloadRequest !== null || e.formData) return
+    // A reload asked to load every file again (a new language) is left to the browser.
+    if (e.navigationType === 'reload' && e.info === 'full') return
     const url = new URL(e.destination.url)
     if (!url.pathname.startsWith(BASE)) return
     const same = url.pathname === location.pathname
@@ -135,6 +146,7 @@ export function startRouter(show) {
       focusReset: 'manual',
       scroll: 'manual',
       async handler() {
+        if (!same) newPage.forEach(l => l())
         await show(url, same)
         if (again) requestAnimationFrame(focusTitle)
         if (same) return
@@ -155,4 +167,10 @@ export function startRouter(show) {
     const kept = entryState().scroll
     if (typeof kept === 'number') landAt(kept)
   })
+}
+
+/** Load the page again with every file, past the router: a new language reads every line again. */
+export function fullReload() {
+  if ('navigation' in window) void navigation.reload({ info: 'full' })
+  else location.reload()
 }

@@ -62,3 +62,8 @@ int main()
     std::println("{}", kept);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", pairs::reduce("abbac"));
+```

@@ -58,3 +58,8 @@ int main()
     std::println("{}", clock_text(minutes));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", plural::text(2, "cat"));
+```

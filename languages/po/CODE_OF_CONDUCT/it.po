@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: eruko CODE_OF_CONDUCT\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-English-Date: 2026-11-25\n"
+
+#: CODE_OF_CONDUCT.md
+msgid "Code of conduct"
+msgstr "Codice di condotta"
+
+#: CODE_OF_CONDUCT.md
+msgid "Eruko follows the Contributor Covenant, version 2.1 (contributor-covenant.org/version/2/1/code_of_conduct). It applies in the repository, its issues and pull requests, and wherever someone speaks for the project."
+msgstr "Eruko segue il Contributor Covenant, versione 2.1 (contributor-covenant.org/version/2/1/code_of_conduct). Vale nel repository, nelle sue issue e pull request, e ovunque qualcuno parli a nome del progetto."
+
+#: CODE_OF_CONDUCT.md
+msgid "Report a breach to the maintainers privately, through the repository's Security tab, \"Report a vulnerability\", and start the title with \"Conduct\". The maintainers answer within 14 days and keep the reporter's name private."
+msgstr "Segnala una violazione ai manutentori in privato, dalla scheda \"Security\" del repository, \"Report a vulnerability\", e inizia il titolo con \"Conduct\". I manutentori rispondono entro 14 giorni e tengono privato il nome di chi segnala."

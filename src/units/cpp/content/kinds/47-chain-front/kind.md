@@ -110,3 +110,11 @@ int main()
     }
 }
 ```
+
+## Call
+```cpp
+word_chain::Chain chain {};
+chain.push("red");
+chain.push("blue");
+std::println("{}", chain.peek());
+```

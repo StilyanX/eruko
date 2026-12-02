@@ -8,11 +8,13 @@
     "src/units/*/core/typeset.logic.js",
     "src/units/go/core/own-worker.dom.js",
     "src/sw.js",
+    "src/shell/speech/onnxruntime-web-1.18.0/ort.wasm-core.min.js",
+    "src/shell/speech/speech-rule-engine-4.1.5/sre.js",
     "scripts/*.mjs",
     "scripts/gen/*.mjs",
     "scripts/check/*.mjs"
   ],
   "project": ["src/**/*.js", "scripts/**/*.mjs", "tests/**/*.mjs", "e2e/**/*.mjs"],
-  "ignoreBinaries": ["tail", "g\\+\\+", "gdb", "nix-shell"],
+  "ignoreBinaries": ["tail", "espeak-ng", "g\\+\\+", "gdb", "nix-shell", "nix"],
   "ignore": ["src/record/wa-sqlite-1.2.0/**"]
 }

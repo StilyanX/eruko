@@ -98,7 +98,7 @@ function heldBefore() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i)
-      if (key === null || !key.startsWith('aether-') || key === KEYS.theme || key === KEYS.sync)
+      if (key === null || !key.startsWith('aether-') || key === KEYS.theme || key === KEYS.sync || key === KEYS.unsaved)
         continue
       const text = localStorage.getItem(key)
       if (text !== null) held[key] = text

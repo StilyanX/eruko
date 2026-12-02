@@ -92,3 +92,9 @@ int main()
     std::println("{}", list);
 }
 ```
+
+## Call
+```cpp
+const garden::harvest crop {{3, 9, 4}};
+std::println("{}", crop.top_two());
+```

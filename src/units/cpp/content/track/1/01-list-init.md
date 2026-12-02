@@ -1,5 +1,5 @@
-# 1.01 List initialisation
-Part: list initialisation
+# 1.01 List initialization
+Part: list initialization
 Clause: [dcl.init.list], [over.match.list], [vector.cons], [sequence.reqmts]
 After: none
 Levels: c++23

@@ -1,9 +1,10 @@
-// Hides: the theme. It is kept in the browser's small key store, so index.html's first script can
+// Hides: the theme and the text spacing. It is kept in the browser's small key store, so index.html's first script can
 // set it before the first paint. "System" follows the device live; high contrast is picked here or
 // asked for by the device, and changes the ground the browser's own bar takes. A pick made in
 // another tab shows here at once.
 import { createStore } from '../record/store.js'
 import { KEYS } from '../kernel/storage.logic.js'
+import { t } from '../kernel/text.logic.js'
 
 /** @typedef {'system' | 'dark' | 'light' | 'dark-more' | 'light-more'} Theme */
 
@@ -12,11 +13,11 @@ import { KEYS } from '../kernel/storage.logic.js'
  * @type {[id: Theme, label: string][]}
  */
 export const THEMES = [
-  ['system', 'Your device decides'],
-  ['dark', 'Dark'],
-  ['light', 'Light'],
-  ['dark-more', 'Dark, high contrast'],
-  ['light-more', 'Light, high contrast']
+  ['system', t('Your device decides')],
+  ['dark', t('Dark')],
+  ['light', t('Light')],
+  ['dark-more', t('Dark, high contrast')],
+  ['light-more', t('Light, high contrast')]
 ]
 
 /** @returns {Theme} */
@@ -70,6 +71,55 @@ export function setTheme(next) {
   theme.set(next)
   try {
     localStorage.setItem(KEYS.theme, next)
+    return true
+  } catch {
+    // Key store off: the choice holds for this visit.
+    return false
+  }
+}
+
+/** @typedef {'usual' | 'wide'} Spacing */
+
+/**
+ * The text spacing with the words Settings shows for it.
+ * @type {[id: Spacing, label: string][]}
+ */
+export const SPACINGS = [
+  ['usual', t('Usual')],
+  ['wide', t('Wider')]
+]
+
+/** @returns {Spacing} */
+function savedSpacing() {
+  try {
+    return localStorage.getItem(KEYS.spacing) === 'wide' ? 'wide' : 'usual'
+  } catch {
+    return 'usual'
+  }
+}
+
+/** @param {Spacing} next */
+function applySpacing(next) {
+  if (next === 'wide') document.documentElement.setAttribute('data-spacing', 'wide')
+  else document.documentElement.removeAttribute('data-spacing')
+}
+
+/** The text spacing chosen, as a store. */
+export const spacing = createStore(savedSpacing())
+
+applySpacing(spacing.get())
+addEventListener('storage', e => {
+  if (e.key !== KEYS.spacing) return
+  spacing.set(savedSpacing())
+  applySpacing(spacing.get())
+})
+
+/** @param {Spacing} next */
+export function setSpacing(next) {
+  applySpacing(next)
+  spacing.set(next)
+  try {
+    localStorage.setItem(KEYS.spacing, next)
     return true
   } catch {
     // Key store off: the choice holds for this visit.

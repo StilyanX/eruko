@@ -34,7 +34,7 @@ test('the place line names the open rules part, then the open kind, each by its 
 })
 
 test('the rows: the five parts, then the kinds, each done in its turn; the sections hold them all', () => {
-  const rows = unit.rows({})
+  const rows = unit.rows({}, '')
   assert.equal(rows.items.length, PARTS.length + KINDS.length)
   assert.deepEqual(
     rows.items.slice(0, 5).map(r => r.title),
@@ -69,7 +69,7 @@ test('a part done opens to be read again, a kind retired opens its page, and Sta
   )
   assert.deepEqual(
     unit
-      .rows({ go: { recall } })
+      .rows({ go: { recall } }, '')
       .items.map(r => r.done)
       .slice(0, 2),
     [true, false]
@@ -77,7 +77,7 @@ test('a part done opens to be read again, a kind retired opens its page, and Sta
   // a part done opens to be read again, and the next part is the one in hand
   assert.deepEqual(
     unit
-      .rows({ go: { recall } })
+      .rows({ go: { recall } }, '')
       .items.slice(0, 2)
       .map(r => r.to),
     ['/explore/go/go/work?part=1', '/explore/go/go/work']
@@ -89,7 +89,7 @@ test('a part done opens to be read again, a kind retired opens its page, and Sta
   const course = [{ kind: FIRST_KIND.id, opened: day, retired: day }]
   assert.deepEqual(
     unit
-      .rows({ go: { recall: all, course } })
+      .rows({ go: { recall: all, course } }, '')
       .items.slice(5, 8)
       .map(r => r.to),
     [
@@ -103,7 +103,7 @@ test('a part done opens to be read again, a kind retired opens its page, and Sta
     engine: { ...ENGINE, checksum: 'c0ffee' },
     server: { ...SERVER, user: 'learner', id: 1, since: day }
   }
-  assert.equal(unit.rows({ go: setUp }).start.done, true)
+  assert.equal(unit.rows({ go: setUp }, '').start.done, true)
   assert.ok(unit.finished({ go: setUp }).has('start'))
   // an engine or a server stored without what set-up stores is not set up
   assert.equal(unit.finished({ go: { engine: {}, server: {} } }).has('start'), false)

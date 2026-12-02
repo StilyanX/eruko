@@ -3,7 +3,7 @@
 // KataGo relay are faked (go-net.mjs): no test reaches the network, and each also runs with them
 // absent.
 import { GO_PART } from '../src/units/go/core/entry.logic.js'
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { ENGINE } from '../src/units/go/core/record.logic.js'
 import { NETWORK, stubNet } from './go-net.mjs'
@@ -302,6 +302,12 @@ test('a worked example is read, then its kind asks a problem', async ({ page }) 
   await setUp(page, RECORDS.firstExample())
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
+  // Nothing of the new kind shows before "I already know this" or the worked example is chosen.
+  await expect(work).toContainText('A new kind: capture a stone in atari.')
+  await expect(work).not.toContainText('Read the first problem of each kind')
+  await expect(button(work, 'I already know this')).toBeVisible()
+  await noViolation(page)
+  await button(work, 'Show the worked example').click()
   await expect(work).toContainText('Read the first problem of each kind with its solution.')
   await expect(work).toContainText('Kind: capture a stone in atari.')
   await expect(work).toContainText("Seki: neither side can capture the other side's group")
@@ -315,6 +321,7 @@ test('a later kind\'s worked example names its term', async ({ page }) => {
   await setUp(page, RECORDS.laterExample())
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
+  await button(work, 'Show the worked example').click()
   await expect(work).toContainText('Cut: a move on the point where two groups')
   await expect(work).not.toContainText('Read the first problem of each kind')
 })
@@ -357,6 +364,7 @@ test('a problem: each refusal, then a right answer and its solution', async ({ p
   await noViolation(page)
   // a right answer retires the kind: the next kind's worked example follows
   await button(work, /^Next$/).click()
+  await button(work, 'Show the worked example').click()
   await expect(work).toContainText('White plays first.')
   await expect(work).toContainText('Kind: save a stone in atari.')
 })
@@ -370,6 +378,21 @@ test('a problem answered wrong shows the solution', async ({ page }) => {
   await button(work, 'Check').click()
   await expect(work).toContainText('Wrong. You typed Q2, lives.')
   await expect(work).toContainText('First move: Q1.')
+})
+
+test('a section done a week ago ends on its test row, which opens it; a miss links where its kind is taught', async ({ page }) => {
+  await setUp(page, RECORDS.sectionTest())
+  await page.goto(G)
+  await button(page, /First kinds/).click()
+  const row = page.getByRole('link', { name: /Section test/ })
+  await expect(row).toBeVisible()
+  await row.click()
+  const work = page.locator('#go-work')
+  await expect(work).toContainText('Section test.')
+  await button(work, 'No further move').click()
+  await expect(work).toContainText('Where it is taught:')
+  await expect(work.locator('p', { hasText: 'Where it is taught:' }).getByRole('link')).toHaveAttribute('href', /work\?kind=\d+/)
+  await noViolation(page)
 })
 
 test('a review position: refused moves, the engine\'s best, and the line with the points lost', async ({ page }) => {
@@ -638,6 +661,7 @@ test('a reading that marks a drop holds no new kind: the next kind opens', async
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
   await expect(work).not.toContainText('Nothing left.')
+  await button(work, 'Show the worked example').click()
   await expect(work).toContainText('Read the first problem of each kind with its solution.')
 })
 
@@ -1054,7 +1078,8 @@ test('Read the server again says the read, then what it found', async ({ page })
   await expect(status(page)).toHaveText('Rank range: 27 kyu to 10 kyu.')
 })
 
-test("under forced colours in the dark theme a board's coordinates take the caption's text colour", async ({ page }) => {
+test("under forced colours in the dark theme a board's coordinates take the caption's text colour", async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', "Safari's engine has no forced colours")
   await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' })
   await setUp(page, RECORDS.reviewing(), { relay: 'hang' })
   await page.goto(`${G}/work`)

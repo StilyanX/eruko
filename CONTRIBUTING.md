@@ -1,3 +1,5 @@
+This document exists only in English. The README in other languages: [Deutsch](languages/de/README.md) · [Français](languages/fr/README.md) · [Italiano](languages/it/README.md)
+
 # Contributing
 
 You can help with code and with lessons.

@@ -1,21 +1,46 @@
 // Hides: the Go unit's one next action: a pure function of the record, the course and the day, which
-// returns the first case that applies. 1 what is due, oldest date first; 2 the next position of
+// returns the first case that applies. 1 what is due, oldest date first, then an open section
+// test's items; 2 the next position of
 // a game to review; 3 the game; 4 mixed practice; 5 new material: a kind begun ahead, then a
 // rules item while a rules part is open, else the open kind's first run; 6 nothing left. A kind
 // opens once the first three rules parts and the kinds it uses are done. Gate 1 judges an answer,
 // gate 3 retires a kind, and the start gate opens rated games. A retired kind is the dated item,
 // as in Mathematics, and gives one problem when due (A kind's return); a rules item gives one of
-// its cases. Tested in tests/go-next.test.mjs.
+// its cases. A due item answered wrong is asked again after the other due items until a retry
+// of it is right, and a retry writes no line.
+// Tested in tests/go-next.test.mjs.
 import { assert } from '../../../kernel/invariant.logic.js'
-import { addDays, nextOf, writeLine } from '../../../kernel/days.logic.js'
+import { addDays, askAgain, askedAgain, nextOf, writeLine } from '../../../kernel/days.logic.js'
 import { draw, kindLines } from '../../../kernel/practice.logic.js'
 import { kindId as mathsKind, problemId } from '../../../kernel/maths-decode.logic.js'
-import { isRulesItem, itemId, kindKey } from './decode.logic.js'
+import { isRulesItem, itemId, kindKey, problemId as goProblem } from './decode.logic.js'
+import { answerTest, openTest, testLeft } from '../../../kernel/section-test.logic.js'
 import { oldestFirst } from './game.logic.js'
 import { kindLine, withKind, withPart } from './record.logic.js'
-import { untried } from './own.logic.js'
+import { sectionsOf, untried } from './own.logic.js'
 import { viewOf } from './diagram.logic.js'
 import { parseCoord } from './rules.logic.js'
+import { t } from '../../../kernel/text.logic.js'
+
+/** The words an answer may be, by their stored English, in the chosen language. */
+const WORDS = {
+  lives: t('lives'),
+  dies: t('dies'),
+  ko: t('ko'),
+  seki: t('seki'),
+  yes: t('yes'),
+  no: t('no'),
+  none: t('none')
+}
+
+/**
+ * A typed answer word as it is stored: the chosen language's word for it read as the English; any other text as typed.
+ * @param {string} typed
+ */
+export const typedWord = typed => {
+  const word = typed.trim().toLowerCase()
+  return Object.entries(WORDS).find(([, own]) => own.toLowerCase() === word)?.[0] ?? typed.trim()
+}
 
 /** The four results, the only words an answer's second part may be. @type {readonly import('./solve.logic.js').Fate[]} */
 export const RESULT_WORDS = ['lives', 'dies', 'ko', 'seki']
@@ -46,7 +71,7 @@ const plain = text =>
  * @param {string} typed
  * @param {string} answer
  */
-export const sameAnswer = (typed, answer) => plain(typed) === plain(answer)
+export const sameAnswer = (typed, answer) => plain(typedWord(typed)) === plain(answer)
 
 /**
  * What a rules item's typed answer lacks in form, as one sentence, or '' when it has the form
@@ -56,13 +81,16 @@ export const sameAnswer = (typed, answer) => plain(typed) === plain(answer)
  * @param {string} answer
  */
 export function formLack(typed, answer) {
-  const t = typed.trim()
-  if (/^\d+$/.test(answer)) return /^\d+$/.test(t) ? '' : 'Type a number, in digits.'
-  if (answer === 'yes' || answer === 'no') return /^(yes|no)$/i.test(t) ? '' : 'Type yes or no.'
-  const words = t.split(/[\s,;.]+/).filter(Boolean)
-  return /^none$/i.test(t) || (words.length && words.every(w => parseCoord(w)))
+  const typedNow = typedWord(typed)
+  if (/^\d+$/.test(answer)) return /^\d+$/.test(typedNow) ? '' : t('Type a number, in digits.')
+  if (answer === 'yes' || answer === 'no')
+    return /^(yes|no)$/i.test(typedNow) ? '' : t('Type yes or no.')
+  const words = typedNow.split(/[\s,;.]+/).filter(Boolean)
+  return /^none$/i.test(typedNow) || (words.length && words.every(w => parseCoord(w)))
     ? ''
-    : 'Type the points, each a letter and a number such as D4 with a space between them, or type none.'
+    : t(
+        'Type the points, each a letter and a number such as D4 with a space between them, or type none.'
+      )
 }
 
 /**
@@ -76,9 +104,9 @@ export function pointLack(diagram, move) {
   assert(point, `A move read from the field is a point: ${move}`)
   const [x, y] = point
   const [ox, oy, w, h] = viewOf(diagram.view)
-  if (x < ox || x >= ox + w || y < oy || y >= oy + h) return 'That point is not on this diagram.'
+  if (x < ox || x >= ox + w || y < oy || y >= oy + h) return t('That point is not on this diagram.')
   if (diagram.black.includes(move) || diagram.white.includes(move))
-    return 'A stone stands on that point.'
+    return t('A stone stands on that point.')
   return ''
 }
 
@@ -276,19 +304,27 @@ const casesOf = (course, id) => {
 }
 
 /**
- * What is due today, the oldest date first, each as step 1 asks it: a due kind gives one problem
- * by A kind's return, through Mathematics' draw (its problem last answered wrong, else a
- * never-tried one in the order its problems entered, else the one seen longest ago); a rules
- * item one case; a problem of a kind in its first run itself.
+ * @param {{ id: string, next: string }} a
+ * @param {{ id: string, next: string }} b
+ */
+const oldest = (a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : a.id < b.id ? -1 : 1)
+
+/**
+ * What is due today, the oldest date first, then each item asked again today in the same order,
+ * each as step 1 asks it: a due kind gives one problem by A kind's return, through Mathematics'
+ * draw (its problem last answered wrong, else a never-tried one in the order its problems
+ * entered, else the one seen longest ago); a rules item one case, the one answered wrong when
+ * its newest line is wrong; a problem of a kind in its first run itself.
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').GoRecord} record
  * @param {string} day
  * @returns {import('./decode.logic.js').Recall[]}
  */
 export function dueToday(course, record, day) {
-  return dated(course, record)
-    .filter(x => x.next <= day)
-    .sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : a.id < b.id ? -1 : 1))
+  const all = dated(course, record)
+  const due = all.filter(x => x.next <= day).sort(oldest)
+  const again = all.filter(x => x.next > day && askedAgain(record.again, x.id, day)).sort(oldest)
+  return [...due, ...again]
     .map(({ id, kind }) => {
       if (kind) {
         const { practice, bank, key } = practiceOf(record, kind)
@@ -298,7 +334,13 @@ export function dueToday(course, record, day) {
       }
       const item = itemId(id)
       if (isRulesItem(item))
-        return { n: 1, step: 'recall', id: item, kind: null, case: caseOf(record.recall[item] ?? [], casesOf(course, item)) }
+        return {
+          n: 1,
+          step: 'recall',
+          id: item,
+          kind: null,
+          case: caseOf(record.recall[item] ?? [], casesOf(course, item))
+        }
       return { n: 1, step: 'recall', id: item, kind: kindOf(course, id) ?? null }
     })
 }
@@ -390,8 +432,7 @@ export const positionsLeft = record =>
  * @param {string} day
  */
 export function gameToday(course, record, day) {
-  if (record.games.some(g => g.date === day) || record.position.skipped === day)
-    return null
+  if (record.games.some(g => g.date === day) || record.position.skipped === day) return null
   const waiting = record.position.posted === day
   if (!record.start.counted) return { practice: true, waiting }
   // rated games from the session after the one in which the gate opened: the last of its days
@@ -424,6 +465,75 @@ function newMaterial(course, record) {
 }
 
 /**
+ * The unit page's sections as the section test reads them:
+ * each section's kinds, each met last on its newest line or the day it retired, and the day the
+ * section was done, the day its last kind retired. The rules parts hold no kind, so no test.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @returns {import('../../../kernel/section-test.logic.js').TestSection[]}
+ */
+export function testSections(course, record) {
+  const parts = course.parts.length
+  return sectionsOf(record.own).map(s => {
+    const kinds = course.kinds.slice(Math.max(s.first - 1 - parts, 0), Math.max(s.last - parts, 0))
+    const retired = kinds.map(k => kindLine(record, k.id)?.retired ?? '')
+    return {
+      done: retired.every(Boolean) ? retired.reduce((a, b) => (b > a ? b : a), '') : '',
+      kinds: kinds.map((k, i) => ({
+        id: String(k.id),
+        met: record.recall[kindKey(k.id)]?.at(-1)?.date ?? retired[i] ?? ''
+      }))
+    }
+  })
+}
+
+/**
+ * A never-tried problem of a kind, by the kind's id as the section test names it.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @returns {import('../../../kernel/section-test.logic.js').Fresh}
+ */
+const freshOf = (course, record) => (kind, without) => {
+  const held = course.kinds.find(k => String(k.id) === kind)
+  return held ? untried(held, record).find(id => !without.has(id)) : undefined
+}
+
+/**
+ * The section test's next item, once a test is open and until it is sat: its items left, in
+ * order, kept from the first answer, so a test stopped goes on from there.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @param {string} day
+ * @returns {import('./decode.logic.js').Test | null}
+ */
+export function testItem(course, record, day) {
+  const sections = testSections(course, record)
+  const section = openTest(sections, record.tests, day)
+  if (section < 0) return null
+  const [id] = testLeft(sections, record.tests, section, freshOf(course, record))
+  const kind = id === undefined ? undefined : kindOf(course, id)
+  return id === undefined || kind === undefined ? null : { n: 1, step: 'test', id: goProblem(id), kind, section }
+}
+
+/**
+ * The test after one of its items is answered: a miss adds a never-tried problem of its kind
+ * after the others, until one is right.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record the record before the answer
+ * @param {import('./decode.logic.js').Test} item
+ * @param {boolean} right
+ * @param {string} day
+ * @returns {import('./decode.logic.js').GoRecord['tests']}
+ */
+function testAnswered(course, record, item, right, day) {
+  const sections = testSections(course, record)
+  const fresh = freshOf(course, record)
+  const left = testLeft(sections, record.tests, item.section, fresh)
+  const retry = right ? undefined : fresh(String(item.kind), new Set([...left, item.id]))
+  return { ...record.tests, [item.section]: answerTest(left, item.id, right, retry, day) }
+}
+
+/**
  * The one next action, `n` the case's number in the paper's list: 'recall' (a problem or rules
  * item due), 'review' (a position of a game), 'game', 'mixed', 'rules' (a rules item never met),
  * 'example' (the open kind's first problem, shown solved), 'new' (its next problem), or
@@ -437,6 +547,9 @@ export function nextAction(course, record, day) {
   if (record.position.open) return record.position.open
   const [due] = dueToday(course, record, day)
   if (due !== undefined) return due
+  // the section test, once open, comes first after the due items until it is sat
+  const test = testItem(course, record, day)
+  if (test) return test
   const review = record.engine && toReview(record)
   if (review) return { n: 2, step: 'review', ...review }
   const game = gameToday(course, record, day)
@@ -485,9 +598,11 @@ const gates = (course, item, right, day) => record => {
   if (item.step === 'new') {
     const kind = course.kinds.find(k => k.id === item.kind)
     assert(kind, `A first run's problem is of a kind the course holds: ${item.kind}`)
-    return right || !untried(kind, record).length
-      ? withKind(record, kind.id, { retired: day })
-      : record
+    const alone = kindLine(record, kind.id)?.known === 'alone'
+    if (right && alone) return withKind(record, kind.id, { retired: day, known: 'retired' })
+    if (right || !untried(kind, record).length) return withKind(record, kind.id, { retired: day })
+    // Wrong alone, its solution shown: the first run begins as usual, at the worked example.
+    return alone ? withKind(record, kind.id, { opened: '', known: 'again' }) : record
   }
   if (item.step === 'rules') {
     const part = course.parts.find(p => p.items.includes(item.id))
@@ -533,9 +648,52 @@ function linesWritten(course, item, right, day, record) {
 }
 
 /**
+ * A kind "I already know this" retired, wrong at its first return (its first line after the one
+ * read from `retired`): its first run opens again, ahead of the next kind, and its dated list
+ * starts afresh at its next retirement. Any other answer leaves the record as it is.
+ * @param {import('./decode.logic.js').Asked} item
+ * @param {boolean} right
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @returns {import('./decode.logic.js').GoRecord}
+ */
+function reopened(item, right, record) {
+  if (right || item.step !== 'recall' || item.kind === null) return record
+  const key = kindKey(item.kind)
+  if (kindLine(record, item.kind)?.known !== 'retired' || record.recall[key]?.length !== 1)
+    return record
+  const { [key]: _, ...recall } = record.recall
+  return withKind({ ...record, recall }, item.kind, { opened: '', retired: '', known: 'again' })
+}
+
+/**
+ * "I already know this", before a kind's worked example: its first run begins with one
+ * never-tried problem asked alone, and the example waits on that answer.
+ * @param {import('./decode.logic.js').KindId} kind
+ * @param {string} day
+ * @returns {(record: import('./decode.logic.js').GoRecord) => import('./decode.logic.js').GoRecord}
+ */
+export const knownStart = (kind, day) => record =>
+  withKind(record, kind, { opened: day, known: 'alone' })
+
+/**
+ * The key on the dated list of the item step 1 asked, or null for any other step: a retired
+ * kind's for its problem, else the item's own.
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @param {import('./decode.logic.js').Asked} item
+ */
+const dueKey = (record, item) =>
+  item.step !== 'recall'
+    ? null
+    : item.kind !== null && kindLine(record, item.kind)?.retired
+      ? kindKey(item.kind)
+      : String(item.id)
+
+/**
  * An answer judged by gate 1: its lines on the dated list; a problem's first try, mixed when a
- * due kind gave it; gate 3 for a first run, and a rules part done. The item stays open with its
- * verdict until `closeItem`.
+ * due kind gave it; gate 3 for a first run, and a rules part done. A due item's first answer
+ * today, wrong, asks it again later today, unless it opened its kind's first run again; the
+ * answer to an item asked again is a retry: it writes nothing but whether it is still asked
+ * again. The item stays open with its verdict until `closeItem`.
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').Asked} item
  * @param {boolean} right
@@ -546,17 +704,25 @@ function linesWritten(course, item, right, day, record) {
 export const answerItem =
   (course, item, right, day, given = '') =>
   record => {
+    const open = { open: { ...item, right, given }, last: item.kind ?? record.position.last }
+    const key = dueKey(record, item)
+    if (key !== null && askedAgain(record.again, key, day))
+      return withPosition({ ...record, again: askAgain(record.again, key, !right, day) }, open)
+    const first = key !== null && record.recall[key]?.at(-1)?.date !== day
     /** @type {import('./decode.logic.js').GoRecord} */
     let next = { ...record, recall: linesWritten(course, item, right, day, record) }
     const { id } = item
     const fresh = !isRulesItem(id) && !record.tries.some(t => t.id === id)
-    if (fresh && (item.step === 'mixed' || item.step === 'new' || item.step === 'recall'))
-      next = { ...next, tries: [...next.tries, { id, date: day, right, mixed: item.step !== 'new' }] }
-    next = gates(course, item, right, day)(next)
-    return withPosition(next, {
-      open: { ...item, right, given },
-      last: item.kind ?? record.position.last
-    })
+    if (fresh && item.step !== 'rules')
+      next = {
+        ...next,
+        tries: [...next.tries, { id, date: day, right, mixed: item.step !== 'new' }]
+      }
+    next = reopened(item, right, gates(course, item, right, day)(next))
+    if (item.step === 'test') next = { ...next, tests: testAnswered(course, record, item, right, day) }
+    if (key !== null && first)
+      next = { ...next, again: askAgain(record.again, key, !right && dueKey(next, item) === key, day) }
+    return withPosition(next, open)
   }
 
 /**
@@ -571,8 +737,6 @@ export const closeItem = record => withPosition(record, { open: null })
  * @returns {(record: import('./decode.logic.js').GoRecord) => import('./decode.logic.js').GoRecord}
  */
 export const openItem = item => record => withPosition(record, { open: item })
-
-
 
 /**
  * The rating and deviation read from the server today, shown with the game's rank range.
@@ -606,11 +770,13 @@ export const skipGame = day => record => withPosition(record, { skipped: day, po
 export const postGame = day => record => withPosition(record, { posted: day })
 
 /**
- * Each dated item's next date, for the unit's dated list.
+ * Each dated item's next date, for the unit's dated list: today for one asked again today.
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').GoRecord} record
+ * @param {string} today
  */
-export const datesOf = (course, record) => dated(course, record).map(x => x.next)
+export const datesOf = (course, record, today) =>
+  dated(course, record).map(x => (askedAgain(record.again, x.id, today) ? today : x.next))
 
 /**
  * Why nothing is left, for the screen that says so: `later`, the day the next dated item comes
@@ -620,9 +786,10 @@ export const datesOf = (course, record) => dated(course, record).map(x => x.next
  * @param {string} day
  */
 export function restOf(course, record, day) {
-  const later = datesOf(course, record)
-    .filter(next => next > day)
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0] ?? ''
+  const later =
+    datesOf(course, record, day)
+      .filter(next => next > day)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[0] ?? ''
   return { later }
 }
 
@@ -642,11 +809,16 @@ export function place(course, record) {
   const part = openPart(course, record)
   const parts = course.parts.length
   const kinds = course.kinds.length
-  if (part) return `Rules part ${part.n} of ${parts}: ${titled(part.name)}.`
+  if (part)
+    return t('Rules part {n} of {total}: {name}.', {
+      n: part.n,
+      total: parts,
+      name: titled(part.name)
+    })
   const n = course.kinds.findIndex(k => !kindLine(record, k.id)?.retired)
   const kind = course.kinds[n]
-  if (!kind) return `All ${parts} rules parts and ${kinds} kinds done.`
-  return `Kind ${n + 1} of ${kinds}: ${titled(kind.name)}.`
+  if (!kind) return t('All {parts} rules parts and {kinds} kinds done.', { parts, kinds })
+  return t('Kind {n} of {total}: {name}.', { n: n + 1, total: kinds, name: titled(kind.name) })
 }
 
 /**

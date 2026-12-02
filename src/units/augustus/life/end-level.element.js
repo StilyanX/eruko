@@ -5,6 +5,7 @@
 // round's line. What is typed and chosen is kept in the record as it is (the round's `answers`),
 // so a reload lands on the same screen with nothing lost.
 import { dayName } from '../../../kernel/days.logic.js'
+import { t, tn } from '../../../kernel/text.logic.js'
 import { today } from '../../../parts/clock.dom.js'
 import { choice, step, turn, verdict, whereIn } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
@@ -24,16 +25,19 @@ import { ORIGINAL, endPools } from '../core/end-pools.logic.js'
 import { record, send } from '../core/session.dom.js'
 import { LifeScreen, lifeOf, typed } from '../core/screens.dom.js'
 
-/** Footing's classes as the screen names them, with what each means. */
+/**
+ * Footing's classes as the screen names them, with what each means.
+ * @type {Record<import('../core/end.logic.js').Footing, [string, string]>}
+ */
 const CLASSES = {
-  disputed: ['Disputed', "The main account's notes record a dispute over the sentence."],
+  disputed: [t('Disputed'), t("The main account's notes record a dispute over the sentence.")],
   staked: [
-    'Staked',
-    'No dispute, and every part of the evidence names the Res Gestae, Velleius or Nicolaus.'
+    t('Staked'),
+    t('No dispute, and every part of the evidence names the Res Gestae, Velleius or Nicolaus.')
   ],
   unstaked: [
-    'Unstaked',
-    'No dispute, and a part of the evidence names Cassius Dio, Appian, Suetonius or Plutarch.'
+    t('Unstaked'),
+    t('No dispute, and a part of the evidence names Cassius Dio, Appian, Suetonius or Plutarch.')
   ]
 }
 
@@ -44,16 +48,14 @@ const CLASSES = {
  */
 
 /**
- * A class as the screen names it, or "none".
- * @param {string | undefined} given
+ * A witness as the screen names it: the record keeps the English name, "the Res Gestae" with its
+ * article.
+ * @param {string} w
  */
-const className = given => {
-  const f = FOOTINGS.find(c => c === given)
-  return f ? CLASSES[f][0] : 'none'
-}
+const witnessName = w => (w === 'the Res Gestae' ? t('the Res Gestae') : w)
 
 /** @param {boolean} ok */
-const word = ok => (ok ? 'Right.' : 'Wrong.')
+const word = ok => (ok ? t('Right.') : t('Wrong.'))
 
 /**
  * A Footing entry after Done: the sentence, its class, the class chosen, and the mark.
@@ -65,6 +67,8 @@ const word = ok => (ok ? 'Right.' : 'Wrong.')
 function footingKey(pools, id, given, ok) {
   const s = pools.byId.get(id)
   const f = s ? footingOf(s) : null
+  const footing = f ? CLASSES[f][0] : ''
+  const chosen = FOOTINGS.find(c => c === given)
   return h(
     'div',
     { key: id, class: 'lrn-bio-entry' },
@@ -72,13 +76,76 @@ function footingKey(pools, id, given, ok) {
     h(
       'p',
       { class: 'lrn-ss-note' },
-      `Its footing: ${f ? CLASSES[f][0] : ''}. You chose ${className(given)}. ${word(ok)}`
+      chosen
+        ? t('Its footing: {footing}. You chose {chosen}.', { footing, chosen: CLASSES[chosen][0] })
+        : t('Its footing: {footing}. You chose none.', { footing }),
+      ' ',
+      word(ok)
     )
   )
 }
 
-/** "1st", "2nd", "3rd", "4th"… @param {number} n */
-const nth = n => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`
+/**
+ * A Gaps entry's key after Done: the years to the next decision and what was typed.
+ * @param {number} n the years
+ * @param {string} typed
+ */
+const gapKey = (n, typed) =>
+  // one form in English, as it always read; the plural is for languages whose noun changes
+  typed
+    ? tn('Then {n} years. You typed {typed}.', 'Then {n} years. You typed {typed}.', { n, typed })
+    : tn('Then {n} years. You typed nothing.', 'Then {n} years. You typed nothing.', { n })
+
+/**
+ * A Witnesses entry after Done: the sentence, the witness its evidence names, the one chosen,
+ * and the mark.
+ * @param {import('../core/end.logic.js').Pools} pools
+ * @param {string} id
+ * @param {string | undefined} given
+ * @param {boolean} ok
+ */
+function witnessKey(pools, id, given, ok) {
+  const witness = witnessName(soleWitness(pools.byId.get(id)?.evidence ?? '') ?? '')
+  return h(
+    'div',
+    { key: id, class: 'lrn-bio-entry' },
+    h('p', null, pools.byId.get(id)?.text),
+    h(
+      'p',
+      { class: 'lrn-ss-note' },
+      given
+        ? t('The main account names: {witness}. You chose {chosen}.', {
+            witness,
+            chosen: witnessName(given)
+          })
+        : t('The main account names: {witness}. You chose none.', { witness }),
+      ' ',
+      word(ok)
+    )
+  )
+}
+
+/**
+ * What a page of the Reading's list asks, with the page where the list has more than one.
+ * @param {{ page: number, pages: number }} sc
+ */
+const listAsk = sc =>
+  sc.pages > 1
+    ? t('Choose the sentence whose evidence cites this passage. Page {n} of {total}.', {
+        n: sc.page + 1,
+        total: sc.pages
+      })
+    : t('Choose the sentence whose evidence cites this passage.')
+
+/** The labels of the six gaps between the seven decisions, from the earliest to the latest. */
+const GAP_LABELS = [
+  t('Years from the earliest to the 2nd'),
+  t('Years from the 2nd to the 3rd'),
+  t('Years from the 3rd to the 4th'),
+  t('Years from the 4th to the 5th'),
+  t('Years from the 5th to the 6th'),
+  t('Years from the 6th to the latest')
+]
 
 /**
  * One screen of the Reading: a page of a passage, or a page of the list of sentences for it.
@@ -121,17 +188,17 @@ export class AugustusEndLevel extends LifeScreen {
     const views = [() => this.#gaps(now), () => this.#witnesses(now), () => this.#footing(now)]
     return step([
       // a new heading for each part, so focus put on it after a turn is never the node that held it
-      h('h3', { key: `head-${at}`, tabindex: '-1' }, 'The end level'),
+      h('h3', { key: `head-${at}`, tabindex: '-1' }, t('The end level')),
       at < 3 ? views[at]?.() : this.#reading(now, reading, at - 3),
       turn({
-        label: 'The parts of the round',
+        label: t('The parts of the round'),
         at,
         count,
         onTurn: go,
         primary: true,
         last: choice({
           primary: true,
-          label: 'Done',
+          label: t('Done'),
           onPress: () => {
             send({ t: 'end-done', life: this.life })
             this.focusHead()
@@ -148,11 +215,13 @@ export class AugustusEndLevel extends LifeScreen {
   #gaps({ round, life }) {
     const typedNow = round.answers.gaps
     return [
-      h('h4', null, 'Gaps'),
+      h('h4', null, t('Gaps')),
       h(
         'p',
         null,
-        'Work out the order these seven decisions happened in. Type the years from each to the next, from the earliest to the latest. Count from the year of one to the year of the next. There is no year 0, so 12 BC to AD 4 is 15 years.'
+        t(
+          'Work out the order these seven decisions happened in. Type the years from each to the next, from the earliest to the latest. Count from the year of one to the year of the next. There is no year 0, so 12 BC to AD 4 is 15 years.'
+        )
       ),
       h(
         'ul',
@@ -160,13 +229,7 @@ export class AugustusEndLevel extends LifeScreen {
         round.draw.gaps.map(i => h('li', { key: i }, stem(life.lessons[i]?.question?.text ?? '')))
       ),
       Array.from({ length: 6 }, (_, k) => [
-        h(
-          'label',
-          { key: `l${k}`, class: 'label', for: `au-gap-${k}` },
-          k === 0
-            ? 'Years from the earliest to the 2nd'
-            : `Years from the ${nth(k + 1)} to the ${k === 5 ? 'latest' : nth(k + 2)}`
-        ),
+        h('label', { key: `l${k}`, class: 'label', for: `au-gap-${k}` }, GAP_LABELS[k]),
         h('input', {
           key: `i${k}`,
           id: `au-gap-${k}`,
@@ -186,14 +249,18 @@ export class AugustusEndLevel extends LifeScreen {
    */
   #witnesses({ round, pools }) {
     return [
-      h('h4', null, 'Witnesses'),
-      h('p', null, 'For each sentence, choose the witness the main account names as its evidence.'),
+      h('h4', null, t('Witnesses')),
+      h(
+        'p',
+        null,
+        t('For each sentence, choose the witness the main account names as its evidence.')
+      ),
       round.draw.witnesses.map((id, k) =>
         h(
           'div',
           { key: id, class: 'lrn-bio-entry' },
           h('p', { id: `au-w-${k}` }, pools.byId.get(id)?.text),
-          h('label', { class: 'label', for: `au-wit-${k}` }, 'The witness'),
+          h('label', { class: 'label', for: `au-wit-${k}` }, t('The witness')),
           h(
             'select',
             {
@@ -205,8 +272,8 @@ export class AugustusEndLevel extends LifeScreen {
                 e.target instanceof HTMLSelectElement &&
                 send({ t: 'end-witness', life: this.life, sentence: id, witness: e.target.value })
             },
-            h('option', { value: '' }, 'Choose a witness'),
-            WITNESSES.map(w => h('option', { value: w, key: w }, w))
+            h('option', { value: '' }, t('Choose a witness')),
+            WITNESSES.map(w => h('option', { value: w, key: w }, witnessName(w)))
           )
         )
       )
@@ -219,8 +286,8 @@ export class AugustusEndLevel extends LifeScreen {
    */
   #footing({ round, pools }) {
     return [
-      h('h4', null, 'Footing'),
-      h('p', null, 'For each sentence, choose its footing. Take the first that applies.'),
+      h('h4', null, t('Footing')),
+      h('p', null, t('For each sentence, choose its footing. Take the first that applies.')),
       h(
         'dl',
         null,
@@ -267,7 +334,7 @@ export class AugustusEndLevel extends LifeScreen {
       const latin = draw.latin.includes(chapter)
       const pages = passagePages((latin ? c?.latin : c?.greek) ?? '', !latin)
       return [
-        ...pages.map((t, page) => ({ passage, chapter, page, pages: pages.length, text: t })),
+        ...pages.map((text, page) => ({ passage, chapter, page, pages: pages.length, text })),
         ...listed.map((ids, page) => ({ passage, chapter, page, pages: listed.length, ids }))
       ]
     })
@@ -283,13 +350,21 @@ export class AugustusEndLevel extends LifeScreen {
     const sc = screens[k]
     if (!sc) return null
     const passages = round.draw.chapters.length
-    const head = [h('h4', null, 'Reading'), whereIn('Passage', sc.passage + 1, passages)]
+    const head = [
+      h('h4', null, t('Reading')),
+      whereIn(t('Passage {n} of {total}', { n: sc.passage + 1, total: passages }))
+    ]
     if (sc.text !== undefined)
       return [
         ...head,
         sc.page === 0 &&
-          h('p', null, 'Read the passage with no dictionary, grammar or translation beside it.'),
-        sc.pages > 1 && h('p', { class: 'lrn-ss-note' }, 'Page ', sc.page + 1, ' of ', sc.pages),
+          h('p', null, t('Read the passage with no dictionary, grammar or translation beside it.')),
+        sc.pages > 1 &&
+          h(
+            'p',
+            { class: 'lrn-ss-note' },
+            t('Page {n} of {total}', { n: sc.page + 1, total: sc.pages })
+          ),
         h(
           'p',
           { class: 'lrn-bio-text', lang: round.draw.latin.includes(sc.chapter) ? 'la' : 'grc' },
@@ -302,12 +377,7 @@ export class AugustusEndLevel extends LifeScreen {
       h(
         'fieldset',
         { class: 'lrn-bio-entry' },
-        h(
-          'legend',
-          { class: 'label' },
-          'Choose the sentence whose evidence cites this passage.',
-          sc.pages > 1 ? ` Page ${sc.page + 1} of ${sc.pages}.` : ''
-        ),
+        h('legend', { class: 'label' }, listAsk(sc)),
         (sc.ids ?? []).map(id => {
           const other = round.draw.chapters.findIndex(
             (c, i) => i !== sc.passage && chosen[c] === id
@@ -323,7 +393,13 @@ export class AugustusEndLevel extends LifeScreen {
                 send({ t: 'end-reading', life: this.life, chapter: sc.chapter, sentence: id })
             }),
             pools.byId.get(id)?.text,
-            other >= 0 && h('span', { class: 'lrn-ss-note' }, ` Chosen for passage ${other + 1}.`)
+            other >= 0 &&
+              h(
+                'span',
+                { class: 'lrn-ss-note' },
+                ' ',
+                t('Chosen for passage {n}.', { n: other + 1 })
+              )
           )
         })
       )
@@ -342,8 +418,8 @@ export class AugustusEndLevel extends LifeScreen {
     const right = end.lines.at(-1)?.right === true
     const next = end.lines.at(-1)?.next
     return step([
-      h('h3', { tabindex: '-1' }, 'The end level: the keys'),
-      h('h4', null, 'Gaps'),
+      h('h3', { tabindex: '-1' }, t('The end level: the keys')),
+      h('h4', null, t('Gaps')),
       h(
         'ol',
         null,
@@ -356,30 +432,23 @@ export class AugustusEndLevel extends LifeScreen {
               h(
                 'p',
                 { class: 'lrn-ss-note' },
-                `Then ${key[k]} years. You typed ${round.answers.gaps[k]?.trim() || 'nothing'}. ${word(marks.gaps[k] === true)}`
+                gapKey(key[k] ?? 0, round.answers.gaps[k]?.trim() ?? ''),
+                ' ',
+                word(marks.gaps[k] === true)
               )
           )
         )
       ),
-      h('h4', null, 'Witnesses'),
+      h('h4', null, t('Witnesses')),
       round.draw.witnesses.map((id, k) =>
-        h(
-          'div',
-          { key: id, class: 'lrn-bio-entry' },
-          h('p', null, pools.byId.get(id)?.text),
-          h(
-            'p',
-            { class: 'lrn-ss-note' },
-            `The main account names: ${soleWitness(pools.byId.get(id)?.evidence ?? '')}. You chose ${round.answers.witnesses[id] || 'none'}. ${word(marks.witnesses[k] === true)}`
-          )
-        )
+        witnessKey(pools, id, round.answers.witnesses[id], marks.witnesses[k] === true)
       ),
-      h('h4', null, 'Footing'),
+      h('h4', null, t('Footing')),
       round.draw.footing.map((id, k) =>
         footingKey(pools, id, round.answers.footing[id], marks.footing[k] === true)
       ),
-      h('h4', null, 'The round'),
-      verdict(right, next ? `The round comes back on ${dayName(next)}.` : undefined)
+      h('h4', null, t('The round')),
+      verdict(right, next ? t('The round comes back on {day}.', { day: dayName(next) }) : undefined)
     ])
   }
 }

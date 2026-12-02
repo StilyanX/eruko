@@ -1,6 +1,7 @@
 // Hides: the decision's question and the forecast: the chance that he did it, and why, locked
 // with its score; or "I already know", read with none. What is typed is kept in the record as it
 // is typed (the position's `draft`), so paging back to the situation or a reload loses none of it.
+import { t } from '../../../kernel/text.logic.js'
 import { readChance } from '../core/decode.logic.js'
 import { P_NOTE, positionIn } from '../core/lesson.logic.js'
 import { dateLine } from '../core/next.logic.js'
@@ -78,7 +79,7 @@ export class AugustusQuestion extends LifeScreen {
           'aria-labelledby': 'au-question',
           onsubmit: (/** @type {SubmitEvent} */ e) => this.#submit(e)
         },
-        h('label', { class: 'label', for: 'au-p' }, 'Did he? Your chance of yes, such as 85%'),
+        h('label', { class: 'label', for: 'au-p' }, t('Did he? Your chance of yes, such as 85%')),
         h('input', {
           id: 'au-p',
           class: 'field field-short',
@@ -93,7 +94,7 @@ export class AugustusQuestion extends LifeScreen {
           }
         }),
         wrongP && h('p', { class: 'lrn-ss-note', id: 'au-p-note' }, P_NOTE),
-        h('label', { class: 'label', for: 'au-reason' }, 'Why'),
+        h('label', { class: 'label', for: 'au-reason' }, t('Why')),
         h('input', {
           id: 'au-reason',
           class: 'field',
@@ -115,22 +116,22 @@ export class AugustusQuestion extends LifeScreen {
   #actions(now, filled) {
     return actions(
       choice({
-        label: 'Previous',
+        label: t('Previous'),
         onPress: () => {
           send({ t: 'go', ...now.at, step: 'situation', screen: now.lesson.situation.length - 1 })
           this.dispatchEvent(new CustomEvent('turned'))
         }
       }),
       choice({
-        label: 'I already know',
+        label: t('I already know'),
         onPress: () => send({ t: 'know', ...now.at })
       }),
       choice({
         type: 'submit',
         primary: true,
         disabled: !filled,
-        why: 'Fill in every field.',
-        label: 'Lock'
+        why: t('Fill in every field.'),
+        label: t('Lock')
       })
     )
   }

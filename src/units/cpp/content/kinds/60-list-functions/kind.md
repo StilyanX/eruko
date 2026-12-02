@@ -163,3 +163,8 @@ int main()
     std::println("{}", length(word));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", text_ops::reverse("abc"));
+```

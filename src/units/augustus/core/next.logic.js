@@ -3,9 +3,10 @@
 // tests/augustus-next.test.mjs. Days are ISO 'YYYY-MM-DD' study days (the day turns at 04:00,
 // kernel/days.logic.js). A probability is stored as a whole number from 0 to 100. Years are
 // historical: 44 BC is -44, AD 14 is 14.
-import { RETENTION, addDays, count } from '../../../kernel/days.logic.js'
+import { RETENTION, addDays } from '../../../kernel/days.logic.js'
 import { intervalDays } from '../../../kernel/fsrs.logic.js'
 import { assert } from '../../../kernel/invariant.logic.js'
+import { numeral, t, tn } from '../../../kernel/text.logic.js'
 import { lifeId } from './decode.logic.js'
 import { roundInHand } from './end.logic.js'
 
@@ -37,7 +38,7 @@ export const score = (p, o) => Math.round(2 * (p / 100 - o) ** 2 * 10000) / 1000
  * @param {boolean} [signed]
  */
 export const shown = (x, signed = false) =>
-  `${signed && x > 0 ? '+' : ''}${x.toFixed(2)}`.replace('-', '−')
+  `${signed && x > 0 ? '+' : ''}${numeral(x, 2)}`.replace('-', '−')
 
 // Dates
 
@@ -45,7 +46,7 @@ export const shown = (x, signed = false) =>
  * A year as written: "44 BC", "AD 14".
  * @param {number} y
  */
-export const yearName = y => (y < 0 ? `${-y} BC` : `AD ${y}`)
+export const yearName = y => (y < 0 ? t('{y} BC', { y: -y }) : t('AD {y}', { y }))
 
 // There is no year 0: 1 BC is followed by AD 1.
 /** @param {number} y */
@@ -76,7 +77,7 @@ export function ageAt(date, born) {
 export function dateLine(date, born) {
   if (!date?.y) return ''
   const age = ageAt(date, born)
-  return age ? `${yearName(date.y)} · age ${age}` : yearName(date.y)
+  return age ? t('{year} · age {age}', { year: yearName(date.y), age }) : yearName(date.y)
 }
 
 // Recall and gate 1
@@ -178,11 +179,11 @@ export function addsItems(r, today, last = false) {
 
 /** The reasons of a contested claim, in the words gate 2 gives them. */
 export const WHY = {
-  otherwise: 'the second account says otherwise',
-  part: 'the second account covers only part',
-  dispute: "the main account's notes record a dispute",
-  none: 'no second account holds it',
-  stake: 'the only witness has a stake'
+  otherwise: t('the second account says otherwise'),
+  part: t('the second account covers only part'),
+  dispute: t("the main account's notes record a dispute"),
+  none: t('no second account holds it'),
+  stake: t('the only witness has a stake')
 }
 
 /**
@@ -228,10 +229,10 @@ export function levelLine(life, forecasts, date) {
 }
 
 /**
- * A share from 0 to 1 as a whole percentage: "33%".
+ * A share from 0 to 1 as a whole percentage: 0.33 is 33.
  * @param {number} x
  */
-const percent = x => `${Math.round(x * 100)}%`
+const percent = x => Math.round(x * 100)
 
 /**
  * The level check's five lines (Biography, "Running it", "Level check"), in plain words: the mean
@@ -247,13 +248,34 @@ export function levelLines(items, life, now, last) {
   const known = items.filter(i => i.life === life && i.kind === 'forecast' && i.known).length
   // With nothing scored, a mean of 0.00 would read as a perfect score.
   if (!now.n)
-    return [`You scored no forecast in this life and marked ${known} as "I already know".`]
+    return [
+      t('You scored no forecast in this life and marked {known} as "I already know".', { known })
+    ]
   return [
-    `Your average score ${shown(now.mean)}.${last ? ` Last life ${shown(last.mean)}.` : ''}`,
-    `Your average chance of yes ${percent(now.meanP)}.${last ? ` Last life ${percent(last.meanP)}.` : ''}`,
-    `Yes came true ${percent(now.shareYes)} of the time.${last ? ` Last life ${percent(last.shareYes)}.` : ''}`,
-    `Always saying 50% scores ${shown(score(50, 1))}.`,
-    `You scored ${count(now.n, 'forecast', 'forecasts')} and marked ${known} as "I already know".`
+    last
+      ? t('Your average score {score}. Last life {last}.', {
+          score: shown(now.mean),
+          last: shown(last.mean)
+        })
+      : t('Your average score {score}.', { score: shown(now.mean) }),
+    last
+      ? t('Your average chance of yes {p}%. Last life {last}%.', {
+          p: percent(now.meanP),
+          last: percent(last.meanP)
+        })
+      : t('Your average chance of yes {p}%.', { p: percent(now.meanP) }),
+    last
+      ? t('Yes came true {p}% of the time. Last life {last}%.', {
+          p: percent(now.shareYes),
+          last: percent(last.shareYes)
+        })
+      : t('Yes came true {p}% of the time.', { p: percent(now.shareYes) }),
+    t('Always saying 50% scores {score}.', { score: shown(score(50, 1)) }),
+    tn(
+      'You scored {n} forecast and marked {known} as "I already know".',
+      'You scored {n} forecasts and marked {known} as "I already know".',
+      { n: now.n, known }
+    )
   ]
 }
 
@@ -362,8 +384,8 @@ export function lifeClosed(record, life, lessons) {
  */
 export function place(life, record) {
   const last = record.lives[life.id]?.lastLesson ?? -1
-  if (last >= life.lessons - 1) return `All ${life.lessons} lessons done.`
-  return `Lesson ${last + 2} of ${life.lessons}.`
+  if (last >= life.lessons - 1) return t('All {n} lessons done.', { n: life.lessons })
+  return t('Lesson {n} of {total}.', { n: last + 2, total: life.lessons })
 }
 
 /**
@@ -503,7 +525,10 @@ export const studied = (sessions, day) => (sessions.includes(day) ? sessions : [
 export function pageName(page) {
   const m = /^([IVX]+)(?:\.(\d+))? ¶(\d+)$/.exec(page ?? '')
   if (!m) return page ?? ''
-  return `Bringmann ${m[2] ? `${m[1]}.${m[2]}` : m[1]}, paragraph ${m[3]}`
+  return t('Bringmann {chapter}, paragraph {n}', {
+    chapter: m[2] ? `${m[1]}.${m[2]}` : (m[1] ?? ''),
+    n: m[3] ?? ''
+  })
 }
 
 /** The paper's width, in CSS pixels, from which three columns stand side by side. */

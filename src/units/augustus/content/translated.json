@@ -1,0 +1,21 @@
+{
+  "about": "What is translated of the content (23.01 Other languages: Translated, Kept), read by scripts/lib/translated-fields.mjs. evidence, page and the accounts' titles are citations; latin and greek are the original.",
+  "files": [
+    "*.js",
+    "../core/course.gen.js"
+  ],
+  "keys": [
+    "text",
+    "dispute",
+    "alt",
+    "option",
+    "toss",
+    "name",
+    "note",
+    "secondNote",
+    "pages",
+    "span",
+    "from",
+    "question"
+  ]
+}

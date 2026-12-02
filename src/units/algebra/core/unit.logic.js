@@ -6,7 +6,8 @@
 import { UNIT } from './entry.logic.js'
 import { bankKindsOf } from '../../../kernel/maths-decode.logic.js'
 import { mathsUnit } from '../../../kernel/maths-unit.logic.js'
-import { proofRows, proofTopicState, proofsToday } from '../../../kernel/proofs.logic.js'
+import { t } from '../../../kernel/text.logic.js'
+import { proofRows, proofTopicState, proofsToday, topicDoneDay } from '../../../kernel/proofs.logic.js'
 import { BANK_KINDS } from './course.gen.js'
 import { COURSE, courseDone, decodeAlgebra } from './decode.logic.js'
 import { endPassed, endState, lostProblems } from './end-level.logic.js'
@@ -18,7 +19,10 @@ const shared = mathsUnit({
   bank: bankKindsOf(BANK_KINDS),
   topicState: proofTopicState,
   lost: lostProblems,
-  proofsToday
+  proofsToday,
+  mastered: true,
+  doneDay: topicDoneDay,
+  examples: 'al-examples'
 })
 
 /**
@@ -36,17 +40,20 @@ export const unit = {
   ...shared,
   /** @param {import('../../../kernel/pages.logic.js').UnitRecords} r */
   place: r => {
-    if (COURSE.length === 0) return 'No topic written yet.'
+    if (COURSE.length === 0) return t('No topic written yet.')
     const algebra = decodeAlgebra(r.algebra ?? {})
     if (!courseDone(algebra)) return shared.place(r)
     return endPassed(algebra)
-      ? 'Algebra done: every topic and the end level.'
-      : `All ${COURSE.length} topics done. The end level is open.`
+      ? t('Algebra done: every topic and the end level.')
+      : t('All {n} topics done. The end level is open.', { n: COURSE.length })
   },
   finished,
-  /** @param {import('../../../kernel/pages.logic.js').UnitRecords} r */
-  rows: r => {
-    const rows = shared.rows(r)
+  /**
+   * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
+   * @param {string} today
+   */
+  rows: (r, today) => {
+    const rows = shared.rows(r, today)
     const done = finished(r)
     return { ...rows, top: rows.top.map(row => ({ ...row, done: done.has(String(row.key)) })) }
   },
@@ -62,7 +69,7 @@ export const unit = {
       ...shared.dated(r, today),
       // A paper to sit, or one sat and not yet marked.
       ...(end === 'ready' || end === 'sitting'
-        ? [{ one: 'end-level paper', many: 'end-level papers', to: `${shared.base}/end-level`, dates: [], fresh: 1 }]
+        ? [{ one: t('end-level paper'), many: t('end-level papers'), to: `${shared.base}/end-level`, dates: [], fresh: 1 }]
         : []),
       ...proofRows(COURSE, algebra, { ...shared, anchor: 'al-proofs' })
     ]

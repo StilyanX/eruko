@@ -88,3 +88,8 @@ int main()
     std::println("{}", result);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", runs::encode("aab"));
+```

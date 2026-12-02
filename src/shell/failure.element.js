@@ -4,13 +4,14 @@
 // out that needs no working page. It takes focus on its heading, so a screen reader starts there.
 import { DISCIPLINES, UNITS } from './registry.js'
 import { downloadBackup } from './download.js'
-import { Screen, h } from '../parts/view.dom.js'
+import { Screen, fill, h } from '../parts/view.dom.js'
+import { t } from '../kernel/text.logic.js'
 import { BASE, linkTo, slugOf } from './router.js'
 import { setTitle } from './title.js'
 
 /** @typedef {'app' | 'content' | 'chunk' | 'not-found'} Kind */
 
-const HOME = () => h('a', { class: 'btn', href: BASE }, 'All units')
+const HOME = () => h('a', { class: 'btn', href: BASE }, t('All units'))
 
 /**
  * Each kind's title, text, action, and whether it offers Reload and a backup file.
@@ -20,8 +21,8 @@ const HOME = () => h('a', { class: 'btn', href: BASE }, 'All units')
 function screenOf(kind) {
   if (kind === 'app')
     return {
-      title: 'Eruko stopped working',
-      text: 'Reload the page. Work you saved is still in this browser.',
+      title: t('Eruko stopped working'),
+      text: t('Reload the page. Work you saved is still in this browser.'),
       action: HOME(),
       reload: true,
       backup: true,
@@ -29,23 +30,25 @@ function screenOf(kind) {
     }
   if (kind === 'content')
     return {
-      title: 'This page did not load',
-      text: 'Reload the page. Work you saved is still in this browser.',
+      title: t('This page did not load'),
+      text: t('Reload the page. Work you saved is still in this browser.'),
       reload: true,
       backup: true
     }
   if (kind === 'chunk')
     return navigator.onLine === false
       ? {
-          title: 'This page needs a connection',
-          text: 'This device is offline, and you have not opened this page here before. Reconnect, then reload. Work you saved is still in this browser.',
+          title: t('This page needs a connection'),
+          text: t(
+            'This device is offline, and you have not opened this page here before. Reconnect, then reload. Work you saved is still in this browser.'
+          ),
           action: HOME(),
           reload: true,
           backup: false
         }
       : {
-          title: 'A new version of Eruko is ready',
-          text: 'Reload to open this page. You lose the text you typed and did not save.',
+          title: t('A new version of Eruko is ready'),
+          text: t('Reload to open this page. You lose the text you typed and did not save.'),
           reload: true,
           backup: false
         }
@@ -60,14 +63,12 @@ function screenOf(kind) {
       ? { to: `/explore/${domain.id}`, name: domain.name }
       : null
   return {
-    title: 'Page not found',
-    text: [
-      'There is no page at ',
-      h('span', { class: 'sys-path' }, location.pathname),
-      '. Check the address.'
-    ],
+    title: t('Page not found'),
+    text: fill(t('There is no page at {path}. Check the address.'), {
+      path: h('span', { class: 'sys-path' }, location.pathname)
+    }),
     action: [
-      h('a', { class: near ? 'btn' : 'btn btn-primary', href: BASE }, 'All units'),
+      h('a', { class: near ? 'btn' : 'btn btn-primary', href: BASE }, t('All units')),
       near && h('a', { class: 'btn btn-primary', href: linkTo(near.to) }, near.name)
     ],
     reload: false,
@@ -102,18 +103,18 @@ export class ShellFailure extends Screen {
             h(
               'button',
               { type: 'button', class: 'btn btn-primary', onclick: () => location.reload() },
-              'Reload the page'
+              t('Reload the page')
             )
         ),
         s.backup && [
-          h('p', null, 'If it stops again after a reload, save your records as a file first.'),
+          h('p', null, t('If it stops again after a reload, save your records as a file first.')),
           h(
             'div',
             { class: 'actions' },
             h(
               'button',
               { type: 'button', class: 'btn', onclick: downloadBackup },
-              'Save a backup file'
+              t('Save a backup file')
             )
           )
         ]

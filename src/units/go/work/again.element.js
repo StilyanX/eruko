@@ -8,7 +8,8 @@ import { kindLine } from '../core/record.logic.js'
 import { today } from '../../../parts/clock.dom.js'
 import { linkTo } from '../../../parts/links.dom.js'
 import { PRIMARY, StepScreen, actions, whereIn, step, turn } from '../../../parts/study.dom.js'
-import { h } from '../../../parts/view.dom.js'
+import { fill, h } from '../../../parts/view.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { Background, afterRedraw } from '../core/background.dom.js'
 import { board } from '../core/board.dom.js'
 import { HOME, RESULTS, asked, bankOf, goStore, goView, solution } from '../core/screens.dom.js'
@@ -31,6 +32,9 @@ function shownOf(course, record, part, kind, held) {
   return [kind.problems[0] ?? '', ...kind.problems.slice(1).filter(id => tried.has(id))].filter(held)
 }
 
+/** A rules item's word answer as the screen shows it; the record keeps the English word. @type {Readonly<Record<string, string>>} */
+const ANSWER_SHOWN = { yes: t('yes'), no: t('no'), none: t('none') }
+
 /**
  * A rules item read again: each case asked, in the order the item holds them, with its question,
  * position and answer; then the rule.
@@ -42,7 +46,7 @@ const itemAgain = (entry, lines) => {
   return [
     entry.cases.flatMap((c, i) =>
       asked.has(i)
-        ? [[h('p', null, c.question), board({ diagram: c.position }), h('p', null, 'Answer: ', c.answer, '.')]]
+        ? [[h('p', null, c.question), board({ diagram: c.position }), h('p', null, t('Answer: {answer}.', { answer: ANSWER_SHOWN[c.answer] ?? c.answer }))]]
         : []
     ),
     h('p', null, entry.rule)
@@ -62,8 +66,37 @@ const begin = kind =>
         href: linkTo(`${HOME}/work`),
         onclick: () => send({ t: 'example-read', kind, day: today() })
       },
-      'Begin this kind'
+      t('Begin this kind')
     )
+  )
+
+/**
+ * A part or kind not reached yet: the sentence, with the way to the work list.
+ * @param {number} part the part read again, or 0 for a kind
+ */
+const notYet = part => {
+  const list = h('a', { href: linkTo(`${HOME}/work`) }, t('the work list'))
+  return h(
+    'p',
+    null,
+    fill(part ? t('This part opens once you reach it on {list}.') : t('This kind opens once you reach it on {list}.'), { list })
+  )
+}
+
+/**
+ * What a kind not yet open waits on, each linked: a kind its own page, the rules parts the work list that asks them.
+ * @param {ReturnType<typeof waitsOn>} waits
+ */
+const waitsLine = waits =>
+  h(
+    'p',
+    { class: 'lrn-ss-note', key: 'waits' },
+    fill(t('Its problems open once these are done: {list}.'), {
+      list: waits.flatMap((w, i) => [
+        i > 0 && ', ',
+        h('a', { href: linkTo(`${HOME}/work${w.kind ? `?kind=${w.kind}` : ''}`) }, w.name)
+      ])
+    })
   )
 
 export class GoAgain extends StepScreen {
@@ -104,8 +137,7 @@ export class GoAgain extends StepScreen {
     const bank = bankOf(this.problems, record)
     const k = course.kinds.find(x => x.id === this.kind)
     const shown = shownOf(course, record, part, k, id => Boolean(part ? items[id] : bank[id]))
-    if (!shown.length)
-      return h('p', null, 'This ', part ? 'part' : 'kind', ' opens once you reach it on ', h('a', { href: linkTo(`${HOME}/work`) }, 'the work list'), '.')
+    if (!shown.length) return notYet(part)
     const n = Math.min(this.at, shown.length - 1)
     const id = shown[n] ?? ''
     const entry = items[id]
@@ -113,7 +145,12 @@ export class GoAgain extends StepScreen {
     const begun = k && kindLine(record, k.id)?.opened
     const waits = k && !begun ? waitsOn(course, record, k) : []
     return [
-      shown.length > 1 && whereIn(part ? 'Item' : 'Problem', n + 1, shown.length),
+      shown.length > 1 &&
+        whereIn(
+          part
+            ? t('Item {n} of {total}', { n: n + 1, total: shown.length })
+            : t('Problem {n} of {total}', { n: n + 1, total: shown.length })
+        ),
       step(
         part && entry
           ? itemAgain(entry, record.recall[id] ?? [])
@@ -127,7 +164,7 @@ export class GoAgain extends StepScreen {
       ),
       shown.length > 1 &&
         turn({
-          label: part ? 'Items' : 'Problems',
+          label: part ? t('Items') : t('Problems'),
           at: n,
           count: shown.length,
           onTurn: to => {
@@ -138,18 +175,7 @@ export class GoAgain extends StepScreen {
           }
         }),
       k && !begun && kindReady(course, record, k) && begin(k.id),
-      waits.length > 0 &&
-        h(
-          'p',
-          { class: 'lrn-ss-note', key: 'waits' },
-          'Its problems open once these are done: ',
-          // a kind links its own page, the rules parts the work list that asks them
-          waits.flatMap((w, i) => [
-            i > 0 && ', ',
-            h('a', { href: linkTo(`${HOME}/work${w.kind ? `?kind=${w.kind}` : ''}`) }, w.name)
-          ]),
-          '.'
-        )
+      waits.length > 0 && waitsLine(waits)
     ]
   }
 }

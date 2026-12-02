@@ -136,7 +136,7 @@ int main()
 
 ## Alone 1
 Form: flag
-Write a program with a struct `Gate` that holds an int and can be neither copied nor moved, a function `make(int)` that returns a Gate holding the int, and a `main` that initialises a Gate with `make(5)`.
+Write a program with a struct `Gate` that holds an int and can be neither copied nor moved, a function `make(int)` that returns a Gate holding the int, and a `main` that initializes a Gate with `make(5)`.
 Input: none.
 Output: none.
 Limits: g++ 16 with -pedantic-errors: rejected at c++11 and c++14, accepted at c++17 to c++23.

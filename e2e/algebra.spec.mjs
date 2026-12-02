@@ -4,7 +4,7 @@
 import { addDays, studyDay } from '../src/kernel/days.logic.js'
 import { TOPICS } from '../src/units/algebra/core/course.gen.js'
 import { ALGEBRA_PART } from '../src/units/algebra/core/entry.logic.js'
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 
 const R = 'explore/mathematics/algebra'
@@ -97,4 +97,35 @@ test('a paper is sat, marked and failed; the marks put right pass it', async ({ 
   await page.waitForTimeout(1200)
   await page.goto(R)
   await expect(page.locator('main')).toContainText('Algebra done: every topic and the end level.')
+})
+
+// Read aloud, on a topic whose formulas hold absolute values.
+test('Read aloud reads the page a sentence at a time, a formula as words, and Stop ends it', async ({
+  page,
+  browserName
+}) => {
+  test.skip(browserName !== 'chromium', 'headless Firefox and WebKit here have no audio device')
+  // The first press fetches the voice, some 60 MB, from the local server.
+  test.setTimeout(120_000)
+  /** @type {string[]} */
+  const said = []
+  await page.exposeFunction('heard', (/** @type {string} */ text) => said.push(text))
+  await page.addInitScript(() => {
+    const post = Object.getOwnPropertyDescriptor(Worker.prototype, 'postMessage')?.value
+    Worker.prototype.postMessage = function (message, ...rest) {
+      if (message?.text) Reflect.get(window, 'heard')(message.text)
+      return Reflect.apply(post, this, [message, ...rest])
+    }
+  })
+  await page.goto(`${R}/absolute-value-equations-and-graphs`)
+  await expect(page.locator('main h1')).toBeVisible()
+  await page.getByRole('button', { name: 'Read aloud' }).click()
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible({ timeout: 30_000 })
+  const marked = () =>
+    page.evaluate(() => [...(CSS.highlights.get('read-aloud') ?? [])].map(String).join(''))
+  await expect.poll(marked, { timeout: 30_000 }).not.toBe('')
+  await expect.poll(() => said.join(' '), { timeout: 60_000 }).toContain('the absolute value of')
+  await page.getByRole('button', { name: 'Stop' }).click()
+  await expect(page.getByRole('button', { name: 'Read aloud' })).toBeVisible()
+  expect(await marked()).toBe('')
 })

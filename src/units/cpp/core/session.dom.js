@@ -24,16 +24,25 @@ let waiting = 0
  * @param {import('./session.logic.js').RunEffect} effect
  */
 async function runOn(effect) {
-  const { item, code, tests, why } = effect
+  const { item, code, program, tests, why, bug } = effect
   const k = kindNow(item.kind)
-  const fn = k && k !== 'failed' ? (k.problems[item.id]?.fn ?? null) : null
+  // a bug item runs against the tests of the problem it was made from
+  const fn = k && k !== 'failed' ? (k.problems[bug?.problem ?? item.id]?.fn ?? null) : null
   waiting += 1
-  const reply = await runProgram(code, tests, fn, why === 'examples')
+  const reply = await runProgram(program, tests, fn, why === 'examples')
   waiting -= 1
   runnerDown.set(!reply.ok)
   if (!reply.ok) send({ t: 'runner-down', item })
   else if (why === 'submit')
-    send({ t: 'submitted', item, code, tests, reply: reply.value, day: today() })
+    send({
+      t: 'submitted',
+      item,
+      code,
+      tests,
+      reply: reply.value,
+      day: today(),
+      ...(bug ? { bug } : {})
+    })
   else send({ t: 'examples-ran', item, reply: reply.value })
 }
 

@@ -3,6 +3,7 @@
 // is marked by. Pure functions, tested in
 // tests/study-answer.test.mjs.
 import { InvariantError } from './invariant.logic.js'
+import { numeral, t } from './text.logic.js'
 
 /**
  * What makes an answer worked on paper right, for its form: a form that takes "or equivalent"
@@ -11,8 +12,8 @@ import { InvariantError } from './invariant.logic.js'
  */
 export const markSentence = form =>
   /\bor equivalent\b/.test(form ?? '')
-    ? 'Right when your answer has this value, whatever its form.'
-    : 'Right when your answer has this value, in the form asked.'
+    ? t('Right when your answer has this value, whatever its form.')
+    : t('Right when your answer has this value, in the form asked.')
 
 /** @type {(a: bigint) => bigint} */
 export const abs = a => (a < 0n ? -a : a)
@@ -24,6 +25,16 @@ export const gcd = (a, b) => {
   while (b) [a, b] = [b, a % b]
   return a
 }
+
+/**
+ * A typed answer with the region's decimal mark read as a point: where the language writes a decimal comma, a comma between two digits is one, and a
+ * comma followed by a space still parts a list's items.
+ * @param {string} typed
+ */
+// ponytail: `2,3,5` typed with no spaces reads as decimals there; a list form that says "commas
+// and spaces" if learners trip on it.
+export const pointed = typed =>
+  numeral(1.5).includes(',') ? typed.replace(/(\d),(?=\d)/g, '$1.') : typed
 
 /**
  * True when a form's `match(typed, stored)` accepts the typed answer. A form with no match, a
@@ -38,7 +49,7 @@ export function matched(match, typed, stored) {
   const text = typed == null ? '' : typeof typed === 'string' ? typed : JSON.stringify(typed)
   if (!text.trim()) return false
   try {
-    return Boolean(match(text, String(stored)))
+    return Boolean(match(pointed(text), String(stored)))
   } catch (error) {
     if (error instanceof InvariantError) throw error
     return false

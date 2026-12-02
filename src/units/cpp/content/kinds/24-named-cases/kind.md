@@ -60,3 +60,8 @@ int main()
     std::println("{}", band_of(number) == band::high);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", static_cast<int>(water::state(99)));
+```

@@ -45,8 +45,8 @@
     --gutter: var(--space-4);
     --rail: 13rem;
     --rail-gap: var(--space-6);
-    /* About 55 letters of Literata at the body size. */
-    --measure: 32rem;
+    /* About 66 letters of Literata at the body size, the ideal line (Bringhurst, 45 to 75). */
+    --measure: 34.5rem;
     --frame: calc(var(--rail) + var(--rail-gap) + var(--measure) + 2 * var(--gutter));
     --pad: var(--space-4);
 

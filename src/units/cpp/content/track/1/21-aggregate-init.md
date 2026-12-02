@@ -1,5 +1,5 @@
-# 1.21 Aggregate initialisation
-Part: aggregate initialisation
+# 1.21 Aggregate initialization
+Part: aggregate initialization
 Clause: [dcl.init.aggr], [dcl.init.list], [diff.cpp17.dcl.dcl], [diff.cpp11.dcl.dcl]
 After: none
 Levels: c++11

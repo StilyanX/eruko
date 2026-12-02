@@ -7,6 +7,7 @@
 import { pageLine, pagesOf, playsAfter } from '../core/pages.logic.js'
 import { choice } from '../../../parts/study.dom.js'
 import { Screen, h } from '../../../parts/view.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { board } from '../core/board.dom.js'
 
 export class GoLinePages extends Screen {
@@ -80,18 +81,18 @@ export class GoLinePages extends Screen {
         last: page.played ?? undefined,
         plays: playsAfter(pages, at),
         keys: e => this.#key(e, at, turn),
-        what: 'Line of play'
+        what: t('Line of play')
       }),
       h('p', { key: 'now', class: 'lrn-ss-note', 'aria-live': 'polite' }, pageLine(pages, at)),
       h(
         'nav',
-        { key: 'pager', class: 'lrn-ss-pager', 'aria-label': 'Pages of the line' },
+        { key: 'pager', class: 'lrn-ss-pager', 'aria-label': t('Pages of the line') },
         // Shown only where they go somewhere, as the shared turn() does: a locked end button would
         // stand there with its reason on every page.
-        at > 0 && choice({ key: 'previous', label: 'Previous', onPress: () => turn(at - 1) }),
+        at > 0 && choice({ key: 'previous', label: t('Previous'), onPress: () => turn(at - 1) }),
         at < last && [
-          choice({ key: 'next', label: 'Next move', onPress: () => turn(at + 1) }),
-          choice({ key: 'last', label: 'Last move', onPress: () => turn(last) })
+          choice({ key: 'next', label: t('Next move'), onPress: () => turn(at + 1) }),
+          choice({ key: 'last', label: t('Last move'), onPress: () => turn(last) })
         ]
       ),
       notes.length > 0 && h('p', { key: 'notes', class: 'lrn-ss-note' }, notes.join(' ')),

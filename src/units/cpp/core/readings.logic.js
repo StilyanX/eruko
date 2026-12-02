@@ -3,6 +3,7 @@
 // practice), whether either dropped past its noise line, and the reading screen's lines. A
 // reading is shown and holds nothing: new kinds open as gate 3 allows.
 import { daysBetween } from '../../../kernel/days.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /** The rated contests a window holds, and the days after which a window closes with fewer. */
 const WINDOW = 10
@@ -40,8 +41,8 @@ function lnGamma(x) {
   ]
   const z = x - 1
   const sum = c.reduce((a, ci, i) => a + ci / (z + i + 1), 0.99999999999980993)
-  const t = z + 7.5
-  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(sum)
+  const u = z + 7.5
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(u) - u + Math.log(sum)
 }
 
 /**
@@ -85,8 +86,8 @@ function betaI(x, a, b) {
  * @param {number} df
  */
 export function tPoint(df) {
-  /** @param {number} t */
-  const upper = t => 0.5 * betaI(df / (df + t * t), df / 2, 0.5)
+  /** @param {number} x */
+  const upper = x => 0.5 * betaI(df / (df + x * x), df / 2, 0.5)
   let lo = 0
   let hi = 1000
   for (let i = 0; i < 100; i++) {
@@ -174,9 +175,9 @@ export function withReading(record, day) {
   // the mixed first tries no reading has counted yet, by their place in `tries`, so a try made
   // on a reading's day after the record was pasted counts in the next reading, never in none
   const counted = record.readings.reduce((sum, r) => sum + r.n, 0)
-  const tries = record.tries.filter(t => t.mixed).slice(counted)
+  const tries = record.tries.filter(x => x.mixed).slice(counted)
   const n = tries.length
-  const p = n ? tries.filter(t => t.right).length / n : 0
+  const p = n ? tries.filter(x => x.right).length / n : 0
   const read =
     window.contests.length === WINDOW ? meanSd(window.contests.map(c => c.performance)) : null
   let held = false
@@ -212,25 +213,39 @@ export function readingLines(record) {
   const now = record.readings.at(-1)
   if (!now)
     return [
-      ...record.contests.map(c => `${c.contest}: performance ${c.performance}.`),
-      'Not settled.'
+      ...record.contests.map(c =>
+        t('{contest}: performance {n}.', { contest: c.contest, n: c.performance })
+      ),
+      t('Not settled.')
     ]
   const before = record.readings.at(-2)
   // a change typed on the day of the last reading came after it, as the record is pasted first
   const from = record.server?.from ?? ''
   const last = before && !(from >= before.date && from < now.date) ? before : undefined
-  const r = Math.round
-  /** @param {import('./decode.logic.js').Reading} x */
-  const right = x => `${r(x.p * x.n)} of ${x.n}`
-  const lastMean = last && last.mean !== null ? ` Last ${r(last.mean)}.` : ''
+  // a rounded number, never -0, which would be written "-0"
+  const r = (/** @type {number} */ x) => Math.round(x) + 0
   const performance =
     now.mean === null
-      ? 'Performance not read: fewer than 10 contests.'
-      : `Performance ${r(now.mean)}, last 10 contests.${lastMean}`
-  const solving = `Right at the first check: ${right(now)}.${last ? ` Last: ${right(last)}.` : ''}`
+      ? t('Performance not read: fewer than 10 contests.')
+      : last && last.mean !== null
+        ? t('Performance {mean}, last 10 contests. Last {last}.', {
+            mean: r(now.mean),
+            last: r(last.mean)
+          })
+        : t('Performance {mean}, last 10 contests.', { mean: r(now.mean) })
+  const solving = last
+    ? t('Right at the first check: {right} of {n}. Last: {lastRight} of {lastN}.', {
+        right: r(now.p * now.n),
+        n: now.n,
+        lastRight: r(last.p * last.n),
+        lastN: last.n
+      })
+    : t('Right at the first check: {right} of {n}.', { right: r(now.p * now.n), n: now.n })
   const says =
     now.state === 'held'
-      ? 'Your performance or your first checks in mixed practice dropped since the last reading. New kinds stay open.'
-      : 'No drop since the last reading. New kinds stay open.'
+      ? t(
+          'Your performance or your first checks in mixed practice dropped since the last reading. New kinds stay open.'
+        )
+      : t('No drop since the last reading. New kinds stay open.')
   return [performance, solving, says]
 }

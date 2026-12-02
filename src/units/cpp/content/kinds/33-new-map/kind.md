@@ -55,3 +55,8 @@ int main()
     std::println("{}", result);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", prices::doubled({{"tea", 3}, {"jam", 5}}));
+```

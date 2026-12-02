@@ -6,18 +6,21 @@ import { dayName } from '../kernel/days.logic.js'
 import { unreachable } from '../kernel/invariant.logic.js'
 import { statementId } from '../kernel/proofs-decode.logic.js'
 import { isDone, isSeen, optionalStatement } from '../kernel/proofs.logic.js'
+import { t } from '../kernel/text.logic.js'
 import { clock, today } from './clock.dom.js'
 import { lines, rich } from './maths-screens.dom.js'
 import { heading, noProofsSend, proofsOf } from './maths-steps.dom.js'
 import { StepScreen, actions, choice, mark, step, studyStore } from './study.dom.js'
-import { h } from './view.dom.js'
+import { fill, h } from './view.dom.js'
 
 /** What a statement whose method is already proved says. */
-const OPTIONAL =
+const OPTIONAL = t(
   'Optional. You have proved a statement of this method, and the topic asks for one per method.'
+)
 
-const COMPARE =
+const COMPARE = t(
   'Compare your proof line by line with the published proof. A line fails when you cannot state its reason. A line also fails when no fact from this lesson or an earlier one justifies it. A proof by another route passes.'
+)
 
 export class AeProveStatement extends StepScreen {
   /** @type {import('../kernel/proofs-decode.logic.js').Statement} */
@@ -53,25 +56,25 @@ export class AeProveStatement extends StepScreen {
    * @param {import('./view.dom.js').Child} published
    */
   #inHand(phase, published) {
-    const noFix = choice({ label: 'I cannot fix it: show the proof', onPress: () => this.#noFix() })
+    const noFix = choice({ label: t('I cannot fix it: show the proof'), onPress: () => this.#noFix() })
     switch (phase) {
       case 'write':
         return [
-          h('p', null, 'Write the proof on paper, with the reason for each line beside it.'),
-          actions(choice({ primary: true, label: 'Done', onPress: () => this.#to('structure') }))
+          h('p', null, t('Write the proof on paper, with the reason for each line beside it.')),
+          actions(choice({ primary: true, label: t('Done'), onPress: () => this.#to('structure') }))
         ]
       case 'structure':
         return mark({
-          when: 'Right when your proof proves this statement, not its converse, and covers every case.',
+          when: t('Right when your proof proves this statement, not its converse, and covers every case.'),
           onWrong: () => this.#to('fix'),
           onRight: () => this.#to('compare')
         })
       case 'fix':
         return [
-          h('p', null, 'Fix it on paper, then check it again.'),
+          h('p', null, t('Fix it on paper, then check it again.')),
           actions(
             noFix,
-            choice({ primary: true, label: 'Done', onPress: () => this.#to('structure') })
+            choice({ primary: true, label: t('Done'), onPress: () => this.#to('structure') })
           )
         ]
       case 'compare':
@@ -84,12 +87,13 @@ export class AeProveStatement extends StepScreen {
             h(
               'p',
               { key: 'uses' },
-              'The facts the proof may use: ',
-              rich(this.statement.check.uses)
+              fill(t('The facts the proof may use: {facts}'), {
+                facts: rich(this.statement.check.uses)
+              })
             ),
           published,
           mark({
-            when: 'Right when every line passed.',
+            when: t('Right when every line passed.'),
             onWrong: () => this.#to('fix'),
             onRight: () =>
               this.send({ t: 'prove-done', statement: this.statement.id, day: today() })
@@ -106,7 +110,7 @@ export class AeProveStatement extends StepScreen {
     const rec = proved?.[s.id]
     const published = lines({
       lines: s.check.proof.map(l => ({ step: l.line, reason: l.reason })),
-      label: 'Published proof'
+      label: t('Published proof')
     })
     return step([
       heading(this.heading),
@@ -116,15 +120,16 @@ export class AeProveStatement extends StepScreen {
         optionalStatement(s, this.prove, proved) &&
         h('p', { key: 'optional', class: 'lrn-ss-note' }, OPTIONAL),
       isDone(rec)
-        ? h('p', { key: 'done' }, 'You proved this on ', dayName(rec.done), '.')
+        ? h('p', { key: 'done' }, t('You proved this on {day}.', { day: dayName(rec.done) }))
         : isSeen(rec)
           ? [
               h(
                 'p',
                 null,
-                'You found no fix on ',
-                dayName(rec.seen),
-                ', so you move on from this statement. Read the published proof.'
+                t(
+                  'You found no fix on {day}, so you move on from this statement. Read the published proof.',
+                  { day: dayName(rec.seen) }
+                )
               ),
               published
             ]

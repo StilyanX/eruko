@@ -61,3 +61,8 @@ int main()
     std::println("{}", total);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", cubes::total(3));
+```

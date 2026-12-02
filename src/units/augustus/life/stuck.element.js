@@ -2,6 +2,7 @@
 // account does not show its setbacks. "Another account" opens a built life of the same person whose
 // main account you have not read, where the course holds one; "End this life" ends it as stuck and
 // the next-life checklist runs.
+import { t } from '../../../kernel/text.logic.js'
 import { lifeId } from '../core/decode.logic.js'
 import { anotherAccount } from '../core/lives.logic.js'
 import { record, send } from '../core/session.dom.js'
@@ -17,23 +18,24 @@ export class AugustusStuck extends LifeScreen {
     const life = this.life
     const other = anotherAccount(record(), life)
     return step([
-      h('h3', { tabindex: '-1' }, 'This book does not show the setbacks'),
+      h('h3', { tabindex: '-1' }, t('This book does not show the setbacks')),
       h(
         'p',
         null,
-        'Reviews of this book say it does not show the setbacks of ',
-        lifeOf(life).name,
-        '. Read another account of the life, or end the life here.'
+        t(
+          'Reviews of this book say it does not show the setbacks of {name}. Read another account of the life, or end the life here.',
+          { name: lifeOf(life).name }
+        )
       ),
       actions(
         other &&
           choice({
-            label: 'Another account',
+            label: t('Another account'),
             onPress: () => send({ t: 'open-life', life: lifeId(other.id) })
           }),
         choice({
           primary: true,
-          label: 'End this life',
+          label: t('End this life'),
           onPress: () => send({ t: 'end-life', life })
         })
       )

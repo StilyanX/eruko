@@ -3,6 +3,7 @@ name: Bug
 about: Something in the app does not work as it should
 labels: bug
 ---
+<!-- This form exists only in English. -->
 
 **The page:** the address, such as `/eruko/explore/mathematics/arithmetic`.
 

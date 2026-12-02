@@ -4,7 +4,7 @@
 // topic's proofs and statements go to the kernel's steps; a number-facts sheet and the end level
 // (end-level.logic.js) are the unit's own.
 // core/session.dom.js runs it. Pure functions, tested in tests/arithmetic-session.test.mjs.
-import { count } from '../../../kernel/days.logic.js'
+import { tn } from '../../../kernel/text.logic.js'
 import {
   factSet,
   factStep,
@@ -116,7 +116,7 @@ function checkSheet(s, { nowMs, day }) {
   const result = { errors, seconds, last }
   return {
     state: { ...s, facts: { ...recorded, sheet: { ...touchSheet(sheet, nowMs), result } } },
-    effects: [say(`${count(errors, 'error', 'errors')}.`)]
+    effects: [say(tn('{n} error.', '{n} errors.', { n: errors }))]
   }
 }
 
@@ -215,6 +215,7 @@ export function step(state, move) {
     case 'stage-answer':
     case 'stage-wrong':
     case 'stage-open':
+    case 'known-start':
     case 'idea-wrong':
     case 'idea-right':
     case 'tried':
@@ -222,6 +223,7 @@ export function step(state, move) {
     case 'mix-answer':
     case 'mix-change':
     case 'mix-show':
+    case 'test-answer':
     case 'mix-next':
     case 'draft':
     case 'short': {

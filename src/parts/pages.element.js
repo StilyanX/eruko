@@ -5,6 +5,7 @@
 // (?item=<its id>, from the Review page) opens the run on that item. Wide maths is marked after
 // each draw, on a turn, and once the page is ready.
 import { EVENTS } from './events.dom.js'
+import { t } from '../kernel/text.logic.js'
 import { noSend, practiceOf } from './maths-steps.dom.js'
 import { StepScreen, markWide, pathNow, studyStore, turn } from './study.dom.js'
 import { h } from './view.dom.js'
@@ -18,8 +19,9 @@ const named = (item, id) =>
   typeof item === 'object' && item !== null && 'id' in item && item.id === id
 
 export class AePages extends StepScreen {
+  /** The items' name, for a run whose `render` takes the heading made from it ("Idea 2 of 5"). */
   noun = ''
-  /** The pager's name, where it is not the noun's ("Idea pages"). */
+  /** The pager's name ("Idea pages"), a whole line; left out, it is made from the noun. */
   label = ''
   /** The name the item in view is kept under, with the page's path. */
   store = ''
@@ -27,7 +29,7 @@ export class AePages extends StepScreen {
   items = []
   /** Each item is finished once in view (a run read in order), so Next is the primary, which Enter presses. */
   primary = false
-  /** Draws one item, under the heading it is given. @type {(item: unknown, n: number, page: { heading: string }) => import('./view.dom.js').Child} */
+  /** Draws one item, under the heading it is given, or one of its own from its place `n` (from 0) of `total`. @type {(item: unknown, n: number, page: { heading: string, total: number }) => import('./view.dom.js').Child} */
   render = () => null
   /** @type {import('./maths-steps.dom.js').Send} */
   send = noSend
@@ -75,12 +77,16 @@ export class AePages extends StepScreen {
         h(
           'div',
           { key: n, hidden: n !== at },
-          this.render(item, n, { heading: total > 1 ? `${this.noun} ${n + 1} of ${total}` : this.noun })
+          this.render(item, n, {
+            heading:
+              total > 1 ? t('{noun} {n} of {total}', { noun: this.noun, n: n + 1, total }) : this.noun,
+            total
+          })
         )
       ),
       total > 1 &&
         turn({
-          label: this.label || `${this.noun} pages`,
+          label: this.label || t('{noun} pages', { noun: this.noun }),
           at,
           count: total,
           primary: this.primary,

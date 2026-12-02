@@ -1,8 +1,8 @@
 # Kind 70: Try each order of each list until all tests pass
 After: 23, 24, 64
 ## Example
-Write a function `pets::solve()` that returns a `pets::Answer`, a struct with 2 `std::string` members: `cat_color`, the color of the house with the cat, and `dog_color`, the color of the house with the dog.
-There are 3 houses in a row, numbered 0 to 2 from the left. Each has one of 3 colors (`red`, `green`, `blue`) and one of 3 pets (cat, dog, fish), and no two houses share either.
+Write a function `pets::solve()` that returns a `pets::Answer`, a struct with 2 `std::string` members: `cat_color`, the colour of the house with the cat, and `dog_color`, the colour of the house with the dog.
+There are 3 houses in a row, numbered 0 to 2 from the left. Each has one of 3 colours (`red`, `green`, `blue`) and one of 3 pets (cat, dog, fish), and no two houses share either.
 These 3 facts hold:
 - The green house is just right of the red house.
 - The fish lives in the green house.
@@ -37,7 +37,7 @@ const std::array<std::string, 3> names {"red", "green", "blue"};
 //: Write a function that gives back a value worked out in one step.
 std::string name_at(const std::array<int, 3>& color, int house)
 {
-    //:: Give back the name of the color of the house.
+    //:: Give back the name of the colour of the house.
     //@ Find a value in a list with `std::ranges::find`, and let `auto` give the variable the type of what it gives back.
     const auto place {std::ranges::find(color, house)};
     //@ Turn the place found into an index by taking away `color.begin()`, the list's start.
@@ -66,7 +66,7 @@ Answer solve()
 {
     std::array<int, 3> color {0, 1, 2};
     std::array<int, 3> pet {0, 1, 2};
-    //:: Try each order of the colors with green just right of red.
+    //:: Try each order of the colours with green just right of red.
     //@ Run the lines in `do { } while (test);` once, then again as long as the test holds.
     do {
         if (color[green] != color[red] + 1) {
@@ -115,4 +115,9 @@ int main()
     }
     std::println("{}", number);
 }
+```
+
+## Call
+```cpp
+std::println("{}", pets::solve().cat_color == "blue");
 ```

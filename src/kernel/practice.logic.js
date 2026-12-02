@@ -2,17 +2,21 @@
 // (Mathematics, "The checks"): its fields as stored, read once into their types (`decodePractice`),
 // and the day's order of problems, the one copy every maths unit runs. Pure functions over plain
 // data, tested in tests/study-practice.test.mjs.
-import { addDays, nextOf } from './days.logic.js'
+import { addDays, againOf, askedAgain, nextOf } from './days.logic.js'
 import { isRecord } from './decode.logic.js'
 import { assert } from './invariant.logic.js'
 import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
+import { t } from './text.logic.js'
+import { testsOf } from './section-test.logic.js'
 
 /**
  * Where a kind stands in its worked example and its fading: the form, the stage (1 the worked
  * example, 2 and 3 fading, 4 alone), the count of fading problems taken, the line shown, the
  * problem a stage runs on, the streak of alone-solves right in a row, whether a wrong answer's
  * solution is shown (kept in the record by a unit that keeps it there), whether the line's reason or
- * the problem's answer is shown (`open`, until the next move), and the day it was last met.
+ * the problem's answer is shown (`open`, until the next move), whether it runs "I already know
+ * this" (`alone`: one problem alone for each form, before the worked example), and the day it was
+ * last met.
  * @typedef {Readonly<{
  *   form: number,
  *   stage: 1 | 2 | 3 | 4,
@@ -22,13 +26,19 @@ import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
  *   streak?: number,
  *   shown?: boolean,
  *   open?: boolean,
+ *   alone?: boolean,
  *   day: string
  * }>} StagePlace
  */
-/** A kind met with no place kept, as a retired kind or an idea marked wrong: its day. @typedef {Readonly<{ day: string }>} StageMet */
+/**
+ * A kind met with no place kept, as a retired kind or an idea marked wrong: its day, and whether
+ * "I already know this" retired it (`known`), so a wrong first return opens its first run again.
+ * @typedef {Readonly<{ day: string, known?: boolean }>} StageMet
+ */
 /** @typedef {StagePlace | StageMet} StageEntry */
 
 /** Where a mixed-practice problem in hand stands: marked right or wrong, its proof shown, or its answer shown and the mark asked. @typedef {'right' | 'wrong' | 'proof' | 'shown'} MixPhase */
+/** The problem in hand in mixed practice: its day, its id, its phase, whether it was asked again (`again`), so its mark is a retry, and whether it is an item of a section test (`test`). @typedef {Readonly<{ day: string, id: import('./maths-decode.logic.js').ProblemId, phase: MixPhase, again?: true, test?: true }>} Mix */
 
 /**
  * The record every mathematics unit keeps: the dated lines of each retired kind (after its first,
@@ -36,8 +46,10 @@ import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
  * problems used in fading, tried first or answered right the first time, where each kind stands,
  * each topic's try-first day, the retired kinds with their day, the kind answered last today, the
  * problem in hand in mixed practice, the item in view of each run of pages, and the retired kinds
- * with no never-tried problem left (`short`, for the material's author), and what is typed in an
- * answer field not yet checked or marked (`draft`), by the kind or problem it answers. A unit's own fields sit beside these in its part. An older Review page
+ * with no never-tried problem left (`short`, for the material's author), what is typed in an
+ * answer field not yet checked or marked (`draft`), by the kind or problem it answers, and the
+ * items asked again today (`again`), and the section tests begun (`tests`, kernel/section-test.logic.js).
+ * A unit's own fields sit beside these in its part. An older Review page
  * put sample items in the record and named them in `sample`: they are read as not there, and the
  * next write drops them and the name.
  * @typedef {Readonly<{
@@ -47,10 +59,12 @@ import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
  *   gate?: Readonly<Partial<Record<import('./maths-decode.logic.js').TopicSlug, Readonly<{ tried: string }>>>> | undefined,
  *   retired?: Readonly<Partial<Record<import('./maths-decode.logic.js').KindId, string>>> | undefined,
  *   lastKind?: Readonly<{ day: string, kind: import('./maths-decode.logic.js').KindId }> | undefined,
- *   mix?: Readonly<{ day: string, id: import('./maths-decode.logic.js').ProblemId, phase: MixPhase }> | null | undefined,
+ *   mix?: Mix | null | undefined,
  *   pages?: Readonly<Partial<Record<string, number>>> | undefined,
  *   short?: readonly import('./maths-decode.logic.js').KindId[] | undefined,
  *   draft?: Readonly<Partial<Record<string, string>>> | undefined,
+ *   again?: import('./days.logic.js').Again | undefined,
+ *   tests?: import('./section-test.logic.js').SectionTests | undefined,
  *   sample?: undefined
  * }>} PracticeRecord
  */
@@ -148,11 +162,12 @@ function stageOf(v) {
       ...(v.problem === null ? { problem: null } : {}),
       ...(typeof v.streak === 'number' ? { streak: v.streak } : {}),
       ...(typeof v.shown === 'boolean' ? { shown: v.shown } : {}),
-      ...(v.open === true ? { open: true } : {})
+      ...(v.open === true ? { open: true } : {}),
+      ...(v.alone === true ? { alone: true } : {})
     }
     return place
   }
-  return day ? { day } : undefined
+  return day ? { day, ...(v.known === true ? { known: true } : {}) } : undefined
 }
 
 /**
@@ -164,7 +179,13 @@ function mixOf(v) {
   if (!isRecord(v) || typeof v.day !== 'string' || typeof v.id !== 'string') return undefined
   const { phase } = v
   return phase === 'right' || phase === 'wrong' || phase === 'proof' || phase === 'shown'
-    ? { day: v.day, id: problemId(v.id), phase }
+    ? {
+        day: v.day,
+        id: problemId(v.id),
+        phase,
+        ...(v.again === true ? { again: /** @type {const} */ (true) } : {}),
+        ...(v.test === true ? { test: /** @type {const} */ (true) } : {})
+      }
     : undefined
 }
 
@@ -202,6 +223,8 @@ export function decodePractice(json) {
     pages: mapOf(json.pages, k => k, n => (typeof n === 'number' ? n : undefined)),
     short: idsOf(json.short, kindId),
     draft: mapOf(json.draft, k => k, t => (typeof t === 'string' ? t : undefined)),
+    again: againOf(json.again),
+    tests: testsOf(json.tests),
     sample: undefined
   }
 }
@@ -343,8 +366,16 @@ export function draw(bank, record, kind) {
 const byId = (a, b) => a.localeCompare(b, 'en', { numeric: true })
 
 /**
+ * The day an item of `returns` is next asked: today while it is asked again, else its date.
+ * @param {PracticeRecord} record
+ * @param {{ id: string, on: string }} x
+ * @param {string} today
+ */
+export const askedOn = (record, x, today) => (askedAgain(record.again, x.id, today) ? today : x.on)
+
+/**
  * The day's problems: one for each kind due today, and each lost question due, the date furthest
- * past first and ties by id. Nothing is drawn for a kind not due.
+ * past first and ties by id; then each one asked again today, by id. Nothing is drawn for a kind not due.
  * @template {Practised} P
  * @template {Practised} Q
  * @param {readonly P[]} bank
@@ -354,9 +385,14 @@ const byId = (a, b) => a.localeCompare(b, 'en', { numeric: true })
  * @returns {(P | Q)[]}
  */
 export function practiceOrder(bank, record, today, lost = []) {
-  return returns(bank, record, lost)
+  const all = returns(bank, record, lost)
+  const due = all
     .filter(x => x.on <= today)
     .sort((a, b) => (a.on === b.on ? byId(a.id, b.id) : a.on < b.on ? -1 : 1))
+  const again = all
+    .filter(x => x.on > today && askedAgain(record.again, x.id, today))
+    .sort((a, b) => byId(a.id, b.id))
+  return [...due, ...again]
     .flatMap(x => {
       const p = x.problem ?? (x.kind && draw(bank, record, x.kind))
       return p ? [p] : []
@@ -366,7 +402,7 @@ export function practiceOrder(bank, record, today, lost = []) {
 /**
  * The problem in hand in mixed practice today, of those `known`: answered and its mark shown, or
  * its proof or its answer shown. A mark with no line of today on its problem or its kind was never kept, so its
- * problem is not in hand.
+ * problem is not in hand; a section test's item right writes no line, and stays in hand.
  * @param {PracticeRecord} record
  * @param {string} day
  * @param {(id: import('./maths-decode.logic.js').ProblemId) => Practised | undefined} known
@@ -378,7 +414,7 @@ export function inHand(record, day, known) {
   const kept = [record.list?.[problem.id], record.list?.[problem.kind]].some(
     lines => lines?.at(-1)?.date === day
   )
-  return mix.phase === 'proof' || mix.phase === 'shown' || kept ? mix : null
+  return mix.phase === 'proof' || mix.phase === 'shown' || mix.test || kept ? mix : null
 }
 
 /**
@@ -409,11 +445,14 @@ export const partToday = (topic, record, today) =>
  * @param {(slug: string) => string | undefined} [titleOf]
  */
 export function lessonPlace(topics, finished, titleOf = () => '') {
-  const i = topics.findIndex(t => !finished(t))
+  const i = topics.findIndex(topic => !finished(topic))
   const open = topics[i]
-  if (!open) return `All ${topics.length} lessons done.`
+  if (!open) return t('All {n} lessons done.', { n: topics.length })
   const title = titleOf(open.slug)
-  return `Lesson ${i + 1} of ${topics.length}${title ? `: ${title}` : ''}.`
+  const gaps = { n: i + 1, total: topics.length }
+  return title
+    ? t('Lesson {n} of {total}: {title}.', { ...gaps, title })
+    : t('Lesson {n} of {total}.', gaps)
 }
 
 /**

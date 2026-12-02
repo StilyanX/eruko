@@ -1,3 +1,5 @@
+This document exists only in English.
+
 # Releases
 
 Eruko uses Semantic Versioning (semver.org). Before 1.0.0, any release may change anything.

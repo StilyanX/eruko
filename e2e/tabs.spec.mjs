@@ -1,7 +1,7 @@
 // Several tabs on one record: every tab opens the record in its own
 // connection and saves on its own, no tab's save is lost to another's, and a stuck, hidden, closed
 // or frozen tab stops no other tab from saving.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 
 const KEY = 'aether-test-tabs'
 
@@ -128,8 +128,10 @@ test('a tab closed loses no save made in another', async ({ context }) => {
 })
 
 test('a stuck tab does not stop another from saving, and catches up once it comes into view', async ({
-  context
+  context,
+  browserName
 }) => {
+  test.skip(browserName !== 'chromium', 'the tab is stuck through Chromium\'s debugger')
   const a = await openTab(context)
   const b = await openTab(context)
   const cdp = await context.newCDPSession(a)

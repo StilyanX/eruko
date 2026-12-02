@@ -13,6 +13,9 @@
 //   the last page fetched is used, and every file kept still loads.
 // - A script's font face is on no list: a page asks only for the faces of the scripts it shows, so
 //   each face is kept once a page first fetches it, and served from that copy after.
+// - The read-aloud engine and voices (shell/speech/) are on no list either: over 300 MB, fetched
+//   only by a learner who presses Read aloud, each kept once fetched. Each sits in a folder that
+//   names its version, so a kept copy never goes stale.
 // - A new worker, taking over, drops the copies its list no longer names.
 import { FILES } from './sw-manifest.gen.js'
 
@@ -30,6 +33,8 @@ const SHELL = `${BASE}index.html`
 const LISTED = new Map(Object.entries(FILES))
 // The faces of the scripts the text is set in, each kept once first fetched.
 const FACE = /^style\/fonts\/[^?#]+\.woff2$/
+// The read-aloud engine and voices, each kept once first fetched.
+const SPEECH = /^shell\/speech\/[^?#]+$/
 
 /**
  * The key a file of the list is kept under: its address with its hash, so each version of a
@@ -89,7 +94,8 @@ worker.addEventListener('install', event => {
 worker.addEventListener('activate', event => {
   const wanted = new Set([SHELL, ...[...LISTED.keys()].map(keyOf)])
   /** @param {URL} url */
-  const keptFace = url => FACE.test(url.pathname.slice(BASE.length))
+  const keptFace = url =>
+    FACE.test(url.pathname.slice(BASE.length)) || SPEECH.test(url.pathname.slice(BASE.length))
   event.waitUntil(
     caches
       .open(CACHE)
@@ -119,7 +125,7 @@ worker.addEventListener('fetch', event => {
   const path = url.pathname.slice(BASE.length)
   if (request.mode === 'navigate') event.respondWith(page(event))
   else if (LISTED.has(path)) event.respondWith(file(request, path))
-  else if (FACE.test(path)) event.respondWith(face(request))
+  else if (FACE.test(path) || SPEECH.test(path)) event.respondWith(face(request))
 })
 
 /** @param {FetchEvent} event */
@@ -153,15 +159,17 @@ async function file(request, path) {
 }
 
 /**
- * A script's font face: the copy kept when a page first fetched it, else fetched and kept. A
- * face's folder names its version, so a kept copy never goes stale.
+ * A script's font face, or a read-aloud file: the copy kept when a page first fetched it, else
+ * fetched and kept. Its folder names its version, so a kept copy never goes stale.
  * @param {Request} request
  */
 async function face(request) {
   const cache = await caches.open(CACHE)
   const hit = await cache.match(request)
   if (hit) return hit
-  const response = await fetch(request)
+  // Offline, a face never used before is simply not there: the text keeps its fallback font, and
+  // the page gets a plain "unavailable" instead of a failed fetch it would report as an error.
+  const response = await fetch(request).catch(() => new Response(null, { status: 503 }))
   if (response.ok && !response.redirected) await cache.put(request, response.clone())
   return response
 }

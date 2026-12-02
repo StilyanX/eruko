@@ -6,6 +6,7 @@
 // address is the unit's slug, a slash and the page's slug. tests/registry.test.mjs checks it.
 import { courseSlot } from '../kernel/pages.logic.js'
 import { FOLDERS } from './units.gen.js'
+import { courseShown } from './courses.js'
 import { manifestOf } from '../kernel/decode.logic.js'
 
 export { courseSlot, inCourse } from '../kernel/pages.logic.js'
@@ -13,7 +14,7 @@ export { courseSlot, inCourse } from '../kernel/pages.logic.js'
 /** Every unit's manifest, by the unit's folder (the first part of its pages' `file`). */
 export const MANIFESTS = Object.fromEntries(
   await Promise.all(
-    FOLDERS.map(
+    FOLDERS.filter(courseShown).map(
       /** @returns {Promise<[string, import('../kernel/pages.logic.js').Manifest]>} */
       async folder => [folder, manifestOf(await import(`../units/${folder}/manifest.js`), folder)]
     )
@@ -21,7 +22,7 @@ export const MANIFESTS = Object.fromEntries(
 )
 
 /** @type {import('../kernel/pages.logic.js').Unit[]} */
-export const UNITS = FOLDERS.flatMap(folder => MANIFESTS[folder]?.UNIT ?? [])
+export const UNITS = FOLDERS.filter(courseShown).flatMap(folder => MANIFESTS[folder]?.UNIT ?? [])
 
 // The disciplines Explore groups the units under, in the order of their first unit.
 export const DISCIPLINES = [...new Map(UNITS.map(u => [u.discipline.id, u.discipline])).values()]
@@ -61,6 +62,7 @@ export const pageBySlug = Object.fromEntries(
 export function pathTo(slug) {
   if (slug === '') return []
   /** @type {[string, string]} */
+  // Kept: a name
   const home = ['Eruko', '/']
   const [, id] = slug.split('/')
   if (slug === `explore/${id}` && DISCIPLINES.some(d => d.id === id)) return [home]

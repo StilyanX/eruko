@@ -9,12 +9,14 @@ import { ENGINE } from '../core/record.logic.js'
 import { readPlayer, serverSays } from '../core/server.dom.js'
 import { actions, choice, step } from '../../../parts/study.dom.js'
 import { Screen, h } from '../../../parts/view.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { READING_SERVER, busy, field, goStore, goView, why } from '../core/screens.dom.js'
 import { send } from '../core/session.dom.js'
 
 /** A browser reads a checksum only on an address it trusts: this computer's own, or https. */
-const UNTRUSTED =
+const UNTRUSTED = t(
   'Eruko cannot check the file at this address. Open Eruko on the computer that runs KataGo, at the address npm run dev prints.'
+)
 
 /**
  * The SHA-256 checksum of a file, as the relay writes one; refused where the address cannot read one.
@@ -35,15 +37,23 @@ async function checksumOf(file) {
  */
 async function checkEngine(file) {
   const about = await aboutEngine(ENGINE.address)
-  if (!about.ok) return { why: about.error === 'down' ? RELAY_DOWN : 'The engine did not answer.' }
+  if (!about.ok)
+    return { why: about.error === 'down' ? RELAY_DOWN : t('The engine did not answer.') }
   const checksum = await checksumOf(file)
   if (!checksum.ok) return { why: UNTRUSTED }
   if (about.value.network !== file.name || about.value.checksum !== checksum.value)
     return {
-      why: `The engine runs another network file: ${about.value.network || 'none'}. Stop it and start it again with the file you chose, as step 4 under What you need says.`
+      why: about.value.network
+        ? t(
+            'The engine runs another network file: {file}. Stop it and start it again with the file you chose, as step 4 under What you need says.',
+            { file: about.value.network }
+          )
+        : t(
+            'The engine runs another network file: none. Stop it and start it again with the file you chose, as step 4 under What you need says.'
+          )
     }
   const speed = await visitsASecond(ENGINE)
-  if (!speed.ok) return { why: 'The engine did not answer.' }
+  if (!speed.ok) return { why: t('The engine did not answer.') }
   return { why: '', checksum: checksum.value, speed: speed.value }
 }
 
@@ -78,7 +88,11 @@ export class GoSetUp extends Screen {
     const file = this.file
     if (!file) return
     if (!file.name.startsWith(ENGINE.network))
-      return this.#set({ engineWhy: `Go runs on the network ${ENGINE.network}. Choose its file.` })
+      return this.#set({
+        engineWhy: t('Go runs on the network {network}. Choose its file.', {
+          network: ENGINE.network
+        })
+      })
     this.#set({ busy: 'engine' })
     const checked = await checkEngine(file)
     if ('checksum' in checked) {
@@ -92,7 +106,7 @@ export class GoSetUp extends Screen {
   async #store(e) {
     e.preventDefault()
     this.#set({ serverWhy: '' })
-    if (!this.user.trim()) return this.#set({ serverWhy: 'Type your user name on OGS.' })
+    if (!this.user.trim()) return this.#set({ serverWhy: t('Type your user name on OGS.') })
     this.#set({ busy: 'server' })
     const player = await readPlayer(this.user.trim())
     if (player.ok) send({ t: 'server-stored', player: player.value, day: today() })
@@ -117,12 +131,16 @@ export class GoSetUp extends Screen {
         h(
           'p',
           null,
-          file ? `The network file: ${file.name}` : 'You have not chosen a network file.'
+          file
+            ? t('The network file: {file}', { file: file.name })
+            : t('You have not chosen a network file.')
         ),
         why(this.engineWhy, 'go-engine-why'),
         busy(
           this.busy === 'engine' &&
-            'Eruko checks the file and asks the engine about one board. This can take a few minutes.'
+            t(
+              'Eruko checks the file and asks the engine about one board. This can take a few minutes.'
+            )
         ),
         // one forward press at a time, the primary last: the file first, then the check
         actions(
@@ -132,15 +150,15 @@ export class GoSetUp extends Screen {
               const chooser = this.querySelector('input[type=file]')
               if (chooser instanceof HTMLInputElement) chooser.click()
             },
-            label: file ? 'Choose another file' : 'Choose the network file'
+            label: file ? t('Choose another file') : t('Choose the network file')
           }),
           file &&
             choice({
               primary: true,
               onPress: () => void this.#check(),
               disabled: Boolean(this.busy),
-              why: 'Wait for the check to finish.',
-              label: 'Check the engine'
+              why: t('Wait for the check to finish.'),
+              label: t('Check the engine')
             })
         )
       ],
@@ -159,7 +177,7 @@ export class GoSetUp extends Screen {
           { class: 'go-fields' },
           field({
             id: 'go-user',
-            label: 'Your user name on OGS',
+            label: t('Your user name on OGS'),
             value: this.user,
             onChange: v => this.#set({ user: v }),
             why: this.serverWhy,
@@ -174,8 +192,8 @@ export class GoSetUp extends Screen {
             primary: true,
             type: 'submit',
             disabled: Boolean(this.busy),
-            why: 'Wait for the check to finish.',
-            label: 'Store'
+            why: t('Wait for the check to finish.'),
+            label: t('Store')
           })
         )
       ),
@@ -189,21 +207,23 @@ export class GoSetUp extends Screen {
       h(
         'p',
         { class: 'lrn-ss-note', key: 'forced' },
-        'Changed computer or OGS account? Set up again.'
+        t('Changed computer or OGS account? Set up again.')
       ),
       this.sure
         ? [
             h(
               'p',
               { key: 'sure' },
-              'This clears the engine and your OGS user name. Your problems, their dates and your games stay.'
+              t(
+                'This clears the engine and your OGS user name. Your problems, their dates and your games stay.'
+              )
             ),
             h(
               'div',
               { class: 'actions', key: 'sure' },
-              choice({ label: 'Keep the set-up', onPress: () => this.#set({ sure: false }) }),
+              choice({ label: t('Keep the set-up'), onPress: () => this.#set({ sure: false }) }),
               choice({
-                label: 'Clear and set up again',
+                label: t('Clear and set up again'),
                 onPress: () => {
                   this.#set({ sure: false, speed: null })
                   send({ t: 'set-up-again' })
@@ -214,7 +234,7 @@ export class GoSetUp extends Screen {
         : h(
             'div',
             { class: 'actions', key: 'ask' },
-            choice({ label: 'Set up again', onPress: () => this.#set({ sure: true }) })
+            choice({ label: t('Set up again'), onPress: () => this.#set({ sure: true }) })
           )
     ]
   }
@@ -227,22 +247,31 @@ export class GoSetUp extends Screen {
         ? h(
             'p',
             { key: 'engine' },
-            'Engine: KataGo, AGA rules, komi ',
-            record.engine.komi,
-            ' (the points White is given for moving second).'
+            t(
+              'Engine: KataGo, AGA rules, komi {komi} (the points White is given for moving second).',
+              {
+                komi: record.engine.komi
+              }
+            )
           )
         : this.#engineStep(),
       speed !== null && [
-        h('p', { key: 'speed' }, 'The engine answers.'),
+        h('p', { key: 'speed' }, t('The engine answers.')),
         speed < SERVES &&
           h(
             'p',
             { key: 'slow' },
-            'This computer is too slow to review games, because the engine would take over a day for one game. The rules items and the problems still run here.'
+            t(
+              'This computer is too slow to review games, because the engine would take over a day for one game. The rules items and the problems still run here.'
+            )
           )
       ],
       record.server
-        ? h('p', { key: 'server' }, 'Server: OGS, user name ', record.server.user, '.')
+        ? h(
+            'p',
+            { key: 'server' },
+            t('Server: OGS, user name {user}.', { user: record.server.user })
+          )
         : this.#serverStep(),
       record.engine && record.server && this.#again()
     ]

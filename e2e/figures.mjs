@@ -2,7 +2,7 @@
 // for each unit's own figures spec: labels never below body text, a wide figure in a scroll box
 // the keyboard reaches, the text equal printed under the figure, and forced colours. 390 px is a
 // phone; 360 px is a 1440 px screen at 400% zoom.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 
 /**
@@ -93,9 +93,10 @@ function sizeTests(name, open) {
  * @param {Open} open
  */
 function forcedColoursTest(name, open) {
-  test(`${name} in forced colours: lines and labels take the system text colour on its ground`, async ({
+  test(`${name} in forced colours: lines and labels take the system text colour on its ground`, async ({ browserName,
     page
   }, info) => {
+    test.skip(browserName === 'webkit', "Safari's engine has no forced colours")
     await page.emulateMedia({ forcedColors: 'active' })
     await open(page)
     const svg = page.locator('figure.lrn-ss-figure svg:visible').first()

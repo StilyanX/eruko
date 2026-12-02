@@ -1,39 +1,42 @@
 @layer shell {
-  /* Settings (the .panel pattern in app.css): its title and Close, the theme's rows, then the
-     language: one row naming it, which opens its list in place under the browser's own marker. */
-  /* The title and Close share a baseline, as the top bar's words do. */
+  /* Settings (the .panel pattern in app.css): its title and Close, kept at the top while the
+     panel scrolls; then the language, the theme and the records, one line between each. */
   .set-head {
+    position: sticky;
+    top: calc(-1 * var(--space-5));
+    z-index: 1;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-bottom: var(--space-5);
+    margin: calc(-1 * var(--space-5)) calc(-1 * var(--gutter)) var(--space-5);
+    padding: var(--space-5) var(--gutter) var(--space-4);
+    background: var(--raised);
+    border-bottom: 1px solid var(--border);
+  }
+  /* Close keeps its whole word in every language; the title gives way first. */
+  .set-head .btn {
+    flex: none;
   }
   .set-head h2 {
+    min-width: 0;
+    overflow-wrap: normal;
+    hyphens: auto;
     font-size: var(--type-h2);
     line-height: var(--leading-h2);
   }
-  .set-group + .set-group {
-    margin-top: var(--space-6);
+  /* One line between groups, a gap above and below it. */
+  .set-rule {
+    margin: var(--space-5) 0;
+    border: 0;
+    border-top: 1px solid var(--border);
   }
   .set-legend {
     margin-bottom: var(--space-2);
   }
-  /* The theme's rows stand 56 pixels high, above the 44-pixel floor, and a line after them keeps
-     a slip off the records' rows, which share their look. */
-  .set-theme .radio {
+  /* Every choice row stands 56 pixels high, above the 44-pixel floor. */
+  .set-group .radio {
     min-height: calc(var(--target) + var(--space-3));
-  }
-  /* On the theme group's own foot: a fieldset's top edge runs through its legend. */
-  .set-theme {
-    padding-bottom: var(--space-5);
-    border-bottom: 1px solid var(--border);
-  }
-  .set-theme + .set-group {
-    margin-top: var(--space-5);
-  }
-  .set-lang-list {
-    margin-top: var(--space-2);
   }
   /* The records: two buttons, each one thing to do; the word after one is done; and a question
      asked in place before a backup replaces them, set off by a line of the text's own colour. */
@@ -46,6 +49,7 @@
   .set-lead {
     margin-top: 0;
     margin-bottom: var(--space-2);
+    color: var(--text);
   }
   .set-note:empty {
     margin: 0;
@@ -57,9 +61,10 @@
     font-size: var(--type-ui);
     border-left: 2px solid var(--text);
   }
-  /* The row keeps the browser's own open-and-closed marker, so it shows that it opens. */
-  .set-lang > summary {
-    display: list-item;
-    list-style-position: inside;
+  /* On a wide screen the panel is wide enough for a long title beside Close, in every language. */
+  @media (min-width: 48em) {
+    shell-settings.panel {
+      width: min(calc(100% - 2 * var(--space-3)), 24rem);
+    }
   }
 }

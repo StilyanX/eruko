@@ -747,7 +747,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{13} + \\sqrt{3}}{\\sqrt{13} - \\sqrt{3}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{13} + \\sqrt{3}}{\\sqrt{13} - \\sqrt{3}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{13} + \\sqrt{3}}{\\sqrt{13} - \\sqrt{3}}$",
       "$\\dfrac{(\\sqrt{13} + \\sqrt{3})^2}{(\\sqrt{13})^2 - (\\sqrt{3})^2}$",
@@ -757,7 +757,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (16+2*sqrt(39))/(10)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{13} + \\sqrt{3}}{\\sqrt{13} - \\sqrt{3}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{13} + \\sqrt{3}}{\\sqrt{13} - \\sqrt{3}}$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the square of $\\sqrt{13} + \\sqrt{3}$ as $13 + 3$ and leaves out the middle term.",
       "The later lines follow from line 3 as it is written, so line 3 is the first wrong line.",
@@ -770,7 +770,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{17} - \\sqrt{5}}{\\sqrt{17} + \\sqrt{5}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{17} - \\sqrt{5}}{\\sqrt{17} + \\sqrt{5}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{17} - \\sqrt{5}}{\\sqrt{17} + \\sqrt{5}}$",
       "$\\dfrac{22}{(\\sqrt{17})^2 - (\\sqrt{5})^2}$",
@@ -780,7 +780,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 2: (22-2*sqrt(85))/(12)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{17} - \\sqrt{5}}{\\sqrt{17} + \\sqrt{5}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{17} - \\sqrt{5}}{\\sqrt{17} + \\sqrt{5}}$, and write that line right.",
       "Line 1 is right.",
       "Line 2 writes the square of $\\sqrt{17} - \\sqrt{5}$ as $17 + 5$ and leaves out the middle term.",
       "The later lines follow from line 2 as it is written, so line 2 is the first wrong line.",
@@ -793,7 +793,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{19} + \\sqrt{3}}{\\sqrt{19} - \\sqrt{3}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{19} + \\sqrt{3}}{\\sqrt{19} - \\sqrt{3}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{19} + \\sqrt{3}}{\\sqrt{19} - \\sqrt{3}}$",
       "$\\dfrac{(\\sqrt{19} + \\sqrt{3})(\\sqrt{19} + \\sqrt{3})}{(\\sqrt{19} - \\sqrt{3})(\\sqrt{19} + \\sqrt{3})}$",
@@ -804,7 +804,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (22+2*sqrt(57))/(16)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{19} + \\sqrt{3}}{\\sqrt{19} - \\sqrt{3}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{19} + \\sqrt{3}}{\\sqrt{19} - \\sqrt{3}}$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes the square of $\\sqrt{19} + \\sqrt{3}$ as $19 + 3$ and leaves out the middle term.",
       "The later lines follow from line 4 as it is written, so line 4 is the first wrong line.",
@@ -817,7 +817,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{13} - \\sqrt{7}}{\\sqrt{13} + \\sqrt{7}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{13} - \\sqrt{7}}{\\sqrt{13} + \\sqrt{7}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{13} - \\sqrt{7}}{\\sqrt{13} + \\sqrt{7}}$",
       "$\\dfrac{20}{(\\sqrt{13})^2 - (\\sqrt{7})^2}$",
@@ -827,7 +827,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 2: (20-2*sqrt(91))/(6)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{13} - \\sqrt{7}}{\\sqrt{13} + \\sqrt{7}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{13} - \\sqrt{7}}{\\sqrt{13} + \\sqrt{7}}$, and write that line right.",
       "Line 1 is right.",
       "Line 2 writes the square of $\\sqrt{13} - \\sqrt{7}$ as $13 + 7$ and leaves out the middle term.",
       "The later lines follow from line 2 as it is written, so line 2 is the first wrong line.",
@@ -840,7 +840,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{23} + \\sqrt{7}}{\\sqrt{23} - \\sqrt{7}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{23} + \\sqrt{7}}{\\sqrt{23} - \\sqrt{7}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{23} + \\sqrt{7}}{\\sqrt{23} - \\sqrt{7}}$",
       "$\\dfrac{(\\sqrt{23} + \\sqrt{7})^2}{(\\sqrt{23})^2 - (\\sqrt{7})^2}$",
@@ -850,7 +850,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: (30+2*sqrt(161))/(16)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{23} + \\sqrt{7}}{\\sqrt{23} - \\sqrt{7}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{23} + \\sqrt{7}}{\\sqrt{23} - \\sqrt{7}}$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the square of $\\sqrt{23} + \\sqrt{7}$ as $23 + 7$ and leaves out the middle term.",
       "The later lines follow from line 3 as it is written, so line 3 is the first wrong line.",
@@ -863,7 +863,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{5} - \\sqrt{3}}{\\sqrt{5} + \\sqrt{3}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{5} - \\sqrt{3}}{\\sqrt{5} + \\sqrt{3}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{5} - \\sqrt{3}}{\\sqrt{5} + \\sqrt{3}}$",
       "$\\dfrac{8}{(\\sqrt{5})^2 - (\\sqrt{3})^2}$",
@@ -873,7 +873,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 2: (8-2*sqrt(15))/(2)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{5} - \\sqrt{3}}{\\sqrt{5} + \\sqrt{3}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{5} - \\sqrt{3}}{\\sqrt{5} + \\sqrt{3}}$, and write that line right.",
       "Line 1 is right.",
       "Line 2 writes the square of $\\sqrt{5} - \\sqrt{3}$ as $5 + 3$ and leaves out the middle term.",
       "The later lines follow from line 2 as it is written, so line 2 is the first wrong line.",
@@ -886,7 +886,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{29} + \\sqrt{5}}{\\sqrt{29} - \\sqrt{5}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{29} + \\sqrt{5}}{\\sqrt{29} - \\sqrt{5}}$, and write that line right.",
     "given": [
       "$\\dfrac{\\sqrt{29} + \\sqrt{5}}{\\sqrt{29} - \\sqrt{5}}$",
       "$\\dfrac{(\\sqrt{29} + \\sqrt{5})(\\sqrt{29} + \\sqrt{5})}{(\\sqrt{29} - \\sqrt{5})(\\sqrt{29} + \\sqrt{5})}$",
@@ -897,7 +897,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (34+2*sqrt(145))/(24)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{\\sqrt{29} + \\sqrt{5}}{\\sqrt{29} - \\sqrt{5}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{\\sqrt{29} + \\sqrt{5}}{\\sqrt{29} - \\sqrt{5}}$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 writes the square of $\\sqrt{29} + \\sqrt{5}$ as $29 + 5$ and leaves out the middle term.",
       "The later lines follow from line 4 as it is written, so line 4 is the first wrong line.",
@@ -910,7 +910,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{22}{3 + 2\\sqrt{5}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{22}{3 + 2\\sqrt{5}}$, and write that line right.",
     "given": [
       "$\\dfrac{22}{3 + 2\\sqrt{5}}$",
       "$\\dfrac{22(3 - 2\\sqrt{5})}{3^2 - (2\\sqrt{5})^2}$",
@@ -920,7 +920,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: 22*(3-2*sqrt(5))/(-11)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{22}{3 + 2\\sqrt{5}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{22}{3 + 2\\sqrt{5}}$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the bottom $3^2 - (2\\sqrt{5})^2$ as $11$.",
       "The later lines follow from line 3 as it is written, so line 3 is the first wrong line.",
@@ -933,7 +933,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{10}{4 - 3\\sqrt{2}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{10}{4 - 3\\sqrt{2}}$, and write that line right.",
     "given": [
       "$\\dfrac{10}{4 - 3\\sqrt{2}}$",
       "$\\dfrac{10(4 + 3\\sqrt{2})}{4^2 - (3\\sqrt{2})^2}$",
@@ -944,7 +944,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: 10*(4+3*sqrt(2))/(-2)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{10}{4 - 3\\sqrt{2}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{10}{4 - 3\\sqrt{2}}$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the bottom $4^2 - (3\\sqrt{2})^2$ as $2$.",
       "The later lines follow from line 3 as it is written, so line 3 is the first wrong line.",
@@ -957,7 +957,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{10}{4 + \\sqrt{21}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{10}{4 + \\sqrt{21}}$, and write that line right.",
     "given": [
       "$\\dfrac{10}{4 + \\sqrt{21}}$",
       "$\\dfrac{10(4 - \\sqrt{21})}{4^2 - (\\sqrt{21})^2}$",
@@ -967,7 +967,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: 2*sqrt(21)-8",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{10}{4 + \\sqrt{21}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{10}{4 + \\sqrt{21}}$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 moves the minus sign of the bottom $-5$ away and keeps every sign of the top.",
       "Line 4 is the last line, so line 4 is the first wrong line.",
@@ -980,7 +980,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{12}{6 - \\sqrt{39}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{12}{6 - \\sqrt{39}}$, and write that line right.",
     "given": [
       "$\\dfrac{12}{6 - \\sqrt{39}}$",
       "$\\dfrac{12(6 + \\sqrt{39})}{6^2 - (\\sqrt{39})^2}$",
@@ -990,7 +990,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: 12*(6+sqrt(39))/(-3)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{12}{6 - \\sqrt{39}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{12}{6 - \\sqrt{39}}$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the bottom $6^2 - (\\sqrt{39})^2$ as $3$.",
       "The later lines follow from line 3 as it is written, so line 3 is the first wrong line.",
@@ -1003,7 +1003,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{14}{2 + \\sqrt{11}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{14}{2 + \\sqrt{11}}$, and write that line right.",
     "given": [
       "$\\dfrac{14}{2 + \\sqrt{11}}$",
       "$\\dfrac{14(2 - \\sqrt{11})}{2^2 - (\\sqrt{11})^2}$",
@@ -1014,7 +1014,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: (14*sqrt(11)-28)/7",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{14}{2 + \\sqrt{11}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{14}{2 + \\sqrt{11}}$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 moves the minus sign of the bottom $-7$ away and keeps every sign of the top.",
       "The later lines follow from line 4 as it is written, so line 4 is the first wrong line.",
@@ -1027,7 +1027,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{20}{3 - \\sqrt{13}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{20}{3 - \\sqrt{13}}$, and write that line right.",
     "given": [
       "$\\dfrac{20}{3 - \\sqrt{13}}$",
       "$\\dfrac{20(3 + \\sqrt{13})}{3^2 - (\\sqrt{13})^2}$",
@@ -1037,7 +1037,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 4: -15-5*sqrt(13)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{20}{3 - \\sqrt{13}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{20}{3 - \\sqrt{13}}$, and write that line right.",
       "Lines 1 to 3 are right.",
       "Line 4 moves the minus sign of the bottom $-4$ away and keeps every sign of the top.",
       "Line 4 is the last line, so line 4 is the first wrong line.",
@@ -1050,7 +1050,7 @@ export default [
     "kind": "t140-k4",
     "formNo": 1,
     "calc": "no",
-    "prompt": "Find the first wrong line in this rationalising of $\\dfrac{18}{5 + \\sqrt{34}}$, and write that line right.",
+    "prompt": "Find the first wrong line in this rationalizing of $\\dfrac{18}{5 + \\sqrt{34}}$, and write that line right.",
     "given": [
       "$\\dfrac{18}{5 + \\sqrt{34}}$",
       "$\\dfrac{18(5 - \\sqrt{34})}{5^2 - (\\sqrt{34})^2}$",
@@ -1061,7 +1061,7 @@ export default [
     "form": "Answer as the wrong line and that line written right, as in Line 3: 2*x = 10.",
     "answer": "Line 3: 18*(5-sqrt(34))/(-9)",
     "solution": [
-      "Find the first wrong line in this rationalising of $\\dfrac{18}{5 + \\sqrt{34}}$, and write that line right.",
+      "Find the first wrong line in this rationalizing of $\\dfrac{18}{5 + \\sqrt{34}}$, and write that line right.",
       "Lines 1 and 2 are right.",
       "Line 3 writes the bottom $5^2 - (\\sqrt{34})^2$ as $9$.",
       "The later lines follow from line 3 as it is written, so line 3 is the first wrong line.",

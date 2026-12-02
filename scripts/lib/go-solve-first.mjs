@@ -153,11 +153,11 @@ class First {
     const hit = this.memo.get(k)
     if (hit !== undefined) return [hit, Infinity]
     this.onPath.set(k, depth)
-    const maximise = side === this.defender
-    let best = maximise ? -1 : 9
+    const maximize = side === this.defender
+    let best = maximize ? -1 : 9
     let low = Infinity
     for (const c of this.expand(st)) {
-      if (best === (maximise ? LIVES : DIES)) break
+      if (best === (maximize ? LIVES : DIES)) break
       let child = c.state
       const again = this.onPath.get(this.keyOf(child))
       if (again !== undefined && c.point !== null) {
@@ -169,7 +169,7 @@ class First {
       const [v, l] = this.search(child, depth + 1)
       if (this.over) return [DIES, Infinity]
       low = Math.min(low, l)
-      if (maximise ? v > best : v < best) best = v
+      if (maximize ? v > best : v < best) best = v
     }
     this.onPath.delete(k)
     if (low >= depth) this.memo.set(k, best)

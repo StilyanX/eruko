@@ -58,3 +58,8 @@ int main()
     std::println("{}", no_spaces(line));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", digits::all_digits("129"));
+```

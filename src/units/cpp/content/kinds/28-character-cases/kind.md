@@ -70,3 +70,8 @@ int main()
     std::println("{}", result);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", brackets::flip("(a)"));
+```

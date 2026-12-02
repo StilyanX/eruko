@@ -1,0 +1,5 @@
+{
+  "about": "What is translated of the content (23.01 Other languages: Translated, Kept), read by scripts/lib/translated-fields.mjs. Program text, inputs, outputs and compiler messages are kept; the statements and the explanations around them are translated.",
+  "files": ["*.js", "../core/{course,track}.gen.js"],
+  "keys": ["statement", "text", "derivations", "name", "plan", "part", "count", "title", "meaning"]
+}

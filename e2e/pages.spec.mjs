@@ -1,7 +1,7 @@
 // Every page at 390 and 1440 pixels, in every
 // theme, with no accessibility violation axe finds, no sideways scroll, no space lost between words
 // and no page error.
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { DISCIPLINES, UNITS } from '../src/shell/registry.js'
 
@@ -44,7 +44,11 @@ for (const theme of THEMES)
       test.setTimeout(ROUTES.length * 6000)
       /** @type {string[]} */
       const errors = []
-      page.on('pageerror', e => errors.push(e.message))
+      page.on('pageerror', e => {
+      // Safari's engine reports a refused fetch of a local service that is not running (the
+      // C++ runner) as a page error; the page itself handles it.
+      if (!/127\.0\.0\.1:876\d.*access control checks/.test(e.message)) errors.push(e.message)
+    })
       await page.setViewportSize({ width, height: 900 })
       await page.addInitScript(t => localStorage.setItem('aether-theme', t), theme)
       /** @type {string[]} */

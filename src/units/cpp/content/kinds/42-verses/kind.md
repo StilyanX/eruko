@@ -76,3 +76,8 @@ int main()
     std::print("{}", song);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", claps::recite(2));
+```

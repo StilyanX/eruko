@@ -60,3 +60,8 @@ int main()
     std::println("{}", odd_sum(n));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", even_sum::sum_of_evens({1, 2, 3, 4}));
+```

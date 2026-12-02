@@ -1,15 +1,19 @@
 // Hides: which of its two pages the work list's address opens: the work list, or a part read again
 // or a kind's own page, opened from its row on the unit page (?part=<n>, ?kind=<id>).
 import { KINDS, PARTS, bankOf, rulesOf, workAddress } from '../core/decode.logic.js'
-import { PROBLEMS } from '../content/problems.gen.js'
-import { RULES_ITEMS } from '../content/rules-items.gen.js'
 import { titled } from '../core/next.logic.js'
 import '../../../parts/study-page.element.js'
 import { Screen, h } from '../../../parts/view.dom.js'
+import { contentIn, t } from '../../../kernel/text.logic.js'
 import './again.element.js'
 import './line-pages.element.js'
 import './work-list.element.js'
 
+// The bank and the rules items in the chosen language once the unit is open in it.
+/** @type {typeof import('../content/problems.gen.js')} */
+const { PROBLEMS } = await import(`../content/${contentIn('go')}problems.gen.js`)
+/** @type {typeof import('../content/rules-items.gen.js')} */
+const { RULES_ITEMS } = await import(`../content/${contentIn('go')}rules-items.gen.js`)
 const BANK = bankOf(PROBLEMS)
 const ITEMS = rulesOf(RULES_ITEMS)
 
@@ -29,14 +33,14 @@ export class GoWork extends Screen {
             title: kind
               ? name
                 ? titled(name)
-                : 'Kind'
+                : t('Kind')
               : name
-                ? `Read again: ${titled(name)}`
-                : 'Read again',
+                ? t('Read again: {name}', { name: titled(name) })
+                : t('Read again'),
             sections: [
               {
                 id: 'go-again',
-                title: kind ? 'Problems' : 'Read again',
+                title: kind ? t('Problems') : t('Read again'),
                 content: h('go-again', {
                   key: `${part} ${kind}`,
                   '.problems': BANK,
@@ -51,7 +55,7 @@ export class GoWork extends Screen {
             sections: [
               {
                 id: 'go-work',
-                title: 'Work list',
+                title: t('Work list'),
                 content: h('go-work-list', { '.problems': BANK, '.items': ITEMS })
               }
             ]

@@ -3,6 +3,7 @@
 // each shows once answered: the course's two lines with "levels" or "counts" in place of "tests",
 // the first wrong level or count with your answer and the stored one, and the clause under it.
 // What is typed is held by the work list's form; each press sends one event (session.dom.js).
+import { t } from '../../../kernel/text.logic.js'
 import { actionsAs, choice, verdict } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
 import {
@@ -69,7 +70,7 @@ export const trackKept = (f, unit) =>
         : ''
 
 /** @param {() => void} onPress */
-const next = onPress => actionsAs('next', choice({ primary: true, label: 'Next', onPress }))
+const next = onPress => actionsAs('next', choice({ primary: true, label: t('Next'), onPress }))
 
 /**
  * The clause a verdict rests on, by its stable names: each N4950 name links to the draft at it,
@@ -80,7 +81,7 @@ const clause = names =>
   h(
     'div',
     { key: 'clause' },
-    label('The clause'),
+    label(t('The clause')),
     h(
       'p',
       null,
@@ -108,21 +109,29 @@ const clause = names =>
  * @param {string} kind
  */
 const kindLine = (course, kind) => {
-  const task = course.reading.find(t => t.id === kind)
+  const task = course.reading.find(x => x.id === kind)
   const round = task ? tasksOf(course.reading, task.round ?? 0) : []
   if (task)
     return h(
       'p',
       { class: 'lrn-ss-note', key: 'kind' },
-      `The reading, task ${round.indexOf(task) + 1} of ${round.length}: ${task.name}.`
+      t('The reading, task {n} of {total}: {name}.', {
+        n: round.indexOf(task) + 1,
+        total: round.length,
+        name: task.name
+      })
     )
-  const k = course.track.find(t => t.id === kind)
+  const k = course.track.find(x => x.id === kind)
   return (
     k &&
     h(
       'p',
       { class: 'lrn-ss-note', key: 'kind' },
-      `Track kind ${course.track.indexOf(k) + 1} of ${course.track.length}: ${k.name}.`
+      t('Track kind {n} of {total}: {name}.', {
+        n: course.track.indexOf(k) + 1,
+        total: course.track.length,
+        name: k.name
+      })
     )
   )
 }
@@ -135,17 +144,17 @@ const kindLine = (course, kind) => {
  */
 export function trackExample(course, kind, day) {
   const content = trackKindNow(kind)
-  const k = course.track.find(t => t.id === kind)
+  const k = course.track.find(x => x.id === kind)
   if (content === 'failed' || !k) return h('p', null, NOT_LOADED)
   if (!content) return null
   return [
-    heading('Worked example'),
+    heading(t('Worked example')),
     kindLine(course, kind),
     stageRules(course, k),
     codeBlock({
       lines: content.example.lines,
       labels: content.example.labels,
-      name: 'The worked example'
+      name: t('The worked example')
     }),
     clause(k.clause),
     next(() => send({ t: 'track-example-read', kind, day }))
@@ -159,11 +168,11 @@ export function trackExample(course, kind, day) {
  */
 function stageRules(course, k) {
   const rules = course.stages.find(s => s.n === k.stage)?.rules
-  const first = course.track.find(t => t.stage === k.stage) === k
+  const first = course.track.find(x => x.stage === k.stage) === k
   return (
     rules &&
     first && [
-      label('The rules of this stage'),
+      label(t('The rules of this stage')),
       h(
         'ul',
         { key: 'rules' },
@@ -178,14 +187,18 @@ function stageRules(course, k) {
  * @param {import('../core/decode.logic.js').Course} course
  * @param {string} kind
  */
-export const trackWaits = (course, kind) =>
-  h(
+export const trackWaits = (course, kind) => {
+  const name = course.track.find(x => x.id === kind)?.name
+  return h(
     'p',
     null,
     kind === 'reading'
-      ? 'The next reading opens once Eruko adds its new tasks.'
-      : `${course.track.find(t => t.id === kind)?.name ?? 'This kind'} opens again once Eruko adds new items to it.`
+      ? t('The next reading opens once Eruko adds its new tasks.')
+      : name
+        ? t('{name} opens again once Eruko adds new items to it.', { name })
+        : t('This kind opens again once Eruko adds new items to it.')
   )
+}
 
 /**
  * The gap rule: each task of the reading for which nothing passed its entry check, by name; it is
@@ -196,7 +209,7 @@ export const readingGaps = (course, round = 0) => {
   const gaps = course.readingGaps.filter(g => (g.round ?? 0) === round)
   return (
     gaps.length > 0 && [
-      label('Not read'),
+      label(t('Not read')),
       h(
         'ul',
         { key: 'gaps' },
@@ -204,7 +217,10 @@ export const readingGaps = (course, round = 0) => {
           h(
             'li',
             { key: g.n },
-            `Task ${g.n}, ${g.task}: no task passed its entry check, so the reading leaves it out.`
+            t('Task {n}, {task}: no task passed its entry check, so the reading leaves it out.', {
+              n: g.n,
+              task: g.task
+            })
           )
         )
       )
@@ -221,7 +237,7 @@ export const readingGaps = (course, round = 0) => {
  * @param {Ctx} ctx
  */
 export function trackItem(course, item, ctx) {
-  const task = course.reading.find(t => t.id === item.kind)
+  const task = course.reading.find(x => x.id === item.kind)
   if (task && item.unit === 'bound')
     return [
       heading(TITLES.bound),
@@ -232,7 +248,7 @@ export function trackItem(course, item, ctx) {
       boundScreen(item, task, ctx)
     ]
   const content = trackItemNow(item)
-  const k = course.track.find(t => t.id === item.kind) ?? task
+  const k = course.track.find(x => x.id === item.kind) ?? task
   if (!k) return h('p', null, NOT_LOADED)
   if (!content) return trackKindNow(item.kind) === 'failed' ? h('p', null, NOT_LOADED) : null
   const judged = 'right' in item ? item : null
@@ -248,11 +264,11 @@ export function trackItem(course, item, ctx) {
 
 /** The screens' names, by unit. */
 const TITLES = {
-  verdict: 'Verdict item',
-  count: 'Count item',
-  alone: 'Item alone',
-  witness: 'Witness',
-  bound: 'The bound'
+  verdict: t('Verdict item'),
+  count: t('Count item'),
+  alone: t('Item alone'),
+  witness: t('Witness'),
+  bound: t('The bound')
 }
 
 /**
@@ -267,12 +283,16 @@ function boundScreen(item, task, ctx) {
   if ('right' in item)
     return [
       intro,
-      h('p', { key: 'verdict' }, item.right ? 'Right.' : 'Wrong.'),
-      h('p', { key: 'given' }, `Your count: ${item.code || 'none'}.`),
-      h('p', { key: 'stored' }, `Stored: ${task.bound.answer}.`),
-      label('Where it comes from'),
+      h('p', { key: 'verdict' }, item.right ? t('Right.') : t('Wrong.')),
+      h(
+        'p',
+        { key: 'given' },
+        item.code ? t('Your count: {count}.', { count: item.code }) : t('Your count: none.')
+      ),
+      h('p', { key: 'stored' }, t('Stored: {answer}.', { answer: task.bound.answer })),
+      label(t('Where it comes from')),
       h('p', { key: 'source' }, task.bound.source),
-      label('Two derivations, written apart'),
+      label(t('Two derivations, written apart')),
       task.bound.derivations.map((d, i) => h('p', { key: `d${i}` }, d)),
       next(() => send({ t: 'next' }))
     ]
@@ -281,7 +301,11 @@ function boundScreen(item, task, ctx) {
     h(
       'div',
       { key: 'bound' },
-      h('label', { class: 'label', for: 'cpp-bound' }, `State ${task.bound.count}.`),
+      h(
+        'label',
+        { class: 'label', for: 'cpp-bound' },
+        t('State {count}.', { count: task.bound.count })
+      ),
       h('input', {
         id: 'cpp-bound',
         class: 'field',
@@ -297,7 +321,7 @@ function boundScreen(item, task, ctx) {
       'answer',
       choice({
         primary: true,
-        label: 'Check',
+        label: t('Check'),
         onPress: () => send({ t: 'track-bound', item, typed: ctx.form.code, day: ctx.day })
       })
     )
@@ -326,16 +350,18 @@ function verdictAsked(item, v, ctx) {
       'p',
       { key: 'how' },
       v.device
-        ? 'Say the verdict on this program, its launch and the pin before any run.'
-        : 'Say the verdict at each level before any run. g++ 16 compiles every level with -pedantic-errors.'
+        ? t('Say the verdict on this program, its launch and the pin before any run.')
+        : t(
+            'Say the verdict at each level before any run. g++ 16 compiles every level with -pedantic-errors.'
+          )
     ),
-    codeBlock({ lines: v.lines, numbered: true, name: 'The program' }),
+    codeBlock({ lines: v.lines, numbered: true, name: t('The program') }),
     v.levels.map(lv => levelField(lv, at(lv), v.device, change => put(lv, change))),
     actionsAs(
       'answer',
       choice({
         primary: true,
-        label: 'Check',
+        label: t('Check'),
         onPress: () => send({ t: 'track-verdict', item, content: v, typed: f.levels, day: ctx.day })
       })
     )
@@ -355,7 +381,11 @@ function levelField(lv, a, device, put) {
   return h(
     'div',
     { class: 'cpp-level', key: lv },
-    h('label', { class: 'label', for: id }, device ? 'The verdict' : `Level ${lv}`),
+    h(
+      'label',
+      { class: 'label', for: id },
+      device ? t('The verdict') : t('Level {level}', { level: lv })
+    ),
     h(
       'select',
       {
@@ -365,7 +395,7 @@ function levelField(lv, a, device, put) {
         onchange: (/** @type {Event} */ e) =>
           e.target instanceof HTMLSelectElement && put({ verdict: e.target.value })
       },
-      h('option', { value: '' }, 'Choose a verdict'),
+      h('option', { value: '' }, t('Choose a verdict')),
       SIX.map(([s, words]) => h('option', { value: s, key: s }, words))
     ),
     a.verdict === 'ill-formed' && linesField(id, a, put),
@@ -386,7 +416,7 @@ const linesField = (id, a, put) =>
     h(
       'label',
       { class: 'label', for: `${id}-lines` },
-      'The lines of the diagnostics, such as 7, 9'
+      t('The lines of the diagnostics, such as 7, 9')
     ),
     h('input', {
       id: `${id}-lines`,
@@ -417,7 +447,7 @@ const setField = (id, a, put) =>
     h(
       'label',
       { class: 'label', for: `${id}-set` },
-      'Every result the clause permits, one on each line'
+      t('Every result the clause permits, one on each line')
     ),
     h('textarea', {
       id: `${id}-set`,
@@ -436,22 +466,32 @@ const setField = (id, a, put) =>
  */
 const seenLine = s =>
   !s.compiled
-    ? `Rejected, errors at ${s.errors.map(e => `line ${e}`).join(', ') || 'no line of the program'}.`
+    ? s.errors.length
+      ? t('Rejected, errors at {lines}.', {
+          lines: s.errors.map(e => t('line {n}', { n: e })).join(', ')
+        })
+      : t('Rejected, errors at no line of the program.')
     : s.report
-      ? `Accepted. The sanitizer reports ${s.report.kind} at line ${s.report.line}.`
-      : `Accepted. It runs clean${s.stdout ? ' and prints what is shown' : ''}.`
+      ? t('Accepted. The sanitizer reports {kind} at line {line}.', {
+          kind: s.report.kind,
+          line: s.report.line
+        })
+      : s.stdout
+        ? t('Accepted. It runs clean and prints what is shown.')
+        : t('Accepted. It runs clean.')
 
 /**
- * The course's two lines, with `noun` in place of "tests".
+ * The course's two lines, its count line with another word in place of "tests".
  * @param {boolean} right
- * @param {number} passed
- * @param {number} total
- * @param {string} noun
+ * @param {string} count
  */
-const twoLines = (right, passed, total, noun) => [
-  verdict(right),
-  h('p', { key: 'count' }, `${passed} of ${total} ${noun} right.`)
-]
+const twoLines = (right, count) => [verdict(right), h('p', { key: 'count' }, count)]
+
+/**
+ * The passed and total counts of a judged item's verdict, as gaps.
+ * @param {Readonly<Record<string, unknown>> | null} r
+ */
+const counted = r => ({ passed: field(r, 'passed'), total: field(r, 'total') })
 
 /**
  * A field of a judged item's verdict, as text.
@@ -471,14 +511,18 @@ function verdictJudged(item, v, k) {
   const r = item.verdict
   const first = firstOf(r)
   return [
-    twoLines(item.right, field(r, 'passed'), field(r, 'total'), 'levels'),
+    twoLines(item.right, t('{passed} of {total} levels right.', counted(r))),
     first && [
-      h('p', { key: 'first' }, v.device ? 'The verdict.' : `Level ${first.level}.`),
-      h('p', { key: 'given' }, `Your answer: ${first.given}.`),
-      h('p', { key: 'stored' }, `Stored: ${first.stored}.`)
+      h(
+        'p',
+        { key: 'first' },
+        v.device ? t('The verdict.') : t('Level {level}.', { level: String(first.level) })
+      ),
+      h('p', { key: 'given' }, t('Your answer: {answer}.', { answer: String(first.given) })),
+      h('p', { key: 'stored' }, t('Stored: {answer}.', { answer: String(first.stored) }))
     ],
-    codeBlock({ lines: v.lines, numbered: true, name: 'The program' }),
-    label('The check'),
+    codeBlock({ lines: v.lines, numbered: true, name: t('The program') }),
+    label(t('The check')),
     v.levels.map(lv => {
       const s = v.seen[lv]
       return (
@@ -486,14 +530,22 @@ function verdictJudged(item, v, k) {
         h(
           'div',
           { key: `seen ${lv}` },
-          h('p', null, `${v.device ? 'nvcc' : `g++ at ${lv}`}: ${seenLine(s)}`),
-          s.compiled && s.stdout && printed(s.stdout, `What it prints at ${lv}`),
-          !s.compiled && errorText(s.said, `Error text at ${lv}`)
+          h(
+            'p',
+            null,
+            v.device
+              ? t('nvcc: {seen}', { seen: seenLine(s) })
+              : t('g++ at {level}: {seen}', { level: lv, seen: seenLine(s) })
+          ),
+          s.compiled &&
+            s.stdout &&
+            printed(s.stdout, t('What it prints at {level}', { level: lv })),
+          !s.compiled && errorText(s.said, t('Error text at {level}', { level: lv }))
         )
       )
     }),
     v.derivations && [
-      label('Two derivations, written apart'),
+      label(t('Two derivations, written apart')),
       v.derivations.map((d, i) => h('p', { key: `d${i}` }, d))
     ],
     clause(k.clause),
@@ -515,9 +567,9 @@ function countAsked(item, c, ctx) {
     h(
       'p',
       { key: 'how' },
-      'Fill each row before the program runs: how many times its line moves each count.'
+      t('Fill each row before the program runs: how many times its line moves each count.')
     ),
-    codeBlock({ lines: c.lines, numbered: true, name: 'The program' }),
+    codeBlock({ lines: c.lines, numbered: true, name: t('The program') }),
     countTable(c, f.cells, (r, j, value) => {
       const row = f.cells[r]
       if (row) row[j] = value
@@ -526,7 +578,7 @@ function countAsked(item, c, ctx) {
       'answer',
       choice({
         primary: true,
-        label: 'Check',
+        label: t('Check'),
         onPress: () => send({ t: 'track-count', item, content: c, typed: f.cells, day: ctx.day })
       })
     )
@@ -540,7 +592,7 @@ function countAsked(item, c, ctx) {
  * @param {(row: number, column: number, value: string) => void} [edit]
  * @param {string} [name]
  */
-const countTable = (c, cells, edit, name = 'Your table') =>
+const countTable = (c, cells, edit, name = t('Your table')) =>
   h(
     'div',
     { class: 'cpp-table cpp-scroll', 'data-name': name, key: `table ${name}` },
@@ -554,7 +606,7 @@ const countTable = (c, cells, edit, name = 'Your table') =>
         h(
           'tr',
           null,
-          h('th', { scope: 'col' }, 'Line'),
+          h('th', { scope: 'col' }, t('Line')),
           c.columns.map(col => h('th', { scope: 'col', key: col }, h('code', null, col)))
         )
       ),
@@ -574,7 +626,7 @@ const countTable = (c, cells, edit, name = 'Your table') =>
                   ? h('input', {
                       class: 'field cpp-cell',
                       inputmode: 'numeric',
-                      'aria-label': `Line ${row.line}, ${col}`,
+                      'aria-label': t('Line {line}, {name}', { line: row.line, name: col }),
                       '.value': cells[r]?.[j] ?? '',
                       oninput: (/** @type {Event} */ e) =>
                         e.target instanceof HTMLInputElement && edit(r, j, e.target.value)
@@ -605,26 +657,36 @@ function countJudged(item, c, k) {
     typed = []
   }
   return [
-    twoLines(item.right, field(r, 'passed'), field(r, 'total'), 'counts'),
+    twoLines(item.right, t('{passed} of {total} counts right.', counted(r))),
     first && [
-      h('p', { key: 'first' }, `Line ${first.line}, ${first.column}.`),
-      h('p', { key: 'given' }, `Your answer: ${first.given || 'nothing'}.`),
-      h('p', { key: 'stored' }, `Stored: ${first.stored}.`)
+      h(
+        'p',
+        { key: 'first' },
+        t('Line {line}, {name}.', { line: String(first.line), name: String(first.column) })
+      ),
+      h(
+        'p',
+        { key: 'given' },
+        first.given
+          ? t('Your answer: {answer}.', { answer: first.given })
+          : t('Your answer: nothing.')
+      ),
+      h('p', { key: 'stored' }, t('Stored: {answer}.', { answer: String(first.stored) }))
     ],
-    codeBlock({ lines: c.lines, numbered: true, name: 'The program' }),
+    codeBlock({ lines: c.lines, numbered: true, name: t('The program') }),
     h(
       'div',
       { class: 'cpp-tables', key: 'tables' },
-      h('div', null, label('Your table'), countTable(c, typed, undefined, 'Your table')),
+      h('div', null, label(t('Your table')), countTable(c, typed, undefined, t('Your table'))),
       h(
         'div',
         null,
-        label("The run's table"),
+        label(t("The run's table")),
         countTable(
           c,
           c.rows.map(row => row.values.map(String)),
           undefined,
-          "The run's table"
+          t("The run's table")
         )
       )
     ),
@@ -639,10 +701,16 @@ function countJudged(item, c, k) {
  */
 const witnessHow = a =>
   a.witness.kind === 'scan'
-    ? "Write a program on which this rule's scan is silent. The scan is loud on the rule's bad example below."
+    ? t(
+        "Write a program on which this rule's scan is silent. The scan is loud on the rule's bad example below."
+      )
     : a.witness.kind === 'input'
-      ? 'Write an input on which the right program and a program that gets this part wrong give different results.'
-      : 'Write lines to add at the end of the program: the right version and a version that gets this part wrong must not both accept them, or both reject them.'
+      ? t(
+          'Write an input on which the right program and a program that gets this part wrong give different results.'
+        )
+      : t(
+          'Write lines to add at the end of the program: the right version and a version that gets this part wrong must not both accept them, or both reject them.'
+        )
 
 /**
  * An item alone or a witness asked: the statement, its examples, then the editor for the
@@ -679,13 +747,13 @@ function witnessGiven(item, a) {
   if (a.witness.kind === 'scan') {
     const bad = k && k !== 'failed' ? (k.scan?.bad ?? []) : []
     return [
-      label("The rule's bad example"),
-      codeBlock({ lines: bad, numbered: true, name: "The rule's bad example" })
+      label(t("The rule's bad example")),
+      codeBlock({ lines: bad, numbered: true, name: t("The rule's bad example") })
     ]
   }
   return [
-    label('The right version'),
-    codeBlock({ lines: a.reference, numbered: true, name: 'The right version' })
+    label(t('The right version')),
+    codeBlock({ lines: a.reference, numbered: true, name: t('The right version') })
   ]
 }
 
@@ -696,12 +764,18 @@ function witnessGiven(item, a) {
 const probesShown = a =>
   a.form === 'probes' &&
   a.probes && [
-    label('The probe lines'),
-    codeBlock({ lines: a.probes.lines, numbered: true, name: 'The probe lines' }),
+    label(t('The probe lines')),
+    codeBlock({ lines: a.probes.lines, numbered: true, name: t('The probe lines') }),
     h(
       'p',
       { key: 'probe-how' },
-      `Lines ${a.probes.accept.join(', ')} must be accepted; lines ${a.probes.reject.join(', ')} must each be rejected at their own line.`
+      t(
+        'Lines {accept} must be accepted; lines {reject} must each be rejected at their own line.',
+        {
+          accept: a.probes.accept.join(', '),
+          reject: a.probes.reject.join(', ')
+        }
+      )
     )
   ]
 
@@ -720,9 +794,9 @@ const editorField = (a, witness, ctx) =>
       { class: 'label', for: 'cpp-track-editor' },
       witness && a.witness.kind !== 'scan'
         ? a.witness.kind === 'input'
-          ? 'Your input'
-          : 'Your lines'
-        : 'Your program'
+          ? t('Your input')
+          : t('Your lines')
+        : t('Your program')
     ),
     h('textarea', {
       id: 'cpp-track-editor',
@@ -767,8 +841,8 @@ const linesTyped = (a, ctx) =>
       'label',
       { class: 'label', for: 'cpp-track-lines' },
       a.form === 'flag'
-        ? 'The lines where the compiler rejects your program, such as 7, 9'
-        : 'The lines of your program that use C++23, such as 7, 9'
+        ? t('The lines where the compiler rejects your program, such as 7, 9')
+        : t('The lines of your program that use C++23, such as 7, 9')
     ),
     h('input', {
       id: 'cpp-track-lines',
@@ -792,10 +866,10 @@ function submitRow(item, a, ctx) {
   const witness = item.unit === 'witness'
   if (ctx.running)
     return [
-      busy(witness ? 'Both versions run.' : 'The checks run.'),
+      busy(witness ? t('Both versions run.') : t('The checks run.')),
       actionsAs(
         'stop',
-        choice({ label: 'Stop', onPress: () => send({ t: 'track-stop', item, day: ctx.day }) })
+        choice({ label: t('Stop'), onPress: () => send({ t: 'track-stop', item, day: ctx.day }) })
       )
     ]
   const asks = () => (witness ? witnessAsks(a, ctx.form.code) : aloneAsks(a, ctx.form.code))
@@ -803,7 +877,7 @@ function submitRow(item, a, ctx) {
     'answer',
     choice({
       primary: true,
-      label: 'Check',
+      label: t('Check'),
       onPress: () =>
         send({
           t: 'track-submit',
@@ -835,7 +909,7 @@ function ordersFields(a, ctx) {
     /** @type {string} */ value
   ) => {
     const next = Object.fromEntries(
-      typed.map(t => [String(t.n), { order: t.order, scope: t.scope }])
+      typed.map(x => [String(x.n), { order: x.order, scope: x.scope }])
     )
     next[String(n)] = { order: '', scope: '', ...next[String(n)], [what]: value }
     ctx.set({ code: JSON.stringify(next) })
@@ -846,6 +920,7 @@ function ordersFields(a, ctx) {
     return h(
       'div',
       { key: id },
+      // Kept: program text, the slot's name in the program
       h('label', { class: 'label', for: id }, `${what === 'order' ? 'ORDER' : 'SCOPE'}_${n}`),
       h(
         'select',
@@ -856,7 +931,11 @@ function ordersFields(a, ctx) {
           onchange: (/** @type {Event} */ e) =>
             e.target instanceof HTMLSelectElement && put(n, what, e.target.value)
         },
-        h('option', { value: '' }, `Choose the ${what}`),
+        h(
+          'option',
+          { value: '' },
+          what === 'order' ? t('Choose the order') : t('Choose the scope')
+        ),
         options.map(o => h('option', { value: o, key: o }, o))
       )
     )
@@ -868,13 +947,15 @@ function ordersFields(a, ctx) {
       'p',
       null,
       a.device
-        ? 'Type the weakest memory order and the narrowest thread scope each atomic operation needs.'
-        : 'Type the weakest memory order each atomic operation needs.'
+        ? t(
+            'Type the weakest memory order and the narrowest thread scope each atomic operation needs.'
+          )
+        : t('Type the weakest memory order each atomic operation needs.')
     ),
-    codeBlock({ lines: a.template ?? [], numbered: true, name: 'The program' }),
-    typed.map(t => [
-      pick(t.n, 'order', ORDERS, t.order),
-      a.device && pick(t.n, 'scope', SCOPES, t.scope)
+    codeBlock({ lines: a.template ?? [], numbered: true, name: t('The program') }),
+    typed.map(x => [
+      pick(x.n, 'order', ORDERS, x.order),
+      a.device && pick(x.n, 'scope', SCOPES, x.scope)
     ])
   )
 }
@@ -894,6 +975,15 @@ function aloneJudged(item, a, k) {
 }
 
 /**
+ * The spoken name of the box of what a version gave: the record's key, as it always read.
+ * @param {'right' | 'wrong'} side
+ */
+const gaveName = side =>
+  side === 'right'
+    ? t('right_gave', undefined, 'the spoken name of the box of what the right version gave')
+    : t('wrong_gave', undefined, 'the spoken name of the box of what the wrong version gave')
+
+/**
  * A witness judged: what each version gave, the witness, both versions, the clause.
  * @param {import('../core/decode.logic.js').TrackJudged} item
  * @param {import('../core/track-decode.logic.js').AloneItem} a
@@ -903,34 +993,35 @@ function witnessJudgedView(item, a, k) {
   const r = item.verdict ?? {}
   if (a.witness.kind === 'scan') return scanWitnessJudged(item, k, r)
   const stopped = r.stopped === true
-  const show = (/** @type {string} */ t) => printed(typeof r[t] === 'string' ? r[t] : '', t)
+  const show = (/** @type {string} */ key, /** @type {string} */ name) =>
+    printed(typeof r[key] === 'string' ? r[key] : '', name)
   return [
     verdict(item.right),
     stopped
-      ? h('p', { key: 'count' }, 'Stopped.')
+      ? h('p', { key: 'count' }, t('Stopped.'))
       : h(
           'div',
           { class: 'cpp-pair', key: 'gave' },
-          h('div', null, label('The right version gave'), show('right_gave')),
-          h('div', null, label('The wrong version gave'), show('wrong_gave'))
+          h('div', null, label(t('The right version gave')), show('right_gave', gaveName('right'))),
+          h('div', null, label(t('The wrong version gave')), show('wrong_gave', gaveName('wrong')))
         ),
     scanLine(r),
-    label('Your witness'),
-    printed(item.code, 'Your witness'),
+    label(t('Your witness')),
+    printed(item.code, t('Your witness')),
     h(
       'div',
       { class: 'cpp-pair', key: 'versions' },
       h(
         'div',
         null,
-        label('The right version'),
-        codeBlock({ lines: a.reference, numbered: true, name: 'The right version' })
+        label(t('The right version')),
+        codeBlock({ lines: a.reference, numbered: true, name: t('The right version') })
       ),
       h(
         'div',
         null,
-        label('The wrong version'),
-        codeBlock({ lines: a.wrong, numbered: true, name: 'The wrong version' })
+        label(t('The wrong version')),
+        codeBlock({ lines: a.wrong, numbered: true, name: t('The wrong version') })
       )
     ),
     clause(k.clause),
@@ -949,26 +1040,26 @@ function scanWitnessJudged(item, k, r) {
   const own = trackKindNow(k.id)
   const ex = own && own !== 'failed' ? own.scan : undefined
   return [
-    h('p', { key: 'verdict' }, item.right ? 'Right.' : 'Wrong.'),
-    r.stopped === true && h('p', { key: 'count' }, 'Stopped.'),
+    h('p', { key: 'verdict' }, item.right ? t('Right.') : t('Wrong.')),
+    r.stopped === true && h('p', { key: 'count' }, t('Stopped.')),
     scanLine(r),
     typeof r.error === 'string' && r.error && errorText(r.error),
-    label('Your witness'),
-    codeBlock({ lines: item.code.split('\n'), numbered: true, name: 'Your witness' }),
+    label(t('Your witness')),
+    codeBlock({ lines: item.code.split('\n'), numbered: true, name: t('Your witness') }),
     h(
       'div',
       { class: 'cpp-pair', key: 'examples' },
       h(
         'div',
         null,
-        label("The rule's bad example"),
-        codeBlock({ lines: ex?.bad ?? [], numbered: true, name: "The rule's bad example" })
+        label(t("The rule's bad example")),
+        codeBlock({ lines: ex?.bad ?? [], numbered: true, name: t("The rule's bad example") })
       ),
       h(
         'div',
         null,
-        label("The rule's good example"),
-        codeBlock({ lines: ex?.good ?? [], numbered: true, name: "The rule's good example" })
+        label(t("The rule's good example")),
+        codeBlock({ lines: ex?.good ?? [], numbered: true, name: t("The rule's good example") })
       )
     ),
     clause(k.clause),
@@ -985,44 +1076,43 @@ function scanWitnessJudged(item, k, r) {
  * @param {boolean} stopped
  */
 function aloneResult(item, a, k, r, stopped) {
-  const noun =
+  const count = counted(r)
+  const passed =
     a.form === 'flag'
-      ? 'levels'
+      ? t('{passed} of {total} levels passed.', count)
       : a.form === 'probes'
-        ? 'probes'
+        ? t('{passed} of {total} probes passed.', count)
         : a.result === 'output'
-          ? 'tests'
-          : 'counts'
+          ? t('{passed} of {total} tests passed.', count)
+          : t('{passed} of {total} counts passed.', count)
   const first = firstOf(r)
   return [
     stopped
-      ? [verdict(false), h('p', { key: 'count' }, 'Stopped.')]
-      : [
-          verdict(item.right),
-          h('p', { key: 'count' }, `${field(r, 'passed')} of ${field(r, 'total')} ${noun} passed.`)
-        ],
+      ? [verdict(false), h('p', { key: 'count' }, t('Stopped.'))]
+      : [verdict(item.right), h('p', { key: 'count' }, passed)],
     typeof r.error === 'string' &&
       r.error && [
-        label('Your program'),
-        codeBlock({ lines: item.code.split('\n'), name: 'Your program' }),
+        label(t('Your program')),
+        codeBlock({ lines: item.code.split('\n'), name: t('Your program') }),
         errorText(r.error)
       ],
     first && [
-      first.input !== undefined && [label('Input'), printed(first.input, 'Input')],
-      first.level && h('p', { key: 'level' }, `Level ${first.level}.`),
-      first.probe && h('p', { key: 'probe' }, `Probe ${first.probe}.`),
+      first.input !== undefined && [label(t('Input')), printed(first.input, t('Input'))],
+      first.level && h('p', { key: 'level' }, t('Level {level}.', { level: first.level })),
+      first.probe && h('p', { key: 'probe' }, t('Probe {probe}.', { probe: first.probe })),
       h(
         'div',
         { class: 'cpp-pair', key: 'failed' },
-        h('div', null, label('Expected'), printed(first.expected ?? '', 'Expected')),
-        h('div', null, label('Given'), printed(first.given ?? '', 'Given'))
+        h('div', null, label(t('Expected')), printed(first.expected ?? '', t('Expected'))),
+        h('div', null, label(t('Given')), printed(first.given ?? '', t('Given')))
       ),
-      first.report && h('p', { key: 'report' }, `The sanitizer reports ${first.report}.`),
-      first.error && errorText(first.error, 'Error text')
+      first.report &&
+        h('p', { key: 'report' }, t('The sanitizer reports {report}.', { report: first.report })),
+      first.error && errorText(first.error, t('Error text'))
     ],
     scanLine(r),
-    label('The reference'),
-    codeBlock({ lines: a.reference, numbered: true, name: 'The reference' }),
+    label(t('The reference')),
+    codeBlock({ lines: a.reference, numbered: true, name: t('The reference') }),
     clause(k.clause),
     next(() => send({ t: 'next' }))
   ]
@@ -1033,7 +1123,8 @@ function aloneResult(item, a, k, r, stopped) {
  * @param {Readonly<Record<string, unknown>>} r
  */
 const scanLine = r =>
-  typeof r.scan === 'string' && h('p', { key: 'scan' }, `The scan of rule ${r.scan}.`)
+  typeof r.scan === 'string' &&
+  h('p', { key: 'scan' }, t('The scan of rule {rule}.', { rule: r.scan }))
 
 /** What the screen says while the runner does not answer. */
 export const trackRunnerDown = () => why(RUNNER_DOWN, 'cpp-runner-why')

@@ -74,3 +74,8 @@ int main()
     std::println("{}", from_months(months).years);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", clean::word {"Hi Bo"}.letters());
+```

@@ -16,7 +16,7 @@ const course = courseFrom({
 
 test('an empty record holds every field of the paper, and the course in order', () => {
   const r = recordOf({}, course)
-  assert.deepEqual(Object.keys(r).sort(), ['course', 'engine', 'first', 'games', 'own', 'position', 'readings', 'recall', 'server', 'start', 'tries'])
+  assert.deepEqual(Object.keys(r).sort(), ['again', 'course', 'engine', 'first', 'games', 'own', 'position', 'readings', 'recall', 'server', 'start', 'tries'])
   assert.deepEqual(r.own, { problems: [], kinds: [], seen: [] })
   assert.deepEqual(r.course, [
     { part: 1, done: '' },

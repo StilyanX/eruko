@@ -1,19 +1,24 @@
 // The C++ unit's one next action: Setup, the five cases in order, the first
 // run's parts, gate 1's dating, gate 3, the turns of cases 4 and 5, the start gate, the place
-// line and the course's rows.
+// line and the course's rows; the changed example and the bug item.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   answered,
+  bugDraw,
+  bugGives,
+  changeRead,
   contestStep,
   contestToday,
   courseRows,
+  datesOf,
   dueToday,
   exampleRead,
   firstKindsRetired,
   firstRunPart,
   kindGives,
   kindOf,
+  knownStart,
   laterDate,
   traceOn,
   waitsForProblems,
@@ -23,10 +28,13 @@ import {
   place,
   startGate,
   startRead,
+  testItem,
+  testSections,
   untried,
   waitingToday
 } from './next.logic.js'
 import { courseFrom, itemId, kindId, problemId } from './decode.logic.js'
+import { testRows } from '../../../kernel/section-test.logic.js'
 import {
   kindLine,
   nextTyped,
@@ -247,6 +255,56 @@ test("Kind's return wrong: the problem and its kind come back the next day, the 
   assert.ok(!dueToday(course, r, '2026-10-11').includes('1.03'))
 })
 
+test('Asked again: a due item missed is asked again after the other due items, a retry writes no line, until it is right once; the next day it is due as before', () => {
+  const on = '2026-10-09'
+  let r = work(retiredTo(1), on, false)
+  // the kind, missed on its due day, comes after the trace due today
+  assert.deepEqual(dueToday(course, r, on), ['T1', 'K1'])
+  assert.ok(datesOf(course, r, on).includes(on), 'counted as due today on the Review card')
+  assert.equal(laterDate(course, r, on), '2026-10-10', 'its own date stays the next day')
+  r = work(r, on, true)
+  assert.deepEqual(nextAction(course, r, on), { n: 2, step: 'recall', id: '1.03', kind: 1 })
+  const missed = r
+  // a wrong retry writes no line and no try, and keeps the kind asked
+  r = work(r, on, false)
+  assert.deepEqual(r.recall, missed.recall)
+  assert.deepEqual(r.tries, missed.tries)
+  assert.deepEqual(dueToday(course, r, on), ['K1'])
+  // a right retry writes no line either, and ends the asking for today
+  r = work(r, on, true)
+  assert.deepEqual(r.recall, missed.recall)
+  assert.deepEqual(dueToday(course, r, on), [])
+  assert.ok(!datesOf(course, r, on).includes(on))
+  // the next day the kind is due on its wrong line, giving the problem it missed
+  assert.deepEqual(dueToday(course, r, '2026-10-10'), ['K1'])
+  assert.equal(kindGives(course.kinds[0] ?? assert.fail(), r), '1.03')
+})
+
+test('Asked again: a trace and a problem of a kind in its first run are asked by their own keys; first-run steps and mixed practice never are', () => {
+  let r = setUp()
+  for (let i = 0; i < 5; i++) r = work(r, day, i < 4)
+  const on = '2026-10-09'
+  r = work(r, on, false)
+  assert.deepEqual(r.again, { day: on, ids: ['1.02'] })
+  assert.deepEqual(dueToday(course, r, on), ['T1', '1.02'])
+  r = work(r, on, false)
+  assert.deepEqual(r.again, { day: on, ids: ['1.02', 'T1'] })
+  assert.equal(r.recall.T1?.at(-1)?.date, on, "the trace's first answer today writes its line")
+  const lines = r.recall
+  r = work(work(r, on, true), on, true)
+  assert.deepEqual(r.recall, lines)
+  assert.deepEqual(r.again?.ids, [])
+  // the first run's trace, Parsons problem and problem alone, each wrong, are not asked again
+  let first = setUp()
+  for (let i = 0; i < 5; i++) first = work(first, day, i < 2)
+  assert.equal(first.again, undefined)
+  assert.deepEqual(dueToday(course, first, day), [])
+  const mixed = withKind(setUp(), kindId(1), { retired: day })
+  const item = mixedDraw(course, mixed) ?? assert.fail()
+  const wrong = answered(course, mixed, { item, right: false, code: '', verdict: fail, day })
+  assert.equal(wrong.again, undefined)
+})
+
 test('a problem answered wrong in mixed practice makes its retired kind due the next day, before its own date', () => {
   const r = retiredTo(2)
   const kind1 = {
@@ -412,7 +470,8 @@ test('cases 4 and 5 take turns by `turn`: case 4 first when empty, and one with 
 
 test('case 3 and the start gate: the practice submission once every first kind is retired; then the next contest', () => {
   // nothing due, so that the cases after case 2 show
-  let r = { ...retiredTo(2), recall: {} }
+  /** @type {import('./decode.logic.js').CppRecord} */
+  let r = { ...retiredTo(2), recall: {}, tests: { 0: { left: [], done: day } } }
   assert.equal(firstKindsRetired(course, r), true, 'the first section holds kinds 1 and 2 only')
   assert.equal(startGate(course, r), false)
   assert.equal(openKind(course, r)?.id, 3)
@@ -515,4 +574,299 @@ test('an open kind with no never-tried problem left waits for new problems: case
   const row = courseRows(course, empty, '/work').find(r => r.key === 2)
   assert.equal(row?.to, undefined)
   assert.equal(row?.opens, 'Opens again once Eruko adds new problems to it.')
+})
+
+test('I already know this: a never-tried problem alone in place of the first run; right retires the kind, marked known', () => {
+  const r = knownStart(course, work(setUp(), day, true), kindId(1), day)
+  assert.deepEqual(nextAction(course, r, day), { n: 5, step: 'alone', id: '1.01', kind: 1 })
+  const right = work(r, day, true)
+  assert.deepEqual(kindLine(right, kindId(1)), {
+    kind: 1,
+    opened: day,
+    retired: day,
+    part: 'alone',
+    known: 'retired'
+  })
+  assert.deepEqual(right.recall.K1, [{ date: day, right: true, next: '2026-10-09' }])
+  assert.deepEqual(kindLine(right, kindId(2)), {
+    kind: 2,
+    opened: day,
+    retired: '',
+    part: 'example'
+  })
+  // The flag survives a store and a read.
+  assert.equal(
+    kindLine(recordOf(JSON.parse(JSON.stringify(right)), course), kindId(1))?.known,
+    'retired'
+  )
+  // Only on the open kind's worked example.
+  assert.throws(() => knownStart(course, right, kindId(1), day))
+})
+
+test('I already know this, wrong: the reference solution, then the first run as usual from its worked example', () => {
+  const r = knownStart(course, work(setUp(), day, true), kindId(1), day)
+  let wrong = work(r, day, false)
+  assert.deepEqual(kindLine(wrong, kindId(1)), {
+    kind: 1,
+    opened: day,
+    retired: '',
+    part: 'example',
+    known: 'again'
+  })
+  assert.equal(wrong.recall['1.01']?.[0]?.right, false)
+  assert.deepEqual(nextAction(course, wrong, day), { n: 5, step: 'example', kind: 1 })
+  wrong = work(work(wrong, day, true), day, true)
+  assert.deepEqual(nextAction(course, wrong, day), { n: 5, step: 'parsons', id: '1.02', kind: 1 })
+})
+
+test('a kind I already know this retired, wrong at its first return, opens its first run again ahead of the next kind', () => {
+  const known = work(knownStart(course, work(setUp(), day, true), kindId(1), day), day, true)
+  const on = '2026-10-09'
+  const wrong = work(known, on, false)
+  assert.deepEqual(kindLine(wrong, kindId(1)), {
+    kind: 1,
+    opened: day,
+    retired: '',
+    part: 'example',
+    known: 'again'
+  })
+  assert.equal(wrong.recall.K1, undefined)
+  assert.equal(openKind(course, wrong)?.id, 1)
+  // Right at its first return it stays retired; a usual retirement never reopens.
+  assert.equal(kindLine(work(known, on, true), kindId(1))?.retired, day)
+  assert.equal(kindLine(work(retiredTo(1), on, false), kindId(1))?.retired, day)
+})
+
+// The changed example and the bug item, on a course whose kinds hold them.
+const withBugs = courseFrom(
+  // a third kind, never retired here, keeps the practice submission away
+  [{ title: 'Whole programs', first: 1, last: 3 }],
+  [
+    {
+      id: 1,
+      name: 'Compute and print a value',
+      after: [],
+      plan: ['Print the value.'],
+      problems: ['1.01', '1.02', '1.03', '1.04', '1.05'],
+      trace: 'T1',
+      bugs: ['B1.01', 'B1.03', 'B1.04'],
+      change: true
+    },
+    {
+      id: 2,
+      name: 'Add up a sequence',
+      after: [1],
+      plan: ['Add each number.'],
+      problems: ['2.01', '2.02', '2.03'],
+      trace: 'T2',
+      bugs: ['B2.01', 'B2.02'],
+      change: false
+    },
+    { id: 3, name: 'Count', after: [2], plan: ['Count.'], problems: ['3.01'], trace: 'T3' }
+  ]
+)
+const bugsSetUp = () =>
+  setupStored(recordOf({}, withBugs), {
+    user: 'learner',
+    series: 'abc',
+    zone: 'Europe/Copenhagen',
+    day: '2026-10-01'
+  })
+
+/**
+ * Answer the next action of the course with bugs as `right` says and close it.
+ * @param {import('./decode.logic.js').CppRecord} r
+ * @param {string} on
+ * @param {boolean} right
+ */
+function workBugs(r, on, right) {
+  const item = nextAction(withBugs, r, on)
+  if (item.step === 'start') return startRead(withBugs, r, on)
+  if (item.step === 'example') return exampleRead(withBugs, r, item.kind, on)
+  if (item.step === 'change') return changeRead(withBugs, r, item.kind, on)
+  assert.ok('id' in item && !('code' in item), `an item to answer, not ${item.step}`)
+  /** @type {import('./decode.logic.js').Asked} */
+  const asked = typed(item)
+  const verdict = asked.step === 'trace' ? null : right ? pass : fail
+  const done = answered(withBugs, r, { item: asked, right, code: '{}', verdict, day: on })
+  return { ...done, position: { ...done.position, open: null } }
+}
+
+test('the first run with a changed example after the trace; after gate 3, the bug item before the next kind opens', () => {
+  let r = bugsSetUp()
+  const steps = []
+  // the first run's parts only: step 4 takes every turn
+  for (let i = 0; i < 7; i++) {
+    steps.push(nextAction(withBugs, { ...r, turn: 4 }, day).step)
+    r = workBugs({ ...r, turn: 4 }, day, true)
+  }
+  assert.deepEqual(steps, ['start', 'example', 'trace', 'change', 'parsons', 'alone', 'bug'])
+  // the parsons source 1.01 and the problem alone 1.02 are tried: the bug item on 1.01 comes first
+  assert.deepEqual(r.bugs, [{ id: 'B1.01', date: day, right: true }])
+  // the bug item writes the kind's bug line, its first; then the next kind opens, with no changed example
+  assert.deepEqual(r.recall.B1, [{ date: day, right: true, next: '2026-10-09' }])
+  assert.deepEqual(kindLine(r, kindId(2)), { kind: 2, opened: day, retired: '', part: 'example' })
+  assert.equal(kindLine(r, kindId(1))?.part, 'alone')
+  r = workBugs({ ...workBugs({ ...r, turn: 4 }, day, true), turn: 4 }, day, true)
+  assert.equal(kindLine(r, kindId(2))?.part, 'parsons')
+})
+
+test('gate 3 holds the next kind closed while the bug item waits; the item is asked before any other first-run part', () => {
+  let r = bugsSetUp()
+  for (let i = 0; i < 6; i++) r = workBugs(r, day, true)
+  assert.equal(kindLine(r, kindId(1))?.part, 'bug')
+  assert.equal(kindLine(r, kindId(2))?.opened, '')
+  assert.deepEqual(nextAction(withBugs, { ...r, turn: 4 }, day), {
+    n: 5,
+    step: 'bug',
+    id: 'B1.01',
+    kind: 1
+  })
+  // its kind is not drawn by mixed practice while its first bug item waits
+  assert.equal(bugDraw(withBugs, r), null)
+  // wrong: the line says so, and the same item comes back the next day
+  const wrong = workBugs({ ...r, turn: 4 }, day, false)
+  assert.equal(wrong.recall.B1?.[0]?.next, '2026-10-09')
+  assert.equal(bugGives(withBugs.kinds[0] ?? assert.fail(), wrong), 'B1.01')
+})
+
+test('Bug per kind: right on its day, the next bug item; once each is answered, the one answered longest ago', () => {
+  const kind = withBugs.kinds[0] ?? assert.fail()
+  const r = withKind(bugsSetUp(), kindId(1), { retired: day })
+  assert.equal(bugGives(kind, r), 'B1.01')
+  /** @param {[string, string, boolean][]} rows */
+  const answeredAs = rows => ({
+    ...r,
+    bugs: typed(rows.map(([id, date, right]) => ({ id, date, right })))
+  })
+  assert.equal(bugGives(kind, answeredAs([['B1.01', day, true]])), 'B1.03')
+  const all = answeredAs([
+    ['B1.03', '2026-10-01', true],
+    ['B1.01', '2026-10-02', true],
+    ['B1.04', '2026-10-03', true]
+  ])
+  assert.equal(bugGives(kind, all), 'B1.03')
+  // a due bug is asked through case 2 and writes the kind's bug line
+  const due = { ...all, recall: { B1: [{ date: '2026-10-01', right: true, next: day }] } }
+  const item = nextAction(withBugs, due, day)
+  assert.deepEqual(item, { n: 2, step: 'recall', id: 'B1.03', kind: 1 })
+  const done = answered(withBugs, due, {
+    item: typed(item),
+    right: true,
+    code: '{}',
+    verdict: pass,
+    day
+  })
+  assert.equal(done.recall.B1?.length, 2)
+  assert.deepEqual(done.bugs.at(-1), { id: 'B1.03', date: day, right: true })
+  assert.deepEqual(done.runs, [])
+})
+
+test('mixed practice: every other turn of step 3 a never-tried bug item of the kind answered longest ago; never counted as a try', () => {
+  const r = withKind(withKind(bugsSetUp(), kindId(1), { retired: day }), kindId(2), {
+    retired: day
+  })
+  assert.equal(nextAction(withBugs, r, day).step, 'mixed')
+  // the first turn takes a problem, and passes the next to a bug item
+  const p = nextAction(withBugs, r, day)
+  assert.deepEqual(p, { n: 4, step: 'mixed', id: '1.01', kind: 1 })
+  const afterProblem = answered(withBugs, r, {
+    item: typed(p),
+    right: true,
+    code: '',
+    verdict: pass,
+    day
+  })
+  assert.equal(afterProblem.bugTurn, true)
+  // step 3's next turn, after a part of step 4
+  const b = nextAction(
+    withBugs,
+    { ...afterProblem, turn: 5, position: { ...afterProblem.position, open: null } },
+    day
+  )
+  assert.deepEqual(b, { n: 4, step: 'mixed', id: 'B1.01', kind: 1 })
+  const afterBug = answered(withBugs, afterProblem, {
+    item: typed(b),
+    right: true,
+    code: '{}',
+    verdict: pass,
+    day
+  })
+  assert.equal(afterBug.bugTurn, false)
+  assert.equal(afterBug.tries.length, 1)
+  // its first answer writes its kind's first bug line; kind 1's bug was answered, so kind 2's is drawn next
+  assert.equal(afterBug.recall.B1?.length, 1)
+  assert.deepEqual(bugDraw(withBugs, afterBug), { n: 4, step: 'mixed', id: 'B2.01', kind: 2 })
+  // right before its kind's bug is due writes no line; wrong writes one
+  const later = '2026-10-03'
+  const early = answered(withBugs, afterBug, {
+    item: typed({ ...b, id: 'B1.03' }),
+    right: true,
+    code: '{}',
+    verdict: pass,
+    day: later
+  })
+  assert.equal(early.recall.B1?.length, 1)
+  const missed = answered(withBugs, afterBug, {
+    item: typed({ ...b, id: 'B1.03' }),
+    right: false,
+    code: '{}',
+    verdict: fail,
+    day: later
+  })
+  assert.equal(missed.recall.B1?.at(-1)?.next, '2026-10-04')
+})
+
+test('a bug item answered wrong in the first run: no other of its kind in mixed practice, and it comes back the next day', () => {
+  const kind = withBugs.kinds[0] ?? assert.fail()
+  let r = bugsSetUp()
+  for (let i = 0; i < 6; i++) r = workBugs(r, day, true)
+  const wrong = workBugs({ ...r, turn: 4 }, day, false)
+  assert.equal(bugDraw(withBugs, wrong), null)
+  assert.equal(bugGives(kind, wrong), 'B1.01')
+})
+
+test('the section test: seven days after a section is done, after what is due; a miss writes its line, comes back fresh after the others, and its kind is due the next day', () => {
+  const retired = retiredTo(2)
+  // two never-tried problems left in each kind, so a miss has a fresh one to come back as
+  const done = {
+    ...retired,
+    tries: retired.tries.filter(x => ['1.01', '1.02', '2.01'].includes(x.id))
+  }
+  // the kinds' returns set far off, so nothing is due when the test opens
+  const far = [{ date: day, right: true, next: '2027-06-01' }]
+  /** @type {import('./decode.logic.js').CppRecord} */
+  let r = { ...done, recall: { ...done.recall, K1: far, K2: far, T1: far, T2: far } }
+  assert.equal(testItem(course, r, '2026-10-14'), null)
+  const item = testItem(course, r, '2026-10-15')
+  assert.ok(item && item.section === 0)
+  assert.deepEqual(nextAction(course, r, '2026-10-15'), item)
+  const asked = { n: 2, step: 'test', id: item.id, kind: item.kind, section: 0 }
+  /** @param {import('./decode.logic.js').CppRecord} x @param {boolean} right */
+  const answer = (x, right) => {
+    const at = testItem(course, x, '2026-10-15') ?? assert.fail('a test item')
+    const out = answered(course, x, {
+      item: at,
+      right,
+      code: '',
+      verdict: right ? pass : fail,
+      day: '2026-10-15'
+    })
+    return { ...out, position: { ...out.position, open: null } }
+  }
+  assert.deepEqual(testItem(course, r, '2026-10-15'), asked)
+  r = answer(r, false)
+  assert.equal(r.recall[item.id]?.at(-1)?.next, '2026-10-16')
+  assert.ok(dueToday(course, r, '2026-10-16').includes(`K${item.kind}`))
+  const left = r.tests?.[0]?.left ?? []
+  assert.equal(left.length, 2)
+  assert.ok(course.kinds.find(k => k.id === item.kind)?.problems.some(id => id === left.at(-1)))
+  while (r.tests?.[0]?.left.length) r = answer(r, true)
+  assert.equal(r.tests?.[0]?.done, '2026-10-15')
+  assert.equal(testItem(course, r, '2026-10-16'), null)
+  // its row on the unit page: the date it opens, then open, then done
+  assert.match(
+    testRows(testSections(course, done), {}, '2026-10-09', '/w')[0]?.[0]?.opens ?? '',
+    /^Opens on 15/
+  )
 })

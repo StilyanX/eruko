@@ -7,9 +7,17 @@
 import { assert, unreachable } from '../../../kernel/invariant.logic.js'
 import { askEngine } from '../core/engine.dom.js'
 import { isRulesItem, readCount, readGameNumber, readMove } from '../core/decode.logic.js'
-import { areaParts, boardBefore, colours, diagramOf, gameOf, ratedCount } from '../core/game.logic.js'
+import {
+  areaParts,
+  boardBefore,
+  colours,
+  diagramOf,
+  gameOf,
+  ratedCount
+} from '../core/game.logic.js'
 import {
   RESULT_WORDS,
+  typedWord,
   formLack,
   gameToday,
   isRight,
@@ -18,9 +26,11 @@ import {
   pointLack,
   restOf,
   sameAnswer,
-  setUpLack
+  setUpLack,
+  titled
 } from '../core/next.logic.js'
 import { endLevelLines, readingLines, readingSummary } from '../core/readings.logic.js'
+import { kindLine } from '../core/record.logic.js'
 import { lossOf, points, queryFor, typedLoss } from '../core/review.logic.js'
 import { BLACK, WHITE, parseCoord, place as placeStone } from '../core/rules.logic.js'
 import { readEnded, readGame, readPlayer, serverSays } from '../core/server.dom.js'
@@ -28,8 +38,9 @@ import { dayName, studyDay } from '../../../kernel/days.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
 import { linkTo } from '../../../parts/links.dom.js'
 import { say } from '../../../parts/say.dom.js'
-import { actions, choice, step, verdict } from '../../../parts/study.dom.js'
-import { Screen, h } from '../../../parts/view.dom.js'
+import { actions, actionsAs, choice, step, verdict } from '../../../parts/study.dom.js'
+import { Screen, fill, h } from '../../../parts/view.dom.js'
+import { t } from '../../../kernel/text.logic.js'
 import { Background, ServerRead, afterRedraw } from '../core/background.dom.js'
 import { board } from '../core/board.dom.js'
 import {
@@ -49,6 +60,7 @@ import {
   judged,
   named,
   next,
+  firstMoves,
   ogs,
   passLine,
   solution,
@@ -60,7 +72,10 @@ import { send } from '../core/session.dom.js'
 import { postedText, practiceText, rankText, ratedList, ratedText } from './game.dom.js'
 
 /** Why Game ended waits while the server is read. */
-const WAIT_SERVER = 'Wait for Eruko to read the server.'
+const WAIT_SERVER = t('Wait for Eruko to read the server.')
+
+/** A rules item's word answer as the screen shows it; the record and the check keep the English word. @type {Readonly<Record<string, string>>} */
+const ANSWER_SHOWN = { yes: t('yes'), no: t('no'), none: t('none') }
 
 /** @typedef {{ why: string, busy: boolean }} Wait a refusal said and a read under way: "Game ended" */
 /**
@@ -105,6 +120,39 @@ const judger = (item, day, answer) => (/** @type {boolean} */ right, /** @type {
   send({ t: 'answer', item, right, given, day, answer })
 
 /** The work list. `problems` is the bank and `items` the rules items, each by id. */
+
+/**
+ * Where a kind is taught: a link to its own page, its worked example and its problems.
+ * @param {import('../core/own.logic.js').Course} course
+ * @param {import('../core/decode.logic.js').KindId} kind
+ */
+const taught = (course, kind) =>
+  h(
+    'p',
+    { key: 'taught' },
+    t('Where it is taught:'),
+    ' ',
+    h('a', { href: linkTo(`${HOME}/work?kind=${kind}`) }, titled(course.kinds.find(k => k.id === kind)?.name ?? t('Kind')))
+  )
+
+/**
+ * Why a typed move cannot be played on a board, or '' when it can.
+ * @param {import('../core/rules.logic.js').Board} before
+ * @param {import('../core/decode.logic.js').Colour | undefined} mover
+ * @param {string} m
+ */
+function moveLack(before, mover, m) {
+  const p = parseCoord(m)
+  if (!p) return POINT_WHY
+  const [x, y] = p
+  if (x >= before.w || y >= before.h) return t('That point is not on this board.')
+  const at = y * before.w + x
+  if (before.cells[at]) return t('A stone stands on that point.')
+  if (!placeStone(before, mover === 'black' ? BLACK : WHITE, at))
+    return t('That move is not legal, because the stone would have no liberty.')
+  return ''
+}
+
 export class GoWorkList extends Screen {
   /** @type {Readonly<Record<string, import('../core/decode.logic.js').Problem>>} */
   problems = {}
@@ -114,6 +162,8 @@ export class GoWorkList extends Screen {
   #f = blank('')
   /** Whether the item open follows another and is still to be said. */
   #told = false
+  /** The kind whose worked example was asked for over "I already know this", until the page is left. @type {import('../core/decode.logic.js').KindId | null} */
+  #exampleShown = null
   /** A posted challenge's "Game ended", while it shows. @type {Wait | null} */
   #posted = null
   #bg = new Background(
@@ -150,7 +200,8 @@ export class GoWorkList extends Screen {
   #tell() {
     if (!this.#told) return
     this.#told = false
-    const first = this.querySelector(`#${QUESTION}`) ?? this.querySelector('.lrn-ss p:not(figcaption p)')
+    const first =
+      this.querySelector(`#${QUESTION}`) ?? this.querySelector('.lrn-ss p:not(figcaption p)')
     if (first instanceof HTMLElement && first.innerText) say(first.innerText)
   }
 
@@ -223,7 +274,7 @@ export class GoWorkList extends Screen {
           h(
             'details',
             { class: 'lrn-ss-list', key: 'details' },
-            h('summary', null, 'Details'),
+            h('summary', null, t('Details')),
             readingLines(record).map(line => h('p', { key: line }, line))
           ),
           next(() => send({ t: 'next' }))
@@ -231,11 +282,17 @@ export class GoWorkList extends Screen {
       case 'note':
         return [h('p', { key: 'note' }, item.text), next(() => send({ t: 'next' }))]
       case 'example':
-        return example(this.#problem(record, item.id), item, day, course, record)
+        return this.#exampleShown === item.kind || !knownOpen(course, record, item.kind)
+          ? example(this.#problem(record, item.id), item, day, course, record)
+          : knownChoice(course, item.kind, day, () => {
+              this.#exampleShown = item.kind
+              this.update()
+            })
       case 'recall':
       case 'mixed':
       case 'new':
       case 'rules':
+      case 'test':
         return isRulesItem(item.id)
           ? this.#rules(this.#entry(item), record, item, day)
           : this.#problemScreen(this.#problem(record, item.id), record, item, day, course)
@@ -276,20 +333,40 @@ export class GoWorkList extends Screen {
    * @param {import('../core/own.logic.js').Course} course
    */
   #problemScreen(problem, record, item, day, course) {
-    const f = this.#f
+    // a section test's item says so, and a miss links the kind's own page, where it is taught
+    const test = item.step === 'test' && h('p', { key: 'test', class: 'lrn-ss-note' }, t('Section test.'))
     if ('right' in item)
-      return [asked(problem), judged(item), solution(problem, course), next(() => send({ t: 'next' }))]
-    const judge = judger(item, day, `First move: ${problem.answers.join(' or ')}. Result: ${problem.result}.`)
+      return [
+        test,
+        asked(problem),
+        judged(item),
+        solution(problem, course),
+        item.step === 'test' && !item.right && taught(course, item.kind),
+        next(() => send({ t: 'next' }))
+      ]
+    return [test, this.#answerForm(problem, record, item, day)]
+  }
+
+  /**
+   * A problem's board and fields, before an answer.
+   * @param {import('../core/decode.logic.js').Problem} problem
+   * @param {import('../core/decode.logic.js').GoRecord} record
+   * @param {import('../core/decode.logic.js').Asked} item
+   * @param {string} day
+   */
+  #answerForm(problem, record, item, day) {
+    const f = this.#f
+    const judge = judger(item, day, firstMoves(problem))
     /** @param {SubmitEvent} e */
     const submit = e => {
       e.preventDefault()
       const m = readMove(f.move)
-      const r = f.result.trim().toLowerCase()
+      const r = typedWord(f.result).toLowerCase()
       if (!m) return this.#set(f, { why: POINT_WHY })
       const lack = pointLack(problem, m)
       if (lack) return this.#set(f, { why: lack })
       if (!RESULT_WORDS.some(w => w === r))
-        return this.#set(f, { why: 'Type the result as one word: lives, dies, ko, or seki.' })
+        return this.#set(f, { why: t('Type the result as one word: lives, dies, ko, or seki.') })
       judge(isRight(problem, m, r), `${m}, ${r}`)
     }
     /** @param {string} at */
@@ -307,7 +384,7 @@ export class GoWorkList extends Screen {
           { class: 'go-fields' },
           field({
             id: 'go-move',
-            label: 'The first move: click its point, or type it, such as D4',
+            label: t('The first move: click its point, or type it, such as D4'),
             value: f.move,
             onChange: v => this.#type(f, { move: v }),
             why: f.why,
@@ -316,7 +393,7 @@ export class GoWorkList extends Screen {
           }),
           field({
             id: 'go-result',
-            label: 'The result: lives, dies, ko, or seki',
+            label: t('The result: lives, dies, ko, or seki'),
             value: f.result,
             onChange: v => this.#type(f, { result: v }),
             why: f.why,
@@ -342,6 +419,7 @@ export class GoWorkList extends Screen {
     // an answer of points may be given by clicking them, each click adding a point or taking it out
     const pointed = !/^\d+$/.test(entry.answer) && entry.answer !== 'yes' && entry.answer !== 'no'
     const open = !('right' in item) && pointed
+    const shown = ANSWER_SHOWN[entry.answer] ?? entry.answer
     // the question sits under the board, next to the field it describes
     const question = [
       board({
@@ -359,11 +437,11 @@ export class GoWorkList extends Screen {
       return [
         question,
         judged(item),
-        h('p', { key: 'answer' }, 'Answer: ', entry.answer, '.'),
+        h('p', { key: 'answer' }, t('Answer: {answer}.', { answer: shown })),
         h('p', { key: 'rule' }, entry.rule),
         next(() => send({ t: 'next' }))
       ]
-    const judge = judger(item, day, `The answer is ${entry.answer}.`)
+    const judge = judger(item, day, t('The answer is {answer}.', { answer: shown }))
     /** @param {SubmitEvent} e */
     const submit = e => {
       e.preventDefault()
@@ -381,7 +459,7 @@ export class GoWorkList extends Screen {
           { class: 'go-fields' },
           field({
             id: 'go-rule',
-            label: pointed ? 'Your answer: click the points, or type them' : 'Your answer',
+            label: pointed ? t('Your answer: click the points, or type them') : t('Your answer'),
             value: f.typed,
             onChange: v => this.#type(f, { typed: v }),
             why: f.why,
@@ -404,15 +482,21 @@ export class GoWorkList extends Screen {
    * @param {import('../core/decode.logic.js').Entry} entry
    */
   async #lossOf(f, game, index, entry) {
-    say(`The engine is reading your move ${entry.typed}.`)
+    say(t('The engine is reading your move {move}.', { move: entry.typed }))
     const { engine } = goView().record
-    const answer = engine && (await askEngine(engine.address, queryFor(engine, game, entry.move - 1, entry.typed)))
+    const answer =
+      engine &&
+      (await askEngine(engine.address, queryFor(engine, game, entry.move - 1, entry.typed)))
     if (answer && answer.ok) {
       const lossPts = typedLoss(game, entry, entry.typed, answer.value.scoreLead)
       send({ t: 'review-loss', game: game.id, index, typed: entry.typed, lossPts })
     } else if (this.#f === f) {
       this.#set(f, { loss: 'failed' })
-      say(`Your move ${entry.typed}: the engine did not answer, so the move's loss is not known.`)
+      say(
+        t("Your move {move}: the engine did not answer, so the move's loss is not known.", {
+          move: entry.typed
+        })
+      )
     }
   }
 
@@ -431,21 +515,19 @@ export class GoWorkList extends Screen {
     // A position whose game does not replay is left out, and the list moves on.
     if (!before || !game || !entry)
       return [
-        h('p', null, 'The game record does not replay, so Eruko leaves this position out.'),
-        next(() => send(entry && game ? { t: 'review-left-out', game: game.id, index } : { t: 'next' }))
+        h('p', null, t('The game record does not replay, so Eruko leaves this position out.')),
+        next(() =>
+          send(entry && game ? { t: 'review-left-out', game: game.id, index } : { t: 'next' })
+        )
       ]
     const mover = colours(game)[entry.move - 1]
+    const gaps = { day: dayName(game.date), n: entry.move, side: SIDE[mover ?? ''] ?? '' }
     const head = h(
       'p',
       null,
-      'Game of ',
-      dayName(game.date),
-      ' · move ',
-      entry.move,
-      ' · ',
-      SIDE[mover ?? ''],
-      ' plays.',
-      !('shown' in item) && ' Click or type your move.'
+      'shown' in item
+        ? t('Game of {day} · move {n} · {side} plays.', gaps)
+        : t('Game of {day} · move {n} · {side} plays. Click or type your move.', gaps)
     )
     return 'shown' in item
       ? this.#reviewLine(head, game, index, entry, diagramOf(before), mover)
@@ -480,20 +562,36 @@ export class GoWorkList extends Screen {
         key: `line ${game.id} ${entry.move}`,
         '.position': diagram,
         '.moves': line,
-        '.lines': line.map((m, i) => `${i + 1}. ${SIDE[m.side]} ${m.at ?? 'passes'}.`)
+        '.lines': line.map((m, i) =>
+          m.at
+            ? t('{n}. {side} {at}.', { n: i + 1, side: SIDE[m.side] ?? '', at: m.at })
+            : t('{n}. {side} passes.', { n: i + 1, side: SIDE[m.side] ?? '' })
+        )
       }),
       h(
         'p',
         { key: 'typed' },
         entry.typed === 'none'
-          ? 'You skipped this position.'
+          ? t('You skipped this position.')
           : loss !== null
-            ? `Your move ${entry.typed}: ${points(loss)} points lost.`
+            ? t('Your move {move}: {points} points lost.', {
+                move: entry.typed,
+                points: points(loss)
+              })
             : f.loss === 'failed'
-              ? `Your move ${entry.typed}: the engine did not answer, so the move's loss is not known.`
-              : `Your move ${entry.typed}: the engine is reading it.`
+              ? t("Your move {move}: the engine did not answer, so the move's loss is not known.", {
+                  move: entry.typed
+                })
+              : t('Your move {move}: the engine is reading it.', { move: entry.typed })
       ),
-      h('p', { key: 'game' }, 'Game move ', entry.game, ': ', points(entry.gameLoss), ' points lost.'),
+      h(
+        'p',
+        { key: 'game' },
+        t('Game move {move}: {points} points lost.', {
+          move: entry.game,
+          points: points(entry.gameLoss)
+        })
+      ),
       next(() => send({ t: 'next' }))
     ]
   }
@@ -523,14 +621,8 @@ export class GoWorkList extends Screen {
     const submit = e => {
       e.preventDefault()
       const m = readMove(f.typed)
-      const p = m && parseCoord(m)
-      if (!m || !p) return this.#set(f, { why: POINT_WHY })
-      const [x, y] = p
-      if (x >= before.w || y >= before.h) return this.#set(f, { why: 'That point is not on this board.' })
-      const at = y * before.w + x
-      if (before.cells[at]) return this.#set(f, { why: 'A stone stands on that point.' })
-      if (!placeStone(before, mover === 'black' ? BLACK : WHITE, at))
-        return this.#set(f, { why: 'That move is not legal, because the stone would have no liberty.' })
+      const lack = m ? moveLack(before, mover, m) : POINT_WHY
+      if (!m || lack) return this.#set(f, { why: lack })
       // the engine's own move loses nothing; any other is read once its line shows
       keep(m, m === entry.best ? 0 : null)
     }
@@ -542,7 +634,13 @@ export class GoWorkList extends Screen {
     }
     return [
       head,
-      board({ diagram, plays: `${SIDE[mover ?? '']} plays.`, onPoint: pick, chosen: named(f.typed, diagram).slice(0, 1), last }),
+      board({
+        diagram,
+        plays: t('{side} plays.', { side: SIDE[mover ?? ''] ?? '' }),
+        onPoint: pick,
+        chosen: named(f.typed, diagram).slice(0, 1),
+        last
+      }),
       h(
         'form',
         { key: 'form', onsubmit: submit, novalidate: true },
@@ -551,7 +649,7 @@ export class GoWorkList extends Screen {
           { class: 'go-fields' },
           field({
             id: 'go-review',
-            label: 'Your move: click its point, or type it',
+            label: t('Your move: click its point, or type it'),
             value: f.typed,
             onChange: v => this.#type(f, { typed: v }),
             why: f.why,
@@ -560,7 +658,7 @@ export class GoWorkList extends Screen {
         ),
         why(f.why),
         actions(
-          choice({ label: 'Skip this position', onPress: () => keep('none', null) }),
+          choice({ label: t('Skip this position'), onPress: () => keep('none', null) }),
           check(Boolean(f.typed.trim()))
         )
       )
@@ -581,14 +679,23 @@ export class GoWorkList extends Screen {
     const ended = number === null ? await readEnded(server.id) : null
     if (ended && !ended.ok) return serverSays(ended.error)
     const wanted = ended
-      ? ended.value.filter(g => !known.has(g.id) && (!server.since || studyDay(Date.parse(g.ended)) >= server.since)).map(g => g.id)
+      ? ended.value
+          .filter(
+            g =>
+              !known.has(g.id) && (!server.since || studyDay(Date.parse(g.ended)) >= server.since)
+          )
+          .map(g => g.id)
       : number === null
         ? []
         : [number]
     const details = await Promise.all(wanted.map(n => readGame(n)))
     const failed = details.find(d => !d.ok)
     if (failed && !failed.ok) return serverSays(failed.error)
-    return details.flatMap(d => (d.ok && d.value.ended && (d.value.black === server.id || d.value.white === server.id) ? [d.value] : []))
+    return details.flatMap(d =>
+      d.ok && d.value.ended && (d.value.black === server.id || d.value.white === server.id)
+        ? [d.value]
+        : []
+    )
   }
 
   /**
@@ -603,7 +710,9 @@ export class GoWorkList extends Screen {
     const number = readGameNumber(typed)
     if (practice && number === null)
       return this.#set(wait, {
-        why: "Type the game number, or paste the game's address. The number is the digits at the end of the address."
+        why: t(
+          "Type the game number, or paste the game's address. The number is the digits at the end of the address."
+        )
       })
     this.#set(wait, { busy: true })
     const read = await this.#readEnded(practice ? number : null)
@@ -611,8 +720,10 @@ export class GoWorkList extends Screen {
     else if (!read.games.length)
       this.#set(wait, {
         why: practice
-          ? 'The server shows no ended game of yours with that number.'
-          : 'Eruko has read every game of yours that has ended since set-up. Press again once the game has ended.'
+          ? t('The server shows no ended game of yours with that number.')
+          : t(
+              'Eruko has read every game of yours that has ended since set-up. Press again once the game has ended.'
+            )
       })
     else send({ t: 'games-ended', games: read.games, player: read.player, day, practice })
     this.#set(wait, { busy: false })
@@ -626,11 +737,13 @@ export class GoWorkList extends Screen {
   async #readEnded(number) {
     const { record } = goView()
     const { server } = record
-    if (!server) return 'No server is set up.'
+    if (!server) return t('No server is set up.')
     const player = await readPlayer(server.user)
     if (!player.ok) return serverSays(player.error)
     const mine = await this.#endedGames(record, server, number)
-    return typeof mine === 'string' ? mine : { player: player.value, games: mine.map(d => gameOf(d, server.id)) }
+    return typeof mine === 'string'
+      ? mine
+      : { player: player.value, games: mine.map(d => gameOf(d, server.id)) }
   }
 
   /**
@@ -649,18 +762,27 @@ export class GoWorkList extends Screen {
       first
         ? ratedList(rank, first)
         : [
-            h('p', { key: 'same' }, `Same settings as last time, with the ${rank}.`),
-            h('details', { class: 'lrn-ss-list', key: 'all' }, h('summary', null, 'All the settings'), ratedList(rank, first))
+            h('p', { key: 'same' }, t('Same settings as last time, with the {rank}.', { rank })),
+            h(
+              'details',
+              { class: 'lrn-ss-list', key: 'all' },
+              h('summary', null, t('All the settings')),
+              ratedList(rank, first)
+            )
           ],
       !ranged &&
         !server.busy &&
-        h('div', { class: 'actions', key: 'again' }, choice({
-            label: 'Read the server again',
+        h(
+          'div',
+          { class: 'actions', key: 'again' },
+          choice({
+            label: t('Read the server again'),
             onPress: () => {
               say(READING_SERVER)
               server.again()
             }
-          }))
+          })
+        )
     ]
   }
 
@@ -673,7 +795,10 @@ export class GoWorkList extends Screen {
   #game(record, item, day) {
     const f = this.#f
     const wait = f.ended
-    const skip = choice({ label: 'Skip the game today', onPress: () => send({ t: 'skip-game', day }) })
+    const skip = choice({
+      label: t('Skip the game today'),
+      onPress: () => send({ t: 'skip-game', day })
+    })
     // set-up comes once, when the first game comes; the rest of the work list runs meanwhile
     if (setUpLack(record)) return setUpFirst(skip)
     const ended = () =>
@@ -685,13 +810,12 @@ export class GoWorkList extends Screen {
           : { onPress: () => void this.#ended(wait, day, false) }),
         disabled: wait.busy,
         why: WAIT_SERVER,
-        label: 'Game ended'
+        label: t('Game ended')
       })
-    /** @param {SubmitEvent} e */
-    const submit = e => {
-      e.preventDefault()
+    const submit = (/** @type {SubmitEvent} */ e) => (
+      e.preventDefault(),
       void this.#ended(wait, day, true, f.number)
-    }
+    )
     if (item.practice)
       return [
         practiceText(),
@@ -703,7 +827,7 @@ export class GoWorkList extends Screen {
             { class: 'go-fields' },
             field({
               id: 'go-number',
-              label: "The game's number or address, when the game has ended",
+              label: t("The game's number or address, when the game has ended"),
               value: f.number,
               onChange: v => this.#type(f, { number: v }),
               why: wait.why
@@ -715,7 +839,7 @@ export class GoWorkList extends Screen {
       ]
     const first = ratedCount(record) === 0
     return [
-      h('p', null, 'Play one rated game on ', ogs(), ' when you have an hour free. Post an open challenge', first ? ' with these settings:' : '.'),
+      ratedAsk(first),
       this.#ratedSettings(record),
       ratedText(first),
       why(wait.why),
@@ -723,7 +847,7 @@ export class GoWorkList extends Screen {
         'div',
         { class: 'actions', key: 'ways' },
         skip,
-        choice({ label: 'Challenge posted', onPress: () => send({ t: 'post-game', day }) }),
+        choice({ label: t('Challenge posted'), onPress: () => send({ t: 'post-game', day }) }),
         ended()
       )
     ]
@@ -739,12 +863,12 @@ export class GoWorkList extends Screen {
       postedText(),
       why(wait.why, 'go-posted-why'),
       actions(
-        choice({ label: 'Challenge withdrawn', onPress: () => send({ t: 'skip-game', day }) }),
+        choice({ label: t('Challenge withdrawn'), onPress: () => send({ t: 'skip-game', day }) }),
         choice({
           onPress: () => void this.#ended(wait, day, false),
           disabled: wait.busy,
           why: WAIT_SERVER,
-          label: 'Game ended'
+          label: t('Game ended')
         })
       )
     ]
@@ -761,14 +885,18 @@ export class GoWorkList extends Screen {
   #count(record, item, day) {
     const game = record.games.find(g => g.id === item.game)
     // the decoder keeps a count open only on a game the record holds
-    if (!game) return [h('p', null, 'That game is no longer on the record.'), next(() => send({ t: 'next' }))]
+    if (!game)
+      return [
+        h('p', null, t('That game is no longer on the record.')),
+        next(() => send({ t: 'next' }))
+      ]
     if ('right' in item) return counted(game, item)
     const f = this.#f
     /** @param {SubmitEvent} e */
     const submit = e => {
       e.preventDefault()
       const typed = readCount(f.typed)
-      if (typed === null) return this.#set(f, { why: 'Type your count as a whole number.' })
+      if (typed === null) return this.#set(f, { why: t('Type your count as a whole number.') })
       send({ t: 'counted', game: game.id, typed, day })
     }
     return h(
@@ -777,20 +905,29 @@ export class GoWorkList extends Screen {
       h(
         'p',
         null,
-        'Game ',
-        game.id,
-        ' · you played ',
-        SIDE[game.colour],
-        '. Count the final board below by area. The crossed stones are dead, so take them off first. Your area is your stones on the board plus the empty points that reach only your colour.'
+        t(
+          'Game {id} · you played {side}. Count the final board below by area. The crossed stones are dead, so take them off first. Your area is your stones on the board plus the empty points that reach only your colour.',
+          { id: game.id, side: SIDE[game.colour] ?? '' }
+        )
       ),
       finalBoard(game),
       h(
         'div',
         { class: 'go-fields' },
-        field({ id: 'go-count', label: 'Your area count', value: f.typed, onChange: v => this.#type(f, { typed: v }), why: f.why })
+        field({
+          id: 'go-count',
+          label: t('Your area count'),
+          value: f.typed,
+          onChange: v => this.#type(f, { typed: v }),
+          why: f.why
+        })
       ),
       !record.start.counted &&
-        h('p', { class: 'lrn-ss-note', key: 'opens' }, 'Your first count opens rated games, right or wrong.'),
+        h(
+          'p',
+          { class: 'lrn-ss-note', key: 'opens' },
+          t('Your first count opens rated games, right or wrong.')
+        ),
       why(f.why),
       actions(check(Boolean(f.typed.trim())))
     )
@@ -809,15 +946,18 @@ function counted(game, item) {
   const hidden = checked && !item.right && !('shown' in item)
   return [
     checked && verdict(item.right),
-    h('p', { key: 'count' }, 'Your count: ', item.typed, '.'),
+    h('p', { key: 'count' }, t('Your count: {n}.', { n: item.typed })),
     hidden
       ? [
           finalBoard(game),
           actions(
-            choice({ label: "Show Eruko's count", onPress: () => send({ t: 'open', item: { ...item, shown: true } }) }),
+            choice({
+              label: t("Show Eruko's count"),
+              onPress: () => send({ t: 'open', item: { ...item, shown: true } })
+            }),
             choice({
               primary: true,
-              label: 'Count again',
+              label: t('Count again'),
               onPress: () => send({ t: 'open', item: { n: 3, step: 'count', game: game.id } })
             })
           )
@@ -827,8 +967,8 @@ function counted(game, item) {
             'p',
             { key: 'aether' },
             checked
-              ? `Eruko's count of the server's final board: ${item.count}.`
-              : 'Eruko cannot check this count because the game record does not replay.'
+              ? t("Eruko's count of the server's final board: {n}.", { n: item.count })
+              : t('Eruko cannot check this count because the game record does not replay.')
           ),
           checked && !item.right && parts(game),
           next(() => send({ t: 'next' }))
@@ -843,7 +983,9 @@ function counted(game, item) {
  */
 function finalBoard(game) {
   const before = boardBefore(game)
-  return before && board({ diagram: diagramOf(before), dead: game.removed.filter(p => p !== 'pass') })
+  return (
+    before && board({ diagram: diagramOf(before), dead: game.removed.filter(p => p !== 'pass') })
+  )
 }
 
 /**
@@ -858,7 +1000,10 @@ function parts(game) {
     h(
       'p',
       { key: 'parts' },
-      `That is ${p.stones} of your stones on the board and ${p.empty} empty points that reach only your colour.`
+      t(
+        'That is {stones} of your stones on the board and {empty} empty points that reach only your colour.',
+        p
+      )
     )
   )
 }
@@ -875,7 +1020,12 @@ function example(problem, item, day, course, record) {
   const kind = course.kinds.find(k => k.id === item.kind)
   const first = noKindBegun(course, record)
   return [
-    first && h('p', { class: 'lrn-ss-note', key: 'how' }, 'Read the first problem of each kind with its solution.'),
+    first &&
+      h(
+        'p',
+        { class: 'lrn-ss-note', key: 'how' },
+        t('Read the first problem of each kind with its solution.')
+      ),
     asked(problem),
     solution(problem, course),
     kind?.term && h('p', { key: 'term' }, kind.term),
@@ -885,6 +1035,59 @@ function example(problem, item, day, course, record) {
 }
 
 /**
+ * Whether a kind's worked example waits on "I already know this": a kind of two or more problems
+ * whose first run was never begun that way. A kind of one problem has only its example.
+ * @param {import('../core/own.logic.js').Course} course
+ * @param {import('../core/decode.logic.js').GoRecord} record
+ * @param {import('../core/decode.logic.js').KindId} id
+ */
+function knownOpen(course, record, id) {
+  const kind = course.kinds.find(k => k.id === id)
+  return Boolean(kind && kind.problems.length > 1 && !kindLine(record, id)?.known)
+}
+
+/**
+ * Before a new kind's worked example, nothing of it shown: "I already know this", which asks one
+ * of its problems alone, or the worked example.
+ * @param {import('../core/own.logic.js').Course} course
+ * @param {import('../core/decode.logic.js').KindId} id
+ * @param {string} day
+ * @param {() => void} onShow
+ */
+function knownChoice(course, id, day, onShow) {
+  const kind = course.kinds.find(k => k.id === id)
+  return [
+    h('p', { key: 'new-kind' }, t('A new kind: {name}.', { name: kind?.name ?? '' })),
+    actionsAs(
+      'known',
+      choice({
+        label: t('I already know this'),
+        onPress: () => send({ t: 'known-start', kind: id, day })
+      }),
+      choice({ primary: true, label: t('Show the worked example'), onPress: onShow })
+    )
+  ]
+}
+
+/**
+ * What a rated game asks: one game on the server, posted as an open challenge, with its settings listed on the first.
+ * @param {boolean} first whether no rated game is on the record yet
+ */
+const ratedAsk = first =>
+  h(
+    'p',
+    null,
+    fill(
+      first
+        ? t(
+            'Play one rated game on {server} when you have an hour free. Post an open challenge with these settings:'
+          )
+        : t('Play one rated game on {server} when you have an hour free. Post an open challenge.'),
+      { server: ogs() }
+    )
+  )
+
+/**
  * The game before Start's set-up is done: the one missing act, the way to Start, and Skip.
  * @param {import('../../../parts/view.dom.js').Child} skip
  */
@@ -892,9 +1095,14 @@ const setUpFirst = skip => [
   h(
     'p',
     { key: 'set-up' },
-    'Set up Go on the ',
-    h('a', { href: linkTo(`${HOME}/start`) }, 'Start page'),
-    ' first: choose the network file, check the engine, and type your OGS user name.'
+    fill(
+      t(
+        'Set up Go on the {start} first: choose the network file, check the engine, and type your OGS user name.'
+      ),
+      {
+        start: h('a', { href: linkTo(`${HOME}/start`) }, t('Start page'))
+      }
+    )
   ),
   actions(skip)
 ]
@@ -908,9 +1116,16 @@ const setUpFirst = skip => [
 function nothingLeft(course, record, day) {
   const { later } = restOf(course, record, day)
   return [
-    h('p', null, 'Nothing left.'),
-    later && h('p', { key: 'later' }, 'The next item comes back on ', dayName(later), '.'),
+    h('p', null, t('Nothing left.')),
+    later &&
+      h('p', { key: 'later' }, t('The next item comes back on {day}.', { day: dayName(later) })),
     !(record.engine && record.server) &&
-      h('p', { key: 'start' }, 'Games and their review wait on ', h('a', { href: linkTo(`${HOME}/start`) }, 'Start'), '.')
+      h(
+        'p',
+        { key: 'start' },
+        fill(t('Games and their review wait on {start}.'), {
+          start: h('a', { href: linkTo(`${HOME}/start`) }, t('Start'))
+        })
+      )
   ]
 }

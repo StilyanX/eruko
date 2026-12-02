@@ -3,6 +3,7 @@ name: Barrier
 about: Something stops you from using a page, by keyboard, screen reader, zoom or another way
 labels: accessibility
 ---
+<!-- This form exists only in English. -->
 
 **The page:** the address.
 

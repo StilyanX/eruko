@@ -140,3 +140,11 @@ int main()
     }
 }
 ```
+
+## Call
+```cpp
+chain::Chain links {};
+links.push_back(4);
+links.push_front(7);
+std::println("{}", links.pop_back());
+```

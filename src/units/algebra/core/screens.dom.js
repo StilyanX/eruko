@@ -7,17 +7,19 @@
 // for a term at its definition.
 import { practiceOrder } from '../../../kernel/practice.logic.js'
 import { piecesIn } from '../../../kernel/maths-text.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { knows } from '../../../parts/mathml.dom.js'
 import '../../../parts/mixed-practice.element.js'
 import { STUCK, lines, rich } from '../../../parts/maths-screens.dom.js'
 import { proofProblem } from '../../../parts/proof-problem.dom.js'
 import { actionsAs, choice, mark, say } from '../../../parts/study.dom.js'
-import { h } from '../../../parts/view.dom.js'
-import { ERROR_FORM, LINE_FORM, PROOF_FORM, SKETCH_FORM, answerTex, wrongLine } from './check.logic.js'
+import { fill, h } from '../../../parts/view.dom.js'
+import { ERROR_FORM, FORMS, LINE_FORM, PROOF_FORM, SELF_MARKED, SKETCH_FORM, answerTex, matchAnswer, wrongLine } from './check.logic.js'
 import { featuresOf, givenOf } from './decode.logic.js'
 import { lostProblems } from './end-level.logic.js'
 import { FIGURES } from './figures.gen.js'
 import { algebraNow, send } from './session.dom.js'
+import { unit } from './unit.logic.js'
 
 /** Every figure of the unit's pages, drawn ahead. */
 export const figures = FIGURES
@@ -48,7 +50,7 @@ const working = ({ lines: all, hide, figures: figs }, key) =>
  */
 export const givenLines = problem => {
   const given = givenOf(problem)
-  return given.length ? lines({ lines: given, label: 'The solution to check', key: 'error-given' }) : null
+  return given.length ? lines({ lines: given, label: t('The solution to check'), key: 'error-given' }) : null
 }
 
 /**
@@ -73,23 +75,24 @@ function errorLine(problem, hand) {
             e.preventDefault()
             const typed = e.target instanceof HTMLFormElement ? new FormData(e.target).get('line') : null
             const got = typeof typed === 'string' && /^\s*\d+\s*$/.test(typed) ? Number(typed) : null
-            if (got === null) return say('Type the number of the wrong line, as in 3.')
+            if (got === null) return say(t('Type the number of the wrong line, as in 3.'))
             if (got !== n) return hand.onStuck()
             hand.onOpen()
-            say('That is the wrong line. Its line written right is below.')
+            say(t('That is the wrong line. Its line written right is below.'))
           }
         },
-        h('p', { class: 'lrn-ss-note' }, 'Write the wrong line written right on paper. Then type its number.'),
+        h('p', { class: 'lrn-ss-note' }, t('Write the wrong line written right on paper. Then type its number.')),
         h(
           'label',
           { class: 'lrn-ss-note' },
-          'The number of the wrong line ',
+          t('The number of the wrong line'),
+          ' ',
           h('input', { class: 'field', name: 'line', type: 'text', inputmode: 'numeric', autocomplete: 'off', size: 4 })
         ),
         actionsAs(
           'error-choose',
           choice({ label: STUCK, onPress: hand.onStuck }),
-          choice({ primary: true, type: 'submit', label: 'Check the line number' })
+          choice({ primary: true, type: 'submit', label: t('Check the line number') })
         )
       )
     ]
@@ -97,9 +100,9 @@ function errorLine(problem, hand) {
     'div',
     { key: 'error-open' },
     given,
-    h('p', null, 'The wrong line and that line written right: ', typedAnswer(problem)),
+    h('p', null, fill(t('The wrong line and that line written right: {answer}'), { answer: typedAnswer(problem) })),
     mark({
-      when: 'Right when your line written right says the same as this one.',
+      when: t('Right when your line written right says the same as this one.'),
       onWrong: () => hand.onDone(false),
       onRight: () => hand.onDone(true)
     })
@@ -108,9 +111,9 @@ function errorLine(problem, hand) {
 
 /** What to draw on paper: a graph, a region of the plane, or a set on a number line. */
 const SAY = {
-  graph: 'Sketch the graph on paper, on axes you draw. Mark where it meets the axes, its turning points, corners and end points, and its asymptotes.',
-  region: 'Sketch the region on paper, on axes you draw. Draw each boundary, dashed where it is strict and solid where it is not, and shade the side that satisfies it.',
-  line: 'Sketch the set on paper, on a number line. Mark each end with an open circle or a filled dot, and shade the numbers that satisfy it.'
+  graph: t('Sketch the graph on paper, on axes you draw. Mark where it meets the axes, its turning points, corners and end points, and its asymptotes.'),
+  region: t('Sketch the region on paper, on axes you draw. Draw each boundary, dashed where it is strict and solid where it is not, and shade the side that satisfies it.'),
+  line: t('Sketch the set on paper, on a number line. Mark each end with an open circle or a filled dot, and shade the numbers that satisfy it.')
 }
 
 /**
@@ -129,28 +132,38 @@ function sketch(problem, hand) {
         choice({ label: STUCK, onPress: hand.onStuck }),
         choice({
           primary: true,
-          label: 'Show the stored graph',
+          label: t('Show the stored graph'),
           onPress: () => {
             hand.onOpen()
-            say('The stored graph and what it is checked on are below.')
+            say(t('The stored graph and what it is checked on are below.'))
           }
         })
       )
     ]
   const f = featuresOf(problem)
   /** @type {[string, readonly string[]][]} */
-  const rows = !f ? [] : f.shaded.length ? [['Shaded set', f.shaded]] : [['Intercepts', f.intercepts], ['Turning points, corners and end points', f.turning], ['Asymptotes', f.asymptotes]]
+  const rows = !f ? [] : f.shaded.length ? [[t('Shaded set'), f.shaded]] : [[t('Intercepts'), f.intercepts], [t('Turning points, corners and end points'), f.turning], [t('Asymptotes'), f.asymptotes]]
   return h(
     'div',
-    { key: 'sketch-open', role: 'group', 'aria-label': 'Stored graph' },
-    lines({ lines: hand.lines, figures: hand.figures, label: 'Stored graph' }),
+    { key: 'sketch-open', role: 'group', 'aria-label': t('Stored graph') },
+    lines({ lines: hand.lines, figures: hand.figures, label: t('Stored graph') }),
     h(
       'ul',
-      { 'aria-label': 'What the sketch is checked on' },
-      rows.map(([name, items]) => h('li', { key: name }, `${name}: `, items.length ? items.map((x, i) => [i ? ', ' : '', rich(x)]) : 'none'))
+      { 'aria-label': t('What the sketch is checked on') },
+      rows.map(([name, items]) =>
+        h(
+          'li',
+          { key: name },
+          items.length
+            ? fill(t('{name}: {items}'), { name, items: items.map((x, i) => [i ? ', ' : '', rich(x)]) })
+            : t('{name}: none', { name })
+        )
+      )
     ),
     mark({
-      when: f?.shaded.length ? 'Right when your number line shades this set with these ends. Nothing else is checked.' : 'Right when your sketch has these intercepts, turning points, corners, end points and asymptotes. Nothing else is checked.',
+      when: f?.shaded.length
+        ? t('Right when your number line shades this set with these ends. Nothing else is checked.')
+        : t('Right when your sketch has these intercepts, turning points, corners, end points and asymptotes. Nothing else is checked.'),
       onWrong: () => hand.onDone(false),
       onRight: () => hand.onDone(true)
     })
@@ -191,5 +204,11 @@ export const mixedPractice = bank =>
     '.proof': proofProblem(PROOF_FORM),
     '.setAnswer': typedAnswer,
     '.written': written,
-    '.send': send
+    // A form with a match is typed and checked by the app; the self-marked forms stay marked.
+    '.check': (/** @type {import('../../../kernel/maths-decode.logic.js').BankProblem} */ p) =>
+      FORMS[p.form] && !SELF_MARKED.includes(p.form) ? (/** @type {string} */ typed) => matchAnswer(typed, p.answer, p.form) : null,
+    '.send': send,
+    // The section test in hand, after the day's problems.
+    '.test': (/** @type {string} */ day) => unit.test(algebraNow(), day),
+    '.taught': unit.taught
   })

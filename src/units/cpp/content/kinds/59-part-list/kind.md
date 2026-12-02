@@ -75,3 +75,8 @@ int main()
     std::println("{}", has_negative(list));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", static_cast<int>(pair_check::found({1, 2, 3}, 2, 3)));
+```

@@ -53,3 +53,8 @@ int main()
     std::println("{}", digit_count(number));
 }
 ```
+
+## Call
+```cpp
+std::println("{}", ticket::is_free(4));
+```

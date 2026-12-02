@@ -96,3 +96,11 @@ int main()
     std::println("{}", second_last());
 }
 ```
+
+## Call
+```cpp
+bounded::queue<int> q {1};
+q.force(5);
+q.force(7);
+std::println("{}", q.take());
+```

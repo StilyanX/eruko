@@ -3,6 +3,7 @@
 // a field's typed text; and the pieces drawn on more than one screen (a screen of the account, the
 // answer at the outcome).
 import { assert } from '../../../kernel/invariant.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 import { clock } from '../../../parts/clock.dom.js'
 import { StepScreen } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
@@ -60,7 +61,11 @@ export const ticked = e => e.target instanceof HTMLInputElement && e.target.chec
  *   it after a turn is never the node that held focus before
  */
 export const screenView = (screen, born, key) => [
-  h('h3', { key: `date-${key}`, class: 'lrn-bio-date', tabindex: '-1' }, dateLine(screen.date, born)),
+  h(
+    'h3',
+    { key: `date-${key}`, class: 'lrn-bio-date', tabindex: '-1' },
+    dateLine(screen.date, born)
+  ),
   h('p', { key: `text-${key}`, class: 'lrn-bio-text' }, screen.sentences.map(s => s.text).join(' '))
 ]
 
@@ -78,7 +83,7 @@ export function answerView(lesson, forecast, record) {
   const first = record.items.find(i => i.kind === 'forecast' && !i.known)?.id === forecast?.id
   return [
     h('p', { class: 'lrn-bio-q', tabindex: '-1' }, question.text),
-    h('p', null, yes ? 'Yes.' : 'No.'),
+    h('p', null, yes ? t('Yes.') : t('No.')),
     forecast &&
       !forecast.known && [
         h(
@@ -87,15 +92,15 @@ export function answerView(lesson, forecast, record) {
           h(
             'div',
             null,
-            h('p', { class: 'lrn-ss-note' }, 'Your entry'),
+            h('p', { class: 'lrn-ss-note' }, t('Your entry')),
             forecast.move && h('p', null, forecast.move),
-            h('p', null, 'Your chance of yes: ', forecast.p ?? 0, '%.'),
-            h('p', null, 'Your reason: ', forecast.reason)
+            h('p', null, t('Your chance of yes: {p}%.', { p: forecast.p ?? 0 })),
+            h('p', null, t('Your reason: {reason}', { reason: forecast.reason ?? '' }))
           ),
           h(
             'div',
             null,
-            h('p', { class: 'lrn-ss-note' }, 'Your score'),
+            h('p', { class: 'lrn-ss-note' }, t('Your score')),
             h('p', null, shown(forecast.score ?? 0))
           )
         ),
@@ -103,7 +108,7 @@ export function answerView(lesson, forecast, record) {
           h(
             'p',
             { class: 'lrn-ss-note' },
-            '0 is best, 2 is worst, and 0.50 is the score of always saying 50%.'
+            t('0 is best, 2 is worst, and 0.50 is the score of always saying 50%.')
           )
       ]
   ]

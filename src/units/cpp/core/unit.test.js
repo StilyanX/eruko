@@ -47,7 +47,7 @@ test('Start is done once Setup is stored and the filled trace read', () => {
 })
 
 test('the rows: Start, the work list, then the kinds, the open one opening the work list', () => {
-  const rows = unit.rows({})
+  const rows = unit.rows({}, '')
   assert.deepEqual(rows.start, {
     key: 'start',
     title: 'Start',
@@ -71,10 +71,13 @@ test('the rows: Start, the work list, then the kinds, the open one opening the w
     done: false
   })
   const read = { ...set, course: [{ kind: FIRST.id, opened: day, retired: '', part: 'example' }] }
-  assert.equal(unit.rows({ cpp: read }).items[0]?.to, '/explore/programming/cpp/work')
+  assert.equal(unit.rows({ cpp: read }, '').items[0]?.to, '/explore/programming/cpp/work')
   assert.ok(rows.items.slice(1).every(r => r.to === undefined && !r.done))
   if (TRACK[0])
-    assert.equal(rows.items[KINDS.length]?.opens, 'Opens once the twelve whole-program kinds are retired.')
+    assert.equal(
+      rows.items[KINDS.length]?.opens,
+      'Opens once the twelve whole-program kinds are retired.'
+    )
 })
 
 test('the dated list: the dated items, and the steps with no date that wait today', () => {

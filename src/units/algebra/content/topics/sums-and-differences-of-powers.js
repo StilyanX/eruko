@@ -797,7 +797,7 @@ export default {
       "forms": [
         {
           "example": {
-            "problem": "Find the first wrong line in this factorisation of $32\\,768x^5 + 3125$, and write that line right.",
+            "problem": "Find the first wrong line in this factorization of $32\\,768x^5 + 3125$, and write that line right.",
             "given": [
               "$32\\,768x^5 + 3125$",
               "$(8x)^5 + 5^5$",
@@ -806,7 +806,7 @@ export default {
             ],
             "lines": [
               {
-                "step": "Find the first wrong line in this factorisation of $32\\,768x^5 + 3125$, and write that line right.",
+                "step": "Find the first wrong line in this factorization of $32\\,768x^5 + 3125$, and write that line right.",
                 "reason": "This is the problem as given."
               },
               {
@@ -829,7 +829,7 @@ export default {
           },
           "fade": [
             {
-              "prompt": "Find the first wrong line in this factorisation of $2187t^7 + 16\\,384$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $2187t^7 + 16\\,384$, and write that line right.",
               "given": [
                 "$2187t^7 + 16\\,384$",
                 "$(3t)^7 + 4^7$",
@@ -840,7 +840,7 @@ export default {
               "answer": "Line 4: (3*t+4)*(729*t^6-972*t^5+1296*t^4-1728*t^3+2304*t^2-3072*t+4096)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $2187t^7 + 16\\,384$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $2187t^7 + 16\\,384$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -862,7 +862,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this factorisation of $3125z^5 + 16\\,807$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $3125z^5 + 16\\,807$, and write that line right.",
               "given": [
                 "$3125z^5 + 16\\,807$",
                 "$(5z)^5 + 7^5$",
@@ -873,7 +873,7 @@ export default {
               "answer": "Line 3: (5*z+7)*((5*z)^4-(5*z)^3*7+(5*z)^2*7^2-5*z*7^3+7^4)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $3125z^5 + 16\\,807$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $3125z^5 + 16\\,807$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {
@@ -895,7 +895,7 @@ export default {
               ]
             },
             {
-              "prompt": "Find the first wrong line in this factorisation of $16\\,807y^5 + 32$, and write that line right.",
+              "prompt": "Find the first wrong line in this factorization of $16\\,807y^5 + 32$, and write that line right.",
               "given": [
                 "$16\\,807y^5 + 32$",
                 "$(7y)^5 + 2^5$",
@@ -906,7 +906,7 @@ export default {
               "answer": "Line 4: (7*y+2)*(2401*y^4-686*y^3+196*y^2-56*y+16)",
               "lines": [
                 {
-                  "step": "Find the first wrong line in this factorisation of $16\\,807y^5 + 32$, and write that line right.",
+                  "step": "Find the first wrong line in this factorization of $16\\,807y^5 + 32$, and write that line right.",
                   "reason": "This is the problem as given."
                 },
                 {

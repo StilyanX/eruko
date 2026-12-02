@@ -9,6 +9,7 @@ import { BLACK, WHITE, byPoint, groupAt, parseCoord, place } from './rules.logic
 import { solve } from './solve.logic.js'
 import { reasonFor } from './reasons.logic.js'
 import { boardOf, viewOf } from './diagram.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /**
  * @typedef {Readonly<{ diagram: import('./diagram.logic.js').StoredDiagram, region: readonly string[], side: 'B' | 'W', target: string, threats?: import('./solve.logic.js').Threats, beyond?: 'both' }>} Drawing The position a problem is built from
@@ -20,11 +21,13 @@ const colourOf = s => (s === 'B' ? BLACK : WHITE)
 /** @param {number} c */
 const letter = c => (c === BLACK ? 'B' : 'W')
 
-/** @param {import('./solve.logic.js').Threats} t */
-const koSentence = t =>
-  !t.black && !t.white
-    ? 'Ko threats elsewhere: none for either side.'
-    : `Ko threats elsewhere: Black ${t.black || 'none'}, White ${t.white || 'none'}.`
+/** The ko field's sentence, written into the bank by the generator and into the learner's own problems. @param {import('./solve.logic.js').Threats} threats */
+const koSentence = ({ black, white }) => {
+  if (!black && !white) return t('Ko threats elsewhere: none for either side.')
+  if (!black) return t('Ko threats elsewhere: Black none, White {white}.', { white: white ?? 0 })
+  if (!white) return t('Ko threats elsewhere: Black {black}, White none.', { black })
+  return t('Ko threats elsewhere: Black {black}, White {white}.', { black, white })
+}
 
 /**
  * The sides of a diagram that are cut from the board and are not its edge.

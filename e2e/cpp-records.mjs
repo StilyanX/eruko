@@ -73,7 +73,8 @@ const traceItem = { n: 5, step: 'trace', id: 'T1', kind: 1 }
 const parsonsItem = { n: 5, step: 'parsons', id: PARSONS.id, kind: 1 }
 const aloneItem = { n: 5, step: 'alone', id: ALONE.id, kind: 1 }
 const rows = KIND.trace.rows.map(r => [String(r.line), ...r.values])
-const parsons = () =>
+/** The trace item answered right: the changed example comes next. */
+const change = () =>
   after(
     [
       {
@@ -88,6 +89,8 @@ const parsons = () =>
     ],
     trace()
   )
+/** The changed example done: the Parsons problem comes next. */
+const parsons = () => after([{ t: 'change-read', kind: 1, day: today }], change())
 const all = (/** @type {typeof ALONE} */ p) => [...p.examples, ...p.tests]
 const alone = () =>
   after(
@@ -105,6 +108,21 @@ const alone = () =>
     ],
     parsons()
   )
+
+
+
+/** The first kind with bug items, and its content. */
+const BUG_AT = KINDS.findIndex(k => (k.bugs?.length ?? 0) > 0)
+const BUG_SHAPE = KINDS[BUG_AT]
+if (!BUG_SHAPE) throw new Error('a kind holds a bug item')
+/** @type {import('../src/units/cpp/core/decode.logic.js').KindContent} */
+export const BUG_KIND = (
+  await import(`../src/units/cpp/content/k${String(BUG_SHAPE.id).padStart(2, '0')}.gen.js`)
+).KIND
+/** Its first bug item, the one the work list asks right after the kind retires. */
+export const BUG = BUG_KIND.bugs[0] ?? (() => { throw new Error('a kind holds a bug item') })()
+const bugItem = { n: 5, step: 'bug', id: BUG.id, kind: BUG_SHAPE.id }
+const BUG_PROBLEM = BUG_KIND.problems[BUG.problem]
 
 /** Whole programs: the course's first section, the twelve the start gate asks retired. */
 const FIRST_KINDS = course.kinds.slice(0, course.sections[0]?.last ?? course.kinds.length)
@@ -126,6 +144,15 @@ const retired = (r, kinds = FIRST_KINDS) => {
   )
   return after ? withKind(x, kindId(after.id), { opened: ago(1), part: 'example' }) : x
 }
+/** The kinds before the first kind with bug items retired, and it retired today: its bug item comes next. */
+const retiredToBug = () => ({
+  ...withKind(retired(setUp(), course.kinds.slice(0, BUG_AT)), kindId(BUG_SHAPE.id), {
+    opened: ago(1),
+    retired: today,
+    part: 'bug'
+  }),
+  turn: /** @type {const} */ (4)
+})
 const practiced = () => after([{ t: 'practice-accepted', day: ago(1) }], retired(setUp()))
 /** @param {string} next */
 const contestOn = next => after([{ t: 'next-typed', next }], practiced())
@@ -155,7 +182,25 @@ export const RECORDS = {
   setUp,
   example,
   trace,
+  change,
   parsons,
+  bug: retiredToBug,
+  /** The bug item's line pressed and its cause picked, both right: the fix in the editor. */
+  bugFix: () =>
+    after(
+      [
+        {
+          t: 'code-kept',
+          item: bugItem,
+          code: JSON.stringify({
+            line: BUG.line,
+            cause: BUG.causes.indexOf(BUG.cause),
+            program: `${(BUG_PROBLEM?.solution.lines ?? []).map((l, i) => (i === BUG.line ? BUG.wrong : l)).join('\n')}\n`
+          })
+        }
+      ],
+      retiredToBug()
+    ),
   alone,
   /** The problem alone run on its examples: what it printed beside what each expects. */
   ran: () =>
@@ -232,9 +277,12 @@ export const RECORDS = {
       k.problems.map(id => ({ id, date: ago(1), right: true, mixed: true }))
     )
     const readings = [{ date: ago(1), mean: null, sd: null, p: 0.5, n: 10, state: 'held' }]
+    // every bug item answered too, so mixed practice has none left
+    const bugs = course.kinds.flatMap(k => k.bugs.map(id => ({ id, date: ago(1), right: true })))
     return {
       ...r,
       tries,
+      bugs,
       readings,
       recall: { ...r.recall, T1: [{ date: ago(1), right: true, next: addDays(today, 4) }] }
     }

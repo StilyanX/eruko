@@ -29,7 +29,10 @@ test('g++ always runs with -pedantic-errors at the stated level; a sanitizer add
       a.includes('-D_GLIBCXX_SANITIZE_STD_ALLOCATOR=1') &&
       a.includes('-O0')
   )
-  assert.ok(!hostArgs({}).includes('-D_GLIBCXX_DEBUG') && !hostArgs({ sanitize: 'thread' }).includes('-D_GLIBCXX_DEBUG'))
+  assert.ok(
+    !hostArgs({}).includes('-D_GLIBCXX_DEBUG') &&
+      !hostArgs({ sanitize: 'thread' }).includes('-D_GLIBCXX_DEBUG')
+  )
   assert.ok(!a.includes('-O2') && !a.includes('-ltbb'))
   assert.deepEqual(hostLibs({ flags: ['-ltbb'] }, ''), ['-ltbb'])
   assert.deepEqual(hostLibs({ flags: ['-ltbb'] }, '/t').at(-1), '-ltbb')
@@ -106,6 +109,14 @@ test("compute-sanitizer's report, by its tool; silent when it counts no error", 
     'racecheck files a race within a warp as a warning'
   )
   assert.equal(deviceReport('========= ERROR SUMMARY: 0 errors\n', 'initcheck'), null)
+  // a read of freed memory (track 8.36's wrong version): the frame names libcuda, the line is the program's
+  const freed =
+    '========= Invalid __global__ read of size 4 bytes\n=========     at cuMemcpyDtoH_v2+0xa0 in libcuda.so.1:39\n=========     by thread (0,0,0) in block (0,0,0)\n========= \n========= Invalid __global__ read of size 4 bytes\n=========     at twice(int *)+0x20 in main.cu:12\n========= \n========= ERROR SUMMARY: 2 errors\n'
+  assert.equal(
+    deviceReport(freed, 'memcheck')?.line,
+    39,
+    "the report's own frame, not a later report's"
+  )
 })
 
 test('the lines g++ or nvcc reports an error at, in the program only', () => {

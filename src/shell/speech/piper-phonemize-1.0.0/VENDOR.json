@@ -1,0 +1,12 @@
+{
+  "name": "piper-phonemize (eSpeak NG) as WebAssembly",
+  "version": "1.0.0",
+  "licence": "MIT (the wrapper); GPL-3.0-or-later (eSpeak NG and its data, in piper_phonemize.wasm and .data)",
+  "source": "https://registry.npmjs.org/@diffusionstudio/piper-wasm/-/piper-wasm-1.0.0.tgz; piper_phonemize.mjs is the ES module form shipped in https://registry.npmjs.org/@diffusionstudio/vits-web/-/vits-web-1.0.3.tgz (dist/piper-DeOu3H9E.js)",
+  "eSpeakSource": "https://github.com/espeak-ng/espeak-ng",
+  "files": {
+    "piper_phonemize.mjs": "e2701cb8c73580ab395a67ad036ea1a4a9e50500c33c8b8499d159c3638451f3",
+    "piper_phonemize.wasm": "b777cd107a91d2bcc6a1ea46f2c26a662a7407394fe84589198aeaa83dd7a9d6",
+    "piper_phonemize.data": "29f1025eb23a5b5c192cd14a6efbce4509402ff265405072ee6f7d1a09b78f8c"
+  }
+}

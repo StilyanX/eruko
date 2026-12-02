@@ -89,3 +89,8 @@ int main()
     std::println("{}", count);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", walls::count_walls({".#", "#."}));
+```

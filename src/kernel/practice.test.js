@@ -103,6 +103,10 @@ test('a lost question that keeps lines returns on them; a bank problem of a kind
   const record = practice({ list: { 'tma01-q3': [line('2026-09-20', false, '2026-09-21')] } })
   assert.deepEqual(practiceOrder(bank, record, day, lost).map(p => p.id), ['tma01-q3'])
   assert.deepEqual(practiceOrder(bank, record, '2026-09-20', lost), [])
+  // Asked again on 20 Sep, it comes back that day too, and on no other.
+  const asked = practice({ ...record, again: { day: '2026-09-20', ids: ['tma01-q3'] } })
+  assert.deepEqual(practiceOrder(bank, asked, '2026-09-20', lost).map(p => p.id), ['tma01-q3'])
+  assert.deepEqual(practiceOrder(bank, asked, '2026-09-19', lost), [])
   const stray = practice({ list: { 't1-k1-p01': [line('2026-09-20', false, '2026-09-21')] } })
   assert.deepEqual(practiceOrder(bank, stray, day), [])
 })

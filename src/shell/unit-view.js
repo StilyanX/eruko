@@ -5,6 +5,7 @@
 // contract: this reads only what it gives (`rows`, `dated`).
 import { pageBySlug } from './registry.js'
 import { datedView, waiting } from '../kernel/days.logic.js'
+import { t } from '../kernel/text.logic.js'
 
 /**
  * What of a unit's dated list waits today, for its explore card: the page it opens on, by its
@@ -67,7 +68,7 @@ export function nextWork({ rows, sections, groups, today, repeats = () => false 
  * (the explore page): read from the unit's own rows and dated list.
  * @template R
  * @param {{
- *   rows: (r: R) => import('../kernel/pages.logic.js').Rows,
+ *   rows: (r: R, today: string) => import('../kernel/pages.logic.js').Rows,
  *   dated: (r: R, today: string) => import('../kernel/days.logic.js').DatedGroup[]
  * }} view
  * @param {{ sections?: readonly { first: number, last: number }[], pages: readonly { slug: string, repeats?: boolean }[] }} unit
@@ -75,7 +76,7 @@ export function nextWork({ rows, sections, groups, today, repeats = () => false 
  * @param {string} today
  */
 export function continueOf(view, unit, records, today) {
-  const rows = view.rows(records)
+  const rows = view.rows(records, today)
   return nextWork({
     rows,
     sections: rows.sections ?? unit.sections ?? [],
@@ -95,5 +96,5 @@ export function continueOf(view, unit, records, today) {
 export function lockNote(item, before) {
   if (item.to || item.done) return ''
   if (item.opens) return item.opens
-  return before > 0 ? `Opens after ${before}` : 'Opens after Start'
+  return before > 0 ? t('Opens after {n}', { n: before }) : t('Opens after Start')
 }

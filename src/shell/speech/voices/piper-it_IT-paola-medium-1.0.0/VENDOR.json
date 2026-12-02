@@ -1,0 +1,11 @@
+{
+  "name": "Piper voice it_IT-paola-medium",
+  "version": "1.0.0",
+  "licence": "CC0 (dataset); Piper MIT",
+  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx",
+  "fetchedBy": "node scripts/voices.mjs (the model is too large for the repository)",
+  "files": {
+    "model.onnx": "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20",
+    "model.onnx.json": "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa"
+  }
+}

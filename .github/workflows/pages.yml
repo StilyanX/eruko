@@ -1,7 +1,8 @@
 # Serves Eruko on GitHub Pages at https://stilyanx.github.io/eruko/ (DEPLOY.md, "GitHub Pages").
 # The app has no build: src/ is the site, as committed. Pages cannot send an address that names no
 # file to index.html, so 404.html is a copy of it: a link opened straight into a page loads the app,
-# and its router reads the address.
+# and its router reads the address. The read-aloud voices are too large for the repository: they
+# are fetched here, each checked against its recorded hash (scripts/voices.mjs).
 name: Pages
 on:
   push:
@@ -28,6 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cp src/index.html src/404.html
+      - run: node scripts/voices.mjs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: src

@@ -2,7 +2,7 @@
 // page. A record some way into the course is put in the browser's key store before the page opens
 // (augustus-records.mjs); the app takes it over.
 import { LIVES_PART } from '../src/units/augustus/core/entry.logic.js'
-import { test, expect } from '@playwright/test'
+import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
 import { RECORDS } from './augustus-records.mjs'
 

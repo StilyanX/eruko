@@ -1,3 +1,5 @@
+This document exists only in English.
+
 # The name
 
 Anyone may copy, change and share Eruko under its licence ([`LICENSE`](LICENSE)).

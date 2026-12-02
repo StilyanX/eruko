@@ -64,3 +64,8 @@ int main()
     std::println("{}", digits);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", digit_orders::divisible("21", 4).value_or("none"));
+```

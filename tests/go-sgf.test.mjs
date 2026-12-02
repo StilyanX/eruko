@@ -41,3 +41,10 @@ test('a file is read as its tree: each node its properties, a branch a child', (
     value: { black: ['A19'], white: ['C17'], played: ['D16', 'E15'], correct: ['D16'], side: 'B' }
   })
 })
+
+test('a name written before FF[4] with lower-case letters is read without them', () => {
+  assert.deepEqual(read('(;AddBlack[aa]AddWhite[cc](;Black[dd]Comment[Correct])(;Black[ee]))'), {
+    ok: true,
+    value: { black: ['A19'], white: ['C17'], played: ['D16', 'E15'], correct: ['D16'], side: 'B' }
+  })
+})

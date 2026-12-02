@@ -10,6 +10,7 @@ import { boardOf } from './diagram.logic.js'
 import { boardBefore, colours, diagramOf, oldestFirst } from './game.logic.js'
 import { kindLine } from './record.logic.js'
 import { byPoint, groupAt, parseCoord } from './rules.logic.js'
+import { t } from '../../../kernel/text.logic.js'
 
 /** @typedef {Readonly<{ parts: readonly import('./decode.logic.js').Part[], kinds: readonly import('./decode.logic.js').Kind[] }>} Course The course a record runs on: the rules parts, then the kinds in course order */
 
@@ -42,7 +43,7 @@ export function sectionsOf(own) {
   const n = own.kinds.length
   const first = PARTS.length + KINDS.length + 1
   return n
-    ? [...SECTIONS, { title: 'Kinds from your own games', first, last: first + n - 1 }]
+    ? [...SECTIONS, { title: t('Kinds from your own games'), first, last: first + n - 1 }]
     : SECTIONS
 }
 

@@ -50,7 +50,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 48$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 48a_{n+1}$",
@@ -117,7 +117,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 66$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 66a_{n+1}$",
@@ -291,7 +291,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 37$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 37a_{n+1}$",
@@ -465,7 +465,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 31$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 31a_{n+1}$",
@@ -532,7 +532,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 32$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 32a_{n+1}$",
@@ -599,7 +599,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 39$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 39a_{n+1}$",
@@ -666,7 +666,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 51$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 51a_{n+1}$",
@@ -733,7 +733,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 33$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 33a_{n+1}$",
@@ -800,7 +800,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 28$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 28a_{n+1}$",
@@ -867,7 +867,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 47$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 47a_{n+1}$",
@@ -934,7 +934,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 70$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 70a_{n+1}$",
@@ -1108,7 +1108,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 68$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 68a_{n+1}$",
@@ -1175,7 +1175,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 55$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 55a_{n+1}$",
@@ -1349,7 +1349,7 @@ export default [
       },
       {
         "step": "So $\\dfrac{a_{n+2} + a_n}{a_{n+1}} = 34$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
+        "reason": "Linearizing a recurrence: by line 8 the ratio at $n + 1$ equals the ratio at $n$, so by induction every ratio equals the one at $n = 0$, which is line 10."
       },
       {
         "step": "$a_{n+2} + a_n = 34a_{n+1}$",
@@ -2614,7 +2614,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 18d_{n+1} - 80d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 2$ and $d_1 = 8$.",
@@ -2697,7 +2697,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 21d_{n+1} - 108d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 2$ and $d_1 = 9$.",
@@ -2780,7 +2780,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{6}{7}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{6}{7}$.",
@@ -2835,7 +2835,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{3}{13}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{3}{13}$.",
@@ -2890,7 +2890,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 18d_{n+1} - 77d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 4$ and $d_1 = 16$.",
@@ -2973,7 +2973,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_3 a_n$, so $d_{n+2} = 19d_{n+1} - 88d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_3 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_3 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 3$ and $d_1 = 12$.",
@@ -3056,7 +3056,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_7 a_n$, so $d_{n+2} = 8d_{n+1} - 12d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_7 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_7 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 5$ and $d_1 = 2$.",
@@ -3139,7 +3139,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_2 a_n$, so $d_{n+2} = 17d_{n+1} - 70d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_2 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 3$ and $d_1 = 12$.",
@@ -3222,7 +3222,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{8}{9}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{8}{9}$.",
@@ -3277,7 +3277,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\log_7 a_n$, so $d_{n+2} = 10d_{n+1} - 24d_n$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the logarithm $\\log_7 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
+        "reason": "Linearizing a recurrence: the logarithm $\\log_7 a_n$ is written $d_n$ in line 5, and the rule for $d_n$ is a linear recurrence of order 2."
       },
       {
         "step": "So $d_0 = 2$ and $d_1 = 4$.",
@@ -3360,7 +3360,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{10}{3}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{10}{3}$.",
@@ -3415,7 +3415,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{7}{2}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{7}{2}$.",
@@ -3470,7 +3470,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{6}{5}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{6}{5}$.",
@@ -3525,7 +3525,7 @@ export default [
       },
       {
         "step": "Write $d_n = \\dfrac{1}{a_n}$, so $d_{n+1} = d_n + \\dfrac{6}{11}$ for every whole number $n$.",
-        "reason": "Linearising a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
+        "reason": "Linearizing a recurrence: the reciprocal $\\dfrac{1}{a_n}$ is written $d_n$ in line 5, and the rule for $d_n$ is linear."
       },
       {
         "step": "So the numbers $d_n$ form an arithmetic sequence with common difference $\\dfrac{6}{11}$.",

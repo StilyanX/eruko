@@ -47,7 +47,7 @@ def span(a, b):
 SIGNS = (
     span(0x20, 0x7E)  # ASCII: the signs on the keyboard, and the fallback under Literata's
     | span(0xA0, 0xBF)  # ± · ° ¬ and the Latin-1 signs
-    | {0xD7, 0xF7}  # × ÷
+    | span(0xC0, 0xFF)  # × ÷ and the accented Latin letters of the translations: è à é ü
     | {0x131, 0x237}  # dotless i and j, under an accent
     | span(0x2C6, 0x2DD)  # the spacing accents: ˆ ˇ ˙ ˜
     | span(0x300, 0x30C)  # the combining accents

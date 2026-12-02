@@ -93,3 +93,8 @@ int main()
     print_rails(word);
 }
 ```
+
+## Call
+```cpp
+std::println("{}", two_rails::encode("abcdef"));
+```

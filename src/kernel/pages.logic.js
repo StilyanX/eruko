@@ -2,6 +2,7 @@
 // every unit's entry is built by: its Start and Review pages, which pages are its course, and
 // where a page stands in that course. Each unit writes its own entry (core/entry.logic.js); the
 // shell lists them (shell/registry.js).
+import { t } from './text.logic.js'
 
 /**
  * A page. `repeats` marks a page done again every session: the unit page lists it first, with no
@@ -89,13 +90,15 @@
 /**
  * The unit contract: the plain functions of the records the app
  * reads of a unit. `place` is the place line, `finished` the pages done, `rows` the unit page's
- * rows, `dated` the dated list, kind by kind.
+ * rows on a study day, `dated` the dated list, kind by kind. `option`, where a unit has one, is a choice the unit
+ * page offers as one button: a field of the unit's own part, `true` when on and absent when off.
  * @typedef {{
  *   slug: string,
  *   place: (r: UnitRecords) => string,
  *   finished: (r: UnitRecords) => Set<string>,
- *   rows: (r: UnitRecords) => Rows,
- *   dated: (r: UnitRecords, today: string) => import('./days.logic.js').DatedGroup[]
+ *   rows: (r: UnitRecords, today: string) => Rows,
+ *   dated: (r: UnitRecords, today: string) => import('./days.logic.js').DatedGroup[],
+ *   option?: Readonly<{ key: string, field: string, on: (r: UnitRecords) => boolean, label: (on: boolean) => string }>
  * }} View
  */
 /**
@@ -114,7 +117,7 @@
  * @returns {Page}
  */
 export const startPage = folder => ({
-  title: 'Start',
+  title: t('Start'),
   slug: 'start',
   file: `${folder}/start`,
   start: true
@@ -126,7 +129,7 @@ export const startPage = folder => ({
  * @returns {Page}
  */
 export const reviewPage = folder => ({
-  title: 'Review',
+  title: t('Review'),
   slug: 'review',
   file: `${folder}/review`,
   review: true

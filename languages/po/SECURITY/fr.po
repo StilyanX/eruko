@@ -1,0 +1,24 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: eruko SECURITY\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-English-Date: 2026-11-25\n"
+
+#: SECURITY.md
+msgid "Security"
+msgstr "Sécurité"
+
+#: SECURITY.md
+msgid "Report a security hole privately, through the repository's Security tab, \"Report a vulnerability\". Do not open a public issue for it."
+msgstr "Signalez une faille de sécurité en privé, par l’onglet « Security » du dépôt, « Report a vulnerability ». N’ouvrez pas d’issue publique à ce sujet."
+
+#: SECURITY.md
+msgid "Say what you found, how to reproduce it and which release or commit you used. The maintainers answer within 14 days, fix it, and name you in the changelog if you wish."
+msgstr "Dites ce que vous avez trouvé, comment le reproduire et quelle version ou quel commit vous avez utilisé. Les mainteneurs répondent sous 14 jours, corrigent la faille et vous citent dans le journal des modifications si vous le souhaitez."
+
+#: SECURITY.md
+msgid "Eruko keeps no data about you on any server but the one on your own computer that {code1} runs, so a hole can reach only what is in your own browser or on your own computer."
+msgstr "Eruko ne garde aucune donnée sur vous sur aucun serveur, sauf celui que {code1} fait tourner sur votre propre ordinateur, donc une faille ne peut atteindre que ce qui se trouve dans votre propre navigateur ou sur votre propre ordinateur."
