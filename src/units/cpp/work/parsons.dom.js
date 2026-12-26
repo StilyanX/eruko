@@ -5,7 +5,7 @@
 // move up. C++ does not set its blocks by indentation, so every line keeps its own.
 import { t } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'
-import { label } from '../core/screens.dom.js'
+import { indented, label, standsIn } from '../core/screens.dom.js'
 
 /**
  * @typedef {{
@@ -37,6 +37,9 @@ const blankField = (blank, b) =>
     }
   })
 
+/** A line as it reads, its blanks as gaps. @param {import('../core/parsons.logic.js').ParsonsLine} line */
+const textOf = line => line.pieces.map(p => (typeof p === 'string' ? p : '___')).join('')
+
 /**
  * A line in its place: the press that takes it out, then its text with its blanks as fields.
  * @param {import('../core/parsons.logic.js').ParsonsLine} line
@@ -60,8 +63,8 @@ const placed = (line, slot, at, b) =>
     ),
     h(
       'code',
-      { class: 'cpp-line' },
-      line.pieces.map(p => (typeof p === 'string' ? p : blankField(p.blank, b)))
+      { class: 'cpp-line', style: standsIn(textOf(line)) },
+      indented(line.pieces.map(p => (typeof p === 'string' ? p : blankField(p.blank, b))))
     )
   )
 
@@ -79,7 +82,7 @@ const toPlace = (line, b) =>
       key: `q${line.at}`,
       onclick: () => b.onPlace(line.at)
     },
-    h('code', null, line.pieces.map(p => (typeof p === 'string' ? p : '___')).join(''))
+    h('code', { style: standsIn(textOf(line)) }, indented([textOf(line)]))
   )
 
 /**
@@ -93,7 +96,7 @@ export function parsonsBoard(b) {
   let slot = 0
   const rows = Array.from({ length: parsons.length }, (_, at) => {
     const text = frame.get(at)
-    if (text !== undefined) return h('code', { class: 'cpp-line', key: `f${at}` }, text)
+    if (text !== undefined) return h('code', { class: 'cpp-line', key: `f${at}`, style: standsIn(text) }, indented([text]))
     const k = slot++
     const line = lines.get(order[k] ?? -1)
     return line

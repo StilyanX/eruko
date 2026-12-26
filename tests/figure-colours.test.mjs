@@ -133,7 +133,7 @@ test('no maths figure draws a colour of its own: its lines and labels are the th
 
 test('the contrast sum is the WCAG one, and the themes are read apart', () => {
   assert.equal(contrast('#000000', '#ffffff').toFixed(1), '21.0')
-  assert.equal(themes().light['--bg'], '#f7f5f0')
+  assert.equal(themes().light['--bg'], '#fafaf8')
   assert.equal(themes()['light, high contrast']['--bg'], '#ffffff')
   assert.equal(themes()['dark, high contrast']['--text'], '#ffffff')
   assert.equal(themes().dark['--board-ground'], '#f4f1e8')

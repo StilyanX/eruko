@@ -1,0 +1,12 @@
+{
+  "name": "Eruko Maths Letters",
+  "version": "5.001",
+  "source": "scripts/vendor/vollkorn-5.001/files/vollkorn-italic.woff2",
+  "license": "OFL-1.1",
+  "cut": "scripts/maths-fonts.py",
+  "codePoints": "U+210E,U+1D434-1D454,U+1D456-1D467,U+1D6A4",
+  "files": {
+    "LICENSE": "811216cf167432058346171e124416e3d4aa6ab8b2b87d5a0b949ee8dfa40731",
+    "files/eruko-maths-letters.woff2": "8da3b5d3dffd4ded0af02a3888ea7fdb703840923312b5e7eff9c38b3afde390"
+  }
+}

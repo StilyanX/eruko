@@ -33,9 +33,6 @@ export const language = createStore(
   known ?? deviceLanguage(navigator.languages, TRANSLATED) ?? 'en'
 )
 
-/** What Settings shows as picked: a kept language, or "device" when the device decides. */
-export const languagePick = known ?? 'device'
-
 /** @param {string} tag a listed language, or "device" */
 export function setLanguage(tag) {
   try {

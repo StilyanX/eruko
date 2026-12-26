@@ -3,10 +3,14 @@
 // app takes it over.
 import { addDays, studyDay } from '../src/kernel/days.logic.js'
 import { FACTS_PART, factSet } from '../src/kernel/facts.logic.js'
+import { mathsStep } from '../src/kernel/maths-session.logic.js'
+import { decodeArithmetic } from '../src/units/arithmetic/core/decode.logic.js'
 import { MATH_PART } from '../src/units/arithmetic/core/entry.logic.js'
+import { kept } from './lesson-steps.mjs'
+import { lastPart } from './parts.mjs'
 import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
-import { factsRecord, factsSheet, mathPlainFirst, mathRecord, sectionTestRecord } from './arithmetic-records.mjs'
+import { factsRecord, factsSheet, mathDue, mathPlainFirst, mathRecord, sectionTestRecord } from './arithmetic-records.mjs'
 
 const R = 'explore/mathematics/arithmetic'
 
@@ -42,280 +46,32 @@ async function reloadKept(page) {
  */
 const button = (scope, name) => scope.getByRole('button', { name }).locator('visible=true').first()
 
-test('Start lists what the learner needs, and leads to the unit', async ({ page }) => {
-  await page.goto(`${R}/start`)
-  await expect(page.locator('h1')).toHaveText('Start')
-  await expect(page.getByRole('heading', { name: 'What you need' })).toBeVisible()
-  await page.getByRole('link', { name: 'Go to Arithmetic' }).click()
-  await expect(page.locator('h1')).toHaveText('Arithmetic')
-})
-
-test('Review lists what comes back today, and each page in it opens', async ({ page }) => {
+test("Home's one button goes on with the course, as its own page does", async ({ page }) => {
   await withRecord(page, { [MATH_PART.key]: mathRecord(), [FACTS_PART.key]: factsRecord() })
-  await page.goto(`${R}/review`)
-  await expect(page.locator('h1')).toHaveText('Review')
-  const table = page.locator('table.lrn-rv')
-  await expect(table.getByRole('rowheader', { name: 'Number facts' })).toBeVisible()
-  await table.getByRole('link', { name: 'Mixed practice' }).click()
-  await expect(page.locator('h1')).toHaveText('Mixed practice')
-  // The foot of a page done every session leads to the rest of Review.
-  await expect(page.locator('p.lrn-section').getByRole('link', { name: 'Review' })).toBeVisible()
+  await page.goto(R)
+  await expect(page.locator('h1')).toHaveText('Arithmetic')
+  const go = page.locator('main .btn-primary')
+  const to = await go.getAttribute('href')
+  await page.goto('./')
+  await expect(page.locator('h1')).toHaveText('Arithmetic')
+  await expect(go).toHaveCount(1)
+  await expect(go).toHaveAttribute('href', to ?? '')
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(v => `${v.id}: ${v.nodes.length}`)).toEqual([])
 })
 
-test('the try-first problem: show the answer, mark it, the method opens, and a reload keeps it', async ({
-  page
-}) => {
-  await page.goto(`${R}/order-and-addition`)
-  const tryIt = page.locator('#ar-try')
-  const examples = page.locator('#ar-examples')
-  await expect(examples).toContainText('This section opens once you try')
-  await button(tryIt, 'Show the answer').click()
-  await expect(tryIt).toContainText('The answer:')
-  await button(tryIt, 'Right').click()
-  await expect(tryIt).toContainText('Right.')
-  await expect(tryIt).toContainText('You tried this on')
-  await expect(page.locator('p[role=status].sr-only')).toHaveText(
-    'Right. The worked example is open.'
-  )
-  await expect(examples.getByRole('heading', { name: 'Worked example 1 of 3' })).toBeVisible()
-  await reloadKept(page)
-  await expect(tryIt).toContainText('You tried this on')
-  await expect(tryIt).not.toContainText('Right.')
-})
-
-test("an answer and its form line's example are set as maths, never as typed syntax", async ({
-  page
-}) => {
-  await page.goto(`${R}/fundamental-theorem-of-arithmetic`)
-  const tryIt = page.locator('#ar-try')
-  const form = tryIt.locator('p.lrn-ss-note').filter({ hasText: 'as in' })
-  await expect(form.locator('math')).toHaveCount(1)
-  await expect(form).not.toContainText('^')
-  await button(tryIt, 'Show the answer').click()
-  const answer = tryIt.locator('p').filter({ hasText: 'The answer:' })
-  await expect(answer.locator('math')).not.toHaveCount(0)
-  await expect(answer).not.toContainText('7 × 19')
-})
-
-test('the mark sentence takes any form where the form line says or equivalent', async ({
-  page
-}) => {
-  await page.goto(`${R}/adding-and-subtracting-rational-numbers`)
-  const tryIt = page.locator('#ar-try')
-  await expect(tryIt).toContainText('or equivalent')
-  await button(tryIt, 'Show the answer').click()
-  await expect(tryIt).toContainText('Right when your answer has this value, whatever its form.')
-  await page.goto(`${R}/fundamental-theorem-of-arithmetic`)
-  await button(tryIt, 'Show the answer').click()
-  await expect(tryIt).toContainText('Right when your answer has this value, in the form asked.')
-})
-
-test('I am stuck on the try-first problem counts as wrong and shows the solution', async ({
-  page
-}) => {
-  await page.goto(`${R}/order-and-addition`)
-  const tryIt = page.locator('#ar-try')
-  await button(tryIt, 'I am stuck: count it wrong').click()
-  await expect(tryIt).toContainText('Wrong.')
-  await expect(tryIt.getByRole('list', { name: 'Solution' })).toBeVisible()
-})
-
-test('a worked example: say why, show the reason, mark it, and the next line takes focus', async ({
-  page
-}) => {
-  await page.goto(`${R}/place-value`)
-  const examples = page.locator('#ar-examples')
-  // Nothing is typed: the reason is said aloud or written on paper.
-  await expect(examples.locator('#end-t1-k1')).toHaveCount(0)
-  await expect(examples).toContainText('End the sentence "This step is allowed because')
-  await button(examples, 'Show the reason').click()
-  await expect(examples.locator('.lrn-ss-reason').first()).toContainText('Reason:')
-  // Focus is on the mark's question, never on Wrong, so no Enter marks by habit.
-  await expect(examples.locator('fieldset.mark')).toBeFocused()
-  await button(examples, 'Right').click()
-  await expect(examples.locator('li.lrn-ss-line:visible')).toHaveCount(2)
-  await expect(button(examples, 'Show the reason')).toBeFocused()
-  // Wrong asks for the reason to be read again, then goes on; no count of wrong lines is kept.
-  await button(examples, 'Show the reason').click()
-  await button(examples, 'Wrong').click()
-  await expect(examples).toContainText('Wrong. Read the reason again.')
-  await expect(button(examples, 'Next')).toBeFocused()
-  await button(examples, 'Next').click()
-  await expect(examples.locator('li.lrn-ss-line:visible')).toHaveCount(3)
-  await expect(examples).not.toContainText('lines wrong')
-  await reloadKept(page)
-  await expect(examples.locator('li.lrn-ss-line:visible')).toHaveCount(3)
-})
-
-test('Enter presses the primary control of the step in hand', async ({ page }) => {
-  await page.goto(`${R}/place-value`)
-  const examples = page.locator('#ar-examples')
-  await examples.getByRole('heading', { name: 'Worked example 1 of 3' }).focus()
-  await page.keyboard.press('Enter')
-  await expect(examples.locator('.lrn-ss-reason').first()).toContainText('Reason:')
-})
-
-test('a run of ideas turns with Previous and Next, focus on the new heading, and a reload lands on it', async ({
-  page
-}) => {
-  await page.goto(`${R}/place-value`)
-  const ideas = page.locator('#ar-ideas')
-  const pager = ideas.getByRole('navigation', { name: 'Idea pages' })
-  await button(pager, 'Next').click()
-  const second = ideas.getByRole('heading', { name: /^Idea 2 of 7/ })
-  await expect(second).toBeVisible()
-  await expect(second).toBeFocused()
-  await expect(ideas.getByRole('heading', { name: /^Idea 1 of 7/ })).toBeHidden()
-  await reloadKept(page)
-  await expect(ideas.getByRole('heading', { name: /^Idea 2 of 7/ })).toBeVisible()
-  await button(pager, 'Previous').click()
-  await expect(ideas.getByRole('heading', { name: /^Idea 1 of 7/ })).toBeVisible()
-  // Next is the primary: Enter on an idea turns to the next, never a worked example's reason.
-  await button(pager, 'Next').click()
-  await ideas.getByRole('heading', { name: /^Idea 2 of 7/ }).focus()
-  await page.keyboard.press('Enter')
-  await expect(ideas.getByRole('heading', { name: /^Idea 3 of 7/ })).toBeVisible()
-  await expect(page.locator('#ar-examples .lrn-ss-reason')).not.toContainText(['Reason:'])
-})
-
-test('fading: a wrong answer shows the solution, and a right one says what follows', async ({
+test('a page done every session, with nothing left on it, ends in one button to what is next', async ({
   page
 }) => {
   await withRecord(page, { [MATH_PART.key]: mathRecord() })
-  await page.goto(`${R}/order-and-multiplication`)
-  const examples = page.locator('#ar-examples')
-  await expect(examples.locator('.lrn-ss-covered:visible')).toHaveCount(1)
-  await expect(examples).toContainText('The last line is hidden.')
-  await button(examples, 'Show the answer').click()
-  await button(examples, 'Wrong').click()
-  await expect(examples).toContainText('Wrong. Read the solution.')
-  await button(examples, /^Next$/).click()
-  await expect(examples.locator('.lrn-ss-covered:visible')).toHaveCount(2)
-  await expect(examples).toContainText('The last two lines are hidden.')
-  await button(examples, 'Show the answer').click()
-  await button(examples, 'Right').click()
-  await expect(examples).toContainText('Right. The next problem hides every line. Solve it alone.')
-  // Solved alone: one line, not a row of hidden lines whose count gives the steps away.
-  await expect(examples).toContainText('Write the full working on paper.')
-  await expect(examples).toContainText('Every line is hidden.')
-  await expect(examples.locator('.lrn-ss-covered:visible')).toHaveCount(0)
-})
-
-test('a proof is read line by line, and a reload returns to its line', async ({ page }) => {
-  await page.goto(`${R}/laws-of-addition-and-multiplication`)
-  const proofs = page.locator('#ar-proofs')
-  await button(proofs, 'Show the reason').click()
-  await button(proofs, 'Right').click()
-  await expect(proofs.locator('li.lrn-ss-line:visible')).toHaveCount(2)
-  await reloadKept(page)
-  await expect(proofs.locator('li.lrn-ss-line:visible')).toHaveCount(2)
-})
-
-test('shut parts say what opens them and link it', async ({ page }) => {
-  await page.goto(`${R}/laws-of-addition-and-multiplication`)
-  const prove = page.locator('#ar-prove')
-  await expect(prove).toContainText('The statements open once you read')
-  await expect(prove.getByRole('link', { name: /more proof/ })).toHaveAttribute('href', /#ar-proofs$/)
-})
-
-test('a link to one item (from Review) opens its run on that item', async ({ page }) => {
-  await page.goto(`${R}/multiplication-algorithm?item=t8-proof-two-digit-multiplier#ar-proofs`)
-  const proofs = page.locator('#ar-proofs')
-  await expect(proofs.getByRole('heading', { name: 'Proof 2 of 2' })).toBeVisible()
-  await expect(proofs.getByRole('heading', { name: 'Proof 1 of 2' })).toBeHidden()
-})
-
-test('a proof check: the idea and the reasons, then the mark', async ({ page }) => {
-  await withRecord(page, { [MATH_PART.key]: mathRecord() })
-  await page.goto(`${R}/order-and-addition`)
-  const proofs = page.locator('#ar-proofs')
-  await button(proofs, 'Show the idea and the reasons').click()
-  await expect(proofs).toContainText('The main idea:')
-  await button(proofs, 'Right').click()
-  await expect(proofs).toContainText('You know it. Its next check is on')
-  await expect(page.locator('p[role=status].sr-only')).toHaveText('You know this proof.')
-})
-
-test('a reading with a wrong reason makes the first check wrong', async ({ page }) => {
-  await withRecord(page, { [MATH_PART.key]: mathRecord() })
-  await page.goto(`${R}/laws-of-addition-and-multiplication`)
-  const proofs = page.locator('#ar-proofs')
-  await expect(proofs).toContainText('you gave the wrong reason for line 2.')
-  await button(proofs, 'Show the idea and the reasons').click()
-  await button(proofs, 'Done').click()
-  await expect(proofs).toContainText('Its next check is on')
-})
-
-test('a statement to prove: done, the structure, a fix, and giving up shows the published proof', async ({
-  page
-}) => {
-  await withRecord(page, { [MATH_PART.key]: mathRecord() })
-  await page.goto(`${R}/order-and-addition`)
-  const prove = page.locator('#ar-prove')
-  await expect(prove).toContainText('You found no fix on')
-  await button(prove.getByRole('navigation', { name: 'Statement pages' }), 'Next').click()
-  await expect(prove.getByRole('heading', { name: 'Statement 2 of 5' })).toBeVisible()
-  await button(prove, 'Done').click()
-  await button(prove, 'Wrong').click()
-  await expect(prove).toContainText('Fix it on paper, then check it again.')
-  // The phase is kept in the record: a reload returns to the fix.
-  await reloadKept(page)
-  await expect(prove).toContainText('Fix it on paper, then check it again.')
-  await button(prove, 'Done').click()
-  await button(prove, 'Right').click()
-  await expect(prove).toContainText('Compare your proof line by line')
-  await button(prove, 'Wrong').click()
-  await button(prove, 'I cannot fix it: show the proof').click()
-  await expect(prove.locator('div:not([hidden]) > *').first()).toContainText(
-    'so you move on from this statement'
-  )
-})
-
-test('statements to prove: one proved statement per method finishes it, and the rest say they are optional', async ({
-  page
-}) => {
-  const record = mathRecord()
-  await withRecord(page, {
-    [MATH_PART.key]: {
-      ...record,
-      proved: { ...record.proved, 't3-s2': { done: record.proved['t3-s1'].seen } }
-    }
-  })
-  await page.goto(`${R}/order-and-addition`)
-  const prove = page.locator('#ar-prove')
-  await expect(prove).toContainText(
-    'Prove one statement of each method to finish the topic: 2 methods are left.'
-  )
-  const pager = prove.getByRole('navigation', { name: 'Statement pages' })
-  // Statement 5 is a direct proof, as is statement 2, which is proved.
-  for (let n = 2; n <= 5; n++) await button(pager, 'Next').click()
-  await expect(prove.getByRole('heading', { name: 'Statement 5 of 5' })).toBeVisible()
-  await expect(
-    prove.getByText('Optional. You have proved a statement of this method').locator('visible=true')
-  ).toHaveCount(1)
-})
-
-test('an idea check: the box is optional, its text stays after a Wrong, and the example is marked', async ({
-  page
-}) => {
-  await page.goto(`${R}/natural-numbers-from-the-axioms`)
-  const examples = page.locator('#ar-examples')
-  const box = examples.getByLabel('The idea and your example (optional)')
-  // Nothing typed: the check still shows, since the idea may be said aloud or written on paper.
-  await button(examples, 'Show the check').click()
-  // Focus goes to the mark's question, not back into the box and never onto Wrong.
-  await expect(examples.locator('fieldset.mark')).toBeFocused()
-  await button(examples, 'Wrong').click()
-  await expect(examples).toContainText(
-    'Wrong. Read the idea again, then state it with another example of your own.'
-  )
-  await box.fill('Every natural number has a successor; 3 follows 2.')
-  await button(examples, 'Show the check').click()
-  await button(examples, 'Wrong').click()
-  await expect(box).toHaveValue('Every natural number has a successor; 3 follows 2.')
-  await button(examples, 'Show the check').click()
-  await button(examples, 'Right').click()
-  await expect(examples).toContainText('You stated this idea on')
+  await page.goto(`${R}/end-level`)
+  await expect(page.locator('h1')).toBeVisible()
+  const next = page.locator('.lrn-way-on a.btn-primary')
+  await expect(next).toHaveCount(1)
+  await expect(next).toHaveText(/^Next /)
+  await next.click()
+  await expect(page.locator('main.study')).toBeVisible()
+  await expect(page).not.toHaveURL(/end-level/)
 })
 
 test('mixed practice: a proof, its mark changed, the next problem, and a reload keeps the phase', async ({
@@ -324,36 +80,45 @@ test('mixed practice: a proof, its mark changed, the next problem, and a reload 
   await withRecord(page, { [MATH_PART.key]: mathRecord(), [FACTS_PART.key]: factsRecord() })
   await page.goto(`${R}/mixed-practice`)
   const practice = page.locator('#ar-practice')
-  await expect(practice.getByRole('heading', { name: 'The next problem' })).toBeVisible()
+  await expect(practice.getByRole('heading', { name: 'Question 1 of 3' })).toBeVisible()
   await button(practice, 'Show the published proof').click()
   await expect(practice.getByRole('list', { name: 'Published proof' })).toBeVisible()
+  await lastPart(page)
   await button(practice, 'Right').click()
-  await expect(practice).toContainText('Right. This kind comes back on')
-  // Answered, it is no longer the next problem.
-  await expect(practice.getByRole('heading', { name: 'This problem' })).toBeVisible()
+  await expect(practice).toContainText(/Right\. Back (tomorrow|in \d+ days)\./)
+  // Answered, it is still the first question, until Next.
+  await expect(practice.getByRole('heading', { name: 'Question 1 of 3' })).toBeVisible()
   await reloadKept(page)
-  await expect(practice).toContainText('Right. This kind comes back on')
+  await expect(practice).toContainText(/Right\. Back (tomorrow|in \d+ days)\./)
+  await lastPart(page)
   await button(practice, 'Change the last mark to Wrong').click()
-  await expect(practice).toContainText('Wrong. Read the solution.')
-  await expect(practice).toContainText('The problem and its kind come back tomorrow')
-  await practice.getByText('When this problem comes back').click()
-  await expect(practice.locator('details li').last()).toContainText(
-    'wrong at the first try that day'
-  )
+  await expect(practice).toContainText('Wrong. Again today until right, then tomorrow.')
+  // The solution, and where it is taught, are the next part.
+  await expect(practice.getByRole('list', { name: 'Solution' })).toBeHidden()
+  await button(practice, /^Next$/).click()
+  await expect(practice).toContainText('Read how it works:')
+  await expect(practice.getByRole('list', { name: 'Solution' })).toBeVisible()
+  // The changed mark is what the record keeps.
+  await reloadKept(page)
+  await expect(practice).toContainText('Wrong. Again today until right, then tomorrow.')
+  await lastPart(page)
   await button(practice, /^Next$/).click()
   await expect(practice).not.toContainText('Wrong.')
+  await expect(practice.getByRole('heading', { name: 'Question 2 of 3' })).toBeVisible()
   await expect(practice).toContainText('Put your notes away.')
 })
 
 test('a section done a week ago ends on its test row, which opens mixed practice on the test', async ({ page }) => {
   await withRecord(page, { [MATH_PART.key]: sectionTestRecord() })
-  await page.goto(R)
-  await button(page, /Whole numbers/).click()
+  await page.goto(`${R}?view=all`)
+  await page.locator('.lessons details', { hasText: 'Whole numbers' }).evaluate(d => d.setAttribute('open', ''))
   const row = page.getByRole('link', { name: /Section test/ })
   await expect(row).toBeVisible()
   await row.click()
   await expect(page).toHaveURL(/\/mixed-practice$/)
-  await expect(page.locator('#ar-practice')).toContainText(/Section test: \d+ problems left\./)
+  await expect(page.locator('#ar-practice')).toContainText(/Section test, \d+ questions left/)
+  // The test waits on this page, so its foot offers no way on, least of all to itself.
+  await expect(page.locator('.lrn-way-on')).toHaveCount(0)
 })
 
 test('mixed practice: a typed answer checked, a typo typed once more, a second miss wrong', async ({ page }) => {
@@ -366,23 +131,77 @@ test('mixed practice: a typed answer checked, a typo typed once more, a second m
   await expect(page.locator('p[role=status].sr-only')).toHaveText('Type your answer first.')
   await practice.getByLabel('Your answer').fill('zzz')
   await button(practice, 'Check').click()
-  await expect(practice).toContainText('Wrong. You typed: zzz')
-  await expect(practice).not.toContainText('The answer:')
+  await expect(practice).toContainText('You wrotezzz')
+  await expect(practice).toContainText('Wrong.')
+  await expect(practice).not.toContainText('Answer')
   // The first miss is kept through a reload.
   await reloadKept(page)
-  await expect(practice).toContainText('Wrong. You typed: zzz')
+  await expect(practice).toContainText('You wrotezzz')
+  await expect(practice).not.toContainText('Answer')
   await button(practice, 'I made a typo').click()
   await expect(practice.getByLabel('Your answer, typed again')).toBeFocused()
   await practice.getByLabel('Your answer, typed again').fill('zzz')
   await button(practice, 'Check').click()
-  await expect(practice).toContainText('Then hide the solution and solve the problem again')
+  // The first part: the verdict, both values side by side, when it returns. No line through the
+  // learner's own, and the solution on the next part.
+  await expect(practice).toContainText(/Wrong\.\s*You wrotezzz\s*Answer8\s?000\s*Again today until right, then tomorrow\./)
+  await expect(practice.locator('.q-own')).toHaveText('zzz')
+  await expect(practice.locator('s')).toHaveCount(0)
+  await expect(practice.getByRole('list', { name: 'Solution' })).toBeHidden()
   // The app marked it: no Change the last mark.
   await expect(button(practice, /Change the last mark/)).toHaveCount(0)
-  const solution = practice.getByRole('list', { name: 'Solution' })
-  await expect(solution).toBeVisible()
-  await button(practice, 'Hide the solution').click()
-  await expect(solution).toHaveCount(0)
-  await expect(button(practice, 'Show the solution')).toBeFocused()
+  await lastPart(page)
+  await expect(button(practice, /Change the last mark/)).toHaveCount(0)
+  await expect(practice.getByRole('list', { name: 'Solution' })).toBeVisible()
+  // The miss, the typed answer and its solution stand after a reload.
+  await reloadKept(page)
+  await expect(practice.locator('.q-own')).toHaveText('zzz')
+  await expect(practice).toContainText(/Wrong\.\s*You wrote.*Answer.*Again today until right, then tomorrow\./s)
+})
+
+test('mixed practice: an answer asked for on paper stands under its name, and nothing is called wrong', async ({ page }) => {
+  await withRecord(page, { [MATH_PART.key]: mathRecord(), [FACTS_PART.key]: factsRecord() })
+  await page.goto(`${R}/mixed-practice`)
+  const practice = page.locator('#ar-practice')
+  await button(practice, 'I do not know').click()
+  await expect(practice).toContainText('Again today until right, then tomorrow.')
+  await expect(practice).not.toContainText('Wrong.')
+  await expect(practice.locator('.q-slot')).toHaveCount(0)
+})
+
+test('mixed practice: an answer read as wrong may be counted as right from the report, and only then changes the record', async ({ page }) => {
+  await withRecord(page, { [MATH_PART.key]: mathPlainFirst() })
+  await page.goto(`${R}/mixed-practice`)
+  const practice = page.locator('#ar-practice')
+  const report = page.getByRole('button', { name: 'Report a problem' })
+  // Nothing marked, nothing to overrule.
+  await report.click()
+  await expect(page.locator('#letter')).toBeVisible()
+  await expect(button(page.locator('#letter'), 'Count it as right')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await practice.getByLabel('Your answer').fill('zzz')
+  await button(practice, 'Check').click()
+  await button(practice, 'Show the answer').click()
+  await expect(practice).toContainText(/Wrong\.\s*You wrote.*Answer.*Again today until right, then tomorrow\./s)
+  await page.waitForTimeout(1200)
+  const wrong = await kept(page, MATH_PART.key)
+  await report.click()
+  await expect(page.locator('#letter')).toContainText('Yours: zzz')
+  await button(page.locator('#letter'), 'Keep it as wrong').click()
+  await expect(page.locator('#letter')).toBeHidden()
+  await page.waitForTimeout(1200)
+  expect(await kept(page, MATH_PART.key)).toEqual(wrong)
+  await report.click()
+  await button(page.locator('#letter'), 'Count it as right').click()
+  await expect(practice).toContainText('Right, by your mark.')
+  await page.waitForTimeout(1200)
+  // The record is the one the same change of mark leaves anywhere else.
+  const said = mathsStep(decodeArithmetic(wrong), { t: 'mix-change', problem: { id: wrong.mix.id, kind: wrong.mix.id.replace(/-p\d+$/, '') }, lost: null, day: studyDay(Date.now()) })
+  expect(decodeArithmetic(await kept(page, MATH_PART.key))).toEqual(decodeArithmetic(said.record))
+  // And it can be taken back.
+  await lastPart(page)
+  await button(practice, 'Change the last mark to Wrong').click()
+  await expect(practice).toContainText(/Wrong\.\s*You wrote.*Answer.*Again today until right, then tomorrow\./s)
 })
 
 test('mixed practice: a typo typed right counts right', async ({ page }) => {
@@ -392,11 +211,11 @@ test('mixed practice: a typo typed right counts right', async ({ page }) => {
   })
   await page.goto(`${R}/mixed-practice`)
   const practice = page.locator('#ar-practice')
-  await expect(practice).toContainText('Wrong. You typed: 73 2466')
+  await expect(practice).toContainText('You wrote73 2466')
   await button(practice, 'I made a typo').click()
   await practice.getByLabel('Your answer, typed again').fill('73246')
   await button(practice, 'Check').click()
-  await expect(practice).toContainText('Right. This kind comes back on')
+  await expect(practice).toContainText(/Right\. Back (tomorrow|in \d+ days)\./)
   await expect(button(practice, /Change the last mark/)).toHaveCount(0)
 })
 
@@ -418,45 +237,73 @@ test('mixed practice before any kind is retired says where problems come from', 
   await expect(page.locator('h1')).toHaveText('Arithmetic')
 })
 
-test('number facts: the sheet in hand, Enter moves on, the pages turn, and Check gives the result', async ({
+/** The answer to the fact on the card. @param {import('@playwright/test').Locator} facts */
+async function factAnswer(facts) {
+  const [, a = '0', op, b = '0'] = /(\d+)\s*(\D)\s*(\d+)/.exec((await facts.locator('.q-ask').textContent()) ?? '') ?? []
+  const [x, y] = [Number(a), Number(b)]
+  return String(op === '×' ? x * y : op === '+' ? x + y : op === '÷' ? x / y : x - y)
+}
+
+test('number facts: a timed sheet in hand goes on at its first blank, one fact at a time, and says its errors at the end', async ({
   page
 }) => {
-  await withRecord(page, { [MATH_PART.key]: mathRecord(), [FACTS_PART.key]: factsSheet() })
+  test.slow()
+  const sheet = factsSheet()
+  // Three left: the last ones, a digit wrong in the fourth, and the rest right.
+  sheet.sheet.answers = sheet.sheet.rows.slice(0, 118).map(([, a], i) => (i === 3 ? '7' : String(a)))
+  sheet.sheet.page = 10
+  await withRecord(page, { [MATH_PART.key]: mathRecord(), [FACTS_PART.key]: sheet })
   await page.goto(`${R}/number-facts`)
   const facts = page.locator('#ar-facts')
-  await expect(
-    facts.getByRole('heading', { name: 'Multiplication: timed sheet, 121 facts' })
-  ).toBeVisible()
-  await expect(facts).toContainText('Page 2 of 11')
-  const fields = facts.locator('.lrn-ss-sheet input')
-  await expect(fields.nth(2)).toHaveValue('2')
-  await fields.nth(3).fill('3')
-  await fields.nth(3).press('Enter')
-  await expect(fields.nth(4)).toBeFocused()
-  const pager = facts.getByRole('navigation', { name: 'Sheet pages' })
-  for (let n = 3; n <= 11; n++) {
-    await button(pager, 'Next').click()
-    await expect(facts).toContainText(`Page ${n} of 11`)
-  }
-  await expect(facts).toContainText('facts are blank. A blank counts as an error.')
+  await expect(facts.getByRole('heading', { name: 'Multiplication: timed sheet, 121 facts. Question 119 of 121' })).toBeAttached()
+  await expect(page.locator('.bar')).toContainText('Question 119 of 121')
+  await expect(facts.getByLabel('Your answer')).toHaveCount(1)
+  // Nothing typed is nothing given.
+  await button(facts, 'Next').click()
+  await expect(page.locator('p[role=status].sr-only')).toHaveText('Type your answer first.')
+  await facts.getByLabel('Your answer').fill(await factAnswer(facts))
+  await facts.getByLabel('Your answer').press('Enter')
+  await expect(page.locator('.bar')).toContainText('Question 120 of 121')
+  await expect(facts.getByLabel('Your answer')).toBeFocused()
+  await expect(facts).not.toContainText('Right.')
   await reloadKept(page)
-  await expect(facts).toContainText('Page 11 of 11')
-  await button(pager, 'Check').click()
-  await expect(facts).toContainText(/Wrong\. \d+ errors\./)
+  await expect(page.locator('.bar')).toContainText('Question 120 of 121')
+  await button(facts, 'I do not know').click()
+  await facts.getByLabel('Your answer').fill(await factAnswer(facts))
+  await button(facts, 'Check').click()
+  await expect(facts).toContainText('119 right.')
+  await expect(facts).toContainText('2 wrong.')
   await expect(facts).toContainText('Time:')
   await expect(facts).toContainText('Rate:')
-  await expect(facts.locator('ul.lrn-ss-plan li').first()).toContainText('you wrote')
-  await button(facts, 'Done').click()
-  await expect(facts.locator('ul.lrn-ss-plan li')).toHaveCount(4)
+  await expect(facts).toContainText('you wrote 7')
+  await expect(facts).toContainText('you wrote nothing')
+  const { timed } = (await kept(page, FACTS_PART.key)).multiplication
+  expect(timed.at(-1).errors).toBe(2)
+  await facts.getByRole('link', { name: 'Finish' }).click()
+  await expect.poll(async () => (await kept(page, FACTS_PART.key)).sheet ?? null).toBeNull()
 })
 
-test('number facts: a sheet starts from the plan', async ({ page }) => {
+test('number facts: an untimed sheet starts from the plan, says each verdict at once, and keeps its place', async ({ page }) => {
   await page.goto(`${R}/number-facts`)
   const facts = page.locator('#ar-facts')
   await button(facts, 'Start the untimed addition sheet').click()
-  await expect(facts.getByRole('heading', { name: /^Addition: untimed sheet/ })).toBeVisible()
-  await expect(facts).toContainText('Page 1 of')
-  await expect(facts.locator('.lrn-ss-sheet input').first()).toBeFocused()
+  await expect(facts.getByRole('heading', { name: /^Addition: untimed sheet/ })).toBeAttached()
+  await expect(facts.getByLabel('Your answer')).toBeFocused()
+  // It does not say it sets the bar while it is worked.
+  await expect(facts).toContainText('Get every fact right.')
+  await expect(facts).not.toContainText('must take no longer')
+  await facts.getByLabel('Your answer').fill(await factAnswer(facts))
+  await button(facts, 'Check').click()
+  await expect(facts).toContainText('Right.')
+  await button(facts, 'Next').click()
+  // A letter types nothing, and a wrong number is wrong.
+  await facts.getByLabel('Your answer').pressSequentially('9o9')
+  await expect(facts.getByLabel('Your answer')).toHaveValue('99')
+  await facts.getByLabel('Your answer').press('Enter')
+  await expect(facts).toContainText('Wrong.')
+  await expect(facts.locator('.q-own')).toHaveText('99')
+  await reloadKept(page)
+  await expect(page.locator('.bar')).toContainText('Question 3 of 121')
 })
 
 test('number facts: a slip repeats only the facts missed, and the bar is named after the untimed sheet', async ({
@@ -471,78 +318,32 @@ test('number facts: a slip repeats only the facts missed, and the bar is named a
   const facts = page.locator('#ar-facts')
   await expect(facts.locator('ul.lrn-ss-plan li').first()).toContainText('2 facts you missed next.')
   await button(facts, 'Drill the addition facts you missed').click()
-  await expect(
-    facts.getByRole('heading', { name: 'Addition: the 2 facts you missed' })
-  ).toBeVisible()
+  await expect(facts.getByRole('heading', { name: 'Addition: the 2 facts you missed. Question 1 of 2' })).toBeAttached()
   await expect(facts).not.toContainText('must take no longer')
-  const rows = facts.locator('.lrn-ss-sheet li')
-  await expect(rows).toHaveCount(2)
   for (let i = 0; i < 2; i++) {
-    const q = (await rows.nth(i).textContent()) ?? ''
-    await rows
-      .nth(i)
-      .locator('input')
-      .fill(q.includes('2 + 3') ? '5' : '8')
+    await facts.getByLabel('Your answer').fill(await factAnswer(facts))
+    await facts.getByLabel('Your answer').press('Enter')
+    await expect(facts).toContainText('Right.')
+    await button(facts, 'Next').click()
   }
-  // Enter on the sheet's last field checks it.
-  await rows.nth(1).locator('input').press('Enter')
-  await expect(facts).toContainText('Right. No errors.')
+  await expect(facts).toContainText('2 right.')
+  await expect(facts).not.toContainText('wrong.')
   await expect(facts).toContainText(
     'Next: the timed sheet. It must take no longer than your untimed sheet: 5 min 0 s.'
   )
-  await button(facts, 'Done').click()
+  await button(facts, 'Go on').click()
   await expect(facts.locator('ul.lrn-ss-plan li').first()).toContainText(
-    'Untimed sheet done. Timed sheet next.'
+    'Timed sheet next.'
   )
-})
-
-test('number facts: the untimed sheet does not say it sets the bar while it is worked', async ({
-  page
-}) => {
-  await page.goto(`${R}/number-facts`)
-  const facts = page.locator('#ar-facts')
-  await button(facts, 'Start the untimed addition sheet').click()
-  await expect(facts).toContainText('Get every fact right.')
-  await expect(facts).not.toContainText('must take no longer')
-})
-
-test('the contents lead to a section, and the end of a topic turns to the next lesson', async ({
-  page
-}) => {
-  await page.goto(`${R}/place-value`)
-  await page
-    .getByRole('navigation', { name: 'Contents' })
-    .getByRole('link', { name: 'Worked examples' })
-    .click()
-  await expect(page).toHaveURL(/place-value#ar-examples$/)
-  await expect(page.locator('h1')).toHaveText('Place value')
-  // On a phone the contents close to one line, which opens the list in place.
-  await page.setViewportSize({ width: 390, height: 844 })
-  const contents = page.getByRole('navigation', { name: 'Contents' })
-  await expect(contents.getByRole('link', { name: 'Worked examples' })).toBeHidden()
-  await contents.getByText('Contents').click()
-  await expect(contents.getByRole('link', { name: 'Worked examples' })).toBeVisible()
-  await page.setViewportSize({ width: 1280, height: 720 })
-  await page
-    .getByRole('navigation', { name: 'Pages' })
-    .getByRole('link', { name: 'Next lesson' })
-    .click()
-  await expect(page).toHaveURL(/laws-of-addition-and-multiplication$/)
-  await expect(
-    page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Previous lesson' })
-  ).toBeVisible()
 })
 
 /** Each page, on a first visit and some way into the course. */
 const PAGES = [
-  ['start', false],
-  ['review', false],
   ['number-facts', false],
   ['mixed-practice', false],
   ['place-value', false],
   ['order-and-addition', false],
   ['natural-numbers-from-the-axioms', false],
-  ['review', true],
   ['number-facts', true],
   ['mixed-practice', true],
   ['order-and-multiplication', true],
@@ -562,40 +363,18 @@ for (const [slug, held] of PAGES)
     expect(violations.map(v => `${v.id}: ${v.nodes.length}`)).toEqual([])
   })
 
-test('the unit page lists the pages done every session as rows above the course', async ({
-  page
-}) => {
-  await page.goto(R)
-  const contents = page.locator('section.hm-block')
-  for (const name of ['Number facts', 'Mixed practice']) {
-    // The row's name carries Next where Continue opens it, else what waits on its page today ("12 new").
-    const row = contents.getByRole('link', { name: new RegExp(`^${name}( Next| \\d+ (due|new).*)?$`) })
-    await expect(row).toBeVisible()
-    await expect(row).toHaveAttribute('href', new RegExp(`/${R}/[a-z-]+$`))
-  }
-  // Continue opens Number facts, so its row says Next and is the current step.
-  await expect(contents.getByRole('link', { name: /^Number facts Next$/ })).toHaveAttribute(
-    'aria-current',
-    'step'
-  )
-  await contents.getByRole('link', { name: /^Mixed practice/ }).click()
-  await expect(page.locator('h1')).toHaveText('Mixed practice')
+test('the number facts stand first in All lessons and open their page', async ({ page }) => {
+  await withRecord(page, mathDue(0))
+  await page.goto(`${R}?view=all`)
+  const parts = page.locator('.lessons details')
+  await expect(parts.first()).toContainText('Number facts')
+  await expect(parts.first().locator('a')).toHaveAttribute('href', new RegExp(`/${R}/number-facts$`))
 })
 
-test('the Continue card and the home card open the number facts first', async ({ page }) => {
+test('the first visit begins with the first lesson', async ({ page }) => {
   await page.goto(R)
-  const card = page.locator('a.hm-start', { hasText: 'Continue' })
-  await expect(card.locator('.hm-start-note')).toHaveText(/^Number facts: \d+ new today$/)
-  await expect(card).toHaveAttribute('href', /\/number-facts$/)
-  await page.goto('./')
-  const today = page
-    .locator('.ep-card', { has: page.getByRole('heading', { name: 'Arithmetic', exact: true }) })
-    .locator('.ep-card-today')
-  await expect(today).toHaveText(/^Continue to Number facts: \d+ new today$/, {
-    useInnerText: true
-  })
-  await today.getByRole('link').click()
-  await expect(page.locator('h1')).toHaveText('Number facts')
+  await expect(page.locator('main .btn-primary')).toHaveCount(1)
+  await expect(page.locator('main .btn-primary')).toHaveAttribute('href', /\/place-value$/)
 })
 
 test('number facts: a passed sheet with no dated line names no date, and a sheet with no time kept shows none', async ({
@@ -626,7 +405,7 @@ test('number facts: a passed sheet with no dated line names no date, and a sheet
   await expect(facts).not.toContainText('NaN')
   await expect(facts).not.toContainText('undefined')
   await expect(facts).not.toContainText('0 min 0 s')
-  await button(facts, 'Done').click()
+  await button(facts, 'Go on').click()
   await expect(facts.locator('li', { hasText: 'Addition' })).toContainText('Passed.')
   await expect(facts).not.toContainText('Invalid Date')
 })
@@ -643,31 +422,10 @@ test('mixed practice: a mark held with no dated line is not kept, so the problem
   })
   await page.goto(`${R}/mixed-practice`)
   const practice = page.locator('#ar-practice')
-  await expect(practice.getByRole('heading', { name: 'The next problem' })).toBeVisible()
+  await expect(practice.getByRole('heading', { name: 'Question 1 of 1' })).toBeVisible()
   await expect(practice).not.toContainText('Invalid Date')
   await expect(button(practice, 'Check')).toBeVisible()
   await expect(button(practice, /Change the last mark/)).toHaveCount(0)
-})
-
-test('a worked example sets a reason that holds mathematics as mathematics, never as raw TeX', async ({
-  page
-}) => {
-  await withRecord(page, {
-    [MATH_PART.key]: { gate: { 'order-and-multiplication': { tried: studyDay(Date.now()) } } }
-  })
-  await page.goto(`${R}/order-and-multiplication`)
-  const examples = page.locator('#ar-examples')
-  await button(examples.getByRole('navigation', { name: 'Worked example pages' }), 'Next').click()
-  await expect(examples.getByRole('heading', { name: /^Worked example 2 of/ })).toBeVisible()
-  await button(examples, 'Show the reason').click()
-  await button(examples, 'Right').click()
-  await button(examples, 'Show the reason').click()
-  const reason = examples
-    .locator('.lrn-ss-reason', { hasText: 'the order law that' })
-    .locator('visible=true')
-  await expect(reason).toHaveCount(1)
-  await expect(reason).not.toContainText('$')
-  await expect(reason.locator('math').first()).toBeAttached()
 })
 
 test('the end level opens line by line: Sums on the addition set, the rest waiting, the facts drilled first', async ({
@@ -690,7 +448,7 @@ test('the end level opens line by line: Sums on the addition set, the rest waiti
  * Whether the focused element stands inside the window.
  * @param {import('@playwright/test').Page} page
  */
-test("mixed practice's last Next puts focus on the empty day's line, and the status line says it", async ({
+test("mixed practice's last Next ends the day: focus is on what was right, the status line says it, and Finish leads Home", async ({
   page
 }) => {
   await withRecord(page, { [MATH_PART.key]: mathPlainFirst(), [FACTS_PART.key]: factsRecord() })
@@ -700,68 +458,139 @@ test("mixed practice's last Next puts focus on the empty day's line, and the sta
   // 64 × 125, then counting 300 more from 72 946, each typed and checked right.
   await practice.getByLabel('Your answer').fill('8000')
   await practice.getByLabel('Your answer').press('Enter')
+  await lastPart(page)
   await button(practice, /^Next$/).press('Enter')
   // A new problem says itself, never the last verdict.
-  await expect(status).toHaveText('The next problem. 1 problem left today.')
+  await expect(status).toHaveText('Question 2 of 2')
   await practice.getByLabel('Your answer').fill('73246')
   await practice.getByLabel('Your answer').press('Enter')
+  await lastPart(page)
   await button(practice, /^Next$/).press('Enter')
-  const empty = practice.getByText('Nothing left today.')
-  await expect(empty).toBeFocused()
-  await expect(status).toHaveText('Nothing left today. Each kind comes back on its date.')
+  await expect(practice.getByRole('heading', { name: '2 right.' })).toBeFocused()
+  await expect(status).toHaveText('2 right.')
+  await expect(practice).not.toContainText('wrong.')
+  await reloadKept(page)
+  await expect(practice.getByRole('heading', { name: '2 right.' })).toBeVisible()
+  // The day's end is a card: Finish, then Report, in its foot; the sign beside the words.
+  const [card, words, sign, report] = await Promise.all(['.page-col', '.q-end h2', '.sign-big', '.report'].map(x => page.locator(`main ${x}`).boundingBox()))
+  const finish = await practice.getByRole('link', { name: 'Finish' }).boundingBox()
+  if (!card || !words || !sign || !report || !finish) throw new Error('no card, sign, Report or Finish')
+  expect(sign.x).toBeGreaterThan(words.x + words.width)
+  expect(sign.x + sign.width).toBeLessThan(card.x + card.width)
+  expect(report.x + report.width).toBeLessThan(card.x + card.width)
+  expect(report.y + report.height).toBeLessThan(card.y + card.height)
+  expect(Math.abs(report.y + report.height / 2 - finish.y - finish.height / 2)).toBeLessThanOrEqual(1)
+  await practice.getByRole('link', { name: 'Finish' }).click()
+  await expect(page).toHaveURL(/\/eruko\/$/)
 })
 
-test("a statement's proof compared: after Right, focus is on the mark, in view, never on a kept Right", async ({
+test('the day asks 20 questions, counted through a reload; what was wrong is asked again before it ends, and more only when asked for', async ({
   page
 }) => {
-  await withRecord(page, { [MATH_PART.key]: mathRecord() })
-  await page.goto(`${R}/order-and-addition`)
-  const prove = page.locator('#ar-prove')
-  await button(prove.getByRole('navigation', { name: 'Statement pages' }), 'Next').click()
-  for (const name of ['Done', 'Wrong', 'Done', 'Right']) await button(prove, name).press('Enter')
-  await expect(prove).toContainText('Compare your proof line by line')
-  const mark = prove.locator('fieldset.mark')
-  await expect(mark).toBeFocused()
-  // the focus scrolls it in after the page has drawn: wait for that, not one look
-  await expect(mark).toBeInViewport()
+  await withRecord(page, mathDue(40, 18))
+  await page.goto(`${R}/mixed-practice`)
+  const practice = page.locator('#ar-practice')
+  const at = (/** @type {string} */ name) => expect(practice.getByRole('heading', { name, exact: true })).toBeVisible()
+  await at('Question 19 of 20')
+  await button(practice, 'I do not know').click()
+  await expect(practice).toContainText('Again today until right, then tomorrow.')
+  await at('Question 19 of 20')
+  // The miss is in the record before Next is pressed, and the count with it.
+  await reloadKept(page)
+  await at('Question 19 of 20')
+  await expect(practice).toContainText('Again today until right, then tomorrow.')
+  await lastPart(page)
+  await button(practice, /^Next$/).click()
+  await at('Question 20 of 20')
+  await reloadKept(page)
+  await at('Question 20 of 20')
+  await button(practice, 'I do not know').click()
+  await lastPart(page)
+  await button(practice, /^Next$/).click()
+  // The 20 are asked: what was wrong comes again, and nothing new.
+  await at('Asked again, 2 questions left')
+  await page.goto(`${R}/mixed-practice`)
+  await at('Asked again, 2 questions left')
 })
 
-test("an idea check's box is described by its question, which stays in view with it on a phone with its keyboard open", async ({
-  page
-}) => {
-  await page.setViewportSize({ width: 390, height: 420 })
-  await page.goto(`${R}/natural-numbers-from-the-axioms`)
-  const box = page.getByLabel('The idea and your example (optional)')
-  await expect(box).toHaveAccessibleDescription(/^State the idea in your own words/)
-  const question = page.locator('#ar-examples').getByText('State the idea in your own words')
-  // Coming to the box from below, as Shift+Tab does, scrolls its question in with it.
-  await box.evaluate(el => scrollTo(0, scrollY + el.getBoundingClientRect().bottom + 40))
-  await box.focus()
-  await expect(question).toBeInViewport({ ratio: 1 })
+test("the day's 20 done: the end says so, and Mixed practice beside Finish asks 20 more", async ({ page }) => {
+  await withRecord(page, mathDue(45, 20))
+  await page.goto(`${R}/mixed-practice`)
+  const practice = page.locator('#ar-practice')
+  await expect(practice.getByRole('heading', { name: '20 right.' })).toBeVisible()
+  // No count of what waits, and the way on is the quiet one.
+  await expect(practice).not.toContainText('25')
+  await expect(page.locator('main .btn-primary:visible')).toHaveCount(1)
+  expect((await new AxeBuilder({ page }).analyze()).violations.map(v => v.id)).toEqual([])
+  await button(practice, 'Mixed practice').click()
+  await expect(practice.getByRole('heading', { name: 'Question 1 of 20' })).toBeFocused()
 })
 
-test('one formula is one maths object, and what Show the answer reveals and a wrong mark corrects are said', async ({
-  page
-}) => {
-  await page.goto(`${R}/order-and-addition`)
-  // A formula in a sentence is set in pieces, so it breaks after < or +; the pieces stand in one box.
-  await expect(page.locator('.lrn-whole', { hasText: /a\s*<\s*b/ }).first()).toBeAttached()
-  const tryIt = page.locator('#ar-try')
-  const status = page.locator('p[role=status].sr-only')
-  await button(tryIt, 'Show the answer').click()
-  await expect(status).toHaveText(/^The answer: \S/)
-  await button(tryIt, 'Wrong').click()
-  await expect(status).toHaveText(
-    /^Wrong\. The answer is \S.*\. Read the solution\. The worked example is open\.$/
-  )
+for (const begun of [true, false])
+  test(`the end of the number facts, ${begun ? 'a lesson done: Mixed practice beside Finish, whose way back names the course' : 'no lesson done: Finish alone'}`, async ({ page }) => {
+    const passed = { clean: 1, timed: [{ time: 2, errors: 0 }] }
+    const rows = factSet('addition')
+    await withRecord(page, {
+      ...(begun ? { [MATH_PART.key]: mathRecord() } : {}),
+      [FACTS_PART.key]: {
+        addition: passed,
+        subtraction: passed,
+        multiplication: passed,
+        division: passed,
+        sheet: { op: 'addition', timed: true, rows, answers: rows.map(([, a]) => String(a)), page: 0, elapsed: 50000, at: Date.now(), result: { errors: 0, seconds: 50 } }
+      }
+    })
+    await page.goto(`${R}/number-facts`)
+    const facts = page.locator('#ar-facts')
+    await expect(facts.getByRole('link', { name: 'Finish' })).toHaveClass(/btn-primary/)
+    await expect(page.locator('.bar-back')).toHaveText('Arithmetic')
+    const more = facts.getByRole('link', { name: 'Mixed practice' })
+    await expect(more).toHaveCount(begun ? 1 : 0)
+    if (!begun) return
+    await expect(more).not.toHaveClass(/btn-primary/)
+    await more.click()
+    await expect(page).toHaveURL(/\/arithmetic\/mixed-practice$/)
+    await expect(page.locator('.bar-back')).toHaveText('Arithmetic')
+  })
+
+
+test('the end of a first day asks once when the learner studies next; Settings changes or deletes the answer', async ({ page }) => {
+  await withRecord(page, mathDue(45, 20))
+  await page.goto(`${R}/mixed-practice`)
+  const next = page.getByRole('textbox', { name: 'When will you study next?' })
+  await expect(page.locator('.plan')).toContainText('Stays on this device.')
+  await next.fill('After lunch, I study.')
+  // Finish keeps what is written: nothing else to press, and Home does not ask again.
+  await expect(page.locator('.plan button')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Finish' }).click()
+  await expect(page.locator('.st-act .btn')).toBeVisible()
+  await expect(next).toHaveCount(0)
+  const plan = page.getByRole('group', { name: 'Your plan' }).getByRole('textbox', { name: 'Your plan' })
+  await page.goto('settings')
+  await expect(plan).toHaveValue('After lunch, I study.')
+  await plan.fill('')
+  await plan.press('Tab')
+  await reloadKept(page)
+  await expect(plan).toHaveValue('')
 })
 
-test('a proof line read: Show the reason says the reason, in words with no TeX', async ({ page }) => {
-  await page.goto(`${R}/order-and-addition`)
-  const proofs = page.locator('#ar-proofs')
-  await button(proofs, 'Show the reason').click()
-  const status = page.locator('p[role=status].sr-only')
-  await expect(status).toHaveText(/^The reason: \S/)
-  await expect(status).not.toHaveText(/[$\\]/)
+test('the question on the next study may be left empty: Finish ends the day, and it is not asked again', async ({ page }) => {
+  await withRecord(page, mathDue(45, 20))
+  await page.goto(`${R}/mixed-practice`)
+  await expect(page.locator('.plan')).toBeVisible()
+  await page.getByRole('link', { name: 'Finish' }).click()
+  await expect(page.locator('.st-act .btn')).toBeVisible()
+  await expect(page.locator('.plan')).toHaveCount(0)
+  await reloadKept(page)
+  await page.goto(`${R}/mixed-practice`)
+  await expect(page.getByRole('link', { name: 'Finish' })).toBeVisible()
+  await expect(page.locator('.plan')).toHaveCount(0)
 })
 
+test('the plans an older Eruko kept, one a course, are each there under its name', async ({ page }) => {
+  await withRecord(page, { 'aether-plans': { [R]: 'After lunch, I study.', [`${R}-gone`]: 'On Sundays.' } })
+  await page.goto('settings')
+  const plan = page.getByRole('group', { name: 'Your plan' })
+  await expect(plan.getByRole('textbox', { name: 'Arithmetic' })).toHaveValue('After lunch, I study.')
+  await expect(plan.getByRole('textbox', { name: 'Your plan' })).toHaveValue('On Sundays.')
+})

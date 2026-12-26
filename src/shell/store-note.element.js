@@ -13,7 +13,7 @@ import { Screen, h } from '../parts/view.dom.js'
 import { t, tn } from '../kernel/text.logic.js'
 
 /** @param {string} key */
-const nameOf = key => PARTS.find(p => p.key === key)?.title ?? key
+const nameOf = key => PARTS.find(p => p.key === key.replace(/\++$/, ''))?.title ?? key
 
 /**
  * The notes that hold now, each a paragraph's text; false for one that does not.
@@ -26,8 +26,8 @@ const notesNow = ({ names, stopped, waiting, readOnly, kept, unsaved }) => [
     ),
   names.length > 0 &&
     tn(
-      'Eruko could not read your saved {names} record, so it starts empty here. Eruko keeps the old text. Open Settings to save that text as a file.',
-      'Eruko could not read your saved {names} records, so they start empty here. Eruko keeps the old text. Open Settings to save that text as a file.',
+      'Eruko could not read your saved {names} record, so it starts empty here. Eruko keeps the old text. Your answers, in Settings, saves that text as a file.',
+      'Eruko could not read your saved {names} records, so they start empty here. Eruko keeps the old text. Your answers, in Settings, saves that text as a file.',
       { n: names.length, names: names.reduce((a, b) => t('{a} and {b}', { a, b })) }
     ),
   waiting &&
@@ -37,16 +37,16 @@ const notesNow = ({ names, stopped, waiting, readOnly, kept, unsaved }) => [
   stopped &&
     readOnly &&
     t(
-      'Eruko opened your record read-only, because it found damage when it checked the record. Eruko saves nothing here. Save a backup file now.'
+      'Eruko opened your record read-only, because it found damage when it checked the record. Eruko saves nothing here. Save a copy now.'
     ),
   stopped &&
     !readOnly &&
     t(
-      'Eruko has stopped saving, because a save failed. Your work since then is still on this page. Save a backup file before you close the page.'
+      'Eruko has stopped saving, because a save failed. Your work since then is still on this page. Save a copy before you close the page.'
     ),
   unsaved &&
     t(
-      'This is a private window, so Eruko cannot save anything. You can still study, but your work is gone when you close the tab. Save a backup file to keep it.'
+      'This is a private window, so Eruko cannot save anything. You can still study, but your work is gone when you close the tab. Save a copy to keep it.'
     )
 ]
 
@@ -75,7 +75,7 @@ export class ShellStoreNote extends Screen {
             this.update()
           }
         },
-        t('Save a backup file')
+        t('Save a copy')
       ),
       this.said && ` ${this.said}`
     )
@@ -83,22 +83,19 @@ export class ShellStoreNote extends Screen {
 
   view() {
     const { damaged, stopped, waiting } = health.get()
-    const names = damaged.map(nameOf)
+    const names = [...new Set(damaged.map(nameOf))]
     const readOnly = recordState().state === 'read-only'
     const kept = recordState().kept !== ''
     const unsaved = recordState().state === 'unsaved'
     return h(
       'div',
-      { class: 'page sys-note', role: 'status' },
-      (names.length > 0 || stopped || waiting || kept || unsaved) &&
-        h(
-          'div',
-          { class: 'page-col' },
-          notesNow({ names, stopped, waiting, readOnly, kept, unsaved }).map(
-            text => text && h('p', null, text)
-          ),
-          (stopped || unsaved) && this.#backupButton()
-        )
+      { class: unsaved ? 'sys-note sys-note-unsaved' : 'sys-note', role: 'status' },
+      (names.length > 0 || stopped || waiting || kept || unsaved) && [
+        notesNow({ names, stopped, waiting, readOnly, kept, unsaved }).map(
+          text => text && h('p', null, text)
+        ),
+        (stopped || unsaved) && this.#backupButton()
+      ]
     )
   }
 }

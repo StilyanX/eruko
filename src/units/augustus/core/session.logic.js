@@ -38,7 +38,7 @@ import {
  *   | import('./lesson.logic.js').At & { t: 'go', step: 'situation' | 'outcome' | 'question' | 'struggle', screen: number }
  *   | import('./lesson.logic.js').At & { t: 'draft', pText: string, reason: string }
  *   | import('./lesson.logic.js').At & { t: 'lock', pText: string, reason: string }
- *   | import('./lesson.logic.js').At & { t: 'know' }
+ *   | import('./lesson.logic.js').At & { t: 'know', unsure?: true }
  *   | import('./lesson.logic.js').At & { t: 'setback-type', row: number, field: keyof import('./decode.logic.js').SetbackRow, text: string }
  *   | import('./lesson.logic.js').At & { t: 'setback-add' }
  *   | import('./lesson.logic.js').At & { t: 'setback-remove', row: number }
@@ -76,7 +76,7 @@ import {
  *   | { t: 'end-reading', life: import('./decode.logic.js').LifeId, chapter: number, sentence: string }
  *   | { t: 'end-done', life: import('./decode.logic.js').LifeId }
  *   | { t: 'list-text', field: 'field' | 'rank' | 'people', text: string }
- *   | { t: 'list-done' } | { t: 'you-done' }
+ *   | { t: 'list-done' }
  *   | { t: 'list-next', yes: boolean }
  *   | { t: 'drop-sample' }
  * >} Move
@@ -177,14 +177,13 @@ const LIFE_MOVES = new Set([
   'end-done',
   'list-text',
   'list-done',
-  'you-done',
   'list-next',
   'drop-sample'
 ])
 
 /**
  * @param {Event} ev
- * @returns {ev is EventOf<'open-life' | 'end-life' | 'keep-life' | 'reach-level' | 'end-open' | 'end-go' | 'end-gap' | 'end-witness' | 'end-footing' | 'end-reading' | 'end-done' | 'list-text' | 'list-done' | 'you-done' | 'list-next' | 'drop-sample'>}
+ * @returns {ev is EventOf<'open-life' | 'end-life' | 'keep-life' | 'reach-level' | 'end-open' | 'end-go' | 'end-gap' | 'end-witness' | 'end-footing' | 'end-reading' | 'end-done' | 'list-text' | 'list-done' | 'list-next' | 'drop-sample'>}
  */
 const pastLessons = ev => LIFE_MOVES.has(ev.t)
 
@@ -192,7 +191,7 @@ const pastLessons = ev => LIFE_MOVES.has(ev.t)
  * A move past the lessons: the life opened, ended as stuck, its level check, its end level, the
  * next-life checklist, or the sample removed.
  * @param {import('./decode.logic.js').LivesRecord} s
- * @param {EventOf<'open-life' | 'end-life' | 'keep-life' | 'reach-level' | 'end-open' | 'end-go' | 'end-gap' | 'end-witness' | 'end-footing' | 'end-reading' | 'end-done' | 'list-text' | 'list-done' | 'you-done' | 'list-next' | 'drop-sample'>} ev
+ * @param {EventOf<'open-life' | 'end-life' | 'keep-life' | 'reach-level' | 'end-open' | 'end-go' | 'end-gap' | 'end-witness' | 'end-footing' | 'end-reading' | 'end-done' | 'list-text' | 'list-done' | 'list-next' | 'drop-sample'>} ev
  * @returns {import('./decode.logic.js').LivesRecord}
  */
 function lifeMove(s, ev) {
@@ -221,8 +220,6 @@ function lifeMove(s, ev) {
     case 'list-done':
     case 'list-next':
       return checklistMove(s, ev)
-    case 'you-done':
-      return youDone(s)
     case 'drop-sample':
       return withoutSample(s)
     default:
@@ -608,18 +605,6 @@ function checklistMove(s, ev) {
       ...(people.length >= 2 && next ? { nextNote: { note: next.id, answers: [] } } : {})
     }
   }
-}
-
-/**
- * Your field and the office or rank you hold, typed before the first life opens (case 6), each
- * empty where you hold none.
- * @param {import('./decode.logic.js').LivesRecord} s
- * @returns {import('./decode.logic.js').LivesRecord}
- */
-function youDone(s) {
-  const typed = listingOf(s)
-  const { listing: _listing, ...rest } = s
-  return { ...rest, you: { field: typed.field.trim(), rank: typed.rank.trim() } }
 }
 
 /**

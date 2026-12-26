@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { decodeFacts, factSet } from '../../../kernel/facts.logic.js'
+import { decodeFacts, factSet, sheetHeld } from '../../../kernel/facts.logic.js'
 import { proofId, statementId } from '../../../kernel/proofs-decode.logic.js'
 import { decodeArithmetic } from './decode.logic.js'
 import { step } from './session.logic.js'
@@ -163,4 +163,27 @@ test('a place on the number line is kept until it is checked, and reads back as 
   const none = state()
   assert.equal(step(none, { t: 'place-draft', draft: null }).state, none, 'nothing kept, nothing written')
   assert.equal(decodeArithmetic({ place: { key: 'p', mark: -1, typed: '' } }).place, undefined, 'a damaged place reads as none')
+})
+
+// The card asks a sheet's facts one at a time (number-facts/fact-drill.element.js): the moves it
+// sends leave the record a whole sheet's moves left, and a fact given up is an error.
+test('a sheet answered fact by fact is held at every step and gives the same result as one filled in at once', () => {
+  const day = '2026-12-25'
+  const missed = factSet('addition').slice(0, 14).map(([q]) => q)
+  const facts = decodeFacts({ addition: { misses: missed, missFrom: 'untimed', untimedSeconds: 300 } })
+  let one = step({ math: decodeArithmetic({}), facts }, { t: 'sheet-begin', op: 'addition', draws: missed.map(() => 0.5), nowMs: 0, day }).state
+  const rows = one.facts.sheet?.rows ?? []
+  assert.equal(rows.length, 14)
+  rows.forEach(([, a], i) => {
+    one = step(one, { t: 'sheet-answer', index: i, value: i === 5 ? '?' : String(a), nowMs: 1000 * i }).state
+    one = step(one, { t: 'sheet-page', page: Math.floor(i / 11), nowMs: 1000 * i }).state
+    // The time the verdict is read is not counted: the clock starts again at Next.
+    one = step(one, { t: 'sheet-return', nowMs: 1000 * i }).state
+    assert.ok(sheetHeld(one.facts.sheet, one.facts, day))
+  })
+  one = step(one, { t: 'sheet-check', nowMs: 14000, day }).state
+  assert.equal(one.facts.sheet?.result?.errors, 1)
+  assert.deepEqual(one.facts.addition?.misses, [rows[5]?.[0]])
+  const reread = decodeFacts(JSON.parse(JSON.stringify(one.facts)))
+  assert.deepEqual(reread.addition, one.facts.addition)
 })

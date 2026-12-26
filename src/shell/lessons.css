@@ -1,0 +1,278 @@
+@layer shell {
+  /* Every lesson of a course: its parts in one list, the open part's lessons on the panel beside
+     it, on a phone in place under it. One height for every row in every course: what does not fit
+     scrolls and fades at the cut edge. */
+  .lessons {
+    --row: 48px;
+    --over-row: color-mix(in oklab, var(--here) 45%, transparent);
+    padding: 18px var(--edge) 28px;
+    line-height: 1.25;
+  }
+  .lessons h1 {
+    margin-bottom: 6px;
+    padding-inline: calc(var(--margin) - var(--edge));
+  }
+  .lessons .st-back {
+    margin-inline-start: calc(var(--margin) - var(--edge) - 10px);
+  }
+  .lessons h2 {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .lessons ul {
+    list-style: none;
+  }
+  .lessons :is(summary, li > a, li > p) {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-height: var(--row);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: 14px;
+    transition: background-color 0.14s;
+  }
+  .lessons summary {
+    padding: 8px 12px;
+    font-size: 1.12rem;
+    font-weight: var(--weight-label);
+    list-style: none;
+    cursor: pointer;
+  }
+  .lessons summary::-webkit-details-marker {
+    display: none;
+  }
+  .lessons i {
+    font-size: 0.86em;
+    font-style: normal;
+    font-weight: var(--weight-text);
+    white-space: nowrap;
+    color: var(--text-2);
+  }
+  .lessons summary > i,
+  .lessons summary .chevron {
+    margin-inline-start: auto;
+  }
+  .lessons summary .lessons-here + .chevron {
+    margin-inline-start: 0;
+  }
+  .lessons :focus-visible {
+    outline-offset: -3px;
+  }
+  .lessons-total {
+    padding: 0 0 14px calc(var(--margin) - var(--edge));
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+  .lessons .lessons-fresh {
+    color: color-mix(in oklab, var(--text) 58%, var(--text-2));
+  }
+  .lessons li > p {
+    justify-content: space-between;
+    color: var(--text-2);
+  }
+  /* One done that is not opened again: its state beside its name, as in a row that opens. */
+  .lessons li > p.lessons-done {
+    flex-direction: row;
+    align-items: center;
+    justify-content: start;
+    gap: 0.9rem;
+    color: var(--text);
+  }
+  .lessons li > p > i {
+    white-space: normal;
+  }
+  .lessons .lessons-next {
+    font-weight: var(--weight-head);
+    background: var(--here);
+  }
+  .lessons .lessons-next i {
+    color: var(--text);
+  }
+  .lessons details[open] summary {
+    font-weight: var(--weight-head);
+    color: var(--text);
+  }
+  .lessons details[open] .lessons-here {
+    display: none;
+  }
+  .lessons details[open] .lessons-open {
+    animation: lessons-tell 0.14s var(--ease);
+  }
+  @keyframes lessons-tell {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) {
+    .lessons :is(summary, li > a):hover {
+      background: var(--over-row);
+    }
+  }
+
+  @media (max-width: 62.4375em) {
+    .lessons-name {
+      display: none;
+    }
+    .lessons-parts {
+      padding: 8px 6px;
+      background: var(--raised);
+      border-radius: 22px;
+    }
+    .lessons summary .chevron {
+      height: 0.95rem;
+      rotate: 90deg;
+      color: var(--text-2);
+    }
+    .lessons .lessons-count {
+      display: none;
+    }
+    .lessons details[open] summary {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 0.7rem;
+      font-size: 1.22rem;
+      background: var(--raised);
+    }
+    .lessons details[open] .lessons-count {
+      display: block;
+      grid-area: 2 / 1;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .lessons details[open] summary .chevron {
+      grid-area: 1 / 2 / 3 / 3;
+      rotate: -90deg;
+    }
+    .lessons-open {
+      padding-bottom: 14px;
+    }
+    .lessons li > p {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+    .lessons li > :is(a, p) {
+      padding: 8px 12px 8px 26px;
+      font-size: 1.06rem;
+    }
+  }
+
+  @media (min-width: 62.5em) {
+    .lessons {
+      --row: max(36px, 2.6rem);
+      --left: 38%;
+      --words: var(--title-x);
+      display: flex;
+      flex-direction: column;
+      width: var(--left);
+      height: calc(100dvh - var(--topbar-h));
+      min-height: 18rem;
+      padding: 0 1.6rem calc(var(--edge) + 0.6rem) calc(var(--words) - 1rem);
+    }
+    .lessons .st-back {
+      margin-inline-start: -10px;
+    }
+    .lessons h1 {
+      flex: none;
+      margin: 3rem 0 0.5rem calc(1rem - 0.04em);
+      padding: 0;
+    }
+    .lessons :is(summary, li > a, li > p) {
+      border-radius: 0.8rem;
+    }
+    .lessons-total {
+      flex: none;
+      margin: 0 0 1.3rem 1rem;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+    /* Never lower than its fades, or one row alone would count as more to scroll. */
+    .lessons-parts,
+    .lessons-open ul {
+      min-height: 3.4rem;
+      overflow-y: auto;
+      scrollbar-width: none;
+      scroll-padding: calc(var(--row) * 1.2);
+    }
+    .lessons-parts {
+      --under: var(--bg);
+    }
+    .lessons-open ul {
+      --under: var(--raised);
+    }
+    :is(.lessons-parts, .lessons-open ul)::before,
+    :is(.lessons-parts, .lessons-open ul)::after {
+      content: '';
+      position: sticky;
+      z-index: 1;
+      display: block;
+      height: 3.4rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s;
+    }
+    :is(.lessons-parts, .lessons-open ul)::before {
+      top: 0;
+      margin-bottom: -3.4rem;
+      background: linear-gradient(var(--under), transparent);
+    }
+    :is(.lessons-parts, .lessons-open ul)::after {
+      bottom: 0;
+      margin-top: -3.4rem;
+      background: linear-gradient(transparent, var(--under));
+    }
+    :is(.lessons-parts, .lessons-open ul)[data-up]::before,
+    :is(.lessons-parts, .lessons-open ul)[data-down]::after {
+      opacity: 1;
+    }
+    .lessons summary {
+      padding: 0.3rem 1rem;
+      font-size: 1.22rem;
+      font-weight: var(--weight-text);
+    }
+    .lessons summary :is(.chevron, .lessons-count) {
+      display: none;
+    }
+    .lessons details[open] summary {
+      background: var(--raised);
+    }
+    .lessons-open {
+      position: fixed;
+      inset: var(--topbar-h) var(--edge) var(--edge) var(--left);
+      display: flex;
+      flex-direction: column;
+      padding: 2.4rem 2.3rem 1.4rem;
+      background: var(--raised);
+      border-radius: var(--radius-panel);
+    }
+    .lessons-name {
+      flex: none;
+      margin: 0 0 1.1rem 1.1rem;
+      font-size: 1.9rem;
+      font-weight: var(--weight-head);
+      line-height: 1.15;
+      letter-spacing: -0.022em;
+    }
+    .lessons .lessons-name i {
+      margin-inline-start: 0.9rem;
+      font-size: 1.1rem;
+      letter-spacing: 0;
+    }
+    .lessons li > :is(a, p) {
+      padding: 0.3rem 1.1rem;
+      font-size: 1.36rem;
+    }
+    .lessons li i {
+      font-size: 1.1rem;
+    }
+  }
+  @media (min-width: 62.5em) and (any-pointer: coarse) {
+    .lessons {
+      --row: max(44px, 2.6rem);
+    }
+  }
+}

@@ -16,6 +16,7 @@ import {
   exampleRead,
   firstKindsRetired,
   firstRunPart,
+  itemPlace,
   kindGives,
   kindOf,
   knownStart,
@@ -124,14 +125,42 @@ function work(r, on, right) {
  * The record with every kind up to `n` retired, from a first run each problem alone right.
  * @param {number} n
  */
-function retiredTo(n) {
-  let r = setUp()
+const retiredTo = n => retiredFrom(setUp(), n)
+
+/**
+ * @param {import('./decode.logic.js').CppRecord} from
+ * @param {number} n
+ */
+function retiredFrom(from, n) {
+  let r = from
   for (let i = 0; i < 40 && kindLine(r, kindId(n))?.retired === ''; i++) r = work(r, day, true)
   return r
 }
 
-test('before the first session the next action is Setup; then the first kind starts at its filled trace', () => {
-  assert.deepEqual(nextAction(course, recordOf({}, course), day), { n: 0, step: 'setup' })
+test('with nothing set up: the reading of each kind in turn, none retired, and once set up its programs in order', () => {
+  let r = recordOf({}, course)
+  /** @type {string[]} */
+  const steps = []
+  for (let i = 0; i < 20; i++) {
+    const item = nextAction(course, r, day)
+    if (item.step === 'nothing') break
+    steps.push(`${'kind' in item ? item.kind : ''} ${item.step}`)
+    r = work(r, day, true)
+  }
+  assert.deepEqual(steps, ['1 start', '1 example', '1 trace', '2 example', '2 trace', '3 example', '3 trace'])
+  assert.equal(place(course, r), 'Writing programs is not here yet.')
+  assert.ok(r.course.every(c => !c.retired && c.part === 'parsons'))
+  const known = knownStart(course, startRead(course, recordOf({}, course), day), /** @type {import('./decode.logic.js').KindId} */ (kindId(1)), day)
+  assert.deepEqual([kindLine(known, kindId(1))?.part, openKind(course, known)?.id], ['alone', 2])
+  // the traces come back like any other, and nothing of the reading is asked again after Setup
+  assert.equal(nextAction(course, r, '2026-10-09').step, 'recall')
+  const full = { ...r, runtime: setUp().runtime, server: setUp().server }
+  assert.deepEqual(nextAction(course, full, day), { n: 5, step: 'parsons', id: '1.01', kind: 1 })
+  assert.equal(kindLine(retiredFrom(full, 1), kindId(2))?.part, 'parsons')
+})
+
+test('half set up the next action is Setup; set up, the first kind starts at its filled trace', () => {
+  assert.deepEqual(nextAction(course, { ...recordOf({}, course), runtime: setUp().runtime }, day), { n: 0, step: 'setup' })
   const r = setUp()
   assert.deepEqual(r.server, {
     name: 'AtCoder',
@@ -867,6 +896,31 @@ test('the section test: seven days after a section is done, after what is due; a
   // its row on the unit page: the date it opens, then open, then done
   assert.match(
     testRows(testSections(course, done), {}, '2026-10-09', '/w')[0]?.[0]?.opens ?? '',
-    /^Opens on 15/
+    /^opens on 15/
   )
+})
+
+test('where an item stands: a kind with its step, a question of the day counted, a miss asked again, mixed practice with no kind named', () => {
+  const at = (/** @type {import('./decode.logic.js').CppRecord} */ r, on = day) => itemPlace(course, r, nextAction(course, r, on), on)
+  let r = setUp()
+  assert.equal(at(r), 'Compute and print a value, step 1 of 6')
+  r = work(r, day, true)
+  assert.equal(at(r), 'Compute and print a value, step 2 of 6')
+  assert.equal(at(recordOf({}, course)), 'Compute and print a value, step 1 of 4')
+  assert.equal(at(retiredTo(1)), 'Mixed practice')
+  r = retiredTo(2)
+  const later = '2027-06-01'
+  const due = dueToday(course, r, later).length
+  assert.ok(due > 2)
+  assert.equal(at(r, later), `Question 1 of ${due}`)
+  // the answer keeps the question's number; the next is one on, right or wrong
+  const item = nextAction(course, r, later)
+  const judged = answered(course, r, { item: typed(item), right: false, code: '', verdict: null, day: later })
+  assert.equal(at(judged, later), `Question 1 of ${due}`)
+  r = work(r, later, false)
+  for (let n = 2; n <= due; n++) {
+    assert.equal(at(r, later), `Question ${n} of ${due}`)
+    r = work(r, later, true)
+  }
+  assert.equal(at(r, later), 'Asked again, 1 question left')
 })

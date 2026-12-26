@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { InvariantError } from './invariant.logic.js'
-import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
-import { START, decodePractice, draw, inHand, kindLines, lastKind, lessonPlace, nextProblem, neverTried, partToday, placeOf, practiceOrder, returns, shortKinds, shuffle, yesNoKind } from './practice.logic.js'
+import { kindId, problemId } from './maths-decode.logic.js'
+import { START, asked, dayPlace, decodePractice, draw, inHand, kindLines, lastKind, lessonPlace, nextProblem, neverTried, placeOf, practiceOrder, returns, shortKinds, shuffle, yesNoKind } from './practice.logic.js'
 import { bank as bankOf, practice } from '../../tests/lib/maths-content.mjs'
 
 const day = '2026-09-22'
@@ -109,15 +109,6 @@ test('a lost question that keeps lines returns on them; a bank problem of a kind
   assert.deepEqual(practiceOrder(bank, asked, '2026-09-19', lost), [])
   const stray = practice({ list: { 't1-k1-p01': [line('2026-09-20', false, '2026-09-21')] } })
   assert.deepEqual(practiceOrder(bank, stray, day), [])
-})
-
-test("a topic's part taken today: a kind's stage, or its try-first problem", () => {
-  const topic = { slug: topicSlug('a'), kinds: [{ id: k('t1-k1') }, { id: k('t1-k2') }] }
-  assert.equal(partToday(topic, practice({}), day), false)
-  assert.equal(partToday(topic, practice({ stage: { 't1-k2': { ...START, day } } }), day), true)
-  assert.equal(partToday(topic, practice({ stage: { 't1-k2': { ...START, day: '2026-09-21' } } }), day), false)
-  assert.equal(partToday(topic, practice({ gate: { a: { tried: day } } }), day), true)
-  assert.equal(partToday(topic, practice({ gate: { b: { tried: day } } }), day), false)
 })
 
 test('the day order is stable through reloads', () => {
@@ -237,4 +228,51 @@ test('the problem in hand: marked today with its line of today or its kind\'s, o
 
 test('a shuffle never reads outside its list', () => {
   assert.throws(() => shuffle([1, 2], () => 5), InvariantError)
+})
+
+test('what was asked today is read from the lines of today: a kind once, a lost question after its first line', () => {
+  const day = '2026-10-15'
+  const k1 = kindId('t1-k1')
+  const k2 = kindId('t1-k2')
+  const some = [
+    { id: problemId('t1-k1-p01'), kind: k1 },
+    { id: problemId('t1-k1-p02'), kind: k1 },
+    { id: problemId('t1-k2-p01'), kind: k2 }
+  ]
+  const line = (/** @type {string} */ date, right = true) => ({ date, right, next: '2026-10-16' })
+  const lost = [
+    { id: problemId('tma01-1'), kind: kindId('tma01-1') },
+    { id: problemId('tma01-2'), kind: kindId('tma01-2') }
+  ]
+  const record = {
+    list: {
+      't1-k1': [line('2026-10-01'), line(day, false)],
+      't1-k1-p01': [line(day, false)],
+      't1-k2': [line('2026-10-14')],
+      'tma01-1': [line('2026-10-01', false), line(day)],
+      // Its marks were entered today: it was not asked.
+      'tma01-2': [line(day, false)]
+    }
+  }
+  assert.deepEqual(asked(some, record, day, lost), [
+    { id: k1, kind: k1, right: false },
+    { id: 'tma01-1', right: true }
+  ])
+  assert.deepEqual(asked(some, record, '2026-10-16', lost), [])
+  // A kind whose wrong first return opened it again has only its problem's line.
+  const opened = { list: { 't1-k1-p01': [line(day, false)] } }
+  assert.equal(asked(some, opened, day).length, 1)
+})
+
+test('the day asks 20 questions at a time', () => {
+  assert.deepEqual(dayPlace(0, 5), { n: 1, of: 5, rest: false })
+  assert.deepEqual(dayPlace(0, 63), { n: 1, of: 20, rest: false })
+  assert.deepEqual(dayPlace(7, 56), { n: 8, of: 20, rest: false })
+  // Marked, the question in hand is still the seventh.
+  assert.deepEqual(dayPlace(7, 56, true), { n: 7, of: 20, rest: false })
+  assert.deepEqual(dayPlace(5, 0, true), { n: 5, of: 5, rest: false })
+  assert.equal(dayPlace(20, 43, true).n, 20)
+  assert.equal(dayPlace(20, 43).rest, true)
+  assert.equal(dayPlace(20, 0).rest, false)
+  assert.deepEqual(dayPlace(21, 42), { n: 2, of: 20, rest: false })
 })

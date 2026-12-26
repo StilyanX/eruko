@@ -442,7 +442,8 @@ function studied(course, record, event) {
       return { state: working(record, event.item, { code: event.code }), effects: [] }
     case 'no-further-step': {
       const { item, code, day } = event
-      return judged(course, record, { item, right: false, code, verdict: null, day }, [])
+      const { state } = judged(course, record, { item, right: false, code, verdict: null, day })
+      return { state, effects: [{ t: 'say', text: t('Read the answer.') }] }
     }
     case 'next':
       return { state: { ...record, position: { ...record.position, open: null } }, effects: [] }

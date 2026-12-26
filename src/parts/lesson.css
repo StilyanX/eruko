@@ -1,0 +1,642 @@
+@layer study {
+  /* A lesson (lesson.element.js): one calm sheet as tall as the window. --l is what is read and
+     worked with, --s what is said about it. The first line and the buttons stand in one place on
+     every step; the words scroll between them. Colour repeats what the words say. */
+
+  /* ---------- The window ---------- */
+
+  html:has(.lesson) {
+    scrollbar-gutter: auto;
+  }
+  #root:has(.lesson) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .lesson {
+    --l: 1.32rem;
+    --s: 1.03rem;
+    --inset: 20px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    outline: none;
+  }
+  .lesson-sheet {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0 var(--edge) var(--edge);
+    overflow: hidden;
+    background: var(--raised);
+    border-radius: var(--radius-panel);
+  }
+  .lesson-page {
+    --fade-from: 0px;
+    --fade-to: 0px;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding: 24px var(--inset) 18px;
+    overflow: hidden auto;
+    scroll-padding: 28px 0 36px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+    mask-image: linear-gradient(
+      transparent,
+      black var(--fade-from) calc(100% - var(--fade-to)),
+      transparent
+    );
+  }
+  .lesson-page[data-more] {
+    --fade-to: 26px;
+  }
+  .lesson-page[data-above] {
+    --fade-from: 22px;
+  }
+
+  /* ---------- The words ---------- */
+
+  .lesson-page :is(h2, p, ol, ul, li) {
+    margin: 0;
+    padding: 0;
+    text-wrap: wrap;
+    overflow-wrap: break-word;
+  }
+  .lesson-page :is(ol, ul) {
+    list-style: none;
+  }
+  .lesson-page:focus-visible {
+    outline-offset: -3px;
+  }
+  .lesson-page h2:focus {
+    outline: none;
+  }
+  .lesson-page math {
+    math-style: normal;
+  }
+  .lesson-page .lesson-name {
+    font-size: var(--s);
+    font-weight: var(--weight-head);
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+    color: var(--text-2);
+  }
+  .lesson-page .lesson-q {
+    font-size: var(--l);
+    font-weight: var(--weight-text);
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+  }
+  .lesson-page .lesson-todo {
+    margin-top: 8px;
+    font-size: var(--s);
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  .lesson-page .lesson-name + .lesson-ask {
+    margin-top: 2px;
+    font-size: 1rem;
+  }
+  .lesson-ask[aria-hidden='true'] {
+    visibility: hidden;
+  }
+  .lesson-case {
+    font-size: var(--l);
+    line-height: 1.6;
+    letter-spacing: -0.006em;
+  }
+  .lesson-page .lesson-case p + p {
+    margin-top: 0.6em;
+  }
+  .lesson-cols {
+    display: flex;
+    flex-direction: column;
+    margin-top: 12px;
+  }
+  .lesson-cols > .lesson-picture {
+    order: -1;
+    width: 100%;
+    margin: 4px 0 16px;
+  }
+  /* A piece of a rule alone: on a phone its drawing has said what it had to say. */
+  .lesson-cols[data-ruled] > .lesson-picture {
+    display: none;
+  }
+  .lesson-cols [hidden] {
+    display: none;
+  }
+  .lesson-rule {
+    margin-top: 18px;
+    padding-top: 18px;
+    font-size: calc(var(--l) * 0.85);
+    line-height: 1.5;
+    border-top: 1px solid var(--rule);
+  }
+  .lesson-page .lesson-rule > :not([hidden]) ~ * {
+    margin-top: 0.8em;
+  }
+  [data-ruled] .lesson-rule {
+    margin-top: 6px;
+  }
+  .lesson-table {
+    max-width: 100%;
+    padding: 0.2em 0;
+  }
+  .lesson-table mtd {
+    padding: 0.34em 0.62em;
+  }
+  .lesson-page .lesson-lines {
+    margin-top: 14px;
+  }
+  .lesson-page .lesson-lines li {
+    padding: 8px 0;
+    font-size: var(--l);
+    line-height: 1.5;
+  }
+  .lesson-page .lesson-line {
+    font-size: var(--l);
+    line-height: 1.5;
+  }
+  .lesson-page .lesson-why {
+    margin-top: 3px;
+    font-size: var(--s);
+    line-height: 1.45;
+    color: var(--why);
+  }
+  .lesson-numbered {
+    counter-reset: line;
+  }
+  .lesson-numbered li {
+    display: flex;
+    gap: 14px;
+    counter-increment: line;
+  }
+  .lesson-numbered li::before {
+    min-width: 1em;
+    color: var(--text-2);
+    content: counter(line);
+  }
+  .lesson-numbered p {
+    flex: 1;
+    min-width: 0;
+  }
+  .lesson-page * + .lesson-name:not(h2) {
+    margin-top: 18px;
+  }
+  .lesson-name + .lesson-q {
+    margin-top: 6px;
+  }
+  .lesson-page .lesson-box {
+    margin-top: 16px;
+    font-size: var(--s);
+  }
+  .lesson-page .lesson-switch {
+    margin-top: 28px;
+    font-size: var(--s);
+    color: var(--text-2);
+  }
+  .lesson-switch .btn {
+    background: var(--hover);
+  }
+
+  /* A quantity keeps its colour from line to line. */
+  .lesson-k1 {
+    color: color-mix(in oklab, var(--v1) 62%, var(--text));
+  }
+  .lesson-k2 {
+    color: color-mix(in oklab, var(--v2) 62%, var(--text));
+  }
+  .lesson-k3 {
+    color: color-mix(in oklab, var(--v3) 62%, var(--text));
+  }
+
+  /* ---------- The answer ---------- */
+
+  /* The place of an answer: open to write in, then softly filled with what is right; its edge is
+     gold where the learner found it. It stays with the formula it completes. */
+  .lesson-slot {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.5em;
+    min-height: 1.6em;
+    margin-inline-start: 0.14em;
+    line-height: 1.2;
+    vertical-align: middle;
+    background: var(--chosen);
+    border-radius: 0.36em;
+    box-shadow: inset 0 0 0 1.5px var(--border);
+  }
+  .lesson-slot:has(input:focus) {
+    box-shadow: inset 0 0 0 3px var(--text);
+  }
+  .lesson-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0 0.3em;
+    font-weight: var(--weight-label);
+    text-align: center;
+    background: none;
+    border: 0;
+  }
+  .lesson-field:focus {
+    outline: none;
+  }
+  .lesson-gave {
+    padding: 0.1em 0.5em;
+    font-weight: var(--weight-label);
+    background: var(--hover);
+    box-shadow: none;
+  }
+  .lesson-got {
+    box-shadow: inset 0 0 0 2px var(--kept);
+  }
+  /* A name over a value that stands inside a sentence. */
+  .lesson-named {
+    margin-top: 1.5em;
+    vertical-align: baseline;
+  }
+  /* Its name takes its width from the sentence, not its height. */
+  .lesson-named::after {
+    grid-row: 2;
+    height: 0;
+    overflow: hidden;
+    font-size: var(--s);
+    white-space: nowrap;
+    visibility: hidden;
+    content: attr(data-name);
+  }
+  .lesson-named > .q-name {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    white-space: nowrap;
+  }
+  /* A value missed leaves its place blank: both values stand under the verdict. */
+  .lesson-blank {
+    background: none;
+    border-bottom: 2px solid var(--text-2);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .lesson-page [hidden] {
+    display: none;
+  }
+  .lesson-bare {
+    min-width: 0;
+    font-weight: var(--weight-label);
+    background: none;
+    box-shadow: none;
+  }
+  .lesson-held {
+    display: inline-block;
+    max-width: 100%;
+  }
+  .lesson-over {
+    display: inline-grid;
+    justify-items: center;
+    gap: 5px;
+    margin: 0 0.15em;
+    vertical-align: middle;
+  }
+  .lesson-over > :last-child {
+    width: 100%;
+    line-height: 1.35;
+    text-align: center;
+    border-top: 2px solid;
+  }
+  .lesson-over > .lesson-slot {
+    margin: 0;
+  }
+  .lesson-answer,
+  .lesson-result {
+    margin-top: 16px;
+  }
+  .lesson-put {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.35em;
+    min-width: 0;
+    font-size: var(--l);
+  }
+  .lesson-put .lesson-slot {
+    margin: 0;
+  }
+  .lesson-put .lesson-slot:has(input) {
+    flex: 1 1 5.5rem;
+    min-width: 5.5rem;
+    height: 54px;
+    border-radius: 16px;
+  }
+  .lesson-put .lesson-field {
+    padding: 0 18px;
+    text-align: start;
+  }
+  .lesson-page .lesson-fault {
+    margin-top: 4px;
+    font-size: var(--s);
+  }
+  .lesson-result > :first-child {
+    margin-top: 0;
+  }
+  .lesson-nb {
+    white-space: nowrap;
+  }
+  /* What a phone's keyboard hides, while one types. */
+  .lesson-keys {
+    display: none;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .lesson-answer:focus-within .lesson-keys {
+    display: flex;
+  }
+  .lesson-keys button {
+    flex: 1 1 max(44px, 20%);
+    min-width: 44px;
+    height: 46px;
+    font-size: 1.12rem;
+    font-weight: var(--weight-label);
+    background: var(--hover);
+    border-radius: 12px;
+  }
+
+  /* ---------- The drawing ---------- */
+
+  .lesson-picture {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .lesson-fig {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  /* As large as its place allows, and never so small that its smallest label is under body text. */
+  .lesson-fig svg {
+    display: block;
+    width: max(
+      calc(var(--figure-width) * var(--type-body)),
+      min(100%, var(--tall, 34dvh) * var(--figure-shape))
+    );
+    max-width: none;
+    height: auto;
+    margin: auto;
+  }
+
+  /* ---------- The foot ---------- */
+
+  .lesson-act {
+    position: relative;
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+    padding: 16px 14px max(14px, env(safe-area-inset-bottom));
+  }
+  .lesson-act > .btn {
+    grid-row: 2;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+  /* On a phone every button has one place: the main one at the bottom right, beside it "I do not
+     know", or Back where a step has none; the rest in the row above. */
+  .lesson-act > .btn-primary {
+    grid-column: 1 / -1;
+  }
+  .lesson-act:has(> :is([data-act='back'], [data-act='other'])) > .btn-primary {
+    grid-column: 2;
+  }
+  .lesson-act > .btn-quiet {
+    font-weight: var(--weight-label);
+    background: var(--hover);
+  }
+  .lesson-act > :is([data-act='back'], [data-act='other']) {
+    grid-column: 1;
+  }
+  .lesson-act > [data-act='known'],
+  .lesson-act:has(> [data-act='other']) > [data-act='back'] {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 62.4375em) {
+    .lesson-act > [data-act='known'],
+    .lesson-act:has(> [data-act='other']) > [data-act='back'] {
+      margin-bottom: 8px;
+    }
+  }
+  .lesson-act:has(> [data-act='other']):has(> [data-act='known']) > [data-act='back'] {
+    grid-column: 1;
+  }
+  .lesson-act:has(> [data-act='other']):has(> [data-act='back']) > [data-act='known'] {
+    grid-column: 2;
+  }
+  .lesson-act > .report {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 4px 0 -8px;
+  }
+  @media (hover: hover) {
+    .lesson-act > .btn-quiet:hover {
+      background: var(--chosen);
+    }
+  }
+  /* More of the step is below. */
+  .lesson-act > .chevron {
+    position: absolute;
+    inset: -2px auto auto 50%;
+    display: none;
+    width: 7.9px;
+    height: 16px;
+    color: var(--text-2);
+    rotate: 90deg;
+    translate: -50% 0;
+  }
+  .lesson-page[data-more] + .lesson-act > .chevron {
+    display: block;
+  }
+
+  :root[data-spacing='wide'] .lesson-page :is(.lesson-q, .lesson-case, .lesson-line, .lesson-rule) {
+    line-height: 2;
+  }
+
+  /* A short phone gives its air to the words. */
+  @media (max-width: 62.4375em) and (max-height: 43em) {
+    .lesson-page {
+      padding-block: 12px 8px;
+    }
+    .lesson-act {
+      padding-top: 8px;
+    }
+  }
+
+  /* A phone held sideways: the page flows, and only an idea keeps its one sheet. */
+  @media (max-width: 62.4375em) and (max-height: 30em) {
+    #root:has(.lesson:not([data-step='idea'])) {
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+    }
+    .lesson:not([data-step='idea']) :is(.lesson-sheet, .lesson-page) {
+      overflow: visible;
+      mask-image: none;
+    }
+  }
+
+  @media (min-width: 62.5em) {
+    /* Beside the words a label may be as small as the smallest text of the page. */
+    .lesson-fig svg {
+      width: max(
+        calc(var(--figure-width) * 0.88rem),
+        min(100%, var(--tall, 34dvh) * var(--figure-shape))
+      );
+    }
+    .lesson {
+      --l: 1.84rem;
+      --s: 1.24rem;
+      --inset: var(--card-in);
+      --words: min(39rem, 40vw);
+    }
+    /* The card's first line is the bar's. */
+    .lesson-sheet {
+      margin: var(--card-top) var(--card-out);
+      padding-top: var(--card-bar);
+    }
+    .lesson-page {
+      padding: 2.8rem var(--inset) 1.4rem;
+    }
+    .lesson-page .lesson-name + .lesson-ask {
+      margin-top: 0.2rem;
+      font-size: max(16px, 1.08rem);
+    }
+    .lesson-cols {
+      display: block;
+      max-width: 47.5rem;
+      margin-top: 1.1rem;
+    }
+    .lesson-two {
+      display: grid;
+      grid-template-columns: var(--words) minmax(0, 1fr);
+      align-items: start;
+      gap: 3.4rem;
+      max-width: none;
+    }
+    .lesson-cols > .lesson-picture,
+    .lesson-cols[data-ruled] > .lesson-picture {
+      display: grid;
+      order: 0;
+      margin: var(--drop, 0) 0 0;
+    }
+    .lesson-rule {
+      margin-top: 1.7rem;
+      padding-top: 1.6rem;
+    }
+    [data-ruled] .lesson-rule {
+      margin-top: 0.5rem;
+    }
+    .lesson-page > :not(.lesson-picture, .lesson-cols) {
+      max-width: 46rem;
+    }
+    .lesson-page:has(> .lesson-beside) > :not(.lesson-beside) {
+      max-width: var(--words);
+    }
+    .lesson-page .lesson-lines {
+      margin-top: 1.4rem;
+    }
+    .lesson-page .lesson-lines li {
+      padding: 0.5rem 0;
+    }
+    .lesson-page > .lesson-picture:not(.lesson-beside) {
+      margin-top: 1.3rem;
+    }
+    .lesson-beside {
+      --tall: min(30rem, 52dvh);
+      position: absolute;
+      top: 2.8rem;
+      right: var(--inset);
+      width: calc(100% - 2 * var(--inset) - var(--words) - 3.4rem);
+      margin: 0;
+    }
+    .lesson-cols > .lesson-picture {
+      --tall: min(34rem, var(--room, 34rem));
+    }
+    .lesson-answer {
+      margin-top: 1.6rem;
+    }
+    .lesson-result {
+      margin-top: 1.4rem;
+    }
+    .lesson-put .lesson-slot:has(input) {
+      flex: 0 1 19rem;
+      height: 3.7rem;
+      border-radius: 1.05rem;
+    }
+    .lesson-put .lesson-field {
+      padding: 0 1.2rem;
+    }
+    .lesson-answer:focus-within .lesson-keys {
+      display: none;
+    }
+    .lesson-act {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1.1rem var(--inset) 2.2rem;
+    }
+    .lesson-act > .btn {
+      margin-top: 0;
+      flex: none;
+      min-height: 3.5rem;
+      padding-inline: 1.7rem;
+      font-size: 1.15rem;
+      border-radius: 1.15rem;
+    }
+    .lesson-act > .btn-primary {
+      min-width: 15rem;
+    }
+    .lesson-act > .report {
+      margin: 0 0 0 auto;
+    }
+    .lesson-act > .chevron {
+      top: 0.1rem;
+      width: 0.543rem;
+      height: 1.1rem;
+    }
+  }
+  @media (min-width: 62.5em) and (max-width: 81.25em) {
+    .lesson {
+      --l: 1.6rem;
+      --s: 1.12rem;
+      --words: 44vw;
+    }
+    .lesson-two {
+      gap: 2.4rem;
+    }
+  }
+  @media (max-width: 62.4375em) {
+    .lesson-cols > .lesson-picture {
+      --tall: min(36dvh, calc(var(--room, 70dvh) * 0.46));
+    }
+    .lesson-case .lesson-slot:has(input) {
+      min-width: max(2.5em, 48px);
+      min-height: 44px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .lesson-fig svg {
+      forced-color-adjust: none;
+      color: CanvasText;
+      background: Canvas;
+    }
+  }
+}

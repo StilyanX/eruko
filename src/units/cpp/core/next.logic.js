@@ -5,8 +5,10 @@
 // kind giving one problem by Kind's return, a due trace one program by Trace per kind and a due bug
 // item one by Bug per kind, then an open section test's items; 3 the practice submission; 4 mixed practice, every other turn a bug
 // item, and 5 the open kind's first run (its changed example after the trace, and after gate 3 the
-// retired kind's bug item before the next kind opens), taking turns. Before them, Setup;
-// after them, nothing left. Gate 1 dates an answer, gate 3 retires a kind and opens the next, and
+// retired kind's bug item before the next kind opens), taking turns. After them, nothing left.
+// A learner who has set nothing up (`readsOnly`) reads: the traces due, then each kind's first run
+// up to its changed example, since a program is judged only through the runner; the next kind opens
+// then, and none retires. Half set up, Setup comes first. Gate 1 dates an answer, gate 3 retires a kind and opens the next, and
 // the start gate opens the rated contests.
 import { assert, unreachable } from '../../../kernel/invariant.logic.js'
 import {
@@ -19,6 +21,7 @@ import {
 } from '../../../kernel/days.logic.js'
 import { t } from '../../../kernel/text.logic.js'
 import { bugKey, deviceDayOf, isBug, isTrace, itemId, kindKey, problemId } from './decode.logic.js'
+import { questionPlace, testPlace } from '../../../kernel/practice.logic.js'
 import { answerTest, openTest, testLeft } from '../../../kernel/section-test.logic.js'
 import { kindLine, withKind } from './record.logic.js'
 import {
@@ -72,11 +75,28 @@ export const startGate = (course, record) =>
   firstKindsRetired(course, record) && Boolean(record.practice)
 
 /**
- * The open kind: the first in course order not retired, since gate 3 opens the kinds in order.
- * @param {import('./decode.logic.js').Course} course
- * @param {Pick<import('./decode.logic.js').CppRecord, 'course'>} record
+ * Neither the runner nor the server is stored: the course goes on with what is read and traced.
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'runtime' | 'server'>} record
  */
-export const openKind = (course, record) => course.kinds.find(k => !kindLine(record, k.id)?.retired)
+export const readsOnly = record => !record.runtime && !record.server
+
+/** What the course says of the programs it leaves out. */
+export const NO_PROGRAMS = t('Writing programs is not here yet.')
+
+/** The parts of a first run that no program is written in. @type {ReadonlySet<string | undefined>} */
+const READ = new Set(['start', 'example', 'trace', 'change'])
+
+/**
+ * The open kind: the first in course order not retired, since gate 3 opens the kinds in order; for
+ * a learner who only reads, the first whose reading is left.
+ * @param {import('./decode.logic.js').Course} course
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'runtime' | 'server'>} record
+ */
+export const openKind = (course, record) =>
+  course.kinds.find(k => {
+    const line = kindLine(record, k.id)
+    return !line?.retired && (!readsOnly(record) || READ.has(line?.part))
+  })
 
 /**
  * The kind that holds a problem, a trace item or a bug item, or whose key on the dated list this is.
@@ -362,7 +382,7 @@ export function mixedDraw(course, record) {
  * problem, then a never-tried problem alone; before it, the bug item of the kind just retired.
  * Null when every kind is retired, or the part needs a never-tried problem and the kind holds none.
  * @param {import('./decode.logic.js').Course} course
- * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'tries' | 'runtime' | 'bugs'>} record
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'tries' | 'runtime' | 'server' | 'bugs'>} record
  * @returns {FirstRunPart | null}
  */
 export function firstRunPart(course, record) {
@@ -436,8 +456,8 @@ export const laterDate = (course, record, day) =>
     .sort()[0] ?? ''
 
 /**
- * The one next action: what is open first, so a session reopens where it stopped; Setup before
- * the first session; then the first case of the paper's list that applies. Cases 4 and 5 take
+ * The one next action: what is open first, so a session reopens where it stopped; then what is
+ * read, for a learner who only reads, or Setup, half done; then the first case of the paper's list that applies. Cases 4 and 5 take
  * turns by `turn`: the case it does not name goes next, case 4 first when it is empty, and when
  * one has nothing the other takes every turn.
  * @param {import('./decode.logic.js').Course} course
@@ -448,6 +468,7 @@ export const laterDate = (course, record, day) =>
  */
 export function nextAction(course, record, day, zoned = day) {
   if (record.position.open) return record.position.open
+  if (readsOnly(record)) return courseAction(course, record, day)
   if (!record.runtime || !record.server) return { n: 0, step: 'setup' }
   const contest = contestStep(course, record, zoned)
   if (contest) return contest
@@ -585,10 +606,11 @@ function courseAction(course, record, day) {
  * Where the learner stands, as one plain line: the open kind by its place among the kinds the
  * course holds, and its name.
  * @param {import('./decode.logic.js').Course} course
- * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'track'>} record
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'runtime' | 'server' | 'track'>} record
  */
 export function place(course, record) {
   const kind = openKind(course, record)
+  if (!kind && readsOnly(record)) return NO_PROGRAMS
   const line = kind
     ? t('Kind {n} of {total}: {name}.', {
         n: course.kinds.indexOf(kind) + 1,
@@ -612,16 +634,18 @@ export function place(course, record) {
 /**
  * The course's rows on the unit page: the kinds in course order. The open kind opens the work
  * list; a kind retired is done; a kind not reached opens nothing, and its row says the kind it
- * opens after (shell/unit-view.js). The open kind that waits for new problems opens nothing,
- * and says so.
+ * opens after (shell/unit-view.js). The open kind that waits for new problems, and one read whose
+ * programs cannot be written yet, open nothing, and say so.
  * @param {import('./decode.logic.js').Course} course
- * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'tries' | 'runtime' | 'recall' | 'bugs'>} record
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'tries' | 'runtime' | 'server' | 'recall' | 'bugs'>} record
  * @param {string} work the work list's address
  * @returns {import('../../../kernel/pages.logic.js').Item[]}
  */
 export function courseRows(course, record, work) {
   const open = openKind(course, record)
   const waits = waitsForProblems(course, record)
+  const read = (/** @type {import('./decode.logic.js').Kind} */ k) =>
+    readsOnly(record) && !READ.has(kindLine(record, k.id)?.part)
   return course.kinds.map(k => ({
     key: k.id,
     title: k.name,
@@ -630,7 +654,7 @@ export function courseRows(course, record, work) {
     ...(mastered(record.recall[kindKey(k.id)], kindLine(record, k.id)?.retired)
       ? { state: MASTERED() }
       : {}),
-    ...(k === waits ? { opens: WAITS_ROW } : {})
+    ...(k === waits ? { opens: WAITS_ROW } : read(k) ? { opens: NO_PROGRAMS, begun: true } : {})
   }))
 }
 
@@ -676,7 +700,7 @@ const WAITS_ROW = t('Opens again once Eruko adds new problems to it.')
  * The open kind, when its first run needs a never-tried problem and it holds none: case 5 has
  * nothing, and case 4 takes every turn, until Eruko adds problems to it.
  * @param {import('./decode.logic.js').Course} course
- * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'tries' | 'runtime' | 'bugs'>} record
+ * @param {Pick<import('./decode.logic.js').CppRecord, 'course' | 'tries' | 'runtime' | 'server' | 'bugs'>} record
  */
 export function waitsForProblems(course, record) {
   const kind = openKind(course, record)
@@ -758,7 +782,7 @@ export function knownStart(course, record, kind, day) {
     openKind(course, record)?.id === kind && kindLine(record, kind)?.part === 'example',
     `"I already know this" is on the open kind's worked example: ${kind}`
   )
-  return partDone(record, kind, { part: 'alone', known: 'alone' }, day)
+  return readOn(course, partDone(record, kind, { part: 'alone', known: 'alone' }, day), kind, day)
 }
 
 /**
@@ -788,11 +812,22 @@ export function changeRead(course, record, kind, day) {
     openKind(course, record)?.id === kind && kindLine(record, kind)?.part === 'change',
     `A changed example done is the open kind's: ${kind}`
   )
-  return partDone(record, kind, { part: 'parsons' }, day)
+  return readOn(course, partDone(record, kind, { part: 'parsons' }, day), kind, day)
 }
 
 /**
- * The next kind of the course opened today at its worked example, once the kind before it is done.
+ * For a learner who only reads, the next kind opened once this one's reading is done.
+ * @param {import('./decode.logic.js').Course} course
+ * @param {import('./decode.logic.js').CppRecord} record
+ * @param {import('./decode.logic.js').KindId} kind
+ * @param {string} day
+ */
+const readOn = (course, record, kind, day) =>
+  readsOnly(record) && !READ.has(kindLine(record, kind)?.part) ? opensAfter(course, record, kind, day) : record
+
+/**
+ * The next kind of the course opened today at its worked example, once the kind before it is done;
+ * one opened before, by its reading, stays where it stands.
  * @param {import('./decode.logic.js').Course} course
  * @param {import('./decode.logic.js').CppRecord} record
  * @param {import('./decode.logic.js').KindId} kind the kind before it
@@ -800,7 +835,9 @@ export function changeRead(course, record, kind, day) {
  */
 const opensAfter = (course, record, kind, day) => {
   const after = course.kinds[course.kinds.findIndex(k => k.id === kind) + 1]
-  return after ? withKind(record, after.id, { opened: day, part: 'example' }) : record
+  return after && !kindLine(record, after.id)?.opened
+    ? withKind(record, after.id, { opened: day, part: 'example' })
+    : record
 }
 
 /**
@@ -893,12 +930,13 @@ function gate1(course, record, item, right, day) {
       return studied(recalled(record, item, right, day), day)
     case 'trace': {
       const change = course.kinds.find(k => k.id === item.kind)?.change
-      return partDone(
+      const done = partDone(
         withLine(record, item.id, right, day),
         item.kind,
         { part: change ? 'change' : 'parsons' },
         day
       )
+      return readOn(course, done, item.kind, day)
     }
     case 'bug': {
       // the kind's first bug item writes its first line; then the next kind opens
@@ -1034,4 +1072,80 @@ export function answered(course, record, { item, right, code, verdict, day }) {
   const kept =
     verdict && !isTrace(id) && !isBug(id) ? withRun(judged, id, code, verdict, day) : judged
   return { ...kept, position: { ...kept.position, open: { ...item, code, right, verdict } } }
+}
+
+/** The steps of a kind's first run, in order; the course's first kind is read a filled trace before them. */
+const STEPS = ['example', 'trace', 'change', 'parsons', 'alone']
+
+/**
+ * The due items answered first today, retries left out: a retired kind, a trace or a bug item by its
+ * line of today after an earlier one, and a problem of a kind in its first run by that or by its run.
+ * @param {import('./decode.logic.js').Course} course
+ * @param {import('./decode.logic.js').CppRecord} record
+ * @param {string} day
+ */
+const dueDone = (course, record, day) => {
+  const retired = new Set(course.kinds.flatMap(k => (kindLine(record, k.id)?.retired ? k.problems.map(String) : [])))
+  return Object.entries(record.recall).filter(([id, lines]) => {
+    const last = lines?.at(-1)
+    if (!last || retired.has(id) || id.startsWith('t')) return false
+    if (last.date === day) return (lines?.length ?? 0) > 1
+    return !last.right && record.runs.some(r => r.id === id && r.date === day && r.passed === r.total)
+  }).length
+}
+
+/**
+ * Where an item stands, in the bar and to who hears the page: a kind's name with the step of its
+ * first run, "Question 2 of 5" in a review, or the screen's own name. Mixed practice draws until
+ * nothing is left, so it has no count, and it never names the kind, which is what it asks.
+ * @param {import('./decode.logic.js').Course} course
+ * @param {import('./decode.logic.js').CppRecord} record
+ * @param {Action} item
+ * @param {string} day
+ */
+export function itemPlace(course, record, item, day) {
+  const marked = 'right' in item
+  switch (item.step) {
+    case 'recall': {
+      const due = dueToday(course, record, day)
+      const again = due.filter(k => askedAgain(record.again, k, day)).length
+      const retry = !marked && again === due.length
+      return questionPlace({ done: dueDone(course, record, day), left: due.length - again, again, marked, retry })
+    }
+    case 'test':
+      return testPlace(testLeft(testSections(course, record), record.tests, item.section, freshOf(course, record)).length)
+    case 'start':
+    case 'example':
+    case 'trace':
+    case 'change':
+    case 'parsons':
+    case 'alone': {
+      const at = course.kinds.findIndex(k => k.id === item.kind)
+      const steps = [...(at === 0 ? ['start'] : []), ...STEPS.slice(0, readsOnly(record) ? 3 : 5)]
+      const n = steps.indexOf(item.step) + 1
+      const title = course.kinds[at]?.name ?? ''
+      return n ? t('{title}, step {n} of {total}', { title, n, total: steps.length }) : title
+    }
+    // the bug item after the first run, which has no step of its own in it
+    case 'bug':
+      return course.kinds.find(k => k.id === item.kind)?.name ?? ''
+    case 'mixed':
+      return t('Mixed practice')
+    case 'track':
+    case 'track-example':
+    case 'track-waits':
+      return ([...course.track, ...course.reading].find(k => k.id === item.kind)?.name ?? '').replaceAll('`', '')
+    case 'practice':
+      return t('Practice contest')
+    case 'record':
+    case 'next-contest':
+      return t('Contest')
+    case 'setup':
+    case 'track-setup':
+    case 'reading':
+    case 'nothing':
+      return ''
+    default:
+      return unreachable(item)
+  }
 }

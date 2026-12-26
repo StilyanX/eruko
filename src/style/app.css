@@ -1,8 +1,7 @@
 @layer base {
-  /* Global rules: the root size, the reading defaults, the frame every page sits in, and the
-     patterns every surface shares (panel, buttons, fields, choices, forms, focus). Nothing
-     moves: a state changes at once. The one motion is a unit page's section opening
-     (unit-page.css). */
+  /* Global rules: the root size, the reading defaults, the frame a study page sits in, and the
+     patterns every surface shares (buttons, rows, fields, choices, forms, focus). A press is felt
+     and a pointer is answered; for a reader who asks for less motion nothing moves. */
 
   *,
   *::before,
@@ -12,19 +11,34 @@
     box-sizing: border-box;
   }
 
-  /* The root size is the one scale: the reader's own text size (browser zoom and the device's
-     text size), and 150% from 48em up so a desktop screen reads at the size a phone reads in the
-     hand. Every size and space is rem, so the whole page scales and still reflows. */
+  /* The root size is the one scale: every size and space is rem, so the whole page follows the
+     reader's own text size (browser zoom and the device's text size) and still reflows. On a
+     monitor it also follows the window's width; `tan(atan2())` divides the reader's size by the
+     usual 16px, and a browser without it adds the difference instead. */
   html {
-    font-size: 100%;
+    font-size: 112.5%;
     background: var(--bg);
     scroll-padding-top: calc(var(--topbar-h) + var(--space-4));
     scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
   }
-  @media (min-width: 48em) {
+  @media (max-width: 25em) {
     html {
-      font-size: 150%;
+      font-size: 106.25%;
+    }
+  }
+  @media (min-width: 62.5em) {
+    html {
+      font-size: calc(clamp(16px, 1.02vw, 38px) + 1.6 * (100% - 16px));
+      font-size: calc(clamp(16px, 1.02vw, 38px) * tan(atan2(100%, 16px)));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
     }
   }
 
@@ -44,12 +58,17 @@
     color: var(--text);
     text-wrap: balance;
     overflow-wrap: break-word;
+    letter-spacing: -0.022em;
   }
   strong {
     font-weight: var(--weight-head);
   }
   :where(p, li) {
     text-wrap: pretty;
+  }
+  :where(code, pre) {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
   }
 
   a {
@@ -58,10 +77,10 @@
     text-underline-offset: 0.2em;
   }
 
-  /* Focus: one accent ring everywhere, shown for keyboard focus; it follows each control's corners. */
+  /* Focus: one ring everywhere, shown for keyboard focus; it follows each control's corners. */
   :focus-visible {
     outline: var(--focus-width) solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
   /* A title or the page that script focuses (a new page, the skip link) takes no ring; any other
      element focus is moved to, a step's mark or note, keeps it, so the reader sees where it went. */
@@ -71,27 +90,17 @@
 
   /* ---------- The frame ---------- */
 
-  /* Every page: at most the frame wide, centred as a whole, its column on the gutter. From 80em a
-     rail slot stands left of the column on every page (explore's disciplines, a study page's
-     contents, or empty), so the column's left edge never moves between pages. */
+  /* A page with no card of its own: one column, on a monitor from the edge every title stands on. */
   .page {
-    max-width: var(--frame);
-    margin-inline: auto;
     padding: var(--space-6) var(--gutter) var(--space-8);
   }
   .page-col {
     min-width: 0;
     max-width: var(--measure);
   }
-  @media (min-width: 80em) {
+  @media (min-width: 62.5em) {
     .page {
-      display: grid;
-      grid-template-columns: var(--rail) minmax(0, var(--measure));
-      align-items: start;
-      column-gap: var(--rail-gap);
-    }
-    .page > .page-col {
-      grid-column: 2;
+      padding-left: var(--title-x);
     }
   }
   .page-title {
@@ -100,50 +109,14 @@
     line-height: var(--leading-h1);
   }
 
-  /* ---------- Surfaces ---------- */
-
-  /* A panel (Settings): a bottom sheet on a phone, a panel under its button from 48em, where the
-     page stays in view behind it. It shows at once. */
-  .panel {
-    position: fixed;
-    inset: auto 0 0 0;
-    width: 100%;
-    max-width: none;
-    max-height: 85dvh;
-    margin: 0;
-    padding: var(--space-5) var(--gutter) var(--space-6);
-    overflow-y: auto;
-    font-family: var(--font-ui);
-    color: var(--text);
-    background: var(--raised);
-    border: 0;
-    border-top: 1px solid var(--border);
-    border-radius: var(--radius) var(--radius) 0 0;
-  }
-  .panel::backdrop {
-    background: var(--scrim);
-  }
-  @media (min-width: 48em) {
-    .panel {
-      inset: calc(var(--topbar-h) + var(--space-2))
-        calc(max(0px, (100% - var(--frame)) / 2) + var(--gutter)) auto auto;
-      width: min(calc(100% - 2 * var(--space-3)), 20rem);
-      max-height: calc(100dvh - var(--topbar-h) - var(--space-5));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-    }
-    .panel::backdrop {
-      background: transparent;
-    }
-  }
-
   /* ---------- Buttons ---------- */
 
-  /* The one primary action in view is filled with the accent; every other button is the hover
-     fill inside a line. Hover shows only where there is a pointer. */
+  /* The one main action of a screen is red; every other button is a quiet plate a step from its
+     ground. Hover shows only where there is a pointer. */
   button {
     font: inherit;
     color: inherit;
+    letter-spacing: inherit;
     background: none;
     border: 0;
     cursor: pointer;
@@ -155,45 +128,189 @@
     gap: var(--space-2);
     min-height: var(--target);
     min-width: var(--target);
-    padding: var(--space-2) var(--space-4);
-    font-family: var(--font-ui);
+    padding: var(--space-1) var(--space-4);
     font-size: var(--type-ui);
-    line-height: var(--leading-body);
+    font-weight: var(--weight-label);
+    line-height: 1.25;
     text-align: center;
     text-decoration: none;
     color: var(--text);
-    background: var(--hover);
-    border: 1px solid var(--border);
+    background: var(--raised);
     border-radius: var(--radius);
     touch-action: manipulation;
+    transition: background-color 0.14s;
+  }
+  /* A press shows at once, under a thumb too: the whole button darkens, and nothing moves. */
+  :is(.btn, .bar-tools > *, .pick button):active {
+    filter: brightness(0.8);
+  }
+  .btn-primary,
+  .btn-quiet {
+    min-height: 58px;
+    padding: 0.35rem 1.45rem;
+    font-size: 1.06rem;
+    line-height: 1.15;
+    letter-spacing: -0.008em;
+    border-radius: var(--radius-act);
+  }
+  /* The question a first day ends on: one line, kept as it is written. */
+  .plan {
+    display: grid;
+    gap: 0.6rem;
+    max-width: 30rem;
+    margin-top: 1.6rem;
+  }
+  .plan label {
+    display: grid;
+    gap: 0.5rem;
+    font-weight: var(--weight-label);
+  }
+  .plan > p {
+    margin: 0;
+    color: var(--text-2);
+  }
+  /* The way on at the foot of a finished page: the move, and under it what it opens. */
+  .way-on {
+    flex-direction: column;
+    gap: 0;
+    padding-block: 0.6rem;
+  }
+  .way-on small {
+    font-size: 0.8em;
+    font-weight: var(--weight-label);
   }
   .btn-primary {
-    color: var(--on-accent);
-    background: var(--accent);
-    border-color: var(--accent);
+    font-weight: var(--weight-head);
+    color: var(--on-act);
+    background: var(--act);
+  }
+  @media (min-width: 62.5em) {
+    .btn-primary,
+    .btn-quiet {
+      min-height: 4.5rem;
+      padding: 0.5rem 2rem;
+      font-size: 1.45rem;
+    }
   }
   @media (hover: hover) {
     .btn:hover {
-      border-color: var(--text);
+      background: var(--hover);
     }
     .btn-primary:hover {
-      background: color-mix(in srgb, var(--accent) 85%, var(--text));
+      background: var(--act-hover);
     }
   }
-  /* An icon : one size beside the interface text, in the colour of its word. */
+  /* An icon: one size beside its word, in the colour of its word. */
   .icon {
     flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 22px;
+    height: 22px;
   }
+  /* The mark at the end of a row that goes on, and the mark of what is chosen. */
+  .chevron {
+    flex: none;
+    width: 9.87px;
+    height: 20px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.3;
+  }
+  .tick {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+  }
+  @media (min-width: 62.5em) {
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+    .chevron {
+      width: 0.6413rem;
+      height: 1.3rem;
+    }
+    .tick {
+      width: 1.3rem;
+      height: 1.3rem;
+    }
+  }
+
+  /* Rows: one thing to open a line, its plate shown under the pointer; the plate's edges stand
+     outside the words', on the edges of the main button. */
+  .rows {
+    list-style: none;
+  }
+  .rows :is(a, button, summary, .row) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: calc(100% + 2 * (var(--margin) - 14px));
+    min-height: 54px;
+    margin-inline: calc(14px - var(--margin));
+    padding: 0.2rem calc(var(--margin) - 14px);
+    font-size: 1.06rem;
+    line-height: 1.25;
+    text-align: start;
+    text-decoration: none;
+    color: var(--text);
+    border-radius: 14px;
+    transition: background-color 0.14s;
+  }
+  .rows :is(a, button, summary, .row) > span {
+    flex: 1;
+    min-width: 0;
+  }
+  .rows b {
+    margin-inline-end: 0.35em;
+    font-weight: var(--weight-label);
+  }
+  .rows i {
+    font-style: normal;
+    color: var(--text-2);
+  }
+  .rows summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .rows summary::-webkit-details-marker {
+    display: none;
+  }
+  .rows [open] > summary .chevron {
+    rotate: 90deg;
+  }
+  @media (hover: hover) {
+    .rows :is(a, button, summary):hover {
+      background: var(--raised);
+    }
+  }
+  @media (min-width: 62.5em) {
+    .rows :is(a, button, summary, .row) {
+      gap: 1.1rem;
+      width: calc(100% + 2rem);
+      min-height: max(48px, 3.6rem);
+      margin-inline: -1rem;
+      padding-inline: 1rem;
+      font-size: max(18px, 1.35rem);
+      border-radius: 1.1rem;
+    }
+  }
+
   /* Locked: the control stays focusable and readable, with a dashed edge; pressing it says why. */
   .btn[aria-disabled='true'],
   .btn:disabled {
     color: var(--text-2);
     background: transparent;
-    border-style: dashed;
-    border-color: var(--border);
+    outline: 1.5px dashed var(--border);
+    outline-offset: -1.5px;
     cursor: not-allowed;
+  }
+  .btn[aria-disabled='true']:focus-visible {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: 3px;
   }
 
   /* A row of buttons: the primary last, at the end of what it acts on. */
@@ -207,7 +324,6 @@
   /* Why a locked button is locked, under it from the moment it is drawn, in the text's own colour. */
   .why {
     flex-basis: 100%;
-    font-family: var(--font-ui);
     font-size: var(--type-ui);
     color: var(--text);
   }
@@ -250,8 +366,8 @@
     font-size: var(--type-body);
     line-height: var(--leading-body);
     color: var(--text);
-    background: var(--raised);
-    border: 1px solid var(--border);
+    background: var(--chosen);
+    border: 1.5px solid var(--border);
     border-radius: var(--radius);
   }
   @media (hover: hover) {
@@ -260,7 +376,7 @@
     }
   }
   .field:focus-visible {
-    outline-offset: 1px;
+    outline-offset: -1.5px;
     border-color: var(--accent);
   }
   .field[readonly] {
@@ -292,16 +408,21 @@
     -webkit-appearance: none;
     margin: 0;
   }
-  /* type="search" paints its own clear cross, off the icon family: Clear is the one clear control. */
-  input[type='search']::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-  }
   .label {
     display: block;
-    font-family: var(--font-ui);
     font-size: var(--type-ui);
     line-height: var(--leading-body);
     color: var(--text);
+  }
+  /* A label belongs to the field under it: 8 to its own field, 24 from the field before it, in a
+     form or out of one. */
+  .label + .field,
+  .label > .field {
+    margin-top: var(--space-2);
+  }
+  .field + .label,
+  .label:has(> .field) + .label {
+    margin-top: var(--space-5);
   }
 
   /* A form: one field under another, each label above its field, the actions last. */
@@ -315,9 +436,6 @@
   .form > .actions {
     margin-top: 0;
   }
-  .form .label + .field {
-    margin-top: var(--space-2);
-  }
 
   /* A choice among a few long options: each a bordered row, the whole row the target; the chosen
      row takes a text-coloured edge beside its filled radio or box. */
@@ -327,7 +445,6 @@
     gap: var(--space-3);
     min-height: var(--target);
     padding: var(--space-2) var(--space-3);
-    font-family: var(--font-ui);
     font-size: var(--type-ui);
     line-height: var(--leading-body);
     background: var(--raised);
@@ -370,31 +487,6 @@
     padding: 0;
   }
 
-  /* The one search field (shell/search-field.element.js): label above, Clear beside it, the count under. */
-  /* The count line under the field, kept even when empty so nothing moves, is the gap below it. */
-  .search {
-    margin-bottom: var(--space-2);
-  }
-  .search .label {
-    margin-bottom: var(--space-2);
-  }
-  .search-row {
-    display: flex;
-    gap: var(--space-2);
-  }
-  .search-row .field {
-    flex: 1;
-    min-width: 0;
-    font-family: var(--font-ui);
-  }
-  .search-count {
-    min-height: calc(var(--type-ui) * var(--leading-body));
-    margin-top: var(--space-2);
-    font-family: var(--font-ui);
-    font-size: var(--type-ui);
-    color: var(--text-2);
-  }
-
   /* ---------- System screens ---------- */
 
   /* Not found, a page that failed, a new version: what happened, what to do, one action. */
@@ -407,10 +499,21 @@
   /* The note above every page about the saved records (shell/store-note.element.js). Empty, it takes no room but
      stays in the page, so a screen reader hears the text when it arrives. */
   .sys-note {
-    padding-bottom: 0;
+    margin: var(--space-3) var(--edge) 0;
+    padding: var(--space-3) var(--space-4);
+    line-height: 1.45;
+    background: var(--raised);
+    border-radius: var(--radius-panel);
   }
-  .sys-note:empty {
-    padding: 0;
+  .sys-note:empty,
+  body:has(.home) .sys-note-unsaved {
+    display: none;
+  }
+  .sys-note > * + * {
+    margin-top: var(--space-2);
+  }
+  .sys-note .btn {
+    background: var(--hover);
   }
   .sys-crash {
     min-height: 100dvh;
@@ -429,7 +532,6 @@
     align-items: flex-start;
     gap: var(--space-3);
     min-height: 40dvh;
-    font-family: var(--font-ui);
     font-size: var(--type-ui);
     color: var(--text-2);
   }
@@ -457,7 +559,6 @@
     left: var(--space-2);
     z-index: var(--z-skip);
     padding: var(--space-2) var(--space-3);
-    font-family: var(--font-ui);
     color: var(--on-accent);
     background: var(--accent);
     border-radius: var(--radius);
@@ -467,26 +568,17 @@
     transform: none;
   }
 
-  /* Under a translated page: the line that reports a wrong translation (shell/report.js). */
-  /* A footer of the whole page: it lines up with the top bar's edges, under a line, in the quiet
-     text the panel's notes use. */
-  .report-line {
-    max-width: var(--frame);
-    margin: var(--space-7) auto 0;
-    padding: var(--space-4) var(--gutter) var(--space-5);
-    font-family: var(--font-ui);
-    font-size: var(--type-ui);
-    color: var(--text-2);
-    border-top: 1px solid var(--border);
-  }
-
   /* Windows contrast themes: the primary button loses its fill, so it keeps a thicker line; the
      chosen place takes the system's own selected pair. */
   @media (forced-colors: active) {
+    .btn {
+      border: 1px solid;
+    }
     .btn-primary {
       border-width: 2px;
     }
-    .ep-nav-item[aria-current='page'] {
+    .bar-tools > [aria-current],
+    .set label:has(:checked) {
       forced-color-adjust: none;
       color: HighlightText;
       background: Highlight;

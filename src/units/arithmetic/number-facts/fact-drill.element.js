@@ -1,5 +1,6 @@
 // Hides: the number-facts gate. Every fact of one operation, first untimed until each fact is
-// right, then timed with no clock shown. A sheet with errors is followed by a sheet of only its
+// right, then timed with no clock shown. The facts are asked one at a time; an untimed one is told
+// right or wrong at once, a timed sheet says its errors at its end. A sheet with errors is followed by a sheet of only its
 // missed facts, until each is right. The sheet in hand is kept in the facts record (`sheet`), so a
 // reload or a break returns to it. A timed sheet's time is the time worked, and a pause over a
 // minute counts as a minute.
@@ -16,15 +17,11 @@ import {
   slowSheet
 } from '../../../kernel/facts.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
-import {
-  PRIMARY,
-  StepScreen,
-  actionsAs,
-  choice,
-  step,
-  turn,
-  verdict
-} from '../../../parts/study.dom.js'
+import { STUCK } from '../../../parts/answer.dom.js'
+import { outcome } from '../../../parts/outcome.dom.js'
+import { dayEnd } from '../../../parts/day-end.dom.js'
+import { standAt } from '../../../parts/letter.dom.js'
+import { StepScreen, actionsAs, choice, say, step } from '../../../parts/study.dom.js'
 import { t, tn } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'
 import { facts, factsNow, send } from '../core/session.dom.js'
@@ -115,29 +112,43 @@ function standing(all, op, day) {
   }
   if (factsPassed(rec)) {
     const next = factNext(rec)
-    if (step === 'return') return t('Passed. The sheet is due today.')
+    if (step === 'return') return t('Passed. Next sheet today.')
     return next ? t('Passed. Next sheet on {day}.', { day: dayName(next) }) : t('Passed.')
   }
-  if (!rec.clean) return t('Untimed sheet next.')
-  const slow = slowSheet(rec)
-  return slow !== null && rec.cleanSeconds !== undefined
-    ? t(
-        'Untimed sheet done. Timed sheet next. Your timed sheet was slower than the untimed one: {timed} against {untimed}.',
-        { timed: minSec(slow), untimed: minSec(rec.cleanSeconds) }
-      )
-    : t('Untimed sheet done. Timed sheet next.')
+  return rec.clean ? t('Timed sheet next.') : t('Untimed sheet next.')
 }
 
-/** Typing continues from the new page's first field. */
-const firstField = () =>
-  requestAnimationFrame(() => {
-    const el = document.querySelector('.lrn-ss-sheet input')
-    if (el instanceof HTMLElement) el.focus()
-  })
+/**
+ * Why a timed sheet is asked again though it was done: it must take no longer than the untimed one.
+ * @param {import('../../../kernel/facts.logic.js').FactsRecord[import('../../../kernel/facts.logic.js').Operation]} rec
+ */
+function times(rec) {
+  const slow = rec?.clean && !rec.misses?.length && !factsPassed(rec) ? slowSheet(rec) : null
+  return slow !== null && rec?.cleanSeconds !== undefined
+    ? h('small', null, t('Untimed {untimed}, timed {timed}.', { untimed: minSec(rec.cleanSeconds), timed: minSec(slow) }))
+    : null
+}
+
+/** What a fact given up holds: no digits, so it counts as an error, and no blank, so it was asked. */
+const GIVEN_UP = '?'
+
+/** A fact as mathematics: its question, and its answer once it is given. @param {string} q @param {number} [a] */
+function maths(q, a) {
+  const [x = '', op = '', y = ''] = q.split(' ')
+  const end = a === undefined ? '' : `<mo>=</mo><mn>${a}</mn>`
+  return h('span', { '.innerHTML': `<math><mn>${x}</mn><mo>${op}</mo><mn>${y}</mn>${end}</math>` })
+}
+
+/** What the learner typed for a fact, or nothing. @param {string | undefined} answer */
+const typedOf = answer => (answer ?? '').replace(/\D/g, '')
 
 export class ArithmeticFactDrill extends StepScreen {
   /** Whether the stored sheet could not be worked, at the last draw. @type {boolean | undefined} */
   #stale = undefined
+  /** The fact whose verdict shows, until Next; -1 for none. */
+  #told = -1
+  /** What is typed for the fact in hand. */
+  #draft = ''
 
   setup() {
     this.watch(facts)
@@ -154,6 +165,7 @@ export class ArithmeticFactDrill extends StepScreen {
   drawn() {
     super.drawn()
     const sheet = this.#sheet()
+    standAt(sheet && !sheet.result ? this.#place(sheet) : '')
     const stale = Boolean(factsNow().sheet) && !sheet
     if (stale === this.#stale) return
     const first = this.#stale === undefined
@@ -166,185 +178,187 @@ export class ArithmeticFactDrill extends StepScreen {
   #begin(op) {
     const draws = Array.from({ length: 121 }, Math.random)
     send({ t: 'sheet-begin', op, draws, nowMs: Date.now(), day: today() })
-    // The clock runs from Start: typing begins in the first field, with no press to reach it.
-    firstField()
+    // The clock runs from Start: typing begins in the field, with no press to reach it.
+    this.#ask()
   }
 
-  #check() {
-    send({ t: 'sheet-check', nowMs: Date.now(), day: today() })
-    // Check is gone: focus goes to the checked sheet's live primary, Done.
+  /** The next fact, its field ready. */
+  #ask() {
+    this.#told = -1
+    this.#draft = ''
+    this.update()
+    this.focusSoon('input')
+  }
+
+  /**
+   * The fact in hand: the one whose verdict shows, else the first not answered; every one
+   * answered, the last.
+   * @param {import('../../../kernel/facts.logic.js').Sheet} sheet
+   */
+  #at({ rows, answers }) {
+    if (this.#told >= 0 && this.#told < rows.length) return this.#told
+    const next = rows.findIndex((_, i) => !(answers[i] ?? '').trim())
+    return next < 0 ? rows.length - 1 : next
+  }
+
+  /** @param {import('../../../kernel/facts.logic.js').Sheet} sheet */
+  #place(sheet) {
+    return t('Question {n} of {total}', { n: this.#at(sheet) + 1, total: sheet.rows.length })
+  }
+
+  /**
+   * An answer given. A timed sheet goes straight on and says its errors at the end; any other
+   * says them at once.
+   * @param {import('../../../kernel/facts.logic.js').Sheet} sheet
+   * @param {string} value
+   */
+  #answer(sheet, value) {
+    const i = this.#at(sheet)
+    send({ t: 'sheet-answer', index: i, value, nowMs: Date.now() })
+    const page = Math.floor(i / SHEET_PAGE)
+    if (page !== sheet.page) send({ t: 'sheet-page', page, nowMs: Date.now() })
+    if (sheet.timed) return this.#next()
+    this.#told = i
+    this.update()
+    say(typedOf(value) && Number(value) === sheet.rows[i]?.[1] ? t('Right.') : t('Wrong.'))
     this.focusSoon('.lrn-ss-primary')
   }
 
-  /** @param {number} page */
-  #page(page) {
-    send({ t: 'sheet-page', page, nowMs: Date.now() })
-    firstField()
+  /** On to the next fact; the last one answered, the sheet is checked. */
+  #next() {
+    // The time a verdict was read is not time worked.
+    if (this.#told >= 0) send({ t: 'sheet-return', nowMs: Date.now() })
+    const sheet = this.#sheet()
+    if (!sheet || !sheet.rows.every((_, i) => (sheet.answers[i] ?? '').trim())) return this.#ask()
+    this.#told = -1
+    this.#draft = ''
+    send({ t: 'sheet-check', nowMs: Date.now(), day: today() })
+    this.focusSoon('[data-end]')
   }
 
   /**
-   * Enter in a field goes to the next field or the next page; on the sheet's last field it checks.
-   * @param {KeyboardEvent} e
-   * @param {number} page
-   * @param {number} pages
-   */
-  #enter(e, page, pages) {
-    if (e.key !== 'Enter') return
-    e.preventDefault()
-    // A held Enter moves no further: it would run through the fields and check the sheet.
-    if (e.repeat) return
-    const li = e.currentTarget instanceof Element ? e.currentTarget.closest('li') : null
-    const nextInput = li?.nextElementSibling?.querySelector('input')
-    if (nextInput) nextInput.focus()
-    else if (page + 1 < pages) this.#page(page + 1)
-    else this.#check()
-  }
-
-  /**
-   * One fact of the sheet and its field.
+   * One fact to answer.
    * @param {import('../../../kernel/facts.logic.js').Sheet} sheet
-   * @param {number} i its place on the sheet
-   * @param {number} pages
+   * @param {number} i
    */
-  #fact(sheet, i, pages) {
-    const [q] = sheet.rows[i] ?? ['']
+  #working(sheet, i) {
     return h(
-      'li',
-      { key: i },
+      'form',
+      {
+        key: `ask-${i}`,
+        class: 'q-type',
+        novalidate: true,
+        onsubmit: (/** @type {SubmitEvent} */ e) => {
+          e.preventDefault()
+          if (this.#draft) return this.#answer(sheet, this.#draft)
+          say(t('Type your answer first.'))
+          this.querySelector('input')?.focus()
+        }
+      },
       h(
         'label',
-        null,
-        h('span', { class: 'lrn-ss-n' }, i + 1, '.'),
-        h('span', null, q, ' ='),
+        { class: 'q-field' },
+        h('span', { class: 'sr-only' }, t('Your answer')),
         h('input', {
-          class: 'field field-num',
+          class: 'field',
           inputmode: 'numeric',
           autocomplete: 'off',
-          '.value': sheet.answers[i] ?? '',
+          '.value': this.#draft,
           oninput: (/** @type {Event} */ e) => {
+            if (!(e.target instanceof HTMLInputElement)) return
             // A number fact's answer is digits only: a slip onto the key beside 0 types nothing.
-            if (e.target instanceof HTMLInputElement)
-              send({ t: 'sheet-answer', index: i, value: e.target.value.replace(/\D/g, ''), nowMs: Date.now() })
-          },
-          onkeydown: (/** @type {KeyboardEvent} */ e) => this.#enter(e, sheet.page, pages)
+            this.#draft = e.target.value.replace(/\D/g, '')
+            if (e.target.value !== this.#draft) e.target.value = this.#draft
+          }
         })
+      ),
+      h(
+        'p',
+        { class: 'q-note' },
+        sheet.timed
+          ? t('Work as fast as you can. The time appears after the sheet. A pause over a minute counts as a minute.')
+          : t('Get every fact right.')
+      ),
+      actionsAs(
+        'ask',
+        choice({ label: STUCK, onPress: () => this.#answer(sheet, GIVEN_UP) }),
+        choice({ primary: true, type: 'submit', label: sheet.timed && i + 1 < sheet.rows.length ? t('Next') : t('Check') })
       )
     )
   }
 
   /**
-   * A sheet in hand: one page of its facts, and the turn to the next page or Check.
+   * A fact answered: its answer in its place, and the verdict.
    * @param {import('../../../kernel/facts.logic.js').Sheet} sheet
+   * @param {number} i
    */
-  #working(sheet) {
-    const { rows, answers, page } = sheet
-    const from = page * SHEET_PAGE
-    const pages = Math.ceil(rows.length / SHEET_PAGE)
-    const blanks = rows.filter((_, i) => !(answers[i] ?? '').trim()).length
+  #verdict(sheet, i) {
+    const [q, a] = sheet.rows[i] ?? ['', 0]
+    const right = !sheetMisses(sheet.rows, sheet.answers).some(([k]) => k === i)
+    const typed = typedOf(sheet.answers[i])
+    const back = sheet.misses && factsNow()[sheet.op]?.missFrom === 'return' ? '' : t('Asked again after the others, until right.')
     return [
-      h('p', { class: 'lrn-ss-note', tabindex: '-1' }, t('Page {n} of {total}', { n: page + 1, total: pages })),
-      h(
-        'p',
-        { class: 'lrn-ss-note' },
-        sheet.timed
-          ? t('Work as fast as you can. The time appears after the sheet. A pause over a minute counts as a minute.')
-          : t('Get every fact right.')
-      ),
-      h(
-        'ol',
-        { class: 'lrn-ss-sheet', start: from + 1 },
-        rows.slice(from, from + SHEET_PAGE).map((_, k) => this.#fact(sheet, from + k, pages))
-      ),
-      page === pages - 1 &&
-        blanks > 0 &&
-        h(
-          'p',
-          { class: 'lrn-ss-note' },
-          tn(
-            '{n} fact is blank. A blank counts as an error.',
-            '{n} facts are blank. A blank counts as an error.',
-            { n: blanks }
-          )
-        ),
-      turn({
-        label: t('Sheet pages'),
-        at: page,
-        count: pages,
-        onTurn: n => this.#page(n),
-        last: h(
-          'button',
-          { type: 'button', class: PRIMARY, onclick: () => this.#check() },
-          t('Check')
-        )
-      })
+      outcome({ right: !right && !typed ? null : right, wrote: typed, answer: a, when: right ? '' : back }),
+      right && h('ol', { key: 'line', class: 'lrn-ss-lines', 'aria-label': t('Solution') }, h('li', { class: 'lrn-ss-line' }, h('span', { class: 'lrn-ss-text' }, maths(q, a)))),
+      actionsAs('told', choice({ primary: true, label: t('Next'), onPress: () => this.#next() }))
     ]
   }
 
   /**
-   * A checked sheet: its errors, its time and rate against the last, its missed facts, and what is next.
+   * A checked sheet: what was right and wrong, its time and rate against the last, its missed
+   * facts, and what is next.
    * @param {import('../../../kernel/facts.logic.js').Sheet} sheet
    * @param {import('../../../kernel/facts.logic.js').SheetResult} r
    */
   #checked(sheet, r) {
-    const rec = factsNow()[sheet.op]
+    const all = factsNow()
+    const rec = all[sheet.op]
     const perMin = sheet.timed ? rec?.timed?.at(-1)?.perMin : undefined
     const lastSeconds = r.last?.seconds
     const lastRate = r.last?.perMin
-    const next = nextSheet(rec)
-    return [
-      verdict(
-        r.errors === 0,
-        r.errors === 0 ? t('No errors.') : tn('{n} error.', '{n} errors.', { n: r.errors })
-      ),
-      sheet.timed && [
-        h(
-          'p',
-          null,
-          lastSeconds === undefined
-            ? t('Time: {time}.', { time: minSec(r.seconds) })
-            : t('Time: {time}. Last time: {last}.', { time: minSec(r.seconds), last: minSec(lastSeconds) })
-        ),
-        h(
-          'p',
-          null,
-          lastRate === undefined
-            ? t('Rate: {rate} a minute.', { rate: perMin ?? '' })
-            : t('Rate: {rate} a minute. Last time: {last} a minute.', { rate: perMin ?? '', last: lastRate })
-        )
-      ],
-      r.errors > 0 &&
-        h(
-          'ul',
-          { key: 'misses', class: 'lrn-ss-plan' },
-          sheetMisses(sheet.rows, sheet.answers).map(([i, q, a]) =>
-            h(
-              'li',
-              { key: i },
-              q,
-              ' = ',
-              a,
-              h(
-                'span',
-                null,
-                (sheet.answers[i] ?? '').trim()
-                  ? t('you wrote {typed}', { typed: (sheet.answers[i] ?? '').trim() })
-                  : t('you wrote nothing')
-              )
-            )
-          )
-        ),
-      next && h('p', { key: 'next' }, next),
-      actionsAs('done', choice({ primary: true, label: t('Done'), onPress: () => send({ t: 'sheet-done' }) }))
-    ]
+    const missed = sheetMisses(sheet.rows, sheet.answers)
+    const wrong = new Set(missed.map(([i]) => i))
+    const done = () => send({ t: 'sheet-done' })
+    return dayEnd({
+      right: sheet.rows.length - wrong.size,
+      wrong: wrong.size,
+      state: sheet.rows.map((_, i) => (wrong.has(i) ? 'x' : 'd')).join(''),
+      notes: [
+        ...(sheet.timed
+          ? [
+              lastSeconds === undefined
+                ? t('Time: {time}.', { time: minSec(r.seconds) })
+                : t('Time: {time}. Last time: {last}.', { time: minSec(r.seconds), last: minSec(lastSeconds) }),
+              lastRate === undefined
+                ? t('Rate: {rate} a minute.', { rate: perMin ?? '' })
+                : t('Rate: {rate} a minute. Last time: {last} a minute.', { rate: perMin ?? '', last: lastRate })
+            ]
+          : []),
+        nextSheet(rec)
+      ].filter(Boolean),
+      again: rec?.missFrom === 'return' ? t('Asked again tomorrow') : t('Asked again'),
+      rows: missed.map(([i, q, a]) => {
+        const typed = typedOf(sheet.answers[i])
+        return { title: `${q} = ${a}`, note: typed ? t('you wrote {typed}', { typed }) : t('you wrote nothing') }
+      }),
+      onFinish: done,
+      ...(FACT_KEYS.some(op => factStep(all, op, today())) ? { onMore: done } : {})
+    })
   }
 
   /** @param {import('../../../kernel/facts.logic.js').Sheet} sheet */
   #sheetView(sheet) {
-    const { result } = sheet
-    return step([
-      h('h3', { tabindex: '-1' }, sheetTitle(sheet)),
-      result ? this.#checked(sheet, result) : this.#working(sheet)
-    ])
+    if (sheet.result) return this.#checked(sheet, sheet.result)
+    const i = this.#at(sheet)
+    const told = i === this.#told || (sheet.answers[i] ?? '').trim() !== ''
+    return step(
+      [
+        h('h3', { key: 'place', class: 'sr-only', tabindex: '-1' }, sheetTitle(sheet), '. ', this.#place(sheet)),
+        h('p', { key: 'ask', class: 'q-ask' }, maths(sheet.rows[i]?.[0] ?? '')),
+        told ? this.#verdict(sheet, i) : this.#working(sheet, i)
+      ],
+      { key: `fact-${i}` }
+    )
   }
 
   view() {
@@ -357,11 +371,12 @@ export class ArithmeticFactDrill extends StepScreen {
       return s ? [{ op, step: s }] : []
     })[0]
     return step([
+      h('h3', { key: 'title' }, t('Number facts')),
       h(
         'ul',
-        { key: 'plan', class: 'lrn-ss-plan' },
+        { key: 'plan', class: 'lrn-ss-plan lrn-ss-stands' },
         FACT_KEYS.map(op =>
-          h('li', { key: op }, h('span', null, OPS[op]), h('span', null, standing(all, op, day)))
+          h('li', { key: op }, h('span', null, OPS[op]), h('span', null, standing(all, op, day)), times(all[op]))
         )
       ),
       first

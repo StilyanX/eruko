@@ -4,9 +4,8 @@
 // part of the record by its name; `recordOf` reads this unit's own part from it.
 import { MASTERED, mastered } from './days.logic.js'
 import { inCourse } from './pages.logic.js'
-import { assert } from './invariant.logic.js'
 import { FACT_KEYS, allFactsPassed, decodeFacts, drillToday, factNext } from './facts.logic.js'
-import { askedOn, kindLines, lessonPlace, neverTried, partToday, returns } from './practice.logic.js'
+import { askedOn, kindLines, lessonPlace, neverTried, returns } from './practice.logic.js'
 import { openTest, testLeft, testRows } from './section-test.logic.js'
 import { t } from './text.logic.js'
 
@@ -19,8 +18,7 @@ const isDate = d => Boolean(d)
 /**
  * A maths unit's course as the shared rows read it: its entry, its own part of the record, its
  * topics, every bank problem's id and kind, a topic's state, the lost questions a record holds
- * (a marked question, which returns on lines of its own), and whether a proof or a
- * statement of a topic was worked on a day (a unit with proofs). A unit with section tests gives
+ * (a marked question, which returns on lines of its own). A unit with section tests gives
  * the day a topic was finished (`doneDay`) and the id of its topic page's worked examples
  * (`examples`), which a test's miss links.
  * @template {import('./practice.logic.js').PracticeRecord} R
@@ -32,7 +30,6 @@ const isDate = d => Boolean(d)
  *   bank: readonly import('./practice.logic.js').Practised[],
  *   topicState: (topic: T, record: R) => { finished: boolean, waits?: boolean },
  *   lost?: (record: R) => readonly import('./practice.logic.js').Practised[],
- *   proofsToday?: (topic: T, record: R, today: string) => boolean,
  *   mastered?: boolean,
  *   doneDay?: (topic: T, record: R) => string,
  *   examples?: string
@@ -40,34 +37,32 @@ const isDate = d => Boolean(d)
  */
 
 /**
- * The unit page's rows: Start, the pages used every session, then the topics in course order. The
+ * The unit page's rows: the pages used every session, then the topics in course order. The
  * open topic that waits only for proof checks (`waits`) is `idle`: the way on names nothing there.
  * A topic done whose every kind is mastered (`mastered`) says Mastered in place of Done.
  * @param {import('./pages.logic.js').Unit} unit
  * @param {Set<string>} done
  * @param {Set<string>} waits
  * @param {Set<string>} [mastered]
+ * @param {Set<string>} [begun]
  * @returns {import('./pages.logic.js').Rows}
  */
-function rowsOf(unit, done, waits, mastered = new Set()) {
-  const startPage = unit.pages.find(p => p.start)
-  assert(startPage, `unit ${unit.slug} has a Start page`)
+function rowsOf(unit, done, waits, mastered = new Set(), begun = done) {
   /** @param {import('./pages.logic.js').Page} p */
   const row = p => ({
     key: p.slug,
     title: p.title,
     to: `/${unit.slug}/${p.slug}`,
     done: done.has(p.slug),
-    ...(done.has(p.slug) && mastered.has(p.slug)
-      ? { state: MASTERED() }
-      : {})
+    ...(done.has(p.slug) && mastered.has(p.slug) ? { state: MASTERED() } : {})
   })
   return {
-    start: row(startPage),
     top: unit.pages.filter(p => p.repeats).map(row),
-    items: unit.pages
-      .filter(inCourse)
-      .map(p => (waits.has(p.slug) ? { ...row(p), idle: true } : row(p)))
+    items: unit.pages.filter(inCourse).map(p => ({
+      ...row(p),
+      ...(waits.has(p.slug) ? { idle: true } : {}),
+      ...(begun.has(p.slug) ? { begun: true } : {})
+    }))
   }
 }
 
@@ -75,8 +70,7 @@ function rowsOf(unit, done, waits, mastered = new Set()) {
  * The dated list's two shared rows: the passed number-facts sheets, then mixed practice's returns,
  * each retired kind and each lost question with the day it is next due, counted from the course
  * file, so the unit page loads no bank. Mixed practice has no new count: a kind draws a fresh
- * problem when it is due. Until a part of the open topic is taken today (a kind's stage, the
- * try-first problem, a proof or a statement), the row is held: the way on is the open topic.
+ * problem when it is due.
  * @template {import('./practice.logic.js').PracticeRecord} R
  * @template {import('./practice.logic.js').PracticeTopic} T
  * @param {MathsCourse<R, T>} course
@@ -84,12 +78,10 @@ function rowsOf(unit, done, waits, mastered = new Set()) {
  * @param {string} today
  * @returns {import('./days.logic.js').DatedGroup[]}
  */
-function datedOf({ unit, recordOf, topics, bank, topicState, lost, proofsToday }, r, today) {
+function datedOf({ unit, recordOf, bank, lost }, r, today) {
   const math = recordOf(r)
   const facts = decodeFacts(r.facts ?? {})
   const base = `/${unit.slug}`
-  const open = topics.find(t => !topicState(t, math).finished)
-  const taken = open && (partToday(open, math, today) || proofsToday?.(open, math, today))
   return [
     {
       one: t('number-facts sheet'),
@@ -102,8 +94,7 @@ function datedOf({ unit, recordOf, topics, bank, topicState, lost, proofsToday }
       one: t('problem'),
       many: t('problems'),
       to: `${base}/mixed-practice`,
-      dates: returns(bank, math, lost?.(math)).map(x => askedOn(math, x, today)),
-      ...(open && !taken ? { hold: true } : {})
+      dates: returns(bank, math, lost?.(math)).map(x => askedOn(math, x, today))
     }
   ]
 }
@@ -126,7 +117,10 @@ const testSectionsOf = ({ unit, topics }, doneDay, record) =>
     return {
       done: held.length && days.every(Boolean) ? days.reduce((a, b) => (b > a ? b : a), '') : '',
       kinds: held.flatMap(topic =>
-        topic.kinds.map(k => ({ id: String(k.id), met: kindLines(record, k.id).at(-1)?.date ?? '' }))
+        topic.kinds.map(k => ({
+          id: String(k.id),
+          met: kindLines(record, k.id).at(-1)?.date ?? ''
+        }))
       )
     }
   })
@@ -172,9 +166,37 @@ function testsOf(course) {
      */
     taught: kind => {
       const topic = topics.find(x => x.kinds.some(k => k.id === kind))
-      return topic && { to: `/${unit.slug}/${topic.slug}${course.examples ? `#${course.examples}` : ''}`, title: titleOf(topic.slug) }
+      return (
+        topic && {
+          to: `/${unit.slug}/${topic.slug}${course.examples ? `#${course.examples}` : ''}`,
+          title: titleOf(topic.slug)
+        }
+      )
     }
   }
+}
+
+/**
+ * The topics' slugs by state, as `rowsOf` takes them: done, waiting, mastered (a unit that shows
+ * it) and begun.
+ * @template {import('./practice.logic.js').PracticeRecord} R
+ * @template {import('./practice.logic.js').PracticeTopic} T
+ * @param {MathsCourse<R, T>} course
+ * @param {R} record
+ * @param {Set<string>} done
+ * @returns {[Set<string>, Set<string>, Set<string> | undefined, Set<string>]}
+ */
+function setsOf({ topics, topicState, mastered: shows }, record, done) {
+  /** @param {(t: T) => unknown} is */
+  const those = is => new Set(topics.filter(is).map(t => t.slug))
+  return [
+    done,
+    those(t => topicState(t, record).waits),
+    shows
+      ? those(t => t.kinds.length && t.kinds.every(k => mastered(record.list?.[k.id], record.retired?.[k.id])))
+      : undefined,
+    those(t => done.has(t.slug) || record.gate?.[t.slug] || t.kinds.some(k => record.stage?.[k.id] || record.retired?.[k.id]))
+  ]
 }
 
 /**
@@ -216,17 +238,18 @@ export function mathsUnit(course) {
      */
     rows: (r, today) => {
       const record = recordOf(r)
-      const waits = new Set(topics.filter(t => topicState(t, record).waits).map(t => t.slug))
-      const held = course.mastered
-        ? new Set(
-            topics
-              .filter(t => t.kinds.length && t.kinds.every(k => mastered(record.list?.[k.id], record.retired?.[k.id])))
-              .map(t => t.slug)
-          )
-        : undefined
-      const rows = rowsOf(unit, finished(r), waits, held)
+      const [done, waits, held, begun] = setsOf(course, record, finished(r))
+      const rows = rowsOf(unit, done, waits, held, begun)
       return doneDay
-        ? { ...rows, ends: testRows(testSectionsOf(course, doneDay, record), record.tests, today, `/${unit.slug}/mixed-practice`) }
+        ? {
+            ...rows,
+            ends: testRows(
+              testSectionsOf(course, doneDay, record),
+              record.tests,
+              today,
+              `/${unit.slug}/mixed-practice`
+            )
+          }
         : rows
     },
     ...testsOf(course),

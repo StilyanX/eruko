@@ -10,115 +10,115 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/kernel/answer-syntax.logic.js:23
+#: src/kernel/answer-syntax.logic.js:24
 msgid "Use * between factors."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:24
+#: src/kernel/answer-syntax.logic.js:25
 msgid "Write a digit on each side of the decimal point."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:25
+#: src/kernel/answer-syntax.logic.js:26
 msgid "Check the brackets and the signs."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:26
+#: src/kernel/answer-syntax.logic.js:27
 msgid "A bracket ( has no ) after it."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:27
+#: src/kernel/answer-syntax.logic.js:28
 msgid "A bracket ) has no ( before it."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:28
+#: src/kernel/answer-syntax.logic.js:29
 msgid "A sign has nothing after it."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:29
+#: src/kernel/answer-syntax.logic.js:30
 msgid "Write something on both sides of each =, comma and semicolon."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:30
+#: src/kernel/answer-syntax.logic.js:31
 msgid "There is nothing inside the brackets."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:31
+#: src/kernel/answer-syntax.logic.js:32
 msgid "This answer is too long to read."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:32
+#: src/kernel/answer-syntax.logic.js:33
 msgid "Write sqrt and pi in small letters."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:33
+#: src/kernel/answer-syntax.logic.js:34
 msgid "Use * for times."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:34
+#: src/kernel/answer-syntax.logic.js:35
 msgid "Use / for divide."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:35
+#: src/kernel/answer-syntax.logic.js:36
 msgid "Use sqrt( ) for a square root."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:36
+#: src/kernel/answer-syntax.logic.js:37
 msgid "Write pi in small letters."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:37
+#: src/kernel/answer-syntax.logic.js:38
 msgid "Use ^ for a power, as in x^2."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:38
+#: src/kernel/answer-syntax.logic.js:39
 msgid "Use round brackets ( ) only."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:39
+#: src/kernel/answer-syntax.logic.js:40
 msgid "Leave out a + sign that has nothing before it."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:40
+#: src/kernel/answer-syntax.logic.js:41
 msgid "Use ^ for a power, not **."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:41
+#: src/kernel/answer-syntax.logic.js:42
 msgid "A division by zero has no value."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:42
+#: src/kernel/answer-syntax.logic.js:43
 msgid "Write an index as a number, or as numbers and letters added, such as 2*k + 1."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:43
+#: src/kernel/answer-syntax.logic.js:44
 msgid "Give a sum in brackets a number as its index, not a letter."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:44
+#: src/kernel/answer-syntax.logic.js:45
 msgid "Zero has a power only for an index above zero."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:45
+#: src/kernel/answer-syntax.logic.js:46
 msgid "A negative number has a power only for a whole index."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:46
+#: src/kernel/answer-syntax.logic.js:47
 msgid "Type the whole equation, with its = sign."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:47
+#: src/kernel/answer-syntax.logic.js:48
 msgid "Type the answer with no = sign."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:48
+#: src/kernel/answer-syntax.logic.js:49
 msgid "Use a point in a decimal. This answer has no comma."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:63
+#: src/kernel/answer-syntax.logic.js:64
 msgid "An answer does not use the character {c}."
 msgstr ""
 
-#: src/kernel/answer-syntax.logic.js:65
+#: src/kernel/answer-syntax.logic.js:66
 msgid "Write something before the {sign} sign."
 msgstr ""
 
@@ -130,16 +130,32 @@ msgstr ""
 msgid "Right when your answer has this value, in the form asked."
 msgstr ""
 
-#: src/kernel/days.logic.js:299
+#: src/kernel/days.logic.js:190
+msgid "Back in {n} days."
+msgstr ""
+
+#: src/kernel/days.logic.js:190 src/parts/mixed-practice.element.js:500
+msgid "Back tomorrow."
+msgstr ""
+
+#: src/kernel/days.logic.js:219 src/parts/mixed-practice.element.js:498
+msgid "Again today until right, then tomorrow."
+msgstr ""
+
+#: src/kernel/days.logic.js:341
 msgid "{due} due, {fresh} new"
 msgstr ""
 
-#: src/kernel/days.logic.js:301
+#: src/kernel/days.logic.js:343 src/shell/home.element.js:201
 msgid "{n} due"
 msgstr ""
 
-#: src/kernel/days.logic.js:303
+#: src/kernel/days.logic.js:345
 msgid "{n} new"
+msgstr ""
+
+#: src/kernel/days.logic.js:403 src/shell/home.element.js:201
+msgid "{n} for now"
 msgstr ""
 
 #: src/kernel/facts.logic.js:14
@@ -171,8 +187,9 @@ msgid "Solve the next form's problem alone."
 msgstr ""
 
 #: src/kernel/maths-session.logic.js:183 src/kernel/maths-session.logic.js:190
-#: src/kernel/maths-session.logic.js:238 src/kernel/maths-session.logic.js:383
-#: src/kernel/maths-session.logic.js:411 src/parts/study.dom.js:252
+#: src/kernel/maths-session.logic.js:238 src/kernel/maths-session.logic.js:384
+#: src/kernel/maths-session.logic.js:412 src/parts/lesson.element.js:379
+#: src/parts/outcome.dom.js:42 src/parts/study.dom.js:262
 msgid "Right."
 msgstr ""
 
@@ -200,110 +217,125 @@ msgstr ""
 msgid "Read the returned script and your tutor's notes on it again."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:274 src/parts/bare-problem.element.js:68
-#: src/parts/mixed-practice.element.js:451 src/parts/worked-kind.element.js:315
+#: src/kernel/maths-session.logic.js:274
 msgid "Read the solution."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:383 src/parts/maths-steps.dom.js:81
-#: src/parts/study.dom.js:252
+#: src/kernel/maths-session.logic.js:384 src/parts/lesson.element.js:379
+#: src/parts/maths-steps.dom.js:64 src/parts/outcome.dom.js:42
+#: src/parts/study.dom.js:262
 msgid "Wrong."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:411 src/kernel/maths-session.logic.js:496
+#: src/kernel/maths-session.logic.js:412 src/kernel/maths-session.logic.js:498
 msgid "Wrong. Read the solution."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:423
+#: src/kernel/maths-session.logic.js:424
 msgid "This kind's worked example is open again."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:452 src/kernel/maths-session.logic.js:467
+#: src/kernel/maths-session.logic.js:454 src/kernel/maths-session.logic.js:469
 msgid "The mark is now right."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:452 src/kernel/maths-session.logic.js:468
+#: src/kernel/maths-session.logic.js:454 src/kernel/maths-session.logic.js:470
 msgid "The mark is now wrong."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:520
+#: src/kernel/maths-session.logic.js:522
 msgid "Read the idea again, then state it with another example of your own."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:563
+#: src/kernel/maths-session.logic.js:565
 msgid "Right. Problems on this idea now come in mixed practice."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:571
+#: src/kernel/maths-session.logic.js:573
 msgid "Right. The worked example is open."
 msgstr ""
 
-#: src/kernel/maths-session.logic.js:572
+#: src/kernel/maths-session.logic.js:574
 msgid "Wrong. Read the solution. The worked example is open."
 msgstr ""
 
-#: src/kernel/maths-unit.logic.js:95
+#: src/kernel/maths-unit.logic.js:87
 msgid "number-facts sheet"
 msgstr ""
 
-#: src/kernel/maths-unit.logic.js:96
+#: src/kernel/maths-unit.logic.js:88
 msgid "number-facts sheets"
 msgstr ""
 
-#: src/kernel/maths-unit.logic.js:102
+#: src/kernel/maths-unit.logic.js:94
 msgid "problem"
 msgstr ""
 
-#: src/kernel/maths-unit.logic.js:103
+#: src/kernel/maths-unit.logic.js:95
 msgid "problems"
 msgstr ""
 
-#: src/kernel/pages.logic.js:120
+#: src/kernel/pages.logic.js:155
 msgid "Start"
 msgstr ""
 
-#: src/kernel/pages.logic.js:132 src/parts/dated.dom.js:132
-#: src/shell/unit-page.element.js:175
-msgid "Review"
-msgstr ""
-
-#: src/kernel/practice.logic.js:450
+#: src/kernel/practice.logic.js:438
 msgid "All {n} lessons done."
 msgstr ""
 
-#: src/kernel/practice.logic.js:454
+#: src/kernel/practice.logic.js:442
 msgid "Lesson {n} of {total}: {title}."
 msgstr ""
 
-#: src/kernel/practice.logic.js:455
+#: src/kernel/practice.logic.js:443
 msgid "Lesson {n} of {total}."
 msgstr ""
 
-#: src/kernel/proofs.logic.js:163
+#: src/kernel/practice.logic.js:515
+msgid "Asked again, {n} question left"
+msgid_plural "Asked again, {n} questions left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/kernel/practice.logic.js:516
+msgid "Asked again"
+msgstr ""
+
+#: src/kernel/practice.logic.js:518
+msgid "Question {n} of {total}"
+msgstr ""
+
+#: src/kernel/practice.logic.js:525
+msgid "Section test, {n} question left"
+msgid_plural "Section test, {n} questions left"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/kernel/proofs.logic.js:145
 msgid "proof"
 msgstr ""
 
-#: src/kernel/proofs.logic.js:164
+#: src/kernel/proofs.logic.js:146
 msgid "proofs"
 msgstr ""
 
-#: src/kernel/proofs.logic.js:218
+#: src/kernel/proofs.logic.js:200
 msgid "You read the proof. Its check is on {day}."
 msgstr ""
 
-#: src/kernel/proofs.logic.js:231
+#: src/kernel/proofs.logic.js:213
 msgid "You know this proof."
 msgstr ""
 
-#: src/kernel/proofs.logic.js:232
+#: src/kernel/proofs.logic.js:214
 msgid "Read it again, line by line. It comes back tomorrow."
 msgstr ""
 
-#: src/kernel/proofs.logic.js:269
+#: src/kernel/proofs.logic.js:251
 msgid "Read the published proof. The next statement of the same method takes its place."
 msgstr ""
 
-#: src/kernel/proofs.logic.js:271
+#: src/kernel/proofs.logic.js:253
 msgid "Read the published proof."
 msgstr ""
 
@@ -311,8 +343,12 @@ msgstr ""
 msgid "Section test"
 msgstr ""
 
-#: src/kernel/section-test.logic.js:84
-msgid "Opens on {day}"
+#: src/kernel/section-test.logic.js:87
+msgid "opens on {day}"
+msgstr ""
+
+#: src/kernel/section-test.logic.js:88
+msgid "opens {n} days after its last lesson"
 msgstr ""
 
 #: src/kernel/steps.logic.js:108
@@ -323,579 +359,839 @@ msgstr ""
 msgid "Calculator: yes."
 msgstr ""
 
-#: src/parts/bare-problem.element.js:53
-msgid "Try it on paper before you see the method."
+#: src/parts/answer.dom.js:12
+msgid "I do not know"
 msgstr ""
 
-#: src/parts/bare-problem.element.js:73
-msgid "You tried this on {day}."
-msgstr ""
-
-#: src/parts/dated.dom.js:80 src/parts/dated.dom.js:87
-msgid "Today"
-msgstr ""
-
-#: src/parts/dated.dom.js:87
-msgid "Item"
-msgstr ""
-
-#: src/parts/dated.dom.js:141
-msgid "{name}, {waiting}"
-msgstr ""
-
-#: src/parts/examples.element.js:60
-msgid "Worked example"
-msgstr ""
-
-#: src/parts/examples.element.js:60
-msgid "Worked example {n} of {total}"
-msgstr ""
-
-#: src/parts/examples.element.js:61
-msgid "Problem alone"
-msgstr ""
-
-#: src/parts/examples.element.js:61
-msgid "Problem alone {n} of {total}"
-msgstr ""
-
-#: src/parts/examples.element.js:68
-msgid "Idea check"
-msgstr ""
-
-#: src/parts/examples.element.js:68
-msgid "Idea check {n} of {total}"
-msgstr ""
-
-#: src/parts/examples.element.js:83
-msgid "This section opens once you try {problem}."
-msgstr ""
-
-#: src/parts/examples.element.js:84
-msgid "the problem at the top of the page"
-msgstr ""
-
-#: src/parts/examples.element.js:103
-msgid "Idea check pages"
-msgstr ""
-
-#: src/parts/examples.element.js:103
-msgid "Worked example pages"
-msgstr ""
-
-#: src/parts/idea-kind.element.js:67 src/parts/mixed-practice.element.js:426
-msgid "Change the last mark to Right"
-msgstr ""
-
-#: src/parts/idea-kind.element.js:67 src/parts/mixed-practice.element.js:426
-msgid "Change the last mark to Wrong"
-msgstr ""
-
-#: src/parts/idea-kind.element.js:93
-msgid "The idea and your example (optional)"
-msgstr ""
-
-#: src/parts/idea-kind.element.js:109
-msgid "Show the check"
-msgstr ""
-
-#: src/parts/idea-kind.element.js:112
-msgid "Right when your example holds, checked line by line against the definition."
-msgstr ""
-
-#: src/parts/idea-kind.element.js:132
-msgid "You stated this idea on {day}. Its problems now come in mixed practice."
-msgstr ""
-
-#: src/parts/idea-kind.element.js:148
-msgid "State the idea in your own words: aloud, on paper, or in the box. Give one example of your own that the text above does not show."
-msgstr ""
-
-#: src/parts/maths-screens.dom.js:25
-msgid "I am stuck: count it wrong"
-msgstr ""
-
-#: src/parts/maths-screens.dom.js:33
-msgid "I already know this"
-msgstr ""
-
-#: src/parts/maths-screens.dom.js:42
-msgid "End the sentence \"This step is allowed because …, and it helps because ….\" aloud or on paper."
-msgstr ""
-
-#: src/parts/maths-screens.dom.js:55
-msgid "{name}, scrolls sideways"
-msgstr ""
-
-#: src/parts/maths-screens.dom.js:191 src/parts/maths-screens.dom.js:208
-#: src/parts/maths-screens.dom.js:223 src/parts/maths-screens.dom.js:274
-msgid "Formula"
-msgstr ""
-
-#: src/parts/maths-screens.dom.js:478
+#: src/parts/answer.dom.js:41
 msgid "{form}, as in {example}."
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:518 src/parts/maths-screens.dom.js:566
+#: src/parts/answer.dom.js:83 src/parts/answer.dom.js:138
 msgid "Show the answer"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:521 src/parts/maths-screens.dom.js:530
+#: src/parts/answer.dom.js:86 src/parts/lesson.element.js:379
+#: src/parts/lesson.element.js:505
 msgid "The answer: {answer}"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:551
+#: src/parts/answer.dom.js:114 src/parts/lesson.element.js:362
 msgid "Type your answer first."
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:555 src/parts/maths-screens.dom.js:599
+#: src/parts/answer.dom.js:120
 msgid "Wrong. You typed: {typed}"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:569
+#: src/parts/answer.dom.js:132
 msgid "I made a typo"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:572
+#: src/parts/answer.dom.js:135
 msgid "Type your answer again. The answer stays hidden."
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:614
+#: src/parts/answer.dom.js:177 src/parts/lesson-steps.dom.js:231
 msgid "Your answer"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:614
+#: src/parts/answer.dom.js:177
 msgid "Your answer, typed again"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:632
+#: src/parts/answer.dom.js:196 src/parts/lesson.element.js:394
+#: src/parts/lesson.element.js:482
 msgid "Check"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:644
-msgid "Solution"
+#: src/parts/dated.dom.js:82
+msgid "Nothing is due today. You can stop here."
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:669
-msgid "Write this hidden line on paper."
+#: src/parts/day-end.dom.js:35 src/parts/lesson.element.js:869
+msgid "Go on"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:685
-msgid "{heading}: {name}"
+#: src/parts/day-end.dom.js:54
+msgid "Asked again tomorrow"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:705
-msgid "When this kind comes back"
+#: src/parts/day-end.dom.js:65
+msgid "{n} right."
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:705
-msgid "When this problem comes back"
+#: src/parts/day-end.dom.js:66
+msgid "{n} wrong."
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:716
-msgid "{day}: right at the first try that day. It comes back on {next}."
+#: src/parts/day-end.dom.js:88
+msgid "Finish"
 msgstr ""
 
-#: src/parts/maths-screens.dom.js:717
-msgid "{day}: wrong at the first try that day. It comes back on {next}."
-msgstr ""
-
-#: src/parts/maths-steps.dom.js:84
-msgid "Wrong. The answer is {answer}."
-msgstr ""
-
-#: src/parts/mixed-practice.element.js:73
-msgid "Redo it on paper, from the question alone. Then check your new solution against the official solution."
-msgstr ""
-
-#: src/parts/mixed-practice.element.js:77
-msgid "Redo it on paper, from the question alone. Then check your new solution against the module's feedback on it."
-msgstr ""
-
-#: src/parts/mixed-practice.element.js:80
-msgid "Redo it on paper, from the question alone. Then check your new solution against the returned script and your tutor's notes on it."
-msgstr ""
-
-#: src/parts/mixed-practice.element.js:91
-msgid "Then redo the question on a blank page. It comes back tomorrow, on {day}, right or wrong."
-msgstr ""
-
-#: src/parts/mixed-practice.element.js:95
-msgid "Then hide the solution and solve the problem again on a blank page. The problem and its kind come back tomorrow, on {day}, right or wrong."
-msgstr ""
-
-#: src/parts/mixed-practice.element.js:169
-msgid "The next problem. {n} problem left today."
-msgid_plural "The next problem. {n} problems left today."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/parts/mixed-practice.element.js:235
+#: src/parts/day-end.dom.js:105
 msgid "Nothing left today. Each kind comes back on its date."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:237
+#: src/parts/day-end.dom.js:106
 msgid "Nothing to practise now. Problems of a kind come here after you solve that kind alone. Each kind comes back on its date."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:242
+#: src/parts/day-end.dom.js:107
 msgid "Open {unit}."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:257
-msgid "The next problem"
+#: src/parts/lesson-steps.dom.js:27 src/parts/lesson-steps.dom.js:83
+msgid "The missing number"
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:257
-msgid "This problem"
+#: src/parts/lesson-steps.dom.js:107
+msgid "Write what is missing."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:262
-msgid "Put your notes away."
+#: src/parts/lesson-steps.dom.js:147
+msgid "The solution to check"
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:265
-msgid "Section test: {n} problem left."
-msgid_plural "Section test: {n} problems left."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/parts/mixed-practice.element.js:266
-msgid "{n} problem left today."
-msgid_plural "{n} problems left today."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/parts/mixed-practice.element.js:272
-msgid "{piece}, question {label}. You got {got} of {total} marks."
+#: src/parts/lesson-steps.dom.js:180
+msgid "Say why each step is allowed."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:297
-msgid "Right when the new solution wins back every mark the first one lost."
+#: src/parts/lesson-steps.dom.js:231
+msgid "The number of the wrong line"
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:318
-msgid "Work it on paper."
+#: src/parts/lesson-steps.dom.js:233
+msgid "Write the wrong line written right on paper. Then type its number."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:336
-msgid "Work it on paper, then type your answer."
+#: src/parts/lesson-steps.dom.js:236
+msgid "Write the full working on paper."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:400
-msgid "It comes back on {day}."
+#: src/parts/lesson-steps.dom.js:295 src/parts/lesson.element.js:514
+msgid "That is the wrong line. Its line written right is below."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:401
-msgid "This kind comes back on {day}."
+#: src/parts/lesson-steps.dom.js:332
+msgid "Enough for today."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:417
-msgid "Hide the solution"
+#: src/parts/lesson-steps.dom.js:333
+msgid "Your place is saved."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:417
-msgid "Show the solution"
+#: src/parts/lesson.element.js:412
+msgid "Show the reasons"
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:432
-#: src/parts/mixed-practice.element.js:463 src/parts/study.dom.js:295
-#: src/parts/worked-kind.element.js:190 src/parts/worked-kind.element.js:240
-#: src/parts/worked-kind.element.js:321
-msgid "Next"
+#: src/parts/lesson.element.js:425
+msgid "I already know this"
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:455
-msgid "Where it is taught:"
+#: src/parts/lesson.element.js:472
+msgid "Right when your line written right says the same as this one."
 msgstr ""
 
-#: src/parts/mixed-practice.element.js:456
-msgid "A fresh problem of this kind comes at the end of the test, and the kind comes back tomorrow."
+#: src/parts/lesson.element.js:482
+msgid "Show"
 msgstr ""
 
-#: src/parts/pages.element.js:82 src/parts/study.dom.js:268
-msgid "{noun} {n} of {total}"
+#: src/parts/lesson.element.js:511
+msgid "Type the number of the wrong line, as in 3."
 msgstr ""
 
-#: src/parts/pages.element.js:89
-msgid "{noun} pages"
+#: src/parts/lesson.element.js:547
+msgid "Try it on paper before you see the method."
 msgstr ""
 
-#: src/parts/proof-problem.dom.js:24 src/parts/prove-statement.element.js:63
-msgid "Write the proof on paper, with the reason for each line beside it."
+#: src/parts/lesson.element.js:575
+msgid "Solve it alone. Right at the first try, and you skip the worked example."
 msgstr ""
 
-#: src/parts/proof-problem.dom.js:31
-msgid "Show the published proof"
+#: src/parts/lesson.element.js:604
+msgid "State the idea in your own words: aloud, on paper, or in the box. Give one example of your own that the text above does not show."
 msgstr ""
 
-#: src/parts/proof-problem.dom.js:34
-msgid "The published proof is below."
+#: src/parts/lesson.element.js:607
+msgid "You stated this idea on {day}. Its problems now come in mixed practice."
 msgstr ""
 
-#: src/parts/proof-problem.dom.js:45 src/parts/prove-statement.element.js:113
-msgid "Published proof"
+#: src/parts/lesson.element.js:623
+msgid "The idea and your example (optional)"
 msgstr ""
 
-#: src/parts/proof-problem.dom.js:50
-msgid "Right when every line of your proof holds, with its reason, checked line by line against the published one."
+#: src/parts/lesson.element.js:629
+msgid "Right when your example holds, checked line by line against the definition."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:66
-msgid "After each line, say aloud why it follows."
+#: src/parts/lesson.element.js:632
+msgid "Show the check"
 msgstr ""
 
-#: src/parts/proof-reader.element.js:83 src/parts/worked-kind.element.js:160
-msgid "Show the reason"
+#: src/parts/lesson.element.js:652 src/parts/lesson.element.js:675
+msgid "The main idea: {idea}"
 msgstr ""
 
-#: src/parts/proof-reader.element.js:87 src/parts/worked-kind.element.js:163
-msgid "The reason: {reason}"
+#: src/parts/lesson.element.js:657
+msgid "Its next check is on {day}."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:95
-msgid "Right when the reason you said names the same fact as the reason shown, in your own words."
+#: src/parts/lesson.element.js:657
+msgid "You know it."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:105
-msgid "Say the main idea in one sentence."
-msgstr ""
-
-#: src/parts/proof-reader.element.js:106 src/parts/proof-reader.element.js:176
-#: src/parts/prove-statement.element.js:64
-#: src/parts/prove-statement.element.js:77 src/parts/worked-kind.element.js:190
-msgid "Done"
-msgstr ""
-
-#: src/parts/proof-reader.element.js:123
+#: src/parts/lesson.element.js:665
 msgid "Say the main idea, then the reason for every line, before you look."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:130
+#: src/parts/lesson.element.js:668
 msgid "When you read the proof, you gave the wrong reason for line {lines}. That line makes this check wrong. Read the proof again, line by line."
 msgid_plural "When you read the proof, you gave the wrong reason for lines {lines}. Those lines make this check wrong. Read the proof again, line by line."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/parts/proof-reader.element.js:140
+#: src/parts/lesson.element.js:673
 msgid "Show the idea and the reasons"
 msgstr ""
 
-#: src/parts/proof-reader.element.js:144 src/parts/proof-reader.element.js:159
-msgid "The main idea: {idea}"
-msgstr ""
-
-#: src/parts/proof-reader.element.js:179
+#: src/parts/lesson.element.js:680
 msgid "Right when you knew the main idea and every reason."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:199
-msgid "This proof opens once you read the proof before it."
+#: src/parts/lesson.element.js:683 src/parts/lesson.element.js:704
+#: src/parts/lesson.element.js:748 src/parts/lesson.element.js:757
+msgid "Done"
 msgstr ""
 
-#: src/parts/proof-reader.element.js:210
-msgid "You read this on {day}."
+#: src/parts/lesson.element.js:698
+msgid "After each line, say aloud why it follows."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:212
-msgid "You know it."
+#: src/parts/lesson.element.js:703
+msgid "Say the main idea in one sentence."
 msgstr ""
 
-#: src/parts/proof-reader.element.js:213
-msgid "Its next check is on {day}."
+#: src/parts/lesson.element.js:717
+msgid "Right when the reason you said names the same fact as the reason shown, in your own words."
 msgstr ""
 
-#: src/parts/proofs.element.js:29
-msgid "Proof pages"
+#: src/parts/lesson.element.js:720
+msgid "Show the reason"
 msgstr ""
 
-#: src/parts/proofs.element.js:44
-msgid "Proof"
+#: src/parts/lesson.element.js:722
+msgid "The reason: {reason}"
 msgstr ""
 
-#: src/parts/proofs.element.js:44
-msgid "Proof {n} of {total}"
-msgstr ""
-
-#: src/parts/prove-statement.element.js:18
-msgid "Optional. You have proved a statement of this method, and the topic asks for one per method."
-msgstr ""
-
-#: src/parts/prove-statement.element.js:22
-msgid "Compare your proof line by line with the published proof. A line fails when you cannot state its reason. A line also fails when no fact from this lesson or an earlier one justifies it. A proof by another route passes."
-msgstr ""
-
-#: src/parts/prove-statement.element.js:59
-msgid "I cannot fix it: show the proof"
-msgstr ""
-
-#: src/parts/prove-statement.element.js:68
-msgid "Right when your proof proves this statement, not its converse, and covers every case."
-msgstr ""
-
-#: src/parts/prove-statement.element.js:74
-msgid "Fix it on paper, then check it again."
-msgstr ""
-
-#: src/parts/prove-statement.element.js:90
-msgid "The facts the proof may use: {facts}"
-msgstr ""
-
-#: src/parts/prove-statement.element.js:96
-msgid "Right when every line passed."
-msgstr ""
-
-#: src/parts/prove-statement.element.js:123
+#: src/parts/lesson.element.js:741
 msgid "You proved this on {day}."
 msgstr ""
 
-#: src/parts/prove-statement.element.js:130
+#: src/parts/lesson.element.js:742
 msgid "You found no fix on {day}, so you move on from this statement. Read the published proof."
 msgstr ""
 
-#: src/parts/statements.element.js:34
-msgid "The statements open once you read {proofs}."
+#: src/parts/lesson.element.js:744
+msgid "Optional. You have proved a statement of this method, and the topic asks for one per method."
 msgstr ""
 
-#: src/parts/statements.element.js:38
-msgid "{n} more proof"
-msgid_plural "{n} more proofs"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/parts/statements.element.js:49
-msgid "Prove one statement of each method to finish the topic: {n} method is left."
-msgid_plural "Prove one statement of each method to finish the topic: {n} methods are left."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/parts/statements.element.js:53
-msgid "Every method has a proved statement."
+#: src/parts/lesson.element.js:748 src/parts/proof-problem.dom.js:25
+msgid "Write the proof on paper, with the reason for each line beside it."
 msgstr ""
 
-#: src/parts/statements.element.js:56
-msgid "Statement pages"
+#: src/parts/lesson.element.js:751
+msgid "Right when your proof proves this statement, not its converse, and covers every case."
 msgstr ""
 
-#: src/parts/statements.element.js:71
-msgid "Statement {n} of {total}"
+#: src/parts/lesson.element.js:756
+msgid "Fix it on paper, then check it again."
 msgstr ""
 
-#: src/parts/statements.element.js:72
-msgid "Statement"
+#: src/parts/lesson.element.js:758
+msgid "I cannot fix it: show the proof"
 msgstr ""
 
-#: src/parts/study-page.element.js:39
-msgid "Go to {unit}"
+#: src/parts/lesson.element.js:767
+msgid "Compare your proof line by line with the published proof. A line fails when you cannot state its reason. A line also fails when no fact from this lesson or an earlier one justifies it. A proof by another route passes."
 msgstr ""
 
-#: src/parts/study-page.element.js:49
-msgid "Previous lesson"
+#: src/parts/lesson.element.js:769
+msgid "Right when every line passed."
 msgstr ""
 
-#: src/parts/study-page.element.js:50
-msgid "Next lesson"
+#: src/parts/lesson.element.js:770
+msgid "The facts the proof may use: {facts}"
 msgstr ""
 
-#: src/parts/study-page.element.js:220 src/shell/unit-page.element.js:504
-msgid "Contents"
+#: src/parts/lesson.element.js:833
+msgid "{title}, step {n} of {total}, part {part} of {parts}"
 msgstr ""
 
-#: src/parts/study-page.element.js:367
-msgid "Pages"
+#: src/parts/lesson.element.js:834
+msgid "{title}, step {n} of {total}"
 msgstr ""
 
-#: src/parts/study.dom.js:50 src/parts/study.dom.js:59
-msgid "Formula, scrolls sideways"
+#: src/parts/lesson.element.js:864
+msgid "Back to the course"
 msgstr ""
 
-#: src/parts/study.dom.js:196
+#: src/parts/lesson.element.js:864 src/parts/mixed-practice.element.js:282
+#: src/parts/mixed-practice.element.js:534 src/parts/study.dom.js:305
+msgid "Next"
+msgstr ""
+
+#: src/parts/lesson.element.js:865 src/parts/mixed-practice.element.js:281
+#: src/parts/study.dom.js:300
+msgid "Back"
+msgstr ""
+
+#: src/parts/lesson.element.js:871 src/parts/study.dom.js:206
 msgid "Right"
 msgstr ""
 
-#: src/parts/study.dom.js:196
+#: src/parts/lesson.element.js:871 src/parts/study.dom.js:206
 msgid "Wrong"
 msgstr ""
 
-#: src/parts/study.dom.js:290
-msgid "Previous"
+#: src/parts/lesson.element.js:886
+msgid "Proofs are hidden in every topic."
 msgstr ""
 
-#: src/parts/worked-kind.element.js:37
-msgid "The last line is hidden."
+#: src/parts/lesson.element.js:886
+msgid "Show proofs"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:39
-msgid "The last two lines are hidden."
+#: src/parts/lesson.element.js:887
+msgid "Hide all proofs"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:40
-msgid "Every line is hidden."
+#: src/parts/letter.dom.js:47 src/parts/letter.dom.js:86
+#: src/shell/about.element.js:92 src/shell/accessibility.element.js:47
+msgid "Report a problem"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:43
-msgid "Solve it alone. Right at the first try, and you skip the worked example."
+#: src/parts/letter.dom.js:55
+msgid "Was this marked wrongly?"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:151
-msgid "Reason: {reason}"
+#: src/parts/letter.dom.js:56
+msgid "The answer:"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:175
-msgid "Right when what you said names the same definition, theorem or rule as the reason shown, in your own words."
+#: src/parts/letter.dom.js:56
+msgid "Yours:"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:185
-msgid "Read the reason again."
+#: src/parts/letter.dom.js:64
+msgid "Count it as right"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:224
-msgid "Form {n} of {total}"
+#: src/parts/letter.dom.js:65
+msgid "Keep it as wrong"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:268
-msgid "Write the full working on paper."
+#: src/parts/letter.dom.js:67
+msgid "Tell the makers"
 msgstr ""
 
-#: src/parts/worked-kind.element.js:341
-msgid "You solved this kind alone on {day}. Its problems now come in mixed practice."
+#: src/parts/letter.dom.js:92
+msgid "Posting needs an account there. Anyone can read your post and your account name. Leave out names and anything private."
 msgstr ""
 
-#: src/shell/app.js:25
+#: src/parts/letter.dom.js:106
+msgid "Copied."
+msgstr ""
+
+#: src/parts/letter.dom.js:107
+msgid "Not copied. Select the text and copy it."
+msgstr ""
+
+#: src/parts/letter.dom.js:111
+msgid "Copy the text"
+msgstr ""
+
+#: src/parts/letter.dom.js:113
+msgid "Open the public list"
+msgstr ""
+
+#: src/parts/maths-screens.dom.js:29
+msgid "{name}, scrolls sideways"
+msgstr ""
+
+#: src/parts/maths-screens.dom.js:165 src/parts/maths-screens.dom.js:182
+#: src/parts/maths-screens.dom.js:197 src/parts/maths-screens.dom.js:248
+msgid "Formula"
+msgstr ""
+
+#: src/parts/maths-screens.dom.js:456
+msgid "Solution"
+msgstr ""
+
+#: src/parts/maths-screens.dom.js:481
+msgid "Write this hidden line on paper."
+msgstr ""
+
+#: src/parts/maths-steps.dom.js:67
+msgid "Wrong. The answer is {answer}."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:78
+msgid "Redo it on paper, from the question alone. Then check your new solution against the official solution."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:82
+msgid "Redo it on paper, from the question alone. Then check your new solution against the module's feedback on it."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:85
+msgid "Redo it on paper, from the question alone. Then check your new solution against the returned script and your tutor's notes on it."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:216
+msgid "{title}, part {part} of {parts}"
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:373
+msgid "{piece}, question {label}. You got {got} of {total} marks."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:395
+msgid "Right when the new solution wins back every mark the first one lost."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:411
+msgid "Put your notes away."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:413
+#: src/parts/mixed-practice.element.js:416
+msgid "Work it on paper."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:496
+msgid "A fresh problem of this kind comes at the end of the test, and the kind comes back tomorrow."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:508
+msgid "Read how it works:"
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:519
+msgid "Right, by your mark."
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:528
+msgid "Change the last mark to Right"
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:528
+msgid "Change the last mark to Wrong"
+msgstr ""
+
+#: src/parts/mixed-practice.element.js:585
+msgid "The section test is done."
+msgstr ""
+
+#: src/parts/outcome.dom.js:8
+msgid "You wrote"
+msgstr ""
+
+#: src/parts/outcome.dom.js:9
+msgid "Answer"
+msgstr ""
+
+#: src/parts/plan.element.js:24
+msgid "When I finish breakfast, I study."
+msgstr ""
+
+#: src/parts/plan.element.js:62
+msgid "When will you study next?"
+msgstr ""
+
+#: src/parts/plan.element.js:63
+msgid "Stays on this device."
+msgstr ""
+
+#: src/parts/proof-problem.dom.js:32
+msgid "Show the published proof"
+msgstr ""
+
+#: src/parts/proof-problem.dom.js:35
+msgid "The published proof is below."
+msgstr ""
+
+#: src/parts/proof-problem.dom.js:46
+msgid "Published proof"
+msgstr ""
+
+#: src/parts/proof-problem.dom.js:51
+msgid "Right when every line of your proof holds, with its reason, checked line by line against the published one."
+msgstr ""
+
+#: src/parts/study-page.element.js:42
+msgid "Go to {unit}"
+msgstr ""
+
+#: src/parts/study-page.element.js:52
+msgid "Previous lesson"
+msgstr ""
+
+#: src/parts/study-page.element.js:53
+msgid "Next lesson"
+msgstr ""
+
+#: src/parts/study-page.element.js:218
+msgid "Contents"
+msgstr ""
+
+#: src/parts/study-page.element.js:368
+msgid "Pages"
+msgstr ""
+
+#: src/parts/study.dom.js:18
+msgid "Try it first. A wrong answer is expected."
+msgstr ""
+
+#: src/parts/study.dom.js:53 src/parts/study.dom.js:62
+msgid "Formula, scrolls sideways"
+msgstr ""
+
+#: src/parts/study.dom.js:278
+msgid "{noun} {n} of {total}"
+msgstr ""
+
+#: src/shell/about.element.js:33
+msgid "Who may copy it"
+msgstr ""
+
+#: src/shell/about.element.js:34
+msgid "Anyone may copy and change Eruko and pass it on."
+msgstr ""
+
+#: src/shell/about.element.js:39
+msgid "Code"
+msgstr ""
+
+#: src/shell/about.element.js:40
+msgid "CC BY-SA 4.0. Material taken from a source keeps that source's licence."
+msgstr ""
+
+#: src/shell/about.element.js:40
+msgid "Lessons"
+msgstr ""
+
+#: src/shell/about.element.js:41
+msgid "Icons"
+msgstr ""
+
+#: src/shell/about.element.js:42
+msgid "Not yet"
+msgstr ""
+
+#: src/shell/about.element.js:48 src/shell/sources.element.js:12
+#: src/shell/sources.element.js:21 src/shell/sources.element.js:27
+msgid "Sources"
+msgstr ""
+
+#: src/shell/about.element.js:49
+msgid "Read the licences"
+msgstr ""
+
+#: src/shell/about.element.js:55 src/shell/about.element.js:63
+#: src/shell/accessibility.element.js:20 src/shell/licences.element.js:77
+#: src/shell/settings.element.js:119 src/shell/sources.element.js:20
+msgid "About Eruko"
+msgstr ""
+
+#: src/shell/about.element.js:62 src/shell/answers.element.js:317
+#: src/shell/settings.element.js:141 src/shell/settings.element.js:148
+#: src/shell/top-bar.element.js:110
+msgid "Settings"
+msgstr ""
+
+#: src/shell/about.element.js:72
+msgid "The makers choose"
+msgstr ""
+
+#: src/shell/about.element.js:73
+msgid "What is taught."
+msgstr ""
+
+#: src/shell/about.element.js:74
+msgid "Which answers count as right."
+msgstr ""
+
+#: src/shell/about.element.js:75
+msgid "When questions come back."
+msgstr ""
+
+#: src/shell/about.element.js:76
+msgid "Changes to the app, which your browser downloads."
+msgstr ""
+
+#: src/shell/about.element.js:78
+msgid "The course."
+msgstr ""
+
+#: src/shell/about.element.js:78
+msgid "To leave: save a copy and go."
+msgstr ""
+
+#: src/shell/about.element.js:78
+msgid "You choose"
+msgstr ""
+
+#: src/shell/about.element.js:80
+msgid "Who checks the makers"
+msgstr ""
+
+#: src/shell/about.element.js:81
+msgid "No one outside Eruko has checked a course yet."
+msgstr ""
+
+#: src/shell/about.element.js:82
+msgid "The translations: no fluent reader has checked one yet."
+msgstr ""
+
+#: src/shell/about.element.js:90 src/shell/accessibility.element.js:13
+#: src/shell/accessibility.element.js:21
+msgid "Accessibility"
+msgstr ""
+
+#: src/shell/about.element.js:91 src/shell/answers.element.js:264
+#: src/shell/failure.element.js:112 src/shell/store-note.element.js:78
+msgid "Save a copy"
+msgstr ""
+
+#: src/shell/accessibility.element.js:29
+msgid "Built to meet"
+msgstr ""
+
+#: src/shell/accessibility.element.js:29
+msgid "WCAG 2.2, level AA."
+msgstr ""
+
+#: src/shell/accessibility.element.js:31
+msgid "What works"
+msgstr ""
+
+#: src/shell/accessibility.element.js:32
+msgid "Every page with the keyboard alone."
+msgstr ""
+
+#: src/shell/accessibility.element.js:33
+msgid "Text enlarged to 400%, with nothing cut off."
+msgstr ""
+
+#: src/shell/accessibility.element.js:34
+msgid "Listen reads a page aloud, with no connection too."
+msgstr ""
+
+#: src/shell/accessibility.element.js:35
+msgid "Nothing moves when your device asks for less motion."
+msgstr ""
+
+#: src/shell/accessibility.element.js:38
+msgid "Where it falls short"
+msgstr ""
+
+#: src/shell/accessibility.element.js:39
+msgid "No one who uses a screen reader has tested it yet."
+msgstr ""
+
+#: src/shell/accessibility.element.js:40
+msgid "The checks are automatic, and they find only part of what can stand in your way."
+msgstr ""
+
+#: src/shell/answers.element.js:33
+msgid "This file is not an Eruko copy, or it is damaged."
+msgstr ""
+
+#: src/shell/answers.element.js:34
+msgid "This copy comes from a newer Eruko. Load the page again to update, then choose it again."
+msgstr ""
+
+#: src/shell/answers.element.js:35
+msgid "This copy holds no answers."
+msgstr ""
+
+#: src/shell/answers.element.js:62
+msgid "Last copy: never"
+msgstr ""
+
+#: src/shell/answers.element.js:62
+msgid "Last copy: {date}"
+msgstr ""
+
+#: src/shell/answers.element.js:70
+msgid "{n} answer"
+msgid_plural "{n} answers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/answers.element.js:73
+msgid "No answers yet."
+msgstr ""
+
+#: src/shell/answers.element.js:97
+msgid "This copy"
+msgstr ""
+
+#: src/shell/answers.element.js:98
+msgid "Here now"
+msgstr ""
+
+#: src/shell/answers.element.js:99
+msgid "In both"
+msgstr ""
+
+#: src/shell/answers.element.js:100
+msgid "Joined"
+msgstr ""
+
+#: src/shell/answers.element.js:135
+msgid "This browser cannot send files. Send it from your files."
+msgstr ""
+
+#: src/shell/answers.element.js:139
+msgid "Not sent. Try again."
+msgstr ""
+
+#: src/shell/answers.element.js:189
+msgid "Copy saved."
+msgstr ""
+
+#: src/shell/answers.element.js:192
+msgid "Send it somewhere else"
+msgstr ""
+
+#: src/shell/answers.element.js:196
+msgid "Nothing was changed."
+msgstr ""
+
+#: src/shell/answers.element.js:199 src/shell/answers.element.js:211
+msgid "Cancel"
+msgstr ""
+
+#: src/shell/answers.element.js:199
+msgid "Choose another"
+msgstr ""
+
+#: src/shell/answers.element.js:203 src/shell/answers.element.js:246
+#: src/shell/cards.element.js:26
+msgid "Bring back a copy"
+msgstr ""
+
+#: src/shell/answers.element.js:204
+msgid "Every answer from both is kept."
+msgstr ""
+
+#: src/shell/answers.element.js:207
+msgid "Join them"
+msgstr ""
+
+#: src/shell/answers.element.js:216
+msgid "Joined. {n} answer."
+msgid_plural "Joined. {n} answers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/answers.element.js:220
+msgid "Undo"
+msgstr ""
+
+#: src/shell/answers.element.js:240 src/shell/settings.element.js:118
+msgid "Your answers"
+msgstr ""
+
+#: src/shell/answers.element.js:241
+msgid "Nothing is kept here now."
+msgstr ""
+
+#: src/shell/answers.element.js:241
+msgid "Only in this browser."
+msgstr ""
+
+#: src/shell/answers.element.js:255
+msgid "Save the answers Eruko could not read"
+msgstr ""
+
+#: src/shell/answers.element.js:263
+msgid "Keep them"
+msgstr ""
+
+#: src/shell/answers.element.js:275
+msgid "Erased."
+msgstr ""
+
+#: src/shell/answers.element.js:286
+msgid "Erase my answers"
+msgstr ""
+
+#: src/shell/answers.element.js:294
+msgid "This removes your answers, dates, texts and programs from this browser. It cannot be undone. Copies you saved are not erased. Delete those files too."
+msgstr ""
+
+#: src/shell/answers.element.js:300
+msgid "Save a copy first"
+msgstr ""
+
+#: src/shell/answers.element.js:301
+msgid "Erase"
+msgstr ""
+
+#: src/shell/app.js:32
 msgid "Skip to the content"
 msgstr ""
 
-#: src/shell/explore.element.js:34
-msgid "Continue to {title}"
+#: src/shell/cards.element.js:53
+msgid "No fluent reader has checked this translation yet."
 msgstr ""
 
-#: src/shell/explore.element.js:34
-msgid "Continue to {title}: {waits} today"
+#: src/shell/cards.element.js:65 src/shell/course.element.js:108
+#: src/shell/failure.element.js:14 src/shell/failure.element.js:69
+#: src/shell/home.element.js:113 src/shell/top-bar.element.js:108
+msgid "Courses"
 msgstr ""
 
-#: src/shell/explore.element.js:40
-msgid "Nothing due today."
+#: src/shell/cards.element.js:75
+msgid "What do you want to learn?"
 msgstr ""
 
-#: src/shell/explore.element.js:50
-msgid "Disciplines"
+#: src/shell/cards.element.js:91
+msgid "In English"
 msgstr ""
 
-#: src/shell/explore.element.js:54 src/shell/failure.element.js:14
-#: src/shell/failure.element.js:71
-msgid "All units"
+#: src/shell/cards.element.js:92
+msgid "Start here if unsure"
 msgstr ""
 
-#: src/shell/explore.element.js:131 src/shell/explore.element.js:148
-msgid "Units"
+#: src/shell/course.element.js:44
+msgid "Review"
 msgstr ""
 
-#: src/shell/explore.element.js:155
-msgid "Search the units"
+#: src/shell/course.element.js:119 src/shell/lessons.dom.js:228
+msgid "{done} of {n} lesson done"
+msgid_plural "{done} of {n} lessons done"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/course.element.js:137 src/shell/lessons.dom.js:208
+#: src/shell/lessons.dom.js:224
+msgid "All lessons"
 msgstr ""
 
-#: src/shell/explore.element.js:159
-msgid "Nothing found in {name}. Check the spelling, or search All units."
+#: src/shell/course.element.js:140
+msgid "Not yet checked by anyone outside Eruko."
+msgstr ""
+
+#: src/shell/day.logic.js:50
+msgid "Review {n}"
+msgstr ""
+
+#: src/shell/day.logic.js:82
+msgid "What is due comes before new lessons."
 msgstr ""
 
 #: src/shell/failure.element.js:24
@@ -906,7 +1202,7 @@ msgstr ""
 msgid "Reload the page. Work you saved is still in this browser."
 msgstr ""
 
-#: src/shell/failure.element.js:33
+#: src/shell/failure.element.js:33 src/shell/failure.element.js:51
 msgid "This page did not load"
 msgstr ""
 
@@ -918,33 +1214,154 @@ msgstr ""
 msgid "This device is offline, and you have not opened this page here before. Reconnect, then reload. Work you saved is still in this browser."
 msgstr ""
 
-#: src/shell/failure.element.js:50
-msgid "A new version of Eruko is ready"
+#: src/shell/failure.element.js:53
+msgid "The site is busy, or has a new version. Wait a minute, then reload. Work you saved is still in this browser."
 msgstr ""
 
-#: src/shell/failure.element.js:51
-msgid "Reload to open this page. You lose the text you typed and did not save."
-msgstr ""
-
-#: src/shell/failure.element.js:66
+#: src/shell/failure.element.js:64
 msgid "Page not found"
 msgstr ""
 
-#: src/shell/failure.element.js:67
+#: src/shell/failure.element.js:65
 msgid "There is no page at {path}. Check the address."
 msgstr ""
 
-#: src/shell/failure.element.js:106 src/shell/loading.element.js:38
+#: src/shell/failure.element.js:104 src/shell/loading.element.js:38
 msgid "Reload the page"
 msgstr ""
 
-#: src/shell/failure.element.js:110
-msgid "If it stops again after a reload, save your records as a file first."
+#: src/shell/failure.element.js:108
+msgid "If it stops again after a reload, save a copy of your answers first."
 msgstr ""
 
-#: src/shell/failure.element.js:117 src/shell/settings.element.js:288
-#: src/shell/store-note.element.js:78
-msgid "Save a backup file"
+#: src/shell/home.element.js:31
+msgid "{count} question for now"
+msgid_plural "{count} questions for now"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/home.element.js:31
+msgid "{count} question left today"
+msgid_plural "{count} questions left today"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/home.element.js:41
+msgid "Continue {course}"
+msgstr ""
+
+#: src/shell/home.element.js:43
+msgid "Continue {course}, {n} questions for now"
+msgstr ""
+
+#: src/shell/home.element.js:44
+msgid "Continue {course}, {n} question left today"
+msgid_plural "Continue {course}, {n} questions left today"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/home.element.js:71 src/shell/home.element.js:127
+#: src/shell/top-bar.element.js:107
+msgid "Home"
+msgstr ""
+
+#: src/shell/home.element.js:99
+msgid "Start: {lesson}"
+msgstr ""
+
+#: src/shell/home.element.js:113
+msgid "Continue"
+msgstr ""
+
+#: src/shell/home.element.js:140
+msgid "Choose another course"
+msgstr ""
+
+#: src/shell/home.element.js:147
+msgid "Your progress cannot be saved on this device. You can still study, but your answers will not be kept after you close Eruko."
+msgstr ""
+
+#: src/shell/home.element.js:160
+msgid "{n} done. The rest can wait."
+msgstr ""
+
+#: src/shell/home.element.js:163
+msgid "{course} is done for today."
+msgstr ""
+
+#: src/shell/home.element.js:189
+msgid "{course}, {n} question for today"
+msgid_plural "{course}, {n} questions for today"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/home.element.js:210
+msgid "{course}, the course"
+msgstr ""
+
+#: src/shell/home.element.js:243
+msgid "No daily questions due."
+msgstr ""
+
+#: src/shell/home.element.js:243
+msgid "Nothing due today."
+msgstr ""
+
+#: src/shell/home.element.js:245
+msgid "{n} question comes back {day}."
+msgid_plural "{n} questions come back {day}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/lessons.dom.js:122
+msgid "{done} of {n} done"
+msgstr ""
+
+#: src/shell/lessons.dom.js:168
+msgid "{n} more. Each opens after the one before."
+msgid_plural "{n} more. Each opens after the one before."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/shell/lessons.dom.js:195
+msgid "Addition, subtraction, multiplication, division"
+msgstr ""
+
+#: src/shell/licences.element.js:14
+msgid "Eruko: MIT and CC BY-SA 4.0"
+msgstr ""
+
+#: src/shell/licences.element.js:15
+msgid "CC BY-SA 4.0, the full text"
+msgstr ""
+
+#: src/shell/licences.element.js:16
+msgid "Notices"
+msgstr ""
+
+#: src/shell/licences.element.js:21
+msgid "Notice for {course}"
+msgstr ""
+
+#: src/shell/licences.element.js:25
+msgid "Icons: Phosphor"
+msgstr ""
+
+#: src/shell/licences.element.js:29 src/shell/licences.element.js:30
+#: src/shell/licences.element.js:31 src/shell/licences.element.js:32
+msgid "Font: {name}"
+msgstr ""
+
+#: src/shell/licences.element.js:64
+msgid "This text did not load. Check your connection, then open it again."
+msgstr ""
+
+#: src/shell/licences.element.js:70 src/shell/licences.element.js:78
+msgid "Licences"
+msgstr ""
+
+#: src/shell/licences.element.js:104
+msgid "Source code"
 msgstr ""
 
 #: src/shell/loading.element.js:32
@@ -955,172 +1372,70 @@ msgstr ""
 msgid "This is taking too long. Check your connection, then reload."
 msgstr ""
 
-#: src/shell/main.js:23
+#: src/shell/main.js:24
 msgid "Another Eruko tab is not answering"
 msgstr ""
 
-#: src/shell/main.js:24
+#: src/shell/main.js:25
 msgid "That tab holds your record. Switch to it, or close it, and this page opens."
 msgstr ""
 
-#: src/shell/main.js:28
+#: src/shell/main.js:29
 msgid "Eruko could not open your record"
 msgstr ""
 
-#: src/shell/main.js:30
+#: src/shell/main.js:31
 msgid "Eruko deleted nothing. Reload the page. If this note comes back, check that your browser lets this site store data."
 msgstr ""
 
-#: src/shell/report.js:13
-msgid "Report a wrong translation"
+#: src/shell/page.js:42
+msgid "Next course"
 msgstr ""
 
-#: src/shell/report.js:32
-msgid "This goes to the issue form of Eruko's public repository, with this page, the language and the line you selected filled in."
+#: src/shell/settings.element.js:54
+msgid ""
+"The length\n"
+"stays the same."
 msgstr ""
 
-#: src/shell/search-field.element.js:52
-msgid "Clear"
+#: src/shell/settings.element.js:60
+msgid "Added courses"
 msgstr ""
 
-#: src/shell/search-field.element.js:60
-msgid "{n} found."
+#: src/shell/settings.element.js:99 src/shell/settings.element.js:105
+msgid "Your plan"
 msgstr ""
 
-#: src/shell/search-field.element.js:61
-msgid "Nothing found. Check the spelling."
+#: src/shell/settings.element.js:117
+msgid "More"
 msgstr ""
 
-#: src/shell/settings.element.js:42
-msgid "This file is not an Eruko backup. Choose a file saved with Save a backup file."
-msgstr ""
-
-#: src/shell/settings.element.js:43
-msgid "This backup comes from a newer Eruko. Reload the page to update, then load it."
-msgstr ""
-
-#: src/shell/settings.element.js:44
-msgid "This backup holds no record, so Eruko loads nothing."
-msgstr ""
-
-#: src/shell/settings.element.js:57 src/shell/store-note.element.js:74
-msgid "Download started. Look in your downloads folder."
-msgstr ""
-
-#: src/shell/settings.element.js:59
-msgid "This browser is not keeping your choice. It holds until you close the page."
-msgstr ""
-
-#: src/shell/settings.element.js:124
-msgid "Is the file there? Eruko then forgets the text it could not read."
-msgstr ""
-
-#: src/shell/settings.element.js:125
-msgid "The file is there"
-msgstr ""
-
-#: src/shell/settings.element.js:126
-msgid "Keep the text"
-msgstr ""
-
-#: src/shell/settings.element.js:151
-msgid "Load the backup of {date}? It holds {parts}."
-msgstr ""
-
-#: src/shell/settings.element.js:155
-msgid "Load the backup? It holds {parts}."
-msgstr ""
-
-#: src/shell/settings.element.js:157
-msgid "It replaces every record here and empties {parts}."
-msgstr ""
-
-#: src/shell/settings.element.js:158
-msgid "It replaces every record here."
-msgstr ""
-
-#: src/shell/settings.element.js:159
-msgid "To keep what is here, save a backup file first."
+#: src/shell/settings.element.js:154
+msgid "Light or dark"
 msgstr ""
 
 #: src/shell/settings.element.js:161
-msgid "Load it"
+msgid "Light"
 msgstr ""
 
-#: src/shell/settings.element.js:164
-msgid "Your records now come from the backup."
+#: src/shell/settings.element.js:162
+msgid "Dark"
 msgstr ""
 
-#: src/shell/settings.element.js:180 src/shell/top-bar.element.js:62
-msgid "Settings"
+#: src/shell/settings.element.js:169
+msgid "Spacing"
 msgstr ""
 
-#: src/shell/settings.element.js:198
+#: src/shell/settings.element.js:177
 msgid "Language"
 msgstr ""
 
-#: src/shell/settings.element.js:202 src/shell/theme.js:16
-msgid "Your device decides"
+#: src/shell/settings.element.js:189
+msgid "This browser is not keeping your choice. It holds until you close the page."
 msgstr ""
 
-#: src/shell/settings.element.js:236
-msgid "Keep what is here"
-msgstr ""
-
-#: src/shell/settings.element.js:269
-msgid "Your records"
-msgstr ""
-
-#: src/shell/settings.element.js:273
-msgid "Only this browser keeps your records. Clearing its data erases them."
-msgstr ""
-
-#: src/shell/settings.element.js:279
-msgid "No backup yet."
-msgstr ""
-
-#: src/shell/settings.element.js:281
-msgid "Last backup: {date}. Save a new one."
-msgstr ""
-
-#: src/shell/settings.element.js:282
-msgid "Last backup: {date}"
-msgstr ""
-
-#: src/shell/settings.element.js:292
-msgid "Load a backup file"
-msgstr ""
-
-#: src/shell/settings.element.js:295
-msgid "Save the record Eruko could not read"
-msgstr ""
-
-#: src/shell/settings.element.js:312
-msgid "Reading speed of Read aloud"
-msgstr ""
-
-#: src/shell/settings.element.js:334
-msgid "Theme"
-msgstr ""
-
-#: src/shell/settings.element.js:341
-msgid "Your device asks for high contrast. Dark and Light are high contrast too."
-msgstr ""
-
-#: src/shell/settings.element.js:354
-msgid "Spacing between letters, words and lines"
-msgstr ""
-
-#: src/shell/settings.element.js:369
-msgid "Courses"
-msgstr ""
-
-#: src/shell/settings.element.js:373
-msgid "Every course"
-msgstr ""
-
-#: src/shell/settings.element.js:374
-msgid "Only the courses everyone gets"
+#: src/shell/sources.element.js:22
+msgid "A work with no licence beside it belongs to its authors and publishers."
 msgstr ""
 
 #: src/shell/store-note.element.js:25
@@ -1128,8 +1443,8 @@ msgid "Eruko could not move your record to its new store, so it keeps using the 
 msgstr ""
 
 #: src/shell/store-note.element.js:29
-msgid "Eruko could not read your saved {names} record, so it starts empty here. Eruko keeps the old text. Open Settings to save that text as a file."
-msgid_plural "Eruko could not read your saved {names} records, so they start empty here. Eruko keeps the old text. Open Settings to save that text as a file."
+msgid "Eruko could not read your saved {names} record, so it starts empty here. Eruko keeps the old text. Your answers, in Settings, saves that text as a file."
+msgid_plural "Eruko could not read your saved {names} records, so they start empty here. Eruko keeps the old text. Your answers, in Settings, saves that text as a file."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1142,176 +1457,155 @@ msgid "Another Eruko tab is not answering. That tab holds your record. Eruko kee
 msgstr ""
 
 #: src/shell/store-note.element.js:40
-msgid "Eruko opened your record read-only, because it found damage when it checked the record. Eruko saves nothing here. Save a backup file now."
+msgid "Eruko opened your record read-only, because it found damage when it checked the record. Eruko saves nothing here. Save a copy now."
 msgstr ""
 
 #: src/shell/store-note.element.js:45
-msgid "Eruko has stopped saving, because a save failed. Your work since then is still on this page. Save a backup file before you close the page."
+msgid "Eruko has stopped saving, because a save failed. Your work since then is still on this page. Save a copy before you close the page."
 msgstr ""
 
 #: src/shell/store-note.element.js:49
-msgid "This is a private window, so Eruko cannot save anything. You can still study, but your work is gone when you close the tab. Save a backup file to keep it."
+msgid "This is a private window, so Eruko cannot save anything. You can still study, but your work is gone when you close the tab. Save a copy to keep it."
 msgstr ""
 
-#: src/shell/theme.js:17
-msgid "Dark"
+#: src/shell/store-note.element.js:74
+msgid "Download started. Look in your downloads folder."
 msgstr ""
 
-#: src/shell/theme.js:18
-msgid "Light"
-msgstr ""
-
-#: src/shell/theme.js:19
-msgid "Dark, high contrast"
-msgstr ""
-
-#: src/shell/theme.js:20
-msgid "Light, high contrast"
-msgstr ""
-
-#: src/shell/theme.js:88
+#: src/shell/theme.js:72
 msgid "Usual"
 msgstr ""
 
-#: src/shell/theme.js:89
+#: src/shell/theme.js:73
 msgid "Wider"
 msgstr ""
 
-#: src/shell/top-bar.element.js:37
-msgid "Path"
+#: src/shell/top-bar.element.js:80 src/shell/top-bar.element.js:101
+msgid "Listen"
 msgstr ""
 
-#: src/shell/top-bar.element.js:84
+#: src/shell/top-bar.element.js:101
+msgid "Menu"
+msgstr ""
+
+#: src/shell/top-bar.element.js:118
 msgid "Getting the voice ready"
 msgstr ""
 
-#: src/shell/top-bar.element.js:85
+#: src/shell/top-bar.element.js:119
 msgid "Getting the voice ready: {n}%"
 msgstr ""
 
-#: src/shell/top-bar.element.js:87
+#: src/shell/top-bar.element.js:121
 msgid "The page could not be read aloud."
 msgstr ""
 
-#: src/shell/top-bar.element.js:92
-msgid "Read aloud"
+#: src/shell/unit-view.js:243
+msgid "opens after Start"
 msgstr ""
 
-#: src/shell/unit-page.element.js:90
-msgid "{done} of {total} done"
+#: src/shell/unit-view.js:243
+msgid "opens after {n}"
 msgstr ""
 
-#: src/shell/unit-page.element.js:143
-msgid "Sources"
-msgstr ""
-
-#: src/shell/unit-page.element.js:171
-msgid "What you need before the first session"
-msgstr ""
-
-#: src/shell/unit-page.element.js:180
-msgid "{waits} today"
-msgstr ""
-
-#: src/shell/unit-page.element.js:182
-msgid "In Anki"
-msgstr ""
-
-#: src/shell/unit-page.element.js:183
-msgid "Nothing due today"
-msgstr ""
-
-#: src/shell/unit-page.element.js:240
-msgid "Your plan"
-msgstr ""
-
-#: src/shell/unit-page.element.js:247
-msgid "When I finish breakfast, I study."
-msgstr ""
-
-#: src/shell/unit-page.element.js:434 src/shell/unit-page.element.js:444
-msgid "Continue"
-msgstr ""
-
-#: src/shell/unit-page.element.js:438
-msgid "{title}: {waits} today"
-msgstr ""
-
-#: src/shell/unit-page.element.js:449
-msgid "Nothing left. The next item comes back on {day}."
-msgstr ""
-
-#: src/shell/unit-page.element.js:450
-msgid "Nothing left."
-msgstr ""
-
-#: src/shell/unit-page.element.js:509
-msgid "Search this unit"
-msgstr ""
-
-#: src/shell/unit-page.element.js:578
-msgid "{unit}: pages"
-msgstr ""
-
-#: src/shell/unit-view.js:99
-msgid "Opens after Start"
-msgstr ""
-
-#: src/shell/unit-view.js:99
-msgid "Opens after {n}"
-msgstr ""
-
-#: src/kernel/days.logic.js:367
+#: src/kernel/days.logic.js:419
 msgctxt "a lesson right at three reviews in a row after it was done"
 msgid "Mastered"
 msgstr ""
 
-#: src/shell/read-aloud.js:35
-msgctxt "reading speed"
-msgid "Faster"
+#: src/shell/answers.element.js:192 src/shell/answers.element.js:219
+msgctxt "leave this screen"
+msgid "Done"
 msgstr ""
 
-#: src/shell/read-aloud.js:36
-msgctxt "reading speed"
-msgid "Usual"
+#: src/shell/course.element.js:44 src/shell/home.element.js:113
+#: src/shell/home.element.js:141
+msgctxt "begin a lesson"
+msgid "Start"
 msgstr ""
 
-#: src/shell/read-aloud.js:37
-msgctxt "reading speed"
-msgid "Slower"
+#: src/shell/course.element.js:132
+msgctxt "the lesson to do next, before its name"
+msgid "Next:"
 msgstr ""
 
-#: src/shell/read-aloud.js:38
-msgctxt "reading speed"
-msgid "Much slower"
+#: src/shell/day.logic.js:73
+msgctxt "the day something comes back"
+msgid "tomorrow"
 msgstr ""
 
-#: src/shell/settings.element.js:184
-msgctxt "the button that shuts Settings"
-msgid "Close"
+#: src/shell/day.logic.js:78
+msgctxt "the day something comes back: a weekday or a date"
+msgid "on {day}"
 msgstr ""
 
-#: src/shell/top-bar.element.js:95
-msgctxt "go on reading aloud"
-msgid "Resume"
-msgstr ""
-
-#: src/shell/top-bar.element.js:96
-msgctxt "stop reading aloud for now"
-msgid "Pause"
-msgstr ""
-
-#: src/shell/top-bar.element.js:97
-msgctxt "end reading aloud"
-msgid "Stop"
-msgstr ""
-
-#: src/shell/unit-page.element.js:24
+#: src/shell/lessons.dom.js:21 src/shell/lessons.dom.js:148
+#: src/shell/page.js:37
 msgctxt "the row to do next"
 msgid "Next"
 msgstr ""
 
-#: src/shell/unit-page.element.js:25
-msgctxt "a row whose work is done"
-msgid "Done"
+#: src/shell/read-aloud.js:36
+msgctxt "reading speed"
+msgid "Faster"
+msgstr ""
+
+#: src/shell/read-aloud.js:37
+msgctxt "reading speed"
+msgid "Usual"
+msgstr ""
+
+#: src/shell/read-aloud.js:38
+msgctxt "reading speed"
+msgid "Slower"
+msgstr ""
+
+#: src/shell/read-aloud.js:39
+msgctxt "reading speed"
+msgid "Slowest"
+msgstr ""
+
+#: src/shell/settings.element.js:62 src/shell/settings.element.js:80
+msgctxt "the added courses"
+msgid "Shown"
+msgstr ""
+
+#: src/shell/settings.element.js:63 src/shell/settings.element.js:81
+msgctxt "the added courses"
+msgid "Hidden"
+msgstr ""
+
+#: src/shell/settings.element.js:158
+msgctxt "light or dark as the device is set"
+msgid "Device"
+msgstr ""
+
+#: src/shell/top-bar.element.js:133
+msgctxt "read the page aloud from its start"
+msgid "Again"
+msgstr ""
+
+#: src/shell/top-bar.element.js:137
+msgctxt "how fast the voice reads"
+msgid "Speed"
+msgstr ""
+
+#: src/shell/top-bar.element.js:142
+msgctxt "go on reading aloud"
+msgid "Go on"
+msgstr ""
+
+#: src/shell/top-bar.element.js:146
+msgctxt "stop reading aloud for now"
+msgid "Pause"
+msgstr ""
+
+#: src/shell/top-bar.element.js:151
+msgctxt "end reading aloud"
+msgid "Stop"
+msgstr ""
+
+#: src/shell/unit-view.js:134
+msgctxt "a section test, then the section it tests"
+msgid "{test}: {title}"
 msgstr ""

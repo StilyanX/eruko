@@ -22,7 +22,7 @@
     min-height: var(--target);
     padding: var(--space-1) var(--space-2);
     font-family: var(--font-mono);
-    font-size: var(--type-ui);
+    font-size: var(--cpp-size);
   }
   cpp-work-list .cpp-pool {
     display: grid;

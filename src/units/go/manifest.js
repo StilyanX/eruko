@@ -9,6 +9,5 @@ export { unit as view } from './core/unit.logic.js'
 /** @type {Record<string, () => Promise<{ TAG: string, warm?: (slug: string) => unknown }>>} */
 export const PAGES = {
   start: () => import('./start/start.element.js'),
-  review: () => import('./review/review.element.js'),
   work: () => import('./work/work.element.js')
 }

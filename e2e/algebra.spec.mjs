@@ -95,12 +95,12 @@ test('a paper is sat, marked and failed; the marks put right pass it', async ({ 
   await expect(main).toContainText('Algebra is done.')
   expect(await axe(page)).toEqual([])
   await page.waitForTimeout(1200)
-  await page.goto(R)
-  await expect(page.locator('main')).toContainText('Algebra done: every topic and the end level.')
+  await page.goto(`${R}/end-level`)
+  await expect(page.locator('main')).toContainText('Algebra is done.')
 })
 
 // Read aloud, on a topic whose formulas hold absolute values.
-test('Read aloud reads the page a sentence at a time, a formula as words, and Stop ends it', async ({
+test('Listen reads the page a sentence at a time, a formula as words, and Stop ends it', async ({
   page,
   browserName
 }) => {
@@ -119,13 +119,13 @@ test('Read aloud reads the page a sentence at a time, a formula as words, and St
   })
   await page.goto(`${R}/absolute-value-equations-and-graphs`)
   await expect(page.locator('main h1')).toBeVisible()
-  await page.getByRole('button', { name: 'Read aloud' }).click()
+  await page.getByRole('button', { name: 'Listen' }).click()
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible({ timeout: 30_000 })
   const marked = () =>
     page.evaluate(() => [...(CSS.highlights.get('read-aloud') ?? [])].map(String).join(''))
   await expect.poll(marked, { timeout: 30_000 }).not.toBe('')
   await expect.poll(() => said.join(' '), { timeout: 60_000 }).toContain('the absolute value of')
   await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.getByRole('button', { name: 'Read aloud' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Listen' })).toBeVisible()
   expect(await marked()).toBe('')
 })

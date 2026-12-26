@@ -22,39 +22,47 @@ msgstr "Rangbereich: {lower} bis {upper}."
 msgid "The server did not answer."
 msgstr "Der Server hat nicht geantwortet."
 
-#: src/units/go/core/board.dom.js:71
+#: src/units/go/core/board.dom.js:116 src/units/go/core/board.dom.js:388
+msgid "Larger board"
+msgstr "Größeres Brett"
+
+#: src/units/go/core/board.dom.js:116 src/units/go/core/diagram.logic.js:206
+msgid "Whole board"
+msgstr "Ganzes Brett"
+
+#: src/units/go/core/board.dom.js:126
 msgid "{name}, scrolls sideways with Shift and the arrow keys. Left and right arrow keys change the move"
 msgstr "{name}, scrollt seitwärts mit der Umschalttaste und den Pfeiltasten. Die Pfeiltasten nach links und rechts wechseln den Zug"
 
-#: src/units/go/core/board.dom.js:72
+#: src/units/go/core/board.dom.js:127
 msgid "{name}, scrolls sideways"
 msgstr "{name}, seitlich scrollbar"
 
-#: src/units/go/core/board.dom.js:73
+#: src/units/go/core/board.dom.js:128
 msgid "{name}. Left and right arrow keys change the move"
 msgstr "{name}. Die Pfeiltasten nach links und rechts wechseln den Zug"
 
-#: src/units/go/core/board.dom.js:253
+#: src/units/go/core/board.dom.js:308
 msgid "Last move: Black {at}."
 msgstr "Letzter Zug: Schwarz {at}."
 
-#: src/units/go/core/board.dom.js:253
+#: src/units/go/core/board.dom.js:308
 msgid "Last move: White {at}."
 msgstr "Letzter Zug: Weiß {at}."
 
-#: src/units/go/core/board.dom.js:255
+#: src/units/go/core/board.dom.js:310
 msgid "Marked dead: {points}."
 msgstr "Als tot markiert: {points}."
 
-#: src/units/go/core/board.dom.js:261
+#: src/units/go/core/board.dom.js:319
 msgid "Your answer: {points}."
 msgstr "Ihre Antwort: {points}."
 
-#: src/units/go/core/board.dom.js:281
+#: src/units/go/core/board.dom.js:339
 msgid "Go board"
 msgstr "Go-Brett"
 
-#: src/units/go/core/board.dom.js:288
+#: src/units/go/core/board.dom.js:346
 msgid "{board}, {where}"
 msgstr "{board}, {where}"
 
@@ -166,10 +174,6 @@ msgstr "Rechte Seite, {columns} mal {rows}"
 msgid "Centre, {columns} by {rows}"
 msgstr "Mitte, {columns} mal {rows}"
 
-#: src/units/go/core/diagram.logic.js:206
-msgid "Whole board"
-msgstr "Ganzes Brett"
-
 #: src/units/go/core/diagram.logic.js:209
 msgid "{a} to {b}"
 msgstr "{a} bis {b}"
@@ -188,39 +192,39 @@ msgstr "{view}. Schwarz {black}, Weiß {white}."
 msgid "The engine did not answer. Start it as step 4 under What you need says, then press Check the engine again."
 msgstr "Die Engine hat nicht geantwortet. Starten Sie sie wie in Schritt 4 unter „Was Sie brauchen“ beschrieben. Drücken Sie dann noch einmal auf „Engine prüfen“."
 
-#: src/units/go/core/entry.logic.js:12 src/units/go/core/entry.logic.js:22
+#: src/units/go/core/entry.logic.js:13 src/units/go/core/entry.logic.js:23
 msgid "Go"
 msgstr "Go"
 
-#: src/units/go/core/entry.logic.js:20
+#: src/units/go/core/entry.logic.js:18
 msgid "Go course"
 msgstr "Go-Kurs"
 
-#: src/units/go/core/entry.logic.js:28
-msgid "Answer rules items and problems about one group. Type the first move and what happens to the group, then read the full solution. Review your own games with the engine, your move first. Play one rated game a session. Each answer comes back on its date."
-msgstr "Beantworten Sie Regelfragen und Aufgaben zu einer Gruppe. Geben Sie den ersten Zug ein und was mit der Gruppe geschieht. Lesen Sie dann die vollständige Lösung. Prüfen Sie Ihre eigenen Partien mit der Engine, Ihr Zug zuerst. Spielen Sie eine gewertete Partie pro Sitzung. Jede Antwort kommt an ihrem Datum zurück."
+#: src/units/go/core/entry.logic.js:21
+msgid "The board game, from the rules"
+msgstr "Das Brettspiel, von den Regeln an"
 
-#: src/units/go/core/entry.logic.js:33
+#: src/units/go/core/entry.logic.js:31
 msgid "The game of Go, a definition of the score"
 msgstr "The game of Go, eine Definition der Punktzahl"
 
-#: src/units/go/core/entry.logic.js:35
+#: src/units/go/core/entry.logic.js:33
 msgid "Graded Go Problems for Beginners, volume 1, for the order of the kinds"
 msgstr "Graded Go Problems for Beginners, Band 1, für die Reihenfolge der Arten"
 
-#: src/units/go/core/entry.logic.js:40
+#: src/units/go/core/entry.logic.js:38
 msgid "Gokyo Shumyo and Guanzi Pu, positions only"
 msgstr "Gokyo Shumyo und Guanzi Pu, nur die Stellungen"
 
-#: src/units/go/core/entry.logic.js:43
+#: src/units/go/core/entry.logic.js:41
 msgid "KataGo, release 1.18, the review engine"
 msgstr "KataGo, Version 1.18, die Engine für die Auswertung"
 
-#: src/units/go/core/entry.logic.js:44
+#: src/units/go/core/entry.logic.js:42
 msgid "OGS, online-go.com, the server of the games"
 msgstr "OGS, online-go.com, der Server der Partien"
 
-#: src/units/go/core/entry.logic.js:49 src/units/go/work/work.element.js:58
+#: src/units/go/core/entry.logic.js:46
 msgid "Work list"
 msgstr "Arbeitsliste"
 
@@ -272,34 +276,34 @@ msgstr "Diese Partie hat nicht auf einem leeren Brett begonnen."
 msgid "That game did not end by two passes, so it has no count. Eruko reviews it. The next practice game is the one you count."
 msgstr "Diese Partie endete nicht mit zwei Pässen, daher hat sie keine Zählung. Eruko wertet sie aus. Die nächste Übungspartie ist die, die Sie zählen."
 
-#: src/units/go/core/next.logic.js:27 src/units/go/core/screens.dom.js:27
+#: src/units/go/core/next.logic.js:27 src/units/go/core/screens.dom.js:28
 msgid "lives"
 msgstr "Leben"
 
-#: src/units/go/core/next.logic.js:28 src/units/go/core/screens.dom.js:27
+#: src/units/go/core/next.logic.js:28 src/units/go/core/screens.dom.js:28
 msgid "dies"
 msgstr "stirbt"
 
-#: src/units/go/core/next.logic.js:29 src/units/go/core/screens.dom.js:27
+#: src/units/go/core/next.logic.js:29 src/units/go/core/screens.dom.js:28
 msgid "ko"
 msgstr "Ko"
 
-#: src/units/go/core/next.logic.js:30 src/units/go/core/screens.dom.js:27
+#: src/units/go/core/next.logic.js:30 src/units/go/core/screens.dom.js:28
 msgid "seki"
 msgstr "Seki"
 
 #: src/units/go/core/next.logic.js:31 src/units/go/work/again.element.js:36
-#: src/units/go/work/work-list.element.js:78
+#: src/units/go/work/work-list.element.js:87
 msgid "yes"
 msgstr "ja"
 
 #: src/units/go/core/next.logic.js:32 src/units/go/work/again.element.js:36
-#: src/units/go/work/work-list.element.js:78
+#: src/units/go/work/work-list.element.js:87
 msgid "no"
 msgstr "nein"
 
 #: src/units/go/core/next.logic.js:33 src/units/go/work/again.element.js:36
-#: src/units/go/work/work-list.element.js:78
+#: src/units/go/work/work-list.element.js:87
 msgid "none"
 msgstr "keine"
 
@@ -320,21 +324,37 @@ msgid "That point is not on this diagram."
 msgstr "Dieser Punkt ist nicht auf diesem Diagramm."
 
 #: src/units/go/core/next.logic.js:109
-#: src/units/go/work/work-list.element.js:150
+#: src/units/go/work/work-list.element.js:160
 msgid "A stone stands on that point."
 msgstr "Auf diesem Punkt steht ein Stein."
 
-#: src/units/go/core/next.logic.js:813
+#: src/units/go/core/next.logic.js:775
+msgid "Playing games is not here yet."
+msgstr "Partien spielen geht hier noch nicht."
+
+#: src/units/go/core/next.logic.js:832
 msgid "Rules part {n} of {total}: {name}."
 msgstr "Regelteil {n} von {total}: {name}."
 
-#: src/units/go/core/next.logic.js:820
+#: src/units/go/core/next.logic.js:839
 msgid "All {parts} rules parts and {kinds} kinds done."
 msgstr "Alle {parts} Regelteile und {kinds} Arten erledigt."
 
-#: src/units/go/core/next.logic.js:821
+#: src/units/go/core/next.logic.js:840
 msgid "Kind {n} of {total}: {name}."
 msgstr "Art {n} von {total}: {name}."
+
+#: src/units/go/core/next.logic.js:900 src/units/go/core/next.logic.js:905
+msgid "{title}, step {n} of {total}"
+msgstr "{title}, Schritt {n} von {total}"
+
+#: src/units/go/core/next.logic.js:905 src/units/go/core/next.logic.js:909
+msgid "Your game"
+msgstr "Ihre Partie"
+
+#: src/units/go/core/next.logic.js:911
+msgid "Mixed practice"
+msgstr "Gemischte Übungen"
 
 #: src/units/go/core/own.logic.js:46
 msgid "Kinds from your own games"
@@ -344,11 +364,11 @@ msgstr "Arten aus Ihren eigenen Partien"
 msgid "{n} at {was}."
 msgstr "{n} auf {was}."
 
-#: src/units/go/core/pages.logic.js:89 src/units/go/core/screens.dom.js:24
+#: src/units/go/core/pages.logic.js:89 src/units/go/core/screens.dom.js:25
 msgid "Black"
 msgstr "Schwarz"
 
-#: src/units/go/core/pages.logic.js:89 src/units/go/core/screens.dom.js:24
+#: src/units/go/core/pages.logic.js:89 src/units/go/core/screens.dom.js:25
 msgid "White"
 msgstr "Weiß"
 
@@ -374,7 +394,7 @@ msgid_plural "{side} {points} are captured."
 msgstr[0] "{side} {points} wird geschlagen."
 msgstr[1] "{side} {points} werden geschlagen."
 
-#: src/units/go/core/pages.logic.js:133 src/units/go/core/screens.dom.js:71
+#: src/units/go/core/pages.logic.js:133 src/units/go/core/screens.dom.js:86
 msgid "{side} plays first."
 msgstr "{side} spielt zuerst."
 
@@ -537,130 +557,119 @@ msgstr "Nimmt eine Freiheit"
 msgid "Every move would do worse"
 msgstr "Jeder Zug wäre schlechter"
 
-#: src/units/go/core/screens.dom.js:33
+#: src/units/go/core/screens.dom.js:34
 msgid "{a} or {b}"
 msgstr "{a} oder {b}"
 
-#: src/units/go/core/screens.dom.js:35
+#: src/units/go/core/screens.dom.js:36
 msgid "Type the move as a letter and a number, such as D4. There is no column I."
 msgstr "Geben Sie den Zug als Buchstaben und Zahl ein, zum Beispiel D4. Eine Spalte I gibt es nicht."
 
-#: src/units/go/core/screens.dom.js:36
+#: src/units/go/core/screens.dom.js:37
 msgid "Eruko is reading the server."
 msgstr "Eruko liest den Server."
 
-#: src/units/go/core/screens.dom.js:58
+#: src/units/go/core/screens.dom.js:59
 msgid "{side} plays first. What happens to the black group that includes {at}?"
 msgstr "{side} spielt zuerst. Was geschieht mit der schwarzen Gruppe, zu der {at} gehört?"
 
-#: src/units/go/core/screens.dom.js:59
+#: src/units/go/core/screens.dom.js:60
 msgid "{side} plays first. What happens to the white group that includes {at}?"
 msgstr "{side} spielt zuerst. Was geschieht mit der weißen Gruppe, zu der {at} gehört?"
 
-#: src/units/go/core/screens.dom.js:118
+#: src/units/go/core/screens.dom.js:134
 msgid "{n}. {side} passes. {reason}."
 msgstr "{n}. {side} passt. {reason}."
 
-#: src/units/go/core/screens.dom.js:118
+#: src/units/go/core/screens.dom.js:134
 msgid "{n}. {side} {at}. {reason}."
 msgstr "{n}. {side} {at}. {reason}."
 
-#: src/units/go/core/screens.dom.js:124
+#: src/units/go/core/screens.dom.js:140
 msgid "Lives: with best play, the other side cannot capture the group."
 msgstr "Lebt: Bei bestem Spiel kann die Gegenseite die Gruppe nicht schlagen."
 
-#: src/units/go/core/screens.dom.js:125
+#: src/units/go/core/screens.dom.js:141
 msgid "Dies: with best play, the other side captures the group."
 msgstr "Stirbt: Bei bestem Spiel schlägt die Gegenseite die Gruppe."
 
-#: src/units/go/core/screens.dom.js:126
+#: src/units/go/core/screens.dom.js:142
 msgid "Ko: best play ends in a ko that the stated ko threats do not settle."
 msgstr "Ko: Das beste Spiel endet in einem Ko, das die genannten Ko-Drohungen nicht entscheiden."
 
-#: src/units/go/core/screens.dom.js:127
+#: src/units/go/core/screens.dom.js:143
 msgid "Seki: neither side can capture the other side's group, and both groups stay on the board."
 msgstr "Seki: Keine Seite kann die Gruppe der anderen Seite schlagen, und beide Gruppen bleiben auf dem Brett."
 
-#: src/units/go/core/screens.dom.js:128
+#: src/units/go/core/screens.dom.js:144
 msgid "Ko threat: a move elsewhere that the other side must answer, or lose more than the ko is worth."
 msgstr "Ko-Drohung: ein Zug woanders, den die Gegenseite beantworten muss, sonst verliert sie mehr, als das Ko wert ist."
 
-#: src/units/go/core/screens.dom.js:129
+#: src/units/go/core/screens.dom.js:145
 msgid "A side uses each of its threats once. The side with a threat left when the other has none wins the ko."
 msgstr "Jede Seite nutzt jede ihrer Drohungen einmal. Die Seite, die noch eine Drohung hat, wenn die andere keine mehr hat, gewinnt das Ko."
 
-#: src/units/go/core/screens.dom.js:143
+#: src/units/go/core/screens.dom.js:159
 msgid "Variation: at move {n}, {side} {at}. {reason}."
 msgstr "Variante: Bei Zug {n} spielt {side} {at}. {reason}."
 
-#: src/units/go/core/screens.dom.js:144
+#: src/units/go/core/screens.dom.js:160
 msgid "Variation: at move {n}, {side} passes. {reason}."
 msgstr "Variante: Bei Zug {n} passt {side}. {reason}."
 
-#: src/units/go/core/screens.dom.js:187
+#: src/units/go/core/screens.dom.js:202
 msgid "Kind: {kind}."
 msgstr "Art: {kind}."
 
-#: src/units/go/core/screens.dom.js:197
+#: src/units/go/core/screens.dom.js:215
 msgid "First move: {moves}. Result: {result}."
 msgid_plural "First moves: {moves}. Result: {result}."
 msgstr[0] "Erster Zug: {moves}. Ergebnis: {result}."
 msgstr[1] "Erste Züge: {moves}. Ergebnis: {result}."
 
-#: src/units/go/core/screens.dom.js:209
+#: src/units/go/core/screens.dom.js:227
 msgid "With ko threats elsewhere Black none, White none: {result}."
 msgstr "Mit Ko-Drohungen anderswo Schwarz keine, Weiß keine: {result}."
 
-#: src/units/go/core/screens.dom.js:210
+#: src/units/go/core/screens.dom.js:228
 msgid "With ko threats elsewhere Black none, White {white}: {result}."
 msgstr "Mit Ko-Drohungen anderswo Schwarz keine, Weiß {white}: {result}."
 
-#: src/units/go/core/screens.dom.js:211
+#: src/units/go/core/screens.dom.js:229
 msgid "With ko threats elsewhere Black {black}, White none: {result}."
 msgstr "Mit Ko-Drohungen anderswo Schwarz {black}, Weiß keine: {result}."
 
-#: src/units/go/core/screens.dom.js:212
+#: src/units/go/core/screens.dom.js:230
 msgid "With ko threats elsewhere Black {black}, White {white}: {result}."
 msgstr "Mit Ko-Drohungen anderswo Schwarz {black}, Weiß {white}: {result}."
 
-#: src/units/go/core/screens.dom.js:269
-msgid "Keep trying until you see no further move. Then press \"No further move\" and read the answer. Pressing \"No further move\" counts as wrong."
-msgstr "Probieren Sie weiter, bis Sie keinen weiteren Zug mehr sehen. Drücken Sie dann „Kein weiterer Zug“ und lesen Sie die Antwort. „Kein weiterer Zug“ zu drücken zählt als falsch."
-
-#: src/units/go/core/screens.dom.js:276
+#: src/units/go/core/screens.dom.js:290
+#: src/units/go/work/work-list.element.js:381
 msgid "Next"
 msgstr "Weiter"
 
-#: src/units/go/core/screens.dom.js:285
-msgid "No further move counts as wrong."
-msgstr "Kein weiterer Zug zählt als falsch."
-
-#: src/units/go/core/screens.dom.js:285
-msgid "You typed {given}."
-msgstr "Sie haben {given} eingegeben."
-
-#: src/units/go/core/screens.dom.js:290
+#: src/units/go/core/screens.dom.js:309
 msgid "Fill in every field."
 msgstr "Füllen Sie alle Felder aus."
 
-#: src/units/go/core/screens.dom.js:296
+#: src/units/go/core/screens.dom.js:315
 msgid "Check"
 msgstr "Prüfen"
 
-#: src/units/go/core/screens.dom.js:304
-msgid "No further move"
-msgstr "Kein weiterer Zug"
+#: src/units/go/core/screens.dom.js:323
+msgid "I do not know"
+msgstr "Ich weiß es nicht"
 
-#: src/units/go/core/screens.dom.js:319
+#: src/units/go/core/screens.dom.js:338
 msgid "Game review is waiting for the engine. Start it from the {start}."
 msgstr "Die Partieanalyse wartet auf die Engine. Starten Sie sie von der {start}."
 
-#: src/units/go/core/screens.dom.js:320
-#: src/units/go/work/work-list.element.js:1103
+#: src/units/go/core/screens.dom.js:339
+#: src/units/go/work/work-list.element.js:1139
 msgid "Start page"
 msgstr "Startseite"
 
-#: src/units/go/core/screens.dom.js:336
+#: src/units/go/core/screens.dom.js:355
 msgid "The engine is reading your game of {day}. The review opens when the engine is done."
 msgstr "Die Engine liest Ihre Partie vom {day}. Die Analyse öffnet sich, wenn die Engine fertig ist."
 
@@ -693,7 +702,7 @@ msgid "Wrong."
 msgstr "Falsch."
 
 #: src/units/go/core/session.logic.js:194
-#: src/units/go/work/work-list.element.js:577
+#: src/units/go/work/work-list.element.js:616
 msgid "Your move {move}: {points} points lost."
 msgstr "Ihr Zug {move}: {points} Punkte verloren."
 
@@ -840,7 +849,6 @@ msgid "Set-up"
 msgstr "Set-up"
 
 #: src/units/go/work/again.element.js:49
-#: src/units/go/work/work-list.element.js:440
 msgid "Answer: {answer}."
 msgstr "Antwort: {answer}."
 
@@ -860,23 +868,19 @@ msgstr "Diese Art öffnet sich, sobald Sie sie auf {list} erreichen."
 msgid "This part opens once you reach it on {list}."
 msgstr "Dieser Teil öffnet sich, sobald Sie ihn auf {list} erreichen."
 
-#: src/units/go/work/again.element.js:94
-msgid "Its problems open once these are done: {list}."
-msgstr "Seine Aufgaben öffnen sich, sobald diese erledigt sind: {list}."
-
-#: src/units/go/work/again.element.js:151
+#: src/units/go/work/again.element.js:134
 msgid "Item {n} of {total}"
 msgstr "Punkt {n} von {total}"
 
-#: src/units/go/work/again.element.js:152
+#: src/units/go/work/again.element.js:135
 msgid "Problem {n} of {total}"
 msgstr "Aufgabe {n} von {total}"
 
-#: src/units/go/work/again.element.js:167
+#: src/units/go/work/again.element.js:150
 msgid "Items"
 msgstr "Punkte"
 
-#: src/units/go/work/again.element.js:167 src/units/go/work/work.element.js:43
+#: src/units/go/work/again.element.js:150 src/units/go/work/work.element.js:63
 msgid "Problems"
 msgstr "Aufgaben"
 
@@ -973,7 +977,8 @@ msgid "Pages of the line"
 msgstr "Seiten des Spielverlaufs"
 
 #: src/units/go/work/line-pages.element.js:92
-msgid "Previous"
+#: src/units/go/work/work-list.element.js:380
+msgid "Back"
 msgstr "Zurück"
 
 #: src/units/go/work/line-pages.element.js:94
@@ -984,254 +989,250 @@ msgstr "Nächster Zug"
 msgid "Last move"
 msgstr "Letzter Zug"
 
-#: src/units/go/work/work-list.element.js:75
+#: src/units/go/work/work-list.element.js:84
 msgid "Wait for Eruko to read the server."
 msgstr "Warten Sie, bis Eruko den Server ausgelesen hat."
 
-#: src/units/go/work/work-list.element.js:133
+#: src/units/go/work/work-list.element.js:143
 msgid "Where it is taught:"
 msgstr "Hier wird es erklärt:"
 
-#: src/units/go/work/work-list.element.js:135
-#: src/units/go/work/work.element.js:36
+#: src/units/go/work/work-list.element.js:145
+#: src/units/go/work/work.element.js:56
 msgid "Kind"
 msgstr "Art"
 
-#: src/units/go/work/work-list.element.js:148
+#: src/units/go/work/work-list.element.js:158
 msgid "That point is not on this board."
 msgstr "Dieser Punkt liegt nicht auf diesem Brett."
 
-#: src/units/go/work/work-list.element.js:152
+#: src/units/go/work/work-list.element.js:162
 msgid "That move is not legal, because the stone would have no liberty."
 msgstr "Dieser Zug ist nicht erlaubt, weil der Stein keine Freiheit hätte."
 
-#: src/units/go/work/work-list.element.js:277
+#: src/units/go/work/work-list.element.js:293
 msgid "Details"
 msgstr "Details"
 
-#: src/units/go/work/work-list.element.js:337
+#: src/units/go/work/work-list.element.js:354
 msgid "Section test."
 msgstr "Abschnittstest."
 
-#: src/units/go/work/work-list.element.js:369
+#: src/units/go/work/work-list.element.js:407
 msgid "Type the result as one word: lives, dies, ko, or seki."
 msgstr "Geben Sie das Ergebnis als ein Wort ein: lives, dies, ko oder seki."
 
-#: src/units/go/work/work-list.element.js:387
+#: src/units/go/work/work-list.element.js:426
 msgid "The first move: click its point, or type it, such as D4"
 msgstr "Der erste Zug: Klicken Sie auf den Punkt oder geben Sie ihn ein, zum Beispiel D4"
 
-#: src/units/go/work/work-list.element.js:396
+#: src/units/go/work/work-list.element.js:435
 msgid "The result: lives, dies, ko, or seki"
 msgstr "Das Ergebnis: lives, dies, ko oder seki"
 
-#: src/units/go/work/work-list.element.js:444
+#: src/units/go/work/work-list.element.js:483
 msgid "The answer is {answer}."
 msgstr "Die Antwort ist {answer}."
 
-#: src/units/go/work/work-list.element.js:462
+#: src/units/go/work/work-list.element.js:502
 msgid "Your answer"
 msgstr "Ihre Antwort"
 
-#: src/units/go/work/work-list.element.js:462
+#: src/units/go/work/work-list.element.js:502
 msgid "Your answer: click the points, or type them"
 msgstr "Ihre Antwort: Klicken Sie auf die Punkte oder geben Sie sie ein"
 
-#: src/units/go/work/work-list.element.js:485
+#: src/units/go/work/work-list.element.js:524
 msgid "The engine is reading your move {move}."
 msgstr "Die Engine liest Ihren Zug {move}."
 
-#: src/units/go/work/work-list.element.js:496
-#: src/units/go/work/work-list.element.js:582
+#: src/units/go/work/work-list.element.js:535
+#: src/units/go/work/work-list.element.js:621
 msgid "Your move {move}: the engine did not answer, so the move's loss is not known."
 msgstr "Ihr Zug {move}: Die Engine hat nicht geantwortet, darum ist der Verlust des Zuges nicht bekannt."
 
-#: src/units/go/work/work-list.element.js:518
+#: src/units/go/work/work-list.element.js:557
 msgid "The game record does not replay, so Eruko leaves this position out."
 msgstr "Die Partieaufzeichnung lässt sich nicht abspielen, darum lässt Eruko diese Stellung aus."
 
-#: src/units/go/work/work-list.element.js:529
+#: src/units/go/work/work-list.element.js:568
 msgid "Game of {day} · move {n} · {side} plays."
 msgstr "Partie vom {day} · Zug {n} · {side} spielt."
 
-#: src/units/go/work/work-list.element.js:530
+#: src/units/go/work/work-list.element.js:569
 msgid "Game of {day} · move {n} · {side} plays. Click or type your move."
 msgstr "Partie vom {day} · Zug {n} · {side} spielt. Klicken Sie auf Ihren Zug oder geben Sie ihn ein."
 
-#: src/units/go/work/work-list.element.js:567
+#: src/units/go/work/work-list.element.js:606
 msgid "{n}. {side} {at}."
 msgstr "{n}. {side} {at}."
 
-#: src/units/go/work/work-list.element.js:568
+#: src/units/go/work/work-list.element.js:607
 msgid "{n}. {side} passes."
 msgstr "{n}. {side} passt."
 
-#: src/units/go/work/work-list.element.js:575
+#: src/units/go/work/work-list.element.js:614
 msgid "You skipped this position."
 msgstr "Sie haben diese Stellung übersprungen."
 
-#: src/units/go/work/work-list.element.js:585
+#: src/units/go/work/work-list.element.js:624
 msgid "Your move {move}: the engine is reading it."
 msgstr "Ihr Zug {move}: Die Engine liest ihn gerade."
 
-#: src/units/go/work/work-list.element.js:590
+#: src/units/go/work/work-list.element.js:629
 msgid "Game move {move}: {points} points lost."
 msgstr "Partiezug {move}: {points} Punkte verloren."
 
-#: src/units/go/work/work-list.element.js:639
+#: src/units/go/work/work-list.element.js:678
 msgid "{side} plays."
 msgstr "{side} spielt."
 
-#: src/units/go/work/work-list.element.js:652
+#: src/units/go/work/work-list.element.js:691
 msgid "Your move: click its point, or type it"
 msgstr "Ihr Zug: Klicken Sie den Punkt an oder geben Sie ihn ein"
 
-#: src/units/go/work/work-list.element.js:661
+#: src/units/go/work/work-list.element.js:700
 msgid "Skip this position"
 msgstr "Diese Stellung überspringen"
 
-#: src/units/go/work/work-list.element.js:714
+#: src/units/go/work/work-list.element.js:753
 msgid "Type the game number, or paste the game's address. The number is the digits at the end of the address."
 msgstr "Geben Sie die Nummer der Partie ein oder fügen Sie die Adresse der Partie ein. Die Nummer besteht aus den Ziffern am Ende der Adresse."
 
-#: src/units/go/work/work-list.element.js:723
+#: src/units/go/work/work-list.element.js:762
 msgid "The server shows no ended game of yours with that number."
 msgstr "Der Server zeigt keine beendete Partie von Ihnen mit dieser Nummer."
 
-#: src/units/go/work/work-list.element.js:725
+#: src/units/go/work/work-list.element.js:764
 msgid "Eruko has read every game of yours that has ended since set-up. Press again once the game has ended."
 msgstr "Eruko hat jede Ihrer Partien gelesen, die seit der Einrichtung beendet wurde. Drücken Sie erneut, sobald die Partie beendet ist."
 
-#: src/units/go/work/work-list.element.js:740
+#: src/units/go/work/work-list.element.js:779
 msgid "No server is set up."
 msgstr "Es ist kein Server eingerichtet."
 
-#: src/units/go/work/work-list.element.js:765
+#: src/units/go/work/work-list.element.js:804
 msgid "Same settings as last time, with the {rank}."
 msgstr "Dieselben Einstellungen wie beim letzten Mal, mit {rank}."
 
-#: src/units/go/work/work-list.element.js:769
+#: src/units/go/work/work-list.element.js:808
 msgid "All the settings"
 msgstr "Alle Einstellungen"
 
-#: src/units/go/work/work-list.element.js:779
+#: src/units/go/work/work-list.element.js:818
 msgid "Read the server again"
 msgstr "Den Server erneut lesen"
 
-#: src/units/go/work/work-list.element.js:799
+#: src/units/go/work/work-list.element.js:838
 msgid "Skip the game today"
 msgstr "Die Partie heute überspringen"
 
-#: src/units/go/work/work-list.element.js:813
-#: src/units/go/work/work-list.element.js:871
+#: src/units/go/work/work-list.element.js:852
+#: src/units/go/work/work-list.element.js:910
 msgid "Game ended"
 msgstr "Partie beendet"
 
-#: src/units/go/work/work-list.element.js:830
+#: src/units/go/work/work-list.element.js:869
 msgid "The game's number or address, when the game has ended"
 msgstr "Die Nummer oder Adresse der Partie, wenn die Partie beendet ist"
 
-#: src/units/go/work/work-list.element.js:850
+#: src/units/go/work/work-list.element.js:889
 msgid "Challenge posted"
 msgstr "Herausforderung gestellt"
 
-#: src/units/go/work/work-list.element.js:866
+#: src/units/go/work/work-list.element.js:905
 msgid "Challenge withdrawn"
 msgstr "Herausforderung zurückgezogen"
 
-#: src/units/go/work/work-list.element.js:890
+#: src/units/go/work/work-list.element.js:929
 msgid "That game is no longer on the record."
 msgstr "Diese Partie ist nicht mehr in der Aufzeichnung."
 
-#: src/units/go/work/work-list.element.js:899
+#: src/units/go/work/work-list.element.js:938
 msgid "Type your count as a whole number."
 msgstr "Geben Sie Ihre Zählung als ganze Zahl ein."
 
-#: src/units/go/work/work-list.element.js:909
+#: src/units/go/work/work-list.element.js:948
 msgid "Game {id} · you played {side}. Count the final board below by area. The crossed stones are dead, so take them off first. Your area is your stones on the board plus the empty points that reach only your colour."
 msgstr "Partie {id} · Sie spielten {side}. Zählen Sie das Endbrett unten nach Fläche. Die durchkreuzten Steine sind tot, nehmen Sie sie also zuerst weg. Ihre Fläche besteht aus Ihren Steinen auf dem Brett und den leeren Punkten, die nur Ihre Farbe erreichen."
 
-#: src/units/go/work/work-list.element.js:919
+#: src/units/go/work/work-list.element.js:958
 msgid "Your area count"
 msgstr "Ihre Flächenzählung"
 
-#: src/units/go/work/work-list.element.js:929
+#: src/units/go/work/work-list.element.js:968
 msgid "Your first count opens rated games, right or wrong."
 msgstr "Ihre erste Zählung schaltet gewertete Partien frei, ob richtig oder falsch."
 
-#: src/units/go/work/work-list.element.js:949
+#: src/units/go/work/work-list.element.js:989
 msgid "Your count: {n}."
 msgstr "Ihre Zählung: {n}."
 
-#: src/units/go/work/work-list.element.js:955
+#: src/units/go/work/work-list.element.js:995
 msgid "Show Eruko's count"
 msgstr "Erukos Zählung zeigen"
 
-#: src/units/go/work/work-list.element.js:960
+#: src/units/go/work/work-list.element.js:1000
 msgid "Count again"
 msgstr "Noch einmal zählen"
 
-#: src/units/go/work/work-list.element.js:970
-msgid "Eruko's count of the server's final board: {n}."
-msgstr "Erukos Zählung des Endbretts auf dem Server: {n}."
-
-#: src/units/go/work/work-list.element.js:971
+#: src/units/go/work/work-list.element.js:1007
 msgid "Eruko cannot check this count because the game record does not replay."
 msgstr "Eruko kann diese Zählung nicht prüfen, weil sich die Aufzeichnung der Partie nicht abspielen lässt."
 
-#: src/units/go/work/work-list.element.js:1004
+#: src/units/go/work/work-list.element.js:1039
 msgid "That is {stones} of your stones on the board and {empty} empty points that reach only your colour."
 msgstr "Das sind {stones} Ihrer Steine auf dem Brett und {empty} leere Punkte, die nur Ihre Farbe erreichen."
 
-#: src/units/go/work/work-list.element.js:1027
+#: src/units/go/work/work-list.element.js:1062
 msgid "Read the first problem of each kind with its solution."
 msgstr "Lesen Sie die erste Aufgabe jeder Art mit ihrer Lösung."
 
-#: src/units/go/work/work-list.element.js:1060
+#: src/units/go/work/work-list.element.js:1095
 msgid "A new kind: {name}."
 msgstr "Eine neue Art: {name}."
 
-#: src/units/go/work/work-list.element.js:1064
+#: src/units/go/work/work-list.element.js:1099
 msgid "I already know this"
 msgstr "Das kann ich schon"
 
-#: src/units/go/work/work-list.element.js:1067
+#: src/units/go/work/work-list.element.js:1103
 msgid "Show the worked example"
 msgstr "Das durchgerechnete Beispiel zeigen"
 
-#: src/units/go/work/work-list.element.js:1083
+#: src/units/go/work/work-list.element.js:1119
 msgid "Play one rated game on {server} when you have an hour free. Post an open challenge with these settings:"
 msgstr "Spielen Sie eine gewertete Partie auf {server}, wenn Sie eine Stunde Zeit haben. Stellen Sie eine offene Herausforderung mit diesen Einstellungen:"
 
-#: src/units/go/work/work-list.element.js:1085
+#: src/units/go/work/work-list.element.js:1121
 msgid "Play one rated game on {server} when you have an hour free. Post an open challenge."
 msgstr "Spielen Sie eine gewertete Partie auf {server}, wenn Sie eine Stunde Zeit haben. Stellen Sie eine offene Herausforderung."
 
-#: src/units/go/work/work-list.element.js:1100
+#: src/units/go/work/work-list.element.js:1136
 msgid "Set up Go on the {start} first: choose the network file, check the engine, and type your OGS user name."
 msgstr "Richten Sie Go zuerst auf {start} ein: Wählen Sie die Netzdatei, prüfen Sie die Engine und geben Sie Ihren OGS-Benutzernamen ein."
 
-#: src/units/go/work/work-list.element.js:1119
+#: src/units/go/work/work-list.element.js:1155
 msgid "Nothing left."
 msgstr "Nichts mehr übrig."
 
-#: src/units/go/work/work-list.element.js:1121
+#: src/units/go/work/work-list.element.js:1157
 msgid "The next item comes back on {day}."
 msgstr "Die nächste Aufgabe kommt am {day} wieder."
 
-#: src/units/go/work/work-list.element.js:1126
+#: src/units/go/work/work-list.element.js:1164
 msgid "Games and their review wait on {start}."
 msgstr "Partien und ihre Auswertung warten auf {start}."
 
-#: src/units/go/work/work-list.element.js:1127
+#: src/units/go/work/work-list.element.js:1165
 msgid "Start"
 msgstr "Start"
 
-#: src/units/go/work/work.element.js:38
+#: src/units/go/work/work.element.js:58
 msgid "Read again: {name}"
 msgstr "Noch einmal lesen: {name}"
 
-#: src/units/go/work/work.element.js:39 src/units/go/work/work.element.js:43
+#: src/units/go/work/work.element.js:59 src/units/go/work/work.element.js:63
 msgid "Read again"
 msgstr "Noch einmal lesen"
 
@@ -1404,16 +1405,16 @@ msgstr "Zwei Pässe in Folge beenden das Spiel."
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[22].cases[0].question
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[23].cases[0].question
 msgid "What is Black's area count? Type a number."
-msgstr "Wie hoch ist die Gebietszählung von Schwarz? Geben Sie eine Zahl ein."
+msgstr "Wie hoch ist die Flächenzählung von Schwarz? Geben Sie eine Zahl ein."
 
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[20].rule
 msgid "The area of a side is its stones on the board plus the empty points that reach only its stones."
-msgstr "Das Gebiet einer Seite besteht aus ihren Steinen auf dem Brett plus den leeren Punkten, die nur ihre Steine erreichen."
+msgstr "Die Fläche einer Seite besteht aus ihren Steinen auf dem Brett plus den leeren Punkten, die nur ihre Steine erreichen."
 
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[21].cases[0].question
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[24].cases[0].question
 msgid "What is White's area count? Type a number."
-msgstr "Wie hoch ist die Gebietszählung von Weiß? Geben Sie eine Zahl ein."
+msgstr "Wie hoch ist die Flächenzählung von Weiß? Geben Sie eine Zahl ein."
 
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[21].rule
 msgid "An empty point reaches a colour when a path of empty points next to each other leads from it to a stone of that colour."
@@ -1429,7 +1430,7 @@ msgstr "Steine auf dem Brett zählen für ihre Seite, ob sie leere Punkte umschl
 
 #: src/units/go/content/rules-items.gen.js:RULES_ITEMS[24].rule
 msgid "The two areas and the points that count for neither side together make every point of the board."
-msgstr "Die beiden Gebiete und die Punkte, die für keine Seite zählen, ergeben zusammen alle Punkte des Bretts."
+msgstr "Die beiden Flächen und die Punkte, die für keine Seite zählen, ergeben zusammen alle Punkte des Bretts."
 
 #: src/units/go/core/course.gen.js:KINDS[0].name
 msgid "capture a stone in atari"
@@ -1574,3 +1575,27 @@ msgstr "Kämpfe aus Weekly Go Problems"
 #: src/units/go/core/course.gen.js:SECTIONS[3].title
 msgid "Fights from the classical collections"
 msgstr "Kämpfe aus den klassischen Sammlungen"
+
+#~ msgid "Previous"
+#~ msgstr "Zurück"
+
+#~ msgid "Learn the board game Go from the rules up. Answer rules items and problems about one group. Type the first move and what happens to the group, then read the full solution. Review your own games with the engine, your move first. Play one rated game a session. Each answer comes back on its date."
+#~ msgstr "Lernen Sie das Brettspiel Go von den Regeln an. Beantworten Sie Regelfragen und Aufgaben zu einer Gruppe. Geben Sie den ersten Zug ein und was mit der Gruppe geschieht. Lesen Sie dann die vollständige Lösung. Prüfen Sie Ihre eigenen Partien mit der Engine, Ihr Zug zuerst. Spielen Sie eine gewertete Partie pro Sitzung. Jede Antwort kommt an ihrem Datum zurück."
+
+#~ msgid "Keep trying until you see no further move. Then press \"I do not know\" and read the answer. That counts as wrong."
+#~ msgstr "Probieren Sie weiter, bis Sie keinen weiteren Zug mehr sehen. Drücken Sie dann „Ich weiß es nicht“ und lesen Sie die Antwort. Das zählt als falsch."
+
+#~ msgid "your account and the engine"
+#~ msgstr "Ihr Konto und die Engine"
+
+#~ msgid "Its problems open once these are done: {list}."
+#~ msgstr "Seine Aufgaben öffnen sich, sobald diese erledigt sind: {list}."
+
+#~ msgid "\"I do not know\" counts as wrong."
+#~ msgstr "„Ich weiß es nicht“ zählt als falsch."
+
+#~ msgid "You typed {given}."
+#~ msgstr "Sie haben {given} eingegeben."
+
+#~ msgid "Eruko's count of the server's final board: {n}."
+#~ msgstr "Erukos Zählung des Endbretts auf dem Server: {n}."

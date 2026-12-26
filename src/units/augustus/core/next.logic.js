@@ -20,7 +20,7 @@ import { roundInHand } from './end.logic.js'
  * @typedef {Readonly<{ kind: 'recall' | 'end' | 'stuck' | 'level' | 'next-life', life: import('./decode.logic.js').LifeId }
  *   | { kind: 'lesson', life: import('./decode.logic.js').LifeId, lesson: number }
  *   | { kind: 'pair', shape: import('./decode.logic.js').ItemId }
- *   | { kind: 'you' } | { kind: 'none' }>} Action
+ *   | { kind: 'none' }>} Action
  */
 
 // Forecasts
@@ -237,7 +237,7 @@ const percent = x => Math.round(x * 100)
 /**
  * The level check's five lines (Biography, "Running it", "Level check"), in plain words: the mean
  * score, the lean as two lines (the average chance of yes, and how often yes came true), the score of
- * always saying 50%, and the counts of forecasts scored and marked "I already know". `now` is the
+ * always saying 50%, and the counts of forecasts scored, known and not known. `now` is the
  * life's level line, `last` the last life's with two or more forecasts (or null), `items` the record's.
  * @param {readonly import('./decode.logic.js').Item[]} items
  * @param {import('./decode.logic.js').LifeId} life
@@ -245,11 +245,18 @@ const percent = x => Math.round(x * 100)
  * @param {import('./decode.logic.js').LevelLine | null} last
  */
 export function levelLines(items, life, now, last) {
-  const known = items.filter(i => i.life === life && i.kind === 'forecast' && i.known).length
+  const unscored = items.flatMap(i =>
+    i.life === life && i.kind === 'forecast' && i.known ? [i] : []
+  )
+  const unsure = unscored.filter(i => i.unsure).length
+  const known = unscored.length - unsure
   // With nothing scored, a mean of 0.00 would read as a perfect score.
   if (!now.n)
     return [
-      t('You scored no forecast in this life and marked {known} as "I already know".', { known })
+      t('You scored no forecast in this life. Already known: {known}. Not known: {unsure}.', {
+        known,
+        unsure
+      })
     ]
   return [
     last
@@ -272,9 +279,9 @@ export function levelLines(items, life, now, last) {
       : t('Yes came true {p}% of the time.', { p: percent(now.shareYes) }),
     t('Always saying 50% scores {score}.', { score: shown(score(50, 1)) }),
     tn(
-      'You scored {n} forecast and marked {known} as "I already know".',
-      'You scored {n} forecasts and marked {known} as "I already know".',
-      { n: now.n, known }
+      'You scored {n} forecast. Already known: {known}. Not known: {unsure}.',
+      'You scored {n} forecasts. Already known: {known}. Not known: {unsure}.',
+      { n: now.n, known, unsure }
     )
   ]
 }
@@ -450,8 +457,6 @@ export function lifeAction(record, course, today) {
   if (first && roundInHand(record.lives[first.id], today)) return { kind: 'end', life: first.id }
   const shape = record.items.find(i => i.kind === 'shape' && pairDue(i))
   if (shape) return { kind: 'pair', shape: shape.id }
-  // No life in hand yet: your field and post first (case 6), then the first life's first lesson.
-  if (!record.you && !Object.values(record.lives).some(l => l?.opened)) return { kind: 'you' }
   const life = lives.find(l => l.id === inHand(record, course))
   if (!life) return { kind: 'none' }
   const state = record.lives[life.id] ?? {}

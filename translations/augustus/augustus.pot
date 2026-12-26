@@ -11,35 +11,35 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: src/units/augustus/core/entry.logic.js:19
+msgid "The life of Rome's first emperor"
+msgstr ""
+
+#: src/units/augustus/core/entry.logic.js:21
 msgid "Biography"
 msgstr ""
 
-#: src/units/augustus/core/entry.logic.js:25
-msgid "Read the life of Augustus once, one decision at a time, in the order he lived it. Forecast each outcome before you read it, then write his setbacks and the claims you keep. You keep only what you write, and later you tell it from memory."
-msgstr ""
-
-#: src/units/augustus/core/entry.logic.js:40
-#: src/units/augustus/core/unit.logic.js:64
+#: src/units/augustus/core/entry.logic.js:37
+#: src/units/augustus/core/unit.logic.js:72
 msgid "The life of Augustus"
 msgstr ""
 
-#: src/units/augustus/core/lesson.logic.js:25
+#: src/units/augustus/core/lesson.logic.js:18
 msgid "Write the chance as a number from 0 to 100, such as 85%."
 msgstr ""
 
-#: src/units/augustus/core/lesson.logic.js:156
+#: src/units/augustus/core/lesson.logic.js:178
 msgid "You locked the forecast."
 msgstr ""
 
-#: src/units/augustus/core/lesson.logic.js:156
+#: src/units/augustus/core/lesson.logic.js:178
 msgid "You read the decision with no score."
 msgstr ""
 
-#: src/units/augustus/core/lesson.logic.js:189
+#: src/units/augustus/core/lesson.logic.js:211
 msgid "You removed setback {n}."
 msgstr ""
 
-#: src/units/augustus/core/lesson.logic.js:393
+#: src/units/augustus/core/lesson.logic.js:418
 msgid "Lesson {n} of {total} is in the record."
 msgstr ""
 
@@ -75,63 +75,63 @@ msgstr ""
 msgid "the only witness has a stake"
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:252
-msgid "You scored no forecast in this life and marked {known} as \"I already know\"."
+#: src/units/augustus/core/next.logic.js:256
+msgid "You scored no forecast in this life. Already known: {known}. Not known: {unsure}."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:256
+#: src/units/augustus/core/next.logic.js:263
 msgid "Your average score {score}. Last life {last}."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:260
+#: src/units/augustus/core/next.logic.js:267
 msgid "Your average score {score}."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:262
+#: src/units/augustus/core/next.logic.js:269
 msgid "Your average chance of yes {p}%. Last life {last}%."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:266
+#: src/units/augustus/core/next.logic.js:273
 msgid "Your average chance of yes {p}%."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:268
+#: src/units/augustus/core/next.logic.js:275
 msgid "Yes came true {p}% of the time. Last life {last}%."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:272
+#: src/units/augustus/core/next.logic.js:279
 msgid "Yes came true {p}% of the time."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:273
+#: src/units/augustus/core/next.logic.js:280
 msgid "Always saying 50% scores {score}."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:275
-msgid "You scored {n} forecast and marked {known} as \"I already know\"."
-msgid_plural "You scored {n} forecasts and marked {known} as \"I already know\"."
+#: src/units/augustus/core/next.logic.js:282
+msgid "You scored {n} forecast. Already known: {known}. Not known: {unsure}."
+msgid_plural "You scored {n} forecasts. Already known: {known}. Not known: {unsure}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/units/augustus/core/next.logic.js:387
+#: src/units/augustus/core/next.logic.js:394
 msgid "All {n} lessons done."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:388
+#: src/units/augustus/core/next.logic.js:395
 msgid "Lesson {n} of {total}."
 msgstr ""
 
-#: src/units/augustus/core/next.logic.js:528
+#: src/units/augustus/core/next.logic.js:533
 msgid "Bringmann {chapter}, paragraph {n}"
 msgstr ""
 
 #: src/units/augustus/core/screens.dom.js:86
-#: src/units/augustus/life/recall.element.js:52
+#: src/units/augustus/life/recall.element.js:55
 msgid "No."
 msgstr ""
 
 #: src/units/augustus/core/screens.dom.js:86
-#: src/units/augustus/life/recall.element.js:52
+#: src/units/augustus/life/recall.element.js:55
 msgid "Yes."
 msgstr ""
 
@@ -155,49 +155,55 @@ msgstr ""
 msgid "0 is best, 2 is worst, and 0.50 is the score of always saying 50%."
 msgstr ""
 
-#: src/units/augustus/core/session.logic.js:295
+#: src/units/augustus/core/session.logic.js:292
 msgid "{n} wrong. Tell those again."
 msgstr ""
 
-#: src/units/augustus/core/session.logic.js:312
+#: src/units/augustus/core/session.logic.js:309
 msgid "{n} still wrong. Tell those again."
 msgstr ""
 
-#: src/units/augustus/core/session.logic.js:344
-#: src/units/augustus/life/life.element.js:79
+#: src/units/augustus/core/session.logic.js:341
+#: src/units/augustus/life/life.element.js:80
 msgid "Every item right."
 msgstr ""
 
-#: src/units/augustus/core/session.logic.js:367
+#: src/units/augustus/core/session.logic.js:364
 msgid "Change the marks, then press Done."
 msgstr ""
 
-#: src/units/augustus/core/unit.logic.js:58
-msgid "Start"
+#: src/units/augustus/core/unit.logic.js:64
+#: src/units/augustus/life/life.element.js:116
+msgid "Lesson {n}"
 msgstr ""
 
-#: src/units/augustus/core/unit.logic.js:83
-msgid "life"
-msgstr ""
-
-#: src/units/augustus/core/unit.logic.js:84
-msgid "lives"
-msgstr ""
-
-#: src/units/augustus/core/unit.logic.js:86
-msgid "Tell the whole life of {name}"
-msgstr ""
-
-#: src/units/augustus/core/unit.logic.js:95
-msgid "round"
+#: src/units/augustus/core/unit.logic.js:76
+#: src/units/augustus/life/life.element.js:121
+msgid "End level"
 msgstr ""
 
 #: src/units/augustus/core/unit.logic.js:96
-msgid "rounds"
+msgid "life"
 msgstr ""
 
 #: src/units/augustus/core/unit.logic.js:97
-#: src/units/augustus/life/end-level.element.js:191
+msgid "lives"
+msgstr ""
+
+#: src/units/augustus/core/unit.logic.js:99
+msgid "Tell the whole life of {name}"
+msgstr ""
+
+#: src/units/augustus/core/unit.logic.js:108
+msgid "round"
+msgstr ""
+
+#: src/units/augustus/core/unit.logic.js:109
+msgid "rounds"
+msgstr ""
+
+#: src/units/augustus/core/unit.logic.js:110
+#: src/units/augustus/life/end-level.element.js:168
 msgid "The end level"
 msgstr ""
 
@@ -228,13 +234,12 @@ msgstr ""
 
 #: src/units/augustus/life/check.element.js:127
 #: src/units/augustus/life/check.element.js:170
-#: src/units/augustus/life/end-level.element.js:201
+#: src/units/augustus/life/end-level.element.js:178
 #: src/units/augustus/life/next-life.element.js:211
 #: src/units/augustus/life/pair.element.js:178
-#: src/units/augustus/life/recall.element.js:251
+#: src/units/augustus/life/recall.element.js:249
 #: src/units/augustus/life/record-entry.element.js:64
 #: src/units/augustus/life/struggle.element.js:109
-#: src/units/augustus/life/you.element.js:50
 msgid "Done"
 msgstr ""
 
@@ -249,8 +254,9 @@ msgid "The kind of problem"
 msgstr ""
 
 #: src/units/augustus/life/check.element.js:162
-#: src/units/augustus/life/question.element.js:119
-msgid "Previous"
+#: src/units/augustus/life/question.element.js:123
+#: src/units/augustus/life/recall.element.js:243
+msgid "Back"
 msgstr ""
 
 #: src/units/augustus/life/check.element.js:169
@@ -297,170 +303,140 @@ msgstr ""
 msgid "No: note a new kind of problem"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:33
+#: src/units/augustus/life/end-level.element.js:34
 msgid "Disputed"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:33
+#: src/units/augustus/life/end-level.element.js:34
 msgid "The main account's notes record a dispute over the sentence."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:35
+#: src/units/augustus/life/end-level.element.js:36
 msgid "Staked"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:36
+#: src/units/augustus/life/end-level.element.js:37
 msgid "No dispute, and every part of the evidence names the Res Gestae, Velleius or Nicolaus."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:39
+#: src/units/augustus/life/end-level.element.js:40
 msgid "Unstaked"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:40
+#: src/units/augustus/life/end-level.element.js:41
 msgid "No dispute, and a part of the evidence names Cassius Dio, Appian, Suetonius or Plutarch."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:55
+#: src/units/augustus/life/end-level.element.js:56
 msgid "the Res Gestae"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:58
-msgid "Right."
-msgstr ""
-
-#: src/units/augustus/life/end-level.element.js:58
-msgid "Wrong."
-msgstr ""
-
-#: src/units/augustus/life/end-level.element.js:80
-msgid "Its footing: {footing}. You chose {chosen}."
-msgstr ""
-
-#: src/units/augustus/life/end-level.element.js:81
-msgid "Its footing: {footing}. You chose none."
-msgstr ""
-
-#: src/units/augustus/life/end-level.element.js:96
-msgid "Then {n} years. You typed {typed}."
-msgid_plural "Then {n} years. You typed {typed}."
+#: src/units/augustus/life/end-level.element.js:86
+msgid "{n} year"
+msgid_plural "{n} years"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/units/augustus/life/end-level.element.js:97
-msgid "Then {n} years. You typed nothing."
-msgid_plural "Then {n} years. You typed nothing."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/units/augustus/life/end-level.element.js:117
-msgid "The main account names: {witness}. You chose {chosen}."
-msgstr ""
-
-#: src/units/augustus/life/end-level.element.js:121
-msgid "The main account names: {witness}. You chose none."
-msgstr ""
-
-#: src/units/augustus/life/end-level.element.js:134
+#: src/units/augustus/life/end-level.element.js:111
 msgid "Choose the sentence whose evidence cites this passage. Page {n} of {total}."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:138
+#: src/units/augustus/life/end-level.element.js:115
 msgid "Choose the sentence whose evidence cites this passage."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:142
+#: src/units/augustus/life/end-level.element.js:119
 msgid "Years from the earliest to the 2nd"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:143
+#: src/units/augustus/life/end-level.element.js:120
 msgid "Years from the 2nd to the 3rd"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:144
+#: src/units/augustus/life/end-level.element.js:121
 msgid "Years from the 3rd to the 4th"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:145
+#: src/units/augustus/life/end-level.element.js:122
 msgid "Years from the 4th to the 5th"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:146
+#: src/units/augustus/life/end-level.element.js:123
 msgid "Years from the 5th to the 6th"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:147
+#: src/units/augustus/life/end-level.element.js:124
 msgid "Years from the 6th to the latest"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:194
+#: src/units/augustus/life/end-level.element.js:171
 msgid "The parts of the round"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:218
-#: src/units/augustus/life/end-level.element.js:422
+#: src/units/augustus/life/end-level.element.js:195
+#: src/units/augustus/life/end-level.element.js:399
 msgid "Gaps"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:223
+#: src/units/augustus/life/end-level.element.js:200
 msgid "Work out the order these seven decisions happened in. Type the years from each to the next, from the earliest to the latest. Count from the year of one to the year of the next. There is no year 0, so 12 BC to AD 4 is 15 years."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:252
-#: src/units/augustus/life/end-level.element.js:442
+#: src/units/augustus/life/end-level.element.js:229
+#: src/units/augustus/life/end-level.element.js:413
 msgid "Witnesses"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:256
+#: src/units/augustus/life/end-level.element.js:233
 msgid "For each sentence, choose the witness the main account names as its evidence."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:263
+#: src/units/augustus/life/end-level.element.js:240
 msgid "The witness"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:275
+#: src/units/augustus/life/end-level.element.js:252
 msgid "Choose a witness"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:289
-#: src/units/augustus/life/end-level.element.js:446
+#: src/units/augustus/life/end-level.element.js:266
+#: src/units/augustus/life/end-level.element.js:417
 msgid "Footing"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:290
+#: src/units/augustus/life/end-level.element.js:267
 msgid "For each sentence, choose its footing. Take the first that applies."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:354
+#: src/units/augustus/life/end-level.element.js:331
 msgid "Reading"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:355
+#: src/units/augustus/life/end-level.element.js:332
 msgid "Passage {n} of {total}"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:361
+#: src/units/augustus/life/end-level.element.js:338
 msgid "Read the passage with no dictionary, grammar or translation beside it."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:366
+#: src/units/augustus/life/end-level.element.js:343
 msgid "Page {n} of {total}"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:401
+#: src/units/augustus/life/end-level.element.js:378
 msgid "Chosen for passage {n}."
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:421
+#: src/units/augustus/life/end-level.element.js:398
 msgid "The end level: the keys"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:450
+#: src/units/augustus/life/end-level.element.js:421
 msgid "The round"
 msgstr ""
 
-#: src/units/augustus/life/end-level.element.js:451
+#: src/units/augustus/life/end-level.element.js:422
 msgid "The round comes back on {day}."
 msgstr ""
 
@@ -473,6 +449,7 @@ msgid "Screens"
 msgstr ""
 
 #: src/units/augustus/life/lesson.element.js:106
+#: src/units/augustus/life/recall.element.js:249
 msgid "Next"
 msgstr ""
 
@@ -548,24 +525,38 @@ msgstr ""
 msgid "Judgment holds."
 msgstr ""
 
-#: src/units/augustus/life/life.element.js:59
+#: src/units/augustus/life/life.element.js:60
 msgid "No life is in hand, because your record names a life this course does not hold."
 msgstr ""
 
-#: src/units/augustus/life/life.element.js:78
+#: src/units/augustus/life/life.element.js:79
 msgid "Every item right. It comes back on {day}."
 msgstr ""
 
-#: src/units/augustus/life/life.element.js:86
+#: src/units/augustus/life/life.element.js:87
 msgid "Change the last mark to Wrong"
 msgstr ""
 
-#: src/units/augustus/life/life.element.js:111
-msgid "Lesson {n}"
+#: src/units/augustus/life/life.element.js:116
+msgid "{title}, step {n} of {total}"
 msgstr ""
 
-#: src/units/augustus/life/life.element.js:111
-msgid "Today"
+#: src/units/augustus/life/life.element.js:119
+#: src/units/augustus/life/recall.element.js:153
+#: src/units/augustus/life/recall.element.js:161
+msgid "Tell the whole life"
+msgstr ""
+
+#: src/units/augustus/life/life.element.js:123
+#: src/units/augustus/life/pair.element.js:115
+msgid "Compare two lives"
+msgstr ""
+
+#: src/units/augustus/life/life.element.js:126
+#: src/units/augustus/life/next-life.element.js:74
+#: src/units/augustus/life/next-life.element.js:125
+#: src/units/augustus/life/next-life.element.js:163
+msgid "The next life"
 msgstr ""
 
 #: src/units/augustus/life/next-life.element.js:42
@@ -578,12 +569,6 @@ msgstr ""
 
 #: src/units/augustus/life/next-life.element.js:54
 msgid "{person}: does not share your next note."
-msgstr ""
-
-#: src/units/augustus/life/next-life.element.js:74
-#: src/units/augustus/life/next-life.element.js:125
-#: src/units/augustus/life/next-life.element.js:163
-msgid "The next life"
 msgstr ""
 
 #: src/units/augustus/life/next-life.element.js:79
@@ -640,12 +625,10 @@ msgid "Every field is optional. Skip leaves them empty."
 msgstr ""
 
 #: src/units/augustus/life/next-life.element.js:181
-#: src/units/augustus/life/you.element.js:48
 msgid "The field you work in"
 msgstr ""
 
 #: src/units/augustus/life/next-life.element.js:182
-#: src/units/augustus/life/you.element.js:49
 msgid "The office or rank you hold"
 msgstr ""
 
@@ -693,10 +676,6 @@ msgstr ""
 msgid "From the main account."
 msgstr ""
 
-#: src/units/augustus/life/pair.element.js:115
-msgid "Compare two lives"
-msgstr ""
-
 #: src/units/augustus/life/pair.element.js:133
 msgid "The second life"
 msgstr ""
@@ -741,174 +720,182 @@ msgstr ""
 msgid "{claim} (contested)"
 msgstr ""
 
-#: src/units/augustus/life/question.element.js:82
+#: src/units/augustus/life/question.element.js:86
 msgid "Did he? Your chance of yes, such as 85%"
 msgstr ""
 
-#: src/units/augustus/life/question.element.js:97
+#: src/units/augustus/life/question.element.js:101
 msgid "Why"
 msgstr ""
 
-#: src/units/augustus/life/question.element.js:126
-msgid "I already know"
+#: src/units/augustus/life/question.element.js:130
+msgid "I already know this"
 msgstr ""
 
-#: src/units/augustus/life/question.element.js:133
+#: src/units/augustus/life/question.element.js:135
+msgid "I do not know"
+msgstr ""
+
+#: src/units/augustus/life/question.element.js:142
 #: src/units/augustus/life/record-entry.element.js:63
 #: src/units/augustus/life/struggle.element.js:101
 #: src/units/augustus/life/struggle.element.js:108
 msgid "Fill in every field."
 msgstr ""
 
-#: src/units/augustus/life/question.element.js:134
-msgid "Lock"
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:26
-msgid "Claim · {year} · contested: {why}"
+#: src/units/augustus/life/question.element.js:143
+msgid "Check"
 msgstr ""
 
 #: src/units/augustus/life/recall.element.js:27
+msgid "Claim · {year} · contested: {why}"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:28
 msgid "Claim · {year} · contested"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:29
+#: src/units/augustus/life/recall.element.js:30
 msgid "Claim · contested: {why}"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:30
+#: src/units/augustus/life/recall.element.js:31
 msgid "Claim · contested"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:48
-msgid "Decision · {year} · I already know"
-msgstr ""
-
 #: src/units/augustus/life/recall.element.js:49
-msgid "Decision · {year}"
+msgid "Decision · {year} · I do not know"
 msgstr ""
 
 #: src/units/augustus/life/recall.element.js:51
-msgid "Question"
+msgid "Decision · {year} · I already know this"
 msgstr ""
 
 #: src/units/augustus/life/recall.element.js:52
-msgid "What happened"
+msgid "Decision · {year}"
 msgstr ""
 
 #: src/units/augustus/life/recall.element.js:54
+msgid "Question"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:55
+msgid "What happened"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:57
 msgid "Right when you told the decision and what he did."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:60
-#: src/units/augustus/life/recall.element.js:64
-#: src/units/augustus/life/recall.element.js:65
+#: src/units/augustus/life/recall.element.js:63
+#: src/units/augustus/life/recall.element.js:67
+#: src/units/augustus/life/recall.element.js:68
 msgid "Claim"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:61
+#: src/units/augustus/life/recall.element.js:64
 msgid "Right when you told the fact, its year if it has one, and the word contested."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:64
+#: src/units/augustus/life/recall.element.js:67
 msgid "Claim · {year}"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:66
+#: src/units/augustus/life/recall.element.js:69
 msgid "Right when you told the fact, with its year if it has one."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:70
-#: src/units/augustus/life/recall.element.js:72
+#: src/units/augustus/life/recall.element.js:73
+#: src/units/augustus/life/recall.element.js:75
 #: src/units/augustus/life/struggle.element.js:50
 msgid "Setback"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:70
+#: src/units/augustus/life/recall.element.js:73
 msgid "Setback · {year}"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:73
+#: src/units/augustus/life/recall.element.js:76
 msgid "Cost"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:74
+#: src/units/augustus/life/recall.element.js:77
 msgid "Next move"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:76
+#: src/units/augustus/life/recall.element.js:79
 msgid "Right when you told all three: the setback, its cost, and the next move."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:79
+#: src/units/augustus/life/recall.element.js:82
 msgid "Right when you told the rule."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:79
+#: src/units/augustus/life/recall.element.js:82
 msgid "Rule"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:94
+#: src/units/augustus/life/recall.element.js:97
 msgid "Tell everything in your record from memory and in your own words, before you look at it again. Tell it aloud, on paper, or type it here. It covers {n} of {total} lessons."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:98
+#: src/units/augustus/life/recall.element.js:101
 msgid "Tell everything in your record from memory and in your own words, before you look at it again. Tell it aloud, on paper, or type it here."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:109
+#: src/units/augustus/life/recall.element.js:112
 msgid "For each decision, say what it was and what {name} did. Add the claims you kept, the setbacks and your rules. Say \"contested\" for a contested claim. Leave out what your record does not hold."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:113
+#: src/units/augustus/life/recall.element.js:116
 msgid "For each decision, say what it was and what {name} did. Add the claims you kept, the setbacks and your rules. Leave out what your record does not hold."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:146
-msgid "Tell the whole life"
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:165
-msgid "You tell it right three times today. A telling with misses counts once you have told the missed items right again. Then the next lesson opens. You have told it right {n} of 3 times."
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:170
-msgid "Your telling, if you type it"
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:181
-msgid "Show the record"
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:208
-msgid "Check it against the record"
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:208
-msgid "Tell again only the items marked wrong"
-msgstr ""
-
-#: src/units/augustus/life/recall.element.js:214
+#: src/units/augustus/life/recall.element.js:123
 msgid "For each item, tell it from memory, aloud or on paper, then show it and mark it."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:220
+#: src/units/augustus/life/recall.element.js:125
 msgid "Compare your telling with each item of your record. Mark Right where you said the same thing in your own words. Mark Wrong where you left it out or said something else."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:236
-msgid "What you told"
+#: src/units/augustus/life/recall.element.js:180
+msgid "You tell it right three times today. A telling with misses counts once you have told the missed items right again. Then the next lesson opens. You have told it right {n} of 3 times."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:250
+#: src/units/augustus/life/recall.element.js:185
+msgid "Your telling, if you type it"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:196
+msgid "Show the record"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:228
+msgid "Question {n} of {total}"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:238
+msgid "Check it against the record"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:238
+msgid "Tell again only the items marked wrong"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:248
 msgid "Mark every item, from item {n}."
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:275
+#: src/units/augustus/life/recall.element.js:276
+msgid "What you told"
+msgstr ""
+
+#: src/units/augustus/life/recall.element.js:300
 msgid "Show the item"
 msgstr ""
 
-#: src/units/augustus/life/recall.element.js:298
+#: src/units/augustus/life/recall.element.js:323
 msgid "{field}: {text}"
 msgstr ""
 
@@ -990,30 +977,6 @@ msgstr ""
 
 #: src/units/augustus/life/stuck.element.js:38
 msgid "End this life"
-msgstr ""
-
-#: src/units/augustus/life/you.element.js:32
-msgid "Your field and your post"
-msgstr ""
-
-#: src/units/augustus/life/you.element.js:37
-msgid "Eruko uses these to choose each later life. Leave a field empty if you hold no post. You can change them at each next-life checklist."
-msgstr ""
-
-#: src/units/augustus/start/start.element.js:10
-msgid "Eruko holds the lessons and your record. You need no book and no other software."
-msgstr ""
-
-#: src/units/augustus/start/start.element.js:15
-msgid "A keyboard, to type your forecasts, setbacks and claims."
-msgstr ""
-
-#: src/units/augustus/start/start.element.js:16
-msgid "For telling the whole life: your voice, paper and pen, or the keyboard."
-msgstr ""
-
-#: src/units/augustus/start/start.element.js:23
-msgid "What you need"
 msgstr ""
 
 #: src/units/augustus/content/augustus.js:AUGUSTUS.name

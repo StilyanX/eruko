@@ -70,20 +70,11 @@ export async function template(name) {
   const all = path.join(dir, 'all.pot')
   tool('msgcat', ['--use-first', '--force-po', '-o', all, ...parts])
   const pot = gettextPo.parse(readFileSync(all))
-  pot.headers = { 'Project-Id-Version': `eruko ${name}`, ...HEADER }
-  // xgettext 0.21 (Ubuntu, CI) marks "{p}% of" as javascript-format and 1.0 does not; Eruko's
-  // placeholders are {name}, never printf, so the flag is dropped and every version gives one file.
+  // xgettext guesses `javascript-format` from a per cent sign, and its versions guess apart; the
+  // app's lines are `{name}` lines, so the guess goes.
   for (const lines of Object.values(pot.translations))
-    for (const line of Object.values(lines)) {
-      const flags = (line.comments?.flag ?? '')
-        .split(',')
-        .map(f => f.trim())
-        .filter(f => f && f !== 'javascript-format')
-      if (line.comments) {
-        if (flags.length) line.comments.flag = flags.join(', ')
-        else delete line.comments.flag
-      }
-    }
+    for (const line of Object.values(lines)) if (line.msgid) delete line.comments?.flag
+  pot.headers = { 'Project-Id-Version': `eruko ${name}`, ...HEADER }
   return gettextPo.compile(pot, { foldLength: 0 }).toString()
 }
 

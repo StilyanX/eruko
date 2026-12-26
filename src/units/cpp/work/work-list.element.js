@@ -5,16 +5,23 @@
 // to the record when they press Run or Check or leave the screen. Before the next item, a
 // compiler the runner newly reports runs every reference solution (the runtime change step).
 import { unreachable } from '../../../kernel/invariant.logic.js'
+import { returns } from '../../../kernel/days.logic.js'
 import { t } from '../../../kernel/text.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
+import { chevron } from '../../../parts/icons.dom.js'
+import { fitUnits } from '../../../parts/lesson-fit.dom.js'
+import { standAt } from '../../../parts/letter.dom.js'
+import { named, outcome, pair } from '../../../parts/outcome.dom.js'
 import { StepScreen, actionsAs, choice, say, step, verdict } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
 import {
   bugForm,
+  bugKey,
   contestRows,
   formText,
   isBug,
   isTrace,
+  kindKey,
   parsonsForm,
   traceForm,
   zoneDay
@@ -30,12 +37,15 @@ import {
 import { callOf, catch2Cases, parsonsProgram } from '../core/judge.logic.js'
 import {
   contestToday,
+  itemPlace,
   nextAction,
   startGate,
   traceOn,
   untried,
   waitsForProblems
 } from '../core/next.logic.js'
+import { UNIT } from '../core/entry.logic.js'
+import { errorLine, stepsOf } from '../core/miss.logic.js'
 import { cutParsons, shuffleBy } from '../core/parsons.logic.js'
 import { kindLine, runtimeChanged } from '../core/record.logic.js'
 import { RUNNER_DOWN } from '../core/session.logic.js'
@@ -51,6 +61,7 @@ import {
   errorText,
   examplesOf,
   filledTrace,
+  givenInput,
   heading,
   kindNow,
   kindsLoaded,
@@ -62,12 +73,14 @@ import {
   rowSaid,
   stateTable,
   statement,
+  stopInView,
   why
 } from '../core/screens.dom.js'
 import { checkRuntime, runnerDown, send, settle } from '../core/session.dom.js'
 import '../core/next-contest.element.js'
 import './track-setup.element.js'
 import { checking, contest, nothingLeft, pasteRecord, reading, setupFirst } from './contest.dom.js'
+import { answers, ask, asks, laidOut, noted, program, showLit, solutionNotes, value } from './miss.dom.js'
 import { parsonsBoard } from './parsons.dom.js'
 import {
   trackExample,
@@ -85,8 +98,9 @@ import {
  * output, the Parsons lines placed and blanks filled, a bug item's line pressed and cause picked,
  * a changed example's output typed and whether it was run, a pasted record, and the refusal said.
  * `key` names the item: a new item starts it afresh from what the record kept.
- * `track` is what is typed on a track item.
- * @typedef {{ key: string, code: string, cells: string[][], output: string, order: number[], fills: string[], line: number | null, cause: number | null, ran: boolean, paste: string, why: string, track: import('./track.dom.js').TrackForm }} Form
+ * `track` is what is typed on a track item; `part` is the first line of the explanation's part in view.
+ * `stage` is where a trace item stands: how to fill the table, the table, then what is printed; one begun opens on the table.
+ * @typedef {{ key: string, code: string, cells: string[][], output: string, order: number[], fills: string[], line: number | null, cause: number | null, ran: boolean, paste: string, why: string, part: number, stage: 0 | 1 | 2, track: import('./track.dom.js').TrackForm }} Form
  */
 
 /** @param {import('../core/next.logic.js').Action} a */
@@ -119,7 +133,9 @@ function formOf(a) {
     cause: bug?.cause ?? null,
     ran: false,
     paste: '',
-    why: ''
+    why: '',
+    part: 0,
+    stage: kept ? 1 : 0
   }
 }
 
@@ -314,6 +330,50 @@ const failed = (f, fn = false) => [
   )
 ]
 
+/**
+ * What stands at the right on a monitor, beside the words: the program, or where it is written.
+ * @param {import('../../../parts/view.dom.js').Child[]} children
+ */
+const beside = (...children) => h('div', { key: 'beside', class: 'cpp-beside' }, children)
+
+/**
+ * An answer's explanation, in parts where it is longer than the card (`drawn`).
+ * @param {import('../../../parts/view.dom.js').Child[]} children
+ */
+const inParts = (...children) => h('div', { key: 'parts', class: 'cpp-parts' }, children)
+
+/**
+ * What a worked example solves, closed in one row, for the parts on a phone that no longer show it.
+ * @param {import('../core/decode.logic.js').Problem} problem
+ */
+const taskRow = problem =>
+  h(
+    'ul',
+    { key: 'task', class: 'rows cpp-task' },
+    h('li', null, h('details', null, h('summary', null, h('span', null, h('b', null, t('The task'))), chevron()), statement(problem)))
+  )
+
+/**
+ * The lines of an explanation in reading order: a program line by line, all else whole. A label is
+ * none, a group's in a program too: it stands while what it names does (unit.css), as each part is measured too. On a monitor the words stand beside every part of the
+ * program, where the card holds them.
+ * @param {HTMLElement} box
+ */
+function unitsOf(box) {
+  const side = box.querySelector('.cpp-beside')
+  const leaves = (/** @type {Element} */ el) => (el.matches('.cpp-code') ? [...el.children] : [el])
+  const program = [...(side?.children ?? [])].flatMap(leaves)
+  const lines = (/** @type {Element[]} */ all) =>
+    all.flatMap(el => (el instanceof HTMLElement && !el.matches('.label, .cpp-label') ? [el] : []))
+  // A table to fill is cut between its rows, the program beside every part.
+  const rows = [...box.querySelectorAll('.cpp-table tr:has(input)')]
+  if (rows.length) return lines(rows)
+  const all = lines([...box.children].flatMap(el => (el === side ? program : [el])))
+  if (!side || !matchMedia('(min-width: 62.5em)').matches) return all
+  for (const el of all) el.hidden = program.includes(el)
+  return box.scrollHeight <= box.clientHeight + 1 ? lines(program) : all
+}
+
 /** A section test's item says so, and no more: not its kind, not its section. */
 const testNote = () => h('p', { key: 'test', class: 'lrn-ss-note' }, t('Section test.'))
 
@@ -332,69 +392,105 @@ function taughtIn(kind) {
   )
 }
 
+/** @param {Readonly<{ passed: number, total: number }>} v */
+const passedOf = v => t('{passed} of {total} tests passed.', { passed: v.passed, total: v.total })
+
 /**
- * The Result screen: the verdict, the tests passed of how many, the first failed test or the
- * compiler's text under the program submitted, then the reference solution with its labels, and
- * after a section test's miss where its kind is taught (`taught`).
+ * A problem right: the verdict, the tests passed and when it returns, then the reference solution
+ * with its labels.
  * @param {import('../core/decode.logic.js').Judged} item
  * @param {import('../core/decode.logic.js').Problem} problem
- * @param {import('../../../parts/view.dom.js').Child} [taught]
+ * @param {string} when it comes back
  */
-function result(item, problem, taught = null) {
-  const v = item.verdict
-  const stopped = v && !v.failed && !v.error && !item.right
-  const error = v?.error || v?.failed?.error
-  return [
-    heading(t('Result')),
-    verdict(item.right),
-    v &&
-      h(
-        'p',
-        { key: 'count' },
-        stopped
-          ? t('Stopped.')
-          : t('{passed} of {total} tests passed.', { passed: v.passed, total: v.total })
-      ),
-    error && [
-      label(t('Your program')),
-      codeBlock({ lines: item.code.split('\n'), name: t('Your program') }),
-      errorText(error, t('Error text'))
-    ],
-    v?.failed && failed(v.failed, Boolean(problem.fn)),
+const solved = (item, problem, when) => [
+  verdict(true, [item.verdict && passedOf(item.verdict), ' ', when]),
+  beside(
     label(t('The reference solution')),
-    codeBlock({
-      lines: problem.solution.lines,
-      labels: problem.solution.labels,
-      name: t('The reference solution')
+    codeBlock({ lines: problem.solution.lines, labels: problem.solution.labels, name: t('The reference solution') })
+  )
+]
+
+/**
+ * What a judged program missed: the first failed test as a question, what the program gave and what
+ * it must give; where the compiler or the run ended it, that text.
+ * @param {import('../core/decode.logic.js').Verdict | null} v null after "I do not know"
+ * @param {boolean} fn
+ * @param {string} when it comes back
+ */
+function testMissed(v, fn, when) {
+  if (!v) return outcome({ right: null, when })
+  const f = v.error ? null : v.failed
+  const error = v.error || f?.error
+  return [
+    f && (fn ? ask(t('What does {call} give?'), { call: f.input }) : ask(t('What does it print for {input}?'), { input: f.input })),
+    outcome({
+      right: false,
+      reason: v.failed || v.error ? passedOf(v) : t('Stopped.'),
+      ...(f ? { wrote: value(f.given), answer: value(f.expected) } : {}),
+      when
     }),
-    taught,
-    next(() => send({ t: 'next' }))
+    error && errorText(error, t('Error text'))
   ]
 }
 
+/** The learner's program, the line at fault lit where the error text names one. @param {string} code @param {import('../core/decode.logic.js').Verdict} v @returns {import('./miss.dom.js').Shown} */
+function ownProgram(code, v) {
+  const at = errorLine(v.error || v.failed?.error || '')
+  return { name: t('Your program'), lines: code.trimEnd().split('\n'), ...(at === null ? {} : { lit: [at] }) }
+}
+/** What stands over the learner's program on a phone. */
+const yours = () => h('p', { key: 'yours', class: 'cpp-named' }, named(t('Your program')))
+
 /**
- * A trace item answered: the verdict, the table typed beside the run's own, and the output
- * typed beside what the program prints.
+ * A problem missed: what its program gave, beside the program, then the reference solution one
+ * label at a time, and after a section test where its kind is taught (`taught`).
+ * @param {import('../core/decode.logic.js').Judged} item
+ * @param {import('../core/decode.logic.js').Problem} problem
+ * @param {string} when it comes back
+ * @param {import('../../../parts/view.dom.js').Child} taught
+ */
+function unsolved(item, problem, when, taught) {
+  const v = item.verdict
+  const solution = solutionNotes(problem.solution, t('The reference solution'))
+  const last = solution.pop()
+  return laidOut(
+    [
+      {
+        say: [asks(problem), testMissed(v, Boolean(problem.fn), when)],
+        shown: v && item.code ? ownProgram(item.code, v) : { name: t('The reference solution'), lines: problem.solution.lines }
+      },
+      ...solution,
+      ...(last ? [{ ...last, say: [last.say, taught] }] : [])
+    ],
+    v && item.code && yours()
+  )
+}
+
+/**
+ * A trace item right: the verdict, the table typed beside the run's own, and the output.
  * @param {import('../core/decode.logic.js').Judged} item
  * @param {import('../core/decode.logic.js').Trace} trace
+ * @param {string} when it comes back
  */
-function traced(item, trace) {
-  const typed = traceForm(item.code)
-  const answered = item.code !== ''
-  return [
-    heading(t('Trace item')),
-    verdict(item.right),
+const traced = (item, trace, when) => [
+  outcome({ right: true, answer: trace.output, when }),
+  h(
+    'div',
+    { class: 'cpp-pair', key: 'inputs' },
+    h('div', null, label(t('Input 1')), printed(trace.inputs[0] ?? '', t('Input 1'))),
+    h('div', null, label(t('Input 2')), printed(trace.inputs[1] ?? '', t('Input 2')))
+  ),
+  beside(
     codeBlock({ lines: trace.lines, numbered: true, name: t('The program') }),
     h(
       'div',
       { class: 'cpp-tables', key: 'tables' },
-      answered &&
-        h(
-          'div',
-          null,
-          label(t('Your table')),
-          stateTable({ columns: trace.columns, rows: typed.cells, name: t('Your table') })
-        ),
+      h(
+        'div',
+        null,
+        label(t('Your table')),
+        stateTable({ columns: trace.columns, rows: traceForm(item.code).cells, name: t('Your table') })
+      ),
       h(
         'div',
         null,
@@ -405,53 +501,90 @@ function traced(item, trace) {
           name: t("The run's table")
         })
       )
-    ),
-    label(t('Input 2')),
-    printed(trace.inputs[1] ?? '', t('Input 2')),
-    h(
-      'div',
-      { class: 'cpp-pair', key: 'outputs' },
-      answered && h('div', null, label(t('You typed')), printed(typed.output, t('You typed'))),
-      h('div', null, label(t('The program prints')), printed(trace.output, t('The program prints')))
-    ),
-    next(() => send({ t: 'next' }))
-  ]
+    )
+  )
+]
+
+/**
+ * What a row of the run asks, its line as the program reads.
+ * @param {import('../core/miss.logic.js').Step} step
+ * @param {import('../core/decode.logic.js').Trace} trace
+ */
+function rowAsks({ at, before, next }, trace) {
+  const input = trace.inputs[0] ?? ''
+  const line = (/** @type {number} */ n) => trace.lines[n]?.trim() ?? ''
+  if (!next) return ask(t('What does the program hold after {line} runs, for {input}?'), { line: line(at), input })
+  return before === null
+    ? ask(t('Which line runs first for {input}?'), { input })
+    : ask(t('Which line runs after {line}, for {input}?'), { line: line(before), input })
 }
 
 /**
- * A bug item answered: the verdict, the tests passed, the first failed test or the compiler's
- * text, then the cause, and the labelled group of the worked example the line at fault stands in.
+ * A trace item missed: the first row the learner missed, its line lit with what it leaves, then
+ * each other, then the output if that was missed too; after "I do not know" the output, then every
+ * row of the run.
+ * @param {import('../core/decode.logic.js').Judged} item
+ * @param {import('../core/decode.logic.js').Trace} trace
+ * @param {string} when it comes back
+ */
+function untraced(item, trace, when) {
+  const typed = traceForm(item.code)
+  const answered = item.code !== ''
+  const steps = stepsOf(trace, answered ? typed.cells : [])
+  const { same } = linesCompared(typed.output, trace.output)
+  const all = { name: t('The program'), lines: trace.lines }
+  /** @param {import('../core/miss.logic.js').Step} step */
+  const shown = step => ({ ...all, lit: [step.at], holds: step.holds })
+  const printsAsk = ask(t('What does it print for {input}?'), { input: trace.inputs[1] ?? '' })
+  const output = { wrote: value(typed.output), answer: value(trace.output) }
+  const rows = steps.map(step => ({
+    say:
+      step.wrote === undefined
+        ? h('p', { key: 'runs', class: 'cpp-note' }, t('The program runs this line.'))
+        : [rowAsks(step, trace), pair(value(step.wrote), value(step.answer ?? ''))],
+    shown: shown(step)
+  }))
+  const [first] = steps
+  if (!answered)
+    return laidOut([{ say: [printsAsk, outcome({ right: null, answer: output.answer, when })], shown: all }, ...rows])
+  if (!first?.wrote)
+    return laidOut([{ say: [printsAsk, outcome({ right: false, ...output, when })], shown: all }], pair(output.wrote, output.answer))
+  return laidOut(
+    [
+      {
+        say: [
+          rowAsks(first, trace),
+          outcome({
+            right: false,
+            reason: same && t('The output is right, the table is not.'),
+            wrote: value(first.wrote),
+            answer: value(first.answer ?? ''),
+            when
+          })
+        ],
+        shown: shown(first)
+      },
+      ...rows.slice(1),
+      ...(same ? [] : [{ say: [printsAsk, pair(output.wrote, output.answer)], shown: all }])
+    ],
+    pair(value(first.wrote), value(first.answer ?? ''))
+  )
+}
+
+/**
+ * A bug item right: the verdict, the tests passed and when it returns, then the cause, and the
+ * labelled group of the worked example the line at fault stands in.
  * @param {import('../core/decode.logic.js').Judged} item
  * @param {import('../core/decode.logic.js').Bug} bug
- * @param {import('../core/decode.logic.js').Problem} problem
+ * @param {ReturnType<typeof groupOf>} group
  * @param {import('../core/decode.logic.js').Problem} example the kind's worked example
+ * @param {string} when it comes back
  */
-function bugResult(item, bug, problem, example) {
-  const v = item.verdict
-  const program = bugForm(item.code).program
-  const error = v?.error || v?.failed?.error
-  const group = groupOf(example.solution, groupAt(problem.solution, bug.line))
-  return [
-    heading(t('Result')),
-    verdict(item.right),
-    v &&
-      h(
-        'p',
-        { key: 'count' },
-        // a wrong line or cause leaves every test passed: that check ran to its end
-        !v.failed && !v.error && !item.right && v.passed < v.total
-          ? t('Stopped.')
-          : t('{passed} of {total} tests passed.', { passed: v.passed, total: v.total })
-      ),
-    error &&
-      program && [
-        label(t('Your program')),
-        codeBlock({ lines: program.split('\n'), name: t('Your program') }),
-        errorText(error, t('Error text'))
-      ],
-    v?.failed && failed(v.failed, Boolean(problem.fn)),
-    label(t('The cause')),
-    h('p', { key: 'cause' }, codeSpans(causeWords(bug.cause))),
+const bugFound = (item, bug, group, example, when) => [
+  verdict(true, [item.verdict && passedOf(item.verdict), ' ', when]),
+  label(t('The cause')),
+  h('p', { key: 'cause' }, codeSpans(causeWords(bug.cause))),
+  beside(
     group && [
       label(t('Its group in the worked example')),
       codeBlock({
@@ -463,11 +596,60 @@ function bugResult(item, bug, problem, example) {
           .map(l => ({ ...l, at: l.at - group.label.at })),
         name: t('Its group in the worked example')
       })
-    ],
-    next(() => send({ t: 'next' }))
+    ]
+  )
+]
+
+/**
+ * A bug item missed: what the fix gave beside it, or the line or cause picked where the fix passed;
+ * then the line at fault lit, with how it must read, and its cause; then its group of the worked example.
+ * @param {import('../core/decode.logic.js').Judged} item
+ * @param {import('../core/decode.logic.js').Bug} bug
+ * @param {import('../core/decode.logic.js').Problem} problem
+ * @param {ReturnType<typeof groupOf>} group
+ * @param {import('../core/decode.logic.js').Problem} example the kind's worked example
+ * @param {string} when it comes back
+ */
+function bugMissed(item, bug, problem, group, example, when) {
+  const v = item.verdict
+  const form = bugForm(item.code)
+  const lines = faultyLines(problem, bug)
+  const cause = codeSpans(causeWords(bug.cause))
+  const fault = { name: t('The program'), lines, lit: [bug.line], holds: problem.solution.lines[bug.line]?.trim() ?? '' }
+  const rest = [
+    { say: answers(h('p', { key: 'cause', class: 'cpp-note' }, cause)), shown: fault },
+    ...(group
+      ? [
+          {
+            say: [
+              h('p', { key: 'group', class: 'cpp-named' }, named(t('Its group in the worked example'))),
+              h('p', { key: 'label', class: 'cpp-note' }, codeSpans(group.label.text))
+            ],
+            shown: {
+              name: t('The worked example'),
+              lines: example.solution.lines,
+              lit: group.lines.flatMap((l, i) => (l.trim() ? [group.label.at + i] : []))
+            }
+          }
+        ]
+      : [])
   ]
+  if (!v) return laidOut([{ say: [asks(problem), testMissed(v, false, when)], shown: { ...fault, lit: [], holds: '' } }, ...rest])
+  if (v.passed < v.total || v.error)
+    return laidOut([{ say: [asks(problem), testMissed(v, Boolean(problem.fn), when)], shown: ownProgram(form.program, v) }, ...rest], yours())
+  const picked = bug.causes[form.cause ?? -1]
+  const pick =
+    form.line === bug.line
+      ? { wrote: picked && codeSpans(causeWords(picked)), answer: cause }
+      : { wrote: value(lines[form.line ?? -1]?.trim() ?? ''), answer: value(bug.wrong.trim()) }
+  return laidOut(
+    [{ say: [asks(problem), outcome({ right: false, reason: passedOf(v), ...pick, when })], shown: fault }, ...rest],
+    pair(pick.wrote, pick.answer)
+  )
 }
 
+/** A bug item's line or cause picked wrong: the pick, the verdict and the right one. @param {string} key @param {import('../../../parts/view.dom.js').Child} wrote @param {import('../../../parts/view.dom.js').Child} answer */
+const missed = (key, wrote, answer) => h('div', { key }, outcome({ right: false, wrote, answer }))
 /**
  * A bug item's four causes, one press picking one.
  * @param {import('../core/decode.logic.js').Bug} bug
@@ -484,52 +666,36 @@ const causePick = (bug, onPick) => [
 ]
 
 /**
- * One side of a prediction set line by line against what the program prints, each line that
- * differs marked at its edge; the sentence beneath names their numbers.
- * @param {ReturnType<typeof linesCompared>} compared
- * @param {0 | 1} side
- * @param {string} name
- */
-const compareLines = (compared, side, name) =>
-  h(
-    'pre',
-    { class: 'cpp-out cpp-scroll', 'data-name': name, key: `out ${name}` },
-    compared.lines.map((pair, i) =>
-      h(
-        'span',
-        { key: i, class: compared.differ.includes(i + 1) ? 'cpp-line cpp-marked' : 'cpp-line' },
-        pair[side]
-      )
-    )
-  )
-
-/**
- * A changed example run: what it prints beside what you typed, and the lines that differ named.
+ * A changed example run: every line as you typed it, or what it prints for its input beside what
+ * you typed, the changed line lit with how it read before.
  * @param {string} typed
  * @param {import('../core/decode.logic.js').Change} change
  */
-function changeRan(typed, change) {
-  const compared = linesCompared(typed, change.output)
-  return [
-    h(
-      'div',
-      { class: 'cpp-pair', key: 'outputs' },
-      h('div', null, label(t('You typed')), compareLines(compared, 0, t('You typed'))),
-      h(
-        'div',
-        null,
-        label(t('The program prints')),
-        compareLines(compared, 1, t('The program prints'))
-      )
-    ),
-    h(
-      'p',
-      { key: 'differ', role: 'status' },
-      compared.same
-        ? t('Every line is the same.')
-        : t('Lines that differ: {lines}.', { lines: compared.differ.join(', ') })
-    )
-  ]
+function changeMissed(typed, change) {
+  const [wrote, answer] = [value(typed), value(change.output)]
+  return laidOut(
+    [
+      {
+        say: [
+          change.input
+            ? ask(t('What does it print for {input}?'), { input: change.input })
+            : h('p', { key: 'ask', class: 'cpp-ask' }, t('What does it print?')),
+          outcome({
+            right: false,
+            reason: t('Lines that differ: {lines}.', { lines: linesCompared(typed, change.output).differ.join(', ') }),
+            wrote,
+            answer
+          })
+        ],
+        shown: {
+          name: t('The program'),
+          lines: change.lines,
+          ...(change.at >= 0 ? { lit: [change.at], holds: t('Before: {line}', { line: change.was.trim() }) } : {})
+        }
+      }
+    ],
+    pair(wrote, answer)
+  )
 }
 
 /** How a trace item is filled in. */
@@ -538,6 +704,16 @@ const traceHow = () => [
   h('p', { key: 'row' }, t("Type the line's number first, then the value of each name after it."))
 ]
 
+/**
+ * The keys an item is dated under: a trace's own, its kind's bug item's, a problem's own and its kind's.
+ * @param {Readonly<{ id: import('../core/decode.logic.js').ItemId, kind: import('../core/decode.logic.js').KindId }>} item
+ */
+const itemKeys = ({ id, kind }) =>
+  isTrace(id) ? [id] : isBug(id) ? [bugKey(kind)] : [id, kindKey(kind)]
+
+/** An explanation the card holds whole. @type {ReturnType<typeof fitUnits>} */
+const ONE_PART = { pieces: [[0, 1]], at: 0 }
+
 export class CppWorkList extends StepScreen {
   /** The item open's own state. */
   #f = formOf({ n: 6, step: 'nothing' })
@@ -545,6 +721,8 @@ export class CppWorkList extends StepScreen {
   #exampleShown = null
   /** The item drawn last, whose typed text is kept when the screen is left. @type {import('../core/next.logic.js').Action | null} */
   #item = null
+  /** Where the item in hand stands, said in the bar: read as it is asked, and kept over its answer. */
+  #place = ''
   /** The runtime change step: null when none runs, else how far it is or why it stopped. @type {{ version: string, at: { done: number, of: number } | string } | null} */
   #check = null
 
@@ -560,10 +738,16 @@ export class CppWorkList extends StepScreen {
     const hidden = () => {
       if (document.visibilityState === 'hidden') keep()
     }
+    // Another size cuts the parts of an explanation elsewhere.
+    const again = () => {
+      if (this.querySelector('[data-part]')) this.update()
+    }
+    addEventListener('resize', again)
     addEventListener('pagehide', keep)
     document.addEventListener('visibilitychange', hidden)
     this.onLeave(() => {
       this.#keep()
+      removeEventListener('resize', again)
       removeEventListener('pagehide', keep)
       document.removeEventListener('visibilitychange', hidden)
     })
@@ -574,11 +758,75 @@ export class CppWorkList extends StepScreen {
   drawn() {
     super.drawn()
     markScroll(this)
+    const box = this.querySelector('.cpp-parts')
+    const parts = box instanceof HTMLElement ? fitUnits(box, unitsOf(box), this.#f.part) : (this.#notes ?? ONE_PART)
+    showLit(this)
+    if (box instanceof HTMLElement) {
+      // A line taller than the card is reached by the arrow keys.
+      if (box.scrollHeight > box.clientHeight + 1) box.tabIndex = 0
+      else box.removeAttribute('tabindex')
+      stopInView(box)
+      box.dataset.part = `${parts.at + 1} of ${parts.pieces.length}`
+    }
+    const changed = JSON.stringify(parts) !== JSON.stringify(this.#parts)
+    this.#parts = parts
+    // A question keeps its place before and after its answer; a teaching step says its part.
+    const place = this.#place || UNIT.title
+    standAt(
+      this.#item?.step === 'example' && parts.pieces.length > 1
+        ? t('{title}, part {part} of {parts}', { title: place, part: parts.at + 1, parts: parts.pieces.length })
+        : place
+    )
+    if (changed) this.update()
+  }
+
+  /** The parts of the explanation in view, and which is shown. */
+  #parts = ONE_PART
+  /** A wrong answer's notes as parts, counted as they are drawn; null on any other screen. @type {ReturnType<typeof fitUnits> | null} */
+  #notes = null
+
+  /** A wrong answer's screen: its note in view and the way on. @param {string} name @param {readonly import('./miss.dom.js').Note[]} notes @param {() => void} [on] */
+  #noted(name, notes, on) {
+    const at = Math.min(this.#f.part, notes.length - 1)
+    this.#notes = this.#parts = { pieces: notes.map((_, i) => [i, i + 1]), at }
+    return [h('h3', { tabindex: '-1', key: `h ${name}`, class: 'sr-only' }, name), noted(notes, at), this.#onward(on)]
+  }
+
+  /** A right answer's screen, in parts where it is longer than the card. @param {string} name @param {import('../../../parts/view.dom.js').Child} children */
+  #told(name, children) {
+    return [heading(name), inParts(children), this.#onward()]
+  }
+
+  /**
+   * The way on: the next part, then the next item. `before` goes back from the first part, and
+   * `beside` is what else may be pressed.
+   * @param {() => void} [on]
+   * @param {{ before?: () => void, beside?: import('../../../parts/view.dom.js').Child }} [more]
+   */
+  #onward(on = () => send({ t: 'next' }), { before: out, beside: also } = {}) {
+    const { pieces, at } = this.#parts
+    const turn = (/** @type {number} */ part) => {
+      this.#set({ part })
+      this.focusSoon('h3')
+    }
+    const before = pieces[at - 1]
+    const after = pieces[at + 1]
+    return actionsAs(
+      'next',
+      (before || out) && choice({ label: t('Back'), onPress: () => (before ? turn(before[0]) : out?.()) }),
+      also,
+      choice({
+        primary: true,
+        label: t('Next'),
+        onPress: () => (after ? turn(after[0]) : on())
+      })
+    )
   }
 
   /** The runtime change step, when the runner reports another compiler than the one stored. */
   async #runtime() {
     const { runtime } = cppView().record
+    if (!runtime) return
     const about = await aboutRunner()
     if (!about.ok || !runtimeChanged(runtime, about.value)) return
     const version = about.value.version
@@ -634,6 +882,7 @@ export class CppWorkList extends StepScreen {
   }
 
   view() {
+    this.#notes = null
     const { course, record } = cppView()
     const day = today()
     if (this.#check) return step(checking(this.#check.version, this.#check.at), { key: 'check' })
@@ -641,10 +890,13 @@ export class CppWorkList extends StepScreen {
     // the contest's day is read in the stored zone; on it the contest is the whole plan, and an
     // item open stays open for the next day
     const zoned = server ? zoneDay(clock.get(), server.zone) : day
-    if (server && contestToday(course, record, day))
+    if (server && contestToday(course, record, day)) {
+      this.#place = t('Contest')
       return step(contest(server), { key: 'contest' })
+    }
     const item = nextAction(course, record, day, zoned)
     if (this.#f.key !== keyOf(item)) this.#f = formOf(item)
+    if (!('right' in item) || !this.#item || !('id' in this.#item) || this.#item.id !== item.id) this.#place = itemPlace(course, record, item, day)
     this.#item = item
     const ahead = server && server.next.slice(0, 10) > zoned && startGate(course, record)
     const waits = waitsForProblems(course, record)
@@ -701,7 +953,13 @@ export class CppWorkList extends StepScreen {
         }
         return [
           runnerDown.get() && trackRunnerDown(),
-          trackItem(cppView().course, item, { form: this.#f.track, set, running, day })
+          trackItem(cppView().course, item, {
+            form: this.#f.track,
+            set,
+            running,
+            day,
+            noted: (name, notes) => this.#noted(name, notes)
+          })
         ]
       }
       case 'start':
@@ -742,6 +1000,34 @@ export class CppWorkList extends StepScreen {
   }
 
   /**
+   * A new kind, named, before its worked example: "I already know this", or the example.
+   * @param {import('../core/decode.logic.js').KindId} kind
+   * @param {string} day
+   */
+  #newKind(kind, day) {
+    return [
+      heading(t('A new kind')),
+      h('p', { class: 'lrn-ask' }, cppView().course.kinds.find(k => k.id === kind)?.name ?? ''),
+      actionsAs(
+        'known',
+        choice({
+          label: t('I already know this'),
+          rare: true,
+          onPress: () => send({ t: 'known-start', kind, day })
+        }),
+        choice({
+          primary: true,
+          label: t('Show the worked example'),
+          onPress: () => {
+            this.#exampleShown = kind
+            this.update()
+          }
+        })
+      )
+    ]
+  }
+
+  /**
    * A study item: its kind's content, once its file has arrived, then its screen.
    * @param {Exclude<Extract<import('../core/next.logic.js').Action, { kind: unknown }>, { step: 'track' | 'track-example' | 'track-waits' }>} item
    * @param {string} day
@@ -753,50 +1039,41 @@ export class CppWorkList extends StepScreen {
     if (item.step === 'start') return this.#start(content.start, day)
     // Before a new kind's worked example, nothing of it shown: "I already know this", or the example.
     if (item.step === 'example' && this.#exampleShown !== item.kind && knownOpen(item.kind))
-      return [
-        heading(t('A new kind')),
-        h('p', null, cppView().course.kinds.find(k => k.id === item.kind)?.name ?? ''),
-        actionsAs(
-          'known',
-          choice({
-            label: t('I already know this'),
-            onPress: () => send({ t: 'known-start', kind: item.kind, day })
-          }),
-          choice({
-            primary: true,
-            label: t('Show the worked example'),
-            onPress: () => {
-              this.#exampleShown = item.kind
-              this.update()
-            }
-          })
-        )
-      ]
+      return this.#newKind(item.kind, day)
     if (item.step === 'example')
       return [
         heading(t('Worked example')),
-        statement(content.example),
-        codeBlock({
-          lines: content.example.solution.lines,
-          labels: content.example.solution.labels,
-          name: t('The worked example')
-        }),
-        next(() => send({ t: 'example-read', kind: item.kind, day }))
+        taskRow(content.example),
+        inParts(
+          statement(content.example),
+          beside(
+            codeBlock({
+              lines: content.example.solution.lines,
+              labels: content.example.solution.labels,
+              name: t('The worked example')
+            })
+          )
+        ),
+        this.#onward(() => send({ t: 'example-read', kind: item.kind, day }))
       ]
     if (item.step === 'change') return this.#change(item.kind, content, day)
     if (!('id' in item)) return null
-    if (isBug(item.id)) return this.#bugItem(item, content, day)
+    const when = returns(cppView().record, itemKeys(item), day)
+    if (isBug(item.id)) return this.#bugItem(item, content, day, when)
     if (isTrace(item.id)) {
-      const trace = traceOn(content, cppView().record.recall[item.id], day)
-      return 'right' in item ? traced(item, trace) : this.#trace(item, trace, day)
+      const lines = cppView().record.recall[item.id]
+      // An answer left open past midnight still stands beside the program it was given for.
+      const trace = traceOn(content, lines, 'right' in item ? (lines?.at(-1)?.date ?? day) : day)
+      if (!('right' in item)) return this.#trace(item, trace, day)
+      const name = t('Trace item')
+      return item.right ? this.#told(name, traced(item, trace, when)) : this.#noted(name, untraced(item, trace, when))
     }
     const problem = content.problems[item.id]
     if (!problem) return h('p', null, NOT_LOADED)
+    if ('right' in item && !item.right)
+      return this.#noted(t('Result'), unsolved(item, problem, when, item.step === 'test' && taughtIn(item.kind)))
     if ('right' in item)
-      return [
-        item.step === 'test' && testNote(),
-        result(item, problem, item.step === 'test' && !item.right ? taughtIn(item.kind) : null)
-      ]
+      return [item.step === 'test' && testNote(), this.#told(t('Result'), solved(item, problem, when))]
     return [
       item.step === 'test' && testNote(),
       item.step === 'parsons'
@@ -810,14 +1087,18 @@ export class CppWorkList extends StepScreen {
    * @param {import('../core/decode.logic.js').Judged | import('../core/decode.logic.js').Asked} item
    * @param {NonNullable<Exclude<ReturnType<typeof kindNow>, 'failed'>>} content
    * @param {string} day
+   * @param {string} when it comes back
    */
-  #bugItem(item, content, day) {
+  #bugItem(item, content, day, when) {
     const bug = content.bugs.find(b => b.id === item.id)
     const problem = bug && content.problems[bug.problem]
     if (!bug || !problem) return h('p', null, NOT_LOADED)
-    return 'right' in item
-      ? bugResult(item, bug, problem, content.example)
-      : this.#bug(item, bug, problem, day)
+    if (!('right' in item)) return this.#bug(item, bug, problem, day)
+    const { example } = content
+    const group = groupOf(example.solution, groupAt(problem.solution, bug.line))
+    return item.right
+      ? this.#told(t('Result'), bugFound(item, bug, group, example, when))
+      : this.#noted(t('Result'), bugMissed(item, bug, problem, group, example, when))
   }
 
   /**
@@ -832,12 +1113,17 @@ export class CppWorkList extends StepScreen {
       say(rowSaid(start, shown))
       send({ t: 'start-row' })
     }
-    return filledTrace(start, shown, { onRow, onNext: () => send({ t: 'start-read', day }) })
+    const onHow = () => {
+      this.#set({ stage: 1 })
+      this.focusSoon('h3')
+    }
+    return filledTrace(start, shown, { how: this.#f.stage === 0 && shown < 2, onHow, onRow, onNext: () => send({ t: 'start-read', day }) })
   }
 
   /**
-   * A trace item asked: the numbered program beside the state table with its rows blank, the
-   * first input, then the second input and a field for what the program prints for it.
+   * A trace item asked, in three parts: how the table is filled; the first input over the numbered
+   * program and the state table with its rows blank; the second input over the program and a field
+   * for what it prints.
    * @param {import('../core/decode.logic.js').Asked} item
    * @param {import('../core/decode.logic.js').Trace} trace
    * @param {string} day
@@ -845,44 +1131,71 @@ export class CppWorkList extends StepScreen {
   #trace(item, trace, day) {
     const f = this.#f
     const width = trace.columns.length + 1
-    // Check stays locked while nothing is typed: an empty answer is no try ("No further step" is)
-    const traced = () => Boolean(f.output.trim()) || f.cells.some(r => r.some(c => c.trim()))
     f.cells = trace.rows.map((_, r) =>
       Array.from({ length: width }, (_, c) => f.cells[r]?.[c] ?? '')
     )
+    const turn = (/** @type {Form['stage']} */ stage) => {
+      this.#set({ stage, part: 0 })
+      this.focusSoon('h3')
+    }
+    if (f.stage === 0)
+      return [
+        heading(t('Trace item')),
+        ...traceHow(),
+        cellRule(),
+        actionsAs('next', choice({ primary: true, label: t('Next'), onPress: () => turn(1) }))
+      ]
+    const unknown = choice({
+      label: t('I do not know'),
+      onPress: () => send({ t: 'no-further-step', item, code: '', day })
+    })
+    if (f.stage === 1)
+      return [
+        inParts(
+          givenInput(t('Trace item'), t('Input 1'), trace.inputs[0] ?? ''),
+          programBeside(
+            trace.lines,
+            stateTable({
+              columns: trace.columns,
+              rows: f.cells,
+              name: t('Your state table'),
+              edit: (r, c, v) => {
+                const row = f.cells[r]
+                if (row) row[c] = v
+              }
+            })
+          )
+        ),
+        this.#onward(() => turn(2), { before: () => turn(0), beside: unknown })
+      ]
+    return this.#printed(item, trace, day, { back: () => turn(1), unknown })
+  }
+
+  /**
+   * The last part of a trace item: the second input, the program and the field for what it prints.
+   * @param {import('../core/decode.logic.js').Asked} item
+   * @param {import('../core/decode.logic.js').Trace} trace
+   * @param {string} day
+   * @param {{ back: () => void, unknown: import('../../../parts/view.dom.js').Child }} more
+   */
+  #printed(item, trace, day, { back, unknown }) {
+    const f = this.#f
+    // Check stays locked while nothing is typed: an empty answer is no try ("I do not know" is)
+    const traced = () => Boolean(f.output.trim()) || f.cells.some(r => r.some(c => c.trim()))
     return [
-      heading(t('Trace item')),
-      ...traceHow(),
-      label(t('Input 1')),
-      printed(trace.inputs[0] ?? '', t('Input 1')),
-      cellRule(),
+      givenInput(t('Trace item'), t('Input 2'), trace.inputs[1] ?? ''),
       programBeside(
         trace.lines,
-        stateTable({
-          columns: trace.columns,
-          rows: f.cells,
-          name: t('Your state table'),
-          edit: (r, c, v) => {
-            const was = traced()
-            const row = f.cells[r]
-            if (row) row[c] = v
-            if (was !== traced()) this.update()
-          }
+        printedField(f.output, v => {
+          const was = traced()
+          f.output = v
+          if (was !== traced()) this.update()
         })
       ),
-      label(t('Input 2')),
-      printed(trace.inputs[1] ?? '', t('Input 2')),
-      printedField(f.output, v => {
-        const was = traced()
-        f.output = v
-        if (was !== traced()) this.update()
-      }),
       actionsAs(
         'answer',
-        choice({
-          label: t('No further step'),
-          onPress: () => send({ t: 'no-further-step', item, code: '', day })
-        }),
+        choice({ label: t('Back'), onPress: back }),
+        unknown,
         choice({
           primary: true,
           label: t('Check'),
@@ -893,6 +1206,13 @@ export class CppWorkList extends StepScreen {
         })
       )
     ]
+  }
+
+  /** "Run" on a changed example: whether every line came as typed, said and shown. @param {import('../core/decode.logic.js').Change} change */
+  #ranChange(change) {
+    this.#set({ ran: true })
+    say(linesCompared(this.#f.output, change.output).same ? t('Every line is the same.') : t('Wrong.'))
+    this.focusSoon('h3')
   }
 
   /**
@@ -906,7 +1226,10 @@ export class CppWorkList extends StepScreen {
   #change(kind, content, day) {
     const change = content.change
     const f = this.#f
-    if (!change) return next(() => send({ t: 'change-read', kind, day }))
+    const on = () => send({ t: 'change-read', kind, day })
+    if (!change) return next(on)
+    const { same } = linesCompared(f.output, change.output)
+    if (f.ran && !same) return this.#noted(t('Changed example'), changeMissed(f.output, change), on)
     return [
       heading(t('Changed example')),
       h('p', { key: 'what' }, t('This is the worked example with one change.')),
@@ -914,12 +1237,14 @@ export class CppWorkList extends StepScreen {
         h('p', { key: 'at' }, t('Line {n} is changed. Before, it read:', { n: change.at + 1 })),
         printed(change.was, t('Line {n} before', { n: change.at + 1 }))
       ],
-      codeBlock({
-        lines: change.lines,
-        numbered: true,
-        name: t('The program'),
-        marked: change.at
-      }),
+      beside(
+        codeBlock({
+          lines: change.lines,
+          numbered: true,
+          name: t('The program'),
+          marked: change.at
+        })
+      ),
       change.at < 0 && [
         h('p', { key: 'at' }, t('Its input is changed. Before, it read:')),
         printed(change.was, t('Input before'))
@@ -943,18 +1268,23 @@ export class CppWorkList extends StepScreen {
                 label: t('Run'),
                 disabled: !f.output.trim(),
                 why: t('Type what you expect it to print first.'),
-                onPress: () => this.#set({ ran: true })
+                onPress: () => this.#ranChange(change)
               })
             )
           ]
-        : [changeRan(f.output, change), next(() => send({ t: 'change-read', kind, day }))]
+        : [
+            label(t('The program prints')),
+            printed(change.output, t('The program prints')),
+            h('p', { key: 'same' }, t('Every line is the same.')),
+            next(on)
+          ]
     ]
   }
 
   /**
    * A bug item: the failing test, the program to press the line at fault in; once pressed, the
    * line at fault and its four causes; once picked, the cause and the program in the editor, with
-   * "Check" and "No further step". A wrong press shows the right line or cause, and goes on.
+   * "Check" and "I do not know". A wrong press shows the right line or cause, and goes on.
    * @param {import('../core/decode.logic.js').Asked} item
    * @param {import('../core/decode.logic.js').Bug} bug
    * @param {import('../core/decode.logic.js').Problem} problem
@@ -963,33 +1293,51 @@ export class CppWorkList extends StepScreen {
   #bug(item, bug, problem, day) {
     const f = this.#f
     const lines = faultyLines(problem, bug)
+    const picked = bug.causes[f.cause ?? -1]
     return [
       heading(t('Bug item')),
+      // what was picked is judged at the top, over the problem it is read against
+      f.line !== null &&
+        (f.line === bug.line
+          ? verdict(true, t('Line {n} is at fault.', { n: bug.line + 1 }), 'line')
+          : missed('line', value(lines[f.line]?.trim() ?? ''), value(bug.wrong.trim()))),
+      picked &&
+        (picked === bug.cause
+          ? verdict(true, codeSpans(causeWords(bug.cause)), 'cause')
+          : missed('cause', codeSpans(causeWords(picked)), codeSpans(causeWords(bug.cause)))),
+      f.cause !== null && h('p', { key: 'fix' }, t('Fix the program, then press Check.')),
       h('p', { key: 'what' }, t('This program has one fault. It fails the test below.')),
       statement(problem),
       failed({ ...shownTest(bug.test), error: '' }, Boolean(problem.fn)),
       f.line === null
         ? [
             h('p', { key: 'press' }, t('Press the line at fault.')),
-            codeBlock({
-              lines,
-              name: t('The program'),
-              onLine: at => {
-                // the first press stands, a reload included
-                this.#set({ line: at })
-                this.#keep()
-                this.focusSoon('h3')
-              }
-            })
+            beside(
+              codeBlock({
+                lines,
+                name: t('The program'),
+                onLine: at => {
+                  // the first press stands, a reload included
+                  this.#set({ line: at })
+                  this.#keep()
+                  this.focusSoon('h3')
+                }
+              })
+            )
           ]
         : [
             // once the cause is picked, the program stands in the editor alone
-            f.cause === null && codeBlock({ lines, numbered: true, name: t('The program') }),
-            verdict(f.line === bug.line, t('Line {n} is at fault.', { n: bug.line + 1 }), 'line'),
+            f.cause === null &&
+              beside(
+                f.line === bug.line
+                  ? codeBlock({ lines, numbered: true, name: t('The program') })
+                  : program({ lines, name: t('The program'), lit: [bug.line] }, [])
+              ),
             f.cause === null
               ? causePick(bug, i => {
                   this.#set({ cause: i, code: f.code || `${lines.join('\n')}\n` })
                   this.#keep()
+                  this.focusSoon('h3')
                 })
               : this.#bugFix(item, bug, problem, day)
           ]
@@ -997,8 +1345,8 @@ export class CppWorkList extends StepScreen {
   }
 
   /**
-   * A bug item's fix, its line pressed and its cause picked: the cause's verdict, the program in
-   * the editor, "Check" and "No further step"; while the program runs, "Stop".
+   * A bug item's fix, its line pressed and its cause picked: the program in
+   * the editor, "Check" and "I do not know"; while the program runs, "Stop".
    * @param {import('../core/decode.logic.js').Asked} item
    * @param {import('../core/decode.logic.js').Bug} bug
    * @param {import('../core/decode.logic.js').Problem} problem
@@ -1010,19 +1358,19 @@ export class CppWorkList extends StepScreen {
     const tests = [...problem.examples, ...problem.tests]
     const form = () => formText({ line: f.line, cause: f.cause, program: f.code })
     return [
-      verdict(bug.causes[f.cause ?? -1] === bug.cause, codeSpans(causeWords(bug.cause)), 'cause'),
-      h('p', { key: 'fix' }, t('Fix the program, then press Check.')),
-      editor(f.code, v => {
-        const was = !f.code.trim()
-        f.code = v
-        if (was !== !v.trim()) this.update()
-      }),
+      beside(
+        editor(f.code, v => {
+          const was = !f.code.trim()
+          f.code = v
+          if (was !== !v.trim()) this.update()
+        })
+      ),
       runnerDown.get() && why(RUNNER_DOWN, 'cpp-runner-why'),
       this.#running(item, open?.running ?? null, tests.length, day) ??
         actionsAs(
           'answer',
           choice({
-            label: t('No further step'),
+            label: t('I do not know'),
             onPress: () => send({ t: 'no-further-step', item, code: form(), day })
           }),
           choice({
@@ -1047,7 +1395,7 @@ export class CppWorkList extends StepScreen {
 
   /**
    * A problem: the statement, its examples, the editor; "Run on the examples", "Check", and
-   * beside them "No further step"; while a program runs, "Stop". The compiler's text stands
+   * beside them "I do not know"; while a program runs, "Stop". The compiler's text stands
    * under the program, and each example's output beside what it expects.
    * @param {import('../core/decode.logic.js').Asked} item
    * @param {import('../core/decode.logic.js').Problem} problem
@@ -1062,29 +1410,31 @@ export class CppWorkList extends StepScreen {
       heading(t('Problem')),
       statement(problem),
       examplesOf(problem),
-      editor(f.code, v => {
-        const was = !f.code.trim()
-        f.code = v
-        if (was !== !v.trim()) this.update()
-      }),
-      last && !last.compiled && errorText(last.error, t('Error text')),
-      last && last.compiled && !problem.fn && runErrors(last.runs),
-      last &&
-        last.compiled &&
-        (problem.fn ? ranCalls(last.runs[0]?.stdout ?? '') : ran(problem.examples, last.runs)),
+      beside(
+        editor(f.code, v => {
+          const was = !f.code.trim()
+          f.code = v
+          if (was !== !v.trim()) this.update()
+        }),
+        last && !last.compiled && errorText(last.error, t('Error text')),
+        last && last.compiled && !problem.fn && runErrors(last.runs),
+        last &&
+          last.compiled &&
+          (problem.fn ? ranCalls(last.runs[0]?.stdout ?? '') : ran(problem.examples, last.runs))
+      ),
       runnerDown.get() && why(RUNNER_DOWN, 'cpp-runner-why'),
       this.#running(item, open?.running ?? null, all.length, day) ??
         actionsAs(
           'answer',
           choice({
-            label: t('No further step'),
-            onPress: () => send({ t: 'no-further-step', item, code: f.code, day })
-          }),
-          choice({
             label: t('Run on the examples'),
             disabled: !f.code.trim(),
             why: t('Write your program first.'),
             onPress: () => send({ t: 'run-examples', item, code: f.code, tests: problem.examples })
+          }),
+          choice({
+            label: t('I do not know'),
+            onPress: () => send({ t: 'no-further-step', item, code: f.code, day })
           }),
           choice({
             primary: true,
@@ -1119,7 +1469,7 @@ export class CppWorkList extends StepScreen {
 
   /**
    * A Parsons problem: the statement, its examples, the shuffled lines to put in order with their
-   * blanks to fill, and "Check"; beside it "No further step".
+   * blanks to fill, and "Check"; beside it "I do not know".
    * @param {import('../core/decode.logic.js').Asked} item
    * @param {import('../core/decode.logic.js').Problem} problem
    * @param {string} day
@@ -1147,26 +1497,28 @@ export class CppWorkList extends StepScreen {
           'Press each line in the order it runs: it goes to the next empty place. Then fill each blank.'
         )
       ),
-      parsonsBoard({
-        parsons,
-        order: f.order,
-        fills: f.fills,
-        onPlace: at => {
-          this.#set({ order: [...f.order, at] })
-          // the next line to place, or once all are placed, the first blank
-          this.focusSoon(f.order.length < parsons.lines.length ? '.cpp-pool-line' : '.cpp-blank')
-        },
-        onTake: slot => this.#set({ order: f.order.filter((_, k) => k !== slot) }),
-        onFill: (blank, text) => {
-          f.fills[blank] = text
-        }
-      }),
+      beside(
+        parsonsBoard({
+          parsons,
+          order: f.order,
+          fills: f.fills,
+          onPlace: at => {
+            this.#set({ order: [...f.order, at] })
+            // the next line to place, or once all are placed, the first blank
+            this.focusSoon(f.order.length < parsons.lines.length ? '.cpp-pool-line' : '.cpp-blank')
+          },
+          onTake: slot => this.#set({ order: f.order.filter((_, k) => k !== slot) }),
+          onFill: (blank, text) => {
+            f.fills[blank] = text
+          }
+        })
+      ),
       runnerDown.get() && why(RUNNER_DOWN, 'cpp-runner-why'),
       this.#running(item, open?.running ?? null, all.length, day) ??
         actionsAs(
           'answer',
           choice({
-            label: t('No further step'),
+            label: t('I do not know'),
             onPress: () => send({ t: 'no-further-step', item, code: '', day })
           }),
           choice({

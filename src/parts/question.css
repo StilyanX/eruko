@@ -1,0 +1,359 @@
+/* Hides: a question on its card (mixed-practice.element.js, answer.dom.js) and the end of a day
+   (day-end.dom.js). The question stands at the card's top, its place in the day in the bar, its drawing beside it on a monitor and under it on a phone. The answer is written
+   where it will stand; its edge turns gold when the learner found it. */
+@layer study {
+  .lrn .q-ask,
+  .lrn .lrn-ss:has(> .q-ask) .lrn-ss-text,
+  .q-field > .field {
+    font-size: 1.32rem;
+    letter-spacing: -0.006em;
+  }
+  .lrn .q-ask {
+    margin-bottom: 14px;
+  }
+  /* As wide as a lesson's card, with no room kept for a bar that scrolls. */
+  html:has(.lrn-sheet) {
+    scrollbar-gutter: auto;
+  }
+  .lrn .q-note,
+  .lrn .lrn-ss:has(> .q-ask) .lrn-ss-note {
+    margin: 0 0 4px;
+    font-size: 1.03rem;
+    line-height: 1.38;
+    color: var(--text-2);
+  }
+  /* Said over the first question of a course, as a lesson says it. */
+  .q-first {
+    margin: 0 0 2px;
+    font-size: 1.03rem;
+    font-weight: var(--weight-head);
+    line-height: 1.35;
+    color: var(--text-2);
+  }
+  .q-type {
+    display: flex;
+    flex-direction: column;
+  }
+  .q-field {
+    margin: 0 0 8px;
+  }
+  .q-field > .field {
+    width: 100%;
+    height: 54px;
+    padding-inline: 18px;
+    background: var(--q-in);
+    border-radius: 16px;
+  }
+  .lrn-sheet {
+    --q-in: var(--chosen);
+  }
+
+  /* The question's drawing is seen whole: drawn at its letters' own size where there is room, and no
+     smaller than three fifths of it, where it scrolls. What it shows is said to who hears the page. */
+  .lrn-ss:has(> .q-ask) .lrn-ss-figure svg {
+    --q-own: calc(var(--figure-width) * var(--type-body));
+    width: clamp(0.6 * var(--q-own), 100%, var(--q-own));
+    margin-inline: auto;
+  }
+  .lrn-ss:has(> .q-ask) .lrn-ss-figure figcaption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* A triangle tied to its words (kernel/triangle.logic.js): each side as its letter is marked, one
+     whole, one broken, one double, so no side is told by its colour alone. */
+  .q-side {
+    stroke-width: 5.4;
+  }
+  .q-side-a {
+    stroke: var(--v1);
+  }
+  .q-side-b {
+    stroke: var(--v2);
+    stroke-dasharray: 18 6;
+  }
+  .q-side-c {
+    stroke: var(--v3);
+  }
+  .q-side-gap {
+    stroke: var(--raised);
+    stroke-width: 1.6;
+  }
+  .q-angle {
+    stroke-width: 1.6;
+  }
+  .q-found {
+    fill: currentColor;
+    stroke: none;
+  }
+  .q-found-at {
+    fill: var(--raised);
+    font-weight: var(--weight-label);
+  }
+  .q-tied [data-side] {
+    padding-bottom: 0.08em;
+    border-bottom: 3px solid var(--v1);
+  }
+  .q-tied [data-side='b'] {
+    border-bottom: 3px dashed var(--v2);
+  }
+  .q-tied [data-side='c'] {
+    border-bottom: 5px double var(--v3);
+  }
+
+  /* The words of a mark lie on the card's ground, over what scrolls under them. */
+  .lrn-sheet .mark > legend {
+    float: left;
+    width: 100%;
+  }
+  .lrn-sheet .mark > :is(.actions, .mark-options) {
+    clear: both;
+  }
+
+  /* What stands after an answer (outcome.dom.js), in a question and in a lesson, whose sizes are --l
+     and --s: a right answer in the filled place, the verdict, a name over a value. */
+  .lrn .q-put {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1em 0.35em;
+    margin: 0 0 8px;
+  }
+  .lrn .q-name {
+    flex: 0 0 100%;
+    font-size: var(--s, 1.03rem);
+    font-weight: var(--weight-text);
+    line-height: 1.35;
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+  .q-slot {
+    display: inline-block;
+    max-width: 100%;
+    min-width: 3.6em;
+    padding: 0.2em 0.8em;
+    font-weight: var(--weight-label);
+    text-align: center;
+    overflow-wrap: anywhere;
+    background: var(--hover);
+    border-radius: 12px;
+  }
+  .q-got {
+    box-shadow: inset 0 0 0 2px var(--kept);
+  }
+  /* What was written and what is right, side by side: one in grey, one bold, neither in a box. */
+  .lrn .q-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 2.2rem;
+    margin: 0 0 14px;
+  }
+  .lrn .q-pair > .q-put {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+  .q-pair .q-name {
+    display: block;
+  }
+  .q-own,
+  .q-answer {
+    font-size: 1.2em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .q-own {
+    color: var(--text-2);
+  }
+  .q-answer,
+  .q-answer math {
+    font-weight: var(--weight-head);
+  }
+  .lrn .q-when {
+    margin-bottom: 12px;
+    font-size: var(--s, 1.03rem);
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  .lrn .q-verdict {
+    margin-bottom: 10px;
+    line-height: 1.4;
+    outline-offset: 6px;
+  }
+  .lrn :is(.q-put, .q-verdict) {
+    font-size: var(--l, 1.32rem);
+    letter-spacing: -0.006em;
+  }
+  /* What an answer shows, as high as the card has room, in parts where it is longer
+     (mixed-practice.element.js). */
+  .q-parts {
+    flex: 1 1 0;
+    min-height: 14rem;
+    scroll-margin-bottom: 5.6rem;
+    margin-inline: -4px;
+    padding-inline: 4px;
+    overflow: hidden auto;
+  }
+  .q-parts [hidden] {
+    display: none;
+  }
+  .q-taught a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+  }
+  .lrn .lrn-ss:has(> .q-ask) .lrn-ss-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .lrn .lrn-ss:has(> .q-ask) .lrn-ss-line {
+    margin: 0;
+    padding: 8px 0;
+  }
+  /* The reason under a line is said lower than the line, here and in a lesson. */
+  .lrn {
+    --why: color-mix(in oklab, var(--text-2) 90%, var(--raised));
+  }
+  .lrn .lrn-ss:has(> .q-ask) .lrn-ss-reason {
+    padding: 0;
+    font-size: 1.03rem;
+    color: var(--why);
+    border: 0;
+  }
+
+  /* The day's end is a card like any other: its counts and list where the words stand, the course's
+     large sign where a drawing does, Finish where Next was. */
+  .lrn .q-end h2 {
+    margin: 0 0 8px;
+    font-size: 1.7rem;
+    line-height: 1.24;
+    letter-spacing: -0.022em;
+    color: var(--text);
+  }
+  .q-end h2 > span {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .q-swatch {
+    flex: none;
+    width: 0.72em;
+    height: 0.72em;
+    border-radius: 0.12em;
+  }
+  .q-swatch .sign-line {
+    stroke-width: 3;
+  }
+  .lrn .q-end h3 {
+    margin: 24px 0 4px;
+    font-size: 1.12rem;
+  }
+  .lrn .q-end .rows {
+    margin: 0;
+    padding: 0;
+  }
+  .q-sign {
+    display: grid;
+    place-items: center;
+    padding: 20px 0 4px;
+  }
+  .q-end .sign-big {
+    width: 72%;
+    height: min(60vw, 28dvh);
+  }
+
+  @media (max-width: 62.4375em) {
+    /* A tall drawing leaves room for the question's last line over the buttons. */
+    .lrn-ss:has(> .q-ask) .lrn-ss-figure svg {
+      max-height: 31dvh;
+    }
+  }
+
+  @media (min-width: 62.5em) {
+    .lrn .q-ask,
+    .lrn .lrn-ss:has(> .q-ask) .lrn-ss-text,
+    .q-field > .field {
+      font-size: 1.84rem;
+    }
+    .lrn .q-ask {
+      margin-bottom: 1.6rem;
+    }
+    .lrn .q-note,
+    .lrn .lrn-ss:has(> .q-ask) .lrn-ss-note,
+    .lrn .lrn-ss:has(> .q-ask) .lrn-ss-reason {
+      font-size: 1.24rem;
+    }
+    .lrn .q-first {
+      font-size: 1.24rem;
+    }
+    .q-field {
+      margin: 0 0 0.6rem;
+      padding: 0;
+    }
+    .q-field > .field {
+      width: min(19rem, 100%);
+      height: 3.7rem;
+      padding-inline: 1.2rem;
+    }
+    .lrn :is(.q-put, .q-verdict) {
+      font-size: var(--l, 1.84rem);
+    }
+    .lrn :is(.q-name, .q-when) {
+      font-size: var(--s, 1.24rem);
+    }
+    .lrn .q-pair {
+      gap: 1rem 3.25rem;
+      margin: 1.6rem 0 1.5rem;
+    }
+    .q-slot {
+      min-height: 3.2rem;
+      border-radius: 0.95rem;
+    }
+    .lrn .lrn-ss:has(> .q-ask) .lrn-ss-line {
+      padding: 0.5rem 0;
+    }
+    .lrn-sheet .lrn-ss:has(> .q-ask) > :not(.actions, .mark, .q-type, .sr-only) {
+      max-width: 46rem;
+    }
+    /* A question with a drawing: words at the left, the drawing at the right in one place. */
+    .lrn-ss:has(> .q-ask ~ .lrn-ss-figure) {
+      --q-words: min(39rem, 40vw);
+    }
+    .lrn-sheet .lrn-ss:has(> .q-ask ~ .lrn-ss-figure) > :not(.actions, .mark, .lrn-ss-figure, .sr-only) {
+      max-width: var(--q-words);
+    }
+    .lrn-ss > .q-ask ~ .lrn-ss-figure {
+      position: absolute;
+      top: var(--sheet-top);
+      right: var(--sheet-pad);
+      width: calc(100% - 2 * var(--sheet-pad) - var(--q-words) - 3.4rem);
+      margin: 0;
+    }
+    .lrn .q-end h2 {
+      font-size: 2.4rem;
+    }
+    .lrn .q-end h3 {
+      margin: 2.2rem 0 0.4rem;
+      font-size: 1.24rem;
+    }
+    .lrn-sheet .q-end > :not(.actions, .q-sign) {
+      max-width: min(39rem, 40vw);
+    }
+    .q-sign {
+      position: absolute;
+      top: var(--sheet-top);
+      right: var(--sheet-pad);
+      width: calc(100% - 2 * var(--sheet-pad) - min(39rem, 40vw) - 3.4rem);
+      padding: 0;
+    }
+    .q-end .sign-big {
+      width: 100%;
+      height: min(34rem, 58dvh);
+    }
+  }
+}

@@ -94,83 +94,79 @@ msgstr "lève {exception}"
 msgid "throws no such exception"
 msgstr "ne lève pas cette exception"
 
-#: src/units/cpp/core/decode.logic.js:550
+#: src/units/cpp/core/decode.logic.js:559
 msgid "That is not an AtCoder contest record."
 msgstr "Ce n'est pas un résultat de concours AtCoder."
 
-#: src/units/cpp/core/decode.logic.js:602
+#: src/units/cpp/core/decode.logic.js:611
 msgid "Type the user name of your AtCoder account."
 msgstr "Saisissez le nom d'utilisateur de votre compte AtCoder."
 
-#: src/units/cpp/core/decode.logic.js:614
+#: src/units/cpp/core/decode.logic.js:623
 msgid "Type the letters that begin the contest addresses, such as abc."
 msgstr "Saisissez les lettres qui commencent les adresses des concours, par exemple abc."
 
-#: src/units/cpp/core/decode.logic.js:630
+#: src/units/cpp/core/decode.logic.js:639
 msgid "Type a time zone such as Europe/Copenhagen."
 msgstr "Saisissez un fuseau horaire, par exemple Europe/Copenhagen."
 
-#: src/units/cpp/core/decode.logic.js:698
+#: src/units/cpp/core/decode.logic.js:707
 msgid "Type the date of the contest."
 msgstr "Saisissez la date du concours."
 
-#: src/units/cpp/core/decode.logic.js:700
+#: src/units/cpp/core/decode.logic.js:709
 msgid "Type the start time of the contest."
 msgstr "Saisissez l'heure de début du concours."
 
-#: src/units/cpp/core/entry.logic.js:19
+#: src/units/cpp/core/entry.logic.js:20
 msgid "Stage {n}: {title}"
 msgstr "Étape {n} : {title}"
 
-#: src/units/cpp/core/entry.logic.js:22
+#: src/units/cpp/core/entry.logic.js:23
 msgid "The language track"
 msgstr "Le parcours de langage"
 
-#: src/units/cpp/core/entry.logic.js:42
-msgid "C++ course"
-msgstr "Cours de C++"
+#: src/units/cpp/core/entry.logic.js:43
+msgid "Programming, from the first line"
+msgstr "Programmation, dès la première ligne"
 
-#: src/units/cpp/core/entry.logic.js:44
+#: src/units/cpp/core/entry.logic.js:45
 msgid "Programming"
 msgstr "Programmation"
 
-#: src/units/cpp/core/entry.logic.js:50
-msgid "Write C++ programs that do what a statement asks, one kind of program at a time. For each kind, read a worked example, fill the state table of a traced program, predict what a changed example prints, put a Parsons problem in order, then write a problem alone. Once a kind is done, find and fix the fault in a program of it. Write each program whole in C++23 and press Check once; the hidden tests run. Sit one rated AtCoder contest a week. Each problem comes back on its date."
-msgstr "Écrivez des programmes C++ qui font ce qu'un énoncé demande, un type de programme à la fois. Pour chaque type, lisez un exemple résolu, remplissez le tableau d'états d'un programme tracé, prévoyez ce qu'affiche un exemple modifié, remettez en ordre un problème de Parsons, puis écrivez seul un problème. Une fois un type terminé, trouvez et corrigez le défaut d'un programme de ce type. Écrivez chaque programme en entier en C++23 et appuyez une fois sur Vérifier ; les tests cachés s'exécutent. Participez chaque semaine à un concours AtCoder classé. Chaque problème revient à sa date."
-
-#: src/units/cpp/core/entry.logic.js:56
+#: src/units/cpp/core/entry.logic.js:54
 msgid "{source}, for the order of the parts of the language"
 msgstr "{source}, pour l'ordre des parties du langage"
 
-#: src/units/cpp/core/entry.logic.js:62
+#: src/units/cpp/core/entry.logic.js:60
 msgid "{source}, the style"
 msgstr "{source}, le style"
 
-#: src/units/cpp/core/entry.logic.js:66
+#: src/units/cpp/core/entry.logic.js:64
 msgid "{source}, the C++23 working draft, to check each fact"
 msgstr "{source}, le projet de travail de C++23, pour vérifier chaque fait"
 
-#: src/units/cpp/core/entry.logic.js:70
+#: src/units/cpp/core/entry.logic.js:68
 msgid "{source}, the rated contests"
 msgstr "{source}, les concours classés"
 
-#: src/units/cpp/core/entry.logic.js:73
+#: src/units/cpp/core/entry.logic.js:71
 msgid "{source}, the compiler"
 msgstr "{source}, le compilateur"
 
-#: src/units/cpp/core/entry.logic.js:75
+#: src/units/cpp/core/entry.logic.js:73
 msgid "{source}'s C++ track, the kinds after the twelve and their tests"
 msgstr "Le parcours C++ de {source}, les types après les douze et leurs tests"
 
-#: src/units/cpp/core/entry.logic.js:78
+#: src/units/cpp/core/entry.logic.js:76
 msgid "{name} and its contributors"
 msgstr "{name} et ses contributeurs"
 
-#: src/units/cpp/core/entry.logic.js:81
+#: src/units/cpp/core/entry.logic.js:80
 msgid "{source}, the test runner of function problems"
 msgstr "{source}, l'exécuteur de tests des problèmes de fonctions"
 
-#: src/units/cpp/core/entry.logic.js:82
+#: src/units/cpp/core/entry.logic.js:81
 msgid "the {name} authors"
 msgstr "les auteurs de {name}"
 
@@ -242,7 +238,7 @@ msgstr "{source}, les formes de la lecture"
 msgid "the {name} developers"
 msgstr "les développeurs de {name}"
 
-#: src/units/cpp/core/entry.logic.js:181 src/units/cpp/work/work.element.js:10
+#: src/units/cpp/core/entry.logic.js:180
 msgid "Work list"
 msgstr "Liste de travail"
 
@@ -261,6 +257,16 @@ msgstr "pas {value}"
 #: src/units/cpp/core/judge.logic.js:335
 msgid "The tests stopped before the case \"{name}\" finished."
 msgstr "Les tests se sont arrêtés avant la fin du cas « {name} »."
+
+#: src/units/cpp/core/miss.logic.js:17 src/units/cpp/core/screens.dom.js:642
+#: src/units/cpp/work/track.dom.js:746
+msgid "{name} empty"
+msgstr "{name} vide"
+
+#: src/units/cpp/core/miss.logic.js:17 src/units/cpp/core/screens.dom.js:641
+#: src/units/cpp/work/track.dom.js:746
+msgid "{name} {value}"
+msgstr "{name} {value}"
 
 #: src/units/cpp/core/next-contest.element.js:64
 msgid "The series or its rating method changed"
@@ -296,29 +302,51 @@ msgstr "Heure de début"
 msgid "Store"
 msgstr "Enregistrer"
 
-#: src/units/cpp/core/next.logic.js:593
+#: src/units/cpp/core/next.logic.js:84
+msgid "Writing programs is not here yet."
+msgstr "Écrire des programmes n'est pas encore possible ici."
+
+#: src/units/cpp/core/next.logic.js:615
 msgid "Kind {n} of {total}: {name}."
 msgstr "Type {n} sur {total} : {name}."
 
-#: src/units/cpp/core/next.logic.js:598
+#: src/units/cpp/core/next.logic.js:620
 msgid "All {total} kinds done."
 msgstr "Les {total} types sont terminés."
 
-#: src/units/cpp/core/next.logic.js:602 src/units/cpp/work/track.dom.js:130
+#: src/units/cpp/core/next.logic.js:624 src/units/cpp/work/track.dom.js:135
 msgid "Track kind {n} of {total}: {name}."
 msgstr "Type de parcours {n} sur {total} : {name}."
 
-#: src/units/cpp/core/next.logic.js:607
+#: src/units/cpp/core/next.logic.js:629
 msgid "All {total} track kinds done."
 msgstr "Les {total} types de parcours sont terminés."
 
-#: src/units/cpp/core/next.logic.js:670
+#: src/units/cpp/core/next.logic.js:694
 msgid "Opens once the twelve whole-program kinds are retired."
 msgstr "S'ouvre une fois les douze types de programme entier retirés."
 
-#: src/units/cpp/core/next.logic.js:673
+#: src/units/cpp/core/next.logic.js:697
 msgid "Opens again once Eruko adds new problems to it."
 msgstr "S'ouvre de nouveau quand Eruko y ajoute de nouveaux problèmes."
+
+#: src/units/cpp/core/next.logic.js:1127
+msgid "{title}, step {n} of {total}"
+msgstr "{title}, étape {n} sur {total}"
+
+#: src/units/cpp/core/next.logic.js:1133
+msgid "Mixed practice"
+msgstr "Exercices variés"
+
+#: src/units/cpp/core/next.logic.js:1139 src/units/cpp/core/screens.dom.js:653
+msgid "Practice contest"
+msgstr "Concours d'entraînement"
+
+#: src/units/cpp/core/next.logic.js:1142 src/units/cpp/work/contest.dom.js:20
+#: src/units/cpp/work/contest.dom.js:45
+#: src/units/cpp/work/work-list.element.js:894
+msgid "Contest"
+msgstr "Concours"
 
 #: src/units/cpp/core/readings.logic.js:217
 msgid "{contest}: performance {n}."
@@ -368,151 +396,144 @@ msgstr "Cette partie du cours ne s'est pas chargée. Vérifiez votre connexion, 
 msgid "{name}, scrolls sideways"
 msgstr "{name}, défile horizontalement"
 
-#: src/units/cpp/core/screens.dom.js:344
+#: src/units/cpp/core/screens.dom.js:375
 msgid "Line {n}"
 msgstr "Ligne {n}"
 
-#: src/units/cpp/core/screens.dom.js:376
+#: src/units/cpp/core/screens.dom.js:407 src/units/cpp/work/miss.dom.js:84
 msgid "Nothing printed."
 msgstr "Rien n'a été affiché."
 
-#: src/units/cpp/core/screens.dom.js:383 src/units/cpp/work/track.dom.js:1111
-#: src/units/cpp/work/work-list.element.js:260
-#: src/units/cpp/work/work-list.element.js:282
-#: src/units/cpp/work/work-list.element.js:361
-#: src/units/cpp/work/work-list.element.js:450
-#: src/units/cpp/work/work-list.element.js:1070
+#: src/units/cpp/core/screens.dom.js:414 src/units/cpp/work/track.dom.js:1236
+#: src/units/cpp/work/work-list.element.js:276
+#: src/units/cpp/work/work-list.element.js:298
+#: src/units/cpp/work/work-list.element.js:432
+#: src/units/cpp/work/work-list.element.js:1419
 msgid "Error text"
 msgstr "Texte d'erreur"
 
-#: src/units/cpp/core/screens.dom.js:406
+#: src/units/cpp/core/screens.dom.js:437
 msgid "From {contest} {year}, problem {problem}, under {licence}; the statement is rewritten."
 msgstr "Tiré de {contest} {year}, problème {problem}, sous {licence} ; l'énoncé est réécrit."
 
-#: src/units/cpp/core/screens.dom.js:413
+#: src/units/cpp/core/screens.dom.js:444
 msgid "From the BAPC preliminaries {year}, problem {problem}, under {licence}; the statement is rewritten."
 msgstr "Tiré des présélections du BAPC {year}, problème {problem}, sous {licence} ; l'énoncé est réécrit."
 
-#: src/units/cpp/core/screens.dom.js:429
+#: src/units/cpp/core/screens.dom.js:460
 msgid "Type the whole file {header}, as the tests include it."
 msgstr "Saisissez le fichier entier {header}, tel que les tests l'incluent."
 
-#: src/units/cpp/core/screens.dom.js:432 src/units/cpp/core/screens.dom.js:433
+#: src/units/cpp/core/screens.dom.js:463 src/units/cpp/core/screens.dom.js:464
 msgid "Example"
 msgstr "Exemple"
 
-#: src/units/cpp/core/screens.dom.js:439
-#: src/units/cpp/work/work-list.element.js:267
-#: src/units/cpp/work/work-list.element.js:268
-#: src/units/cpp/work/work-list.element.js:307
-#: src/units/cpp/work/work-list.element.js:308
+#: src/units/cpp/core/screens.dom.js:470
+#: src/units/cpp/work/work-list.element.js:283
+#: src/units/cpp/work/work-list.element.js:284
+#: src/units/cpp/work/work-list.element.js:323
+#: src/units/cpp/work/work-list.element.js:324
 msgid "Call"
 msgstr "Appel"
 
-#: src/units/cpp/core/screens.dom.js:440 src/units/cpp/work/track.dom.js:1106
-#: src/units/cpp/work/work-list.element.js:272
-#: src/units/cpp/work/work-list.element.js:312
+#: src/units/cpp/core/screens.dom.js:471
+#: src/units/cpp/work/work-list.element.js:288
+#: src/units/cpp/work/work-list.element.js:328
 msgid "Expected"
 msgstr "Attendu"
 
-#: src/units/cpp/core/screens.dom.js:452
+#: src/units/cpp/core/screens.dom.js:483
 msgid "Example {n}: input"
 msgstr "Exemple {n} : entrée"
 
-#: src/units/cpp/core/screens.dom.js:453
+#: src/units/cpp/core/screens.dom.js:484
 msgid "Example {n}: output"
 msgstr "Exemple {n} : sortie"
 
-#: src/units/cpp/core/screens.dom.js:483 src/units/cpp/work/track.dom.js:609
+#: src/units/cpp/core/screens.dom.js:514 src/units/cpp/work/track.dom.js:680
 msgid "Line"
 msgstr "Ligne"
 
-#: src/units/cpp/core/screens.dom.js:520
+#: src/units/cpp/core/screens.dom.js:551
 msgid "Row {n}, line"
 msgstr "Rangée {n}, ligne"
 
-#: src/units/cpp/core/screens.dom.js:521
+#: src/units/cpp/core/screens.dom.js:552
 msgid "Row {n}, {name}"
 msgstr "Rangée {n}, {name}"
 
-#: src/units/cpp/core/screens.dom.js:545 src/units/cpp/work/parsons.dom.js:109
-#: src/units/cpp/work/parsons.dom.js:112 src/units/cpp/work/track.dom.js:358
-#: src/units/cpp/work/track.dom.js:524 src/units/cpp/work/track.dom.js:572
-#: src/units/cpp/work/track.dom.js:676 src/units/cpp/work/track.dom.js:955
-#: src/units/cpp/work/work-list.element.js:387
-#: src/units/cpp/work/work-list.element.js:920
-#: src/units/cpp/work/work-list.element.js:976
-#: src/units/cpp/work/work-list.element.js:987
+#: src/units/cpp/core/screens.dom.js:576 src/units/cpp/work/parsons.dom.js:112
+#: src/units/cpp/work/parsons.dom.js:115 src/units/cpp/work/track.dom.js:241
+#: src/units/cpp/work/track.dom.js:407 src/units/cpp/work/track.dom.js:574
+#: src/units/cpp/work/track.dom.js:643 src/units/cpp/work/track.dom.js:723
+#: src/units/cpp/work/track.dom.js:1033
+#: src/units/cpp/work/work-list.element.js:484
+#: src/units/cpp/work/work-list.element.js:535
+#: src/units/cpp/work/work-list.element.js:618
+#: src/units/cpp/work/work-list.element.js:691
+#: src/units/cpp/work/work-list.element.js:1244
+#: src/units/cpp/work/work-list.element.js:1318
+#: src/units/cpp/work/work-list.element.js:1333
+#: src/units/cpp/work/work-list.element.js:1334
 msgid "The program"
 msgstr "Le programme"
 
-#: src/units/cpp/core/screens.dom.js:552
+#: src/units/cpp/core/screens.dom.js:592
 msgid "Each cell holds what `std::println(\"{}\", name)` prints for that name after its line runs; leave it empty while the name does not exist."
 msgstr "Chaque cellule contient ce que `std::println(\"{}\", name)` affiche pour ce nom après l'exécution de sa ligne ; laissez-la vide tant que le nom n'existe pas."
 
-#: src/units/cpp/core/screens.dom.js:568
+#: src/units/cpp/core/screens.dom.js:610 src/units/cpp/core/screens.dom.js:617
 msgid "A program traced line by line"
 msgstr "Un programme suivi ligne par ligne"
 
-#: src/units/cpp/core/screens.dom.js:572
+#: src/units/cpp/core/screens.dom.js:611
 msgid "Read the program and its input. Then read its state table, one row at a time."
 msgstr "Lisez le programme et son entrée. Lisez ensuite son tableau d'état, une ligne à la fois."
 
-#: src/units/cpp/core/screens.dom.js:577
+#: src/units/cpp/core/screens.dom.js:612
 msgid "Each row is one line as it runs: its number, then the value of each name after it."
 msgstr "Chaque ligne est une ligne du programme en cours d'exécution : son numéro, puis la valeur de chaque nom après son exécution."
 
-#: src/units/cpp/core/screens.dom.js:579 src/units/cpp/core/screens.dom.js:580
-#: src/units/cpp/work/track.dom.js:1100
-#: src/units/cpp/work/work-list.element.js:307
-#: src/units/cpp/work/work-list.element.js:308
-#: src/units/cpp/work/work-list.element.js:927
-msgid "Input"
-msgstr "Entrée"
-
-#: src/units/cpp/core/screens.dom.js:587
-msgid "The state table"
-msgstr "Le tableau d'état"
-
-#: src/units/cpp/core/screens.dom.js:594 src/units/cpp/core/screens.dom.js:595
-#: src/units/cpp/work/contest.dom.js:94 src/units/cpp/work/track.dom.js:73
-#: src/units/cpp/work/work-list.element.js:138
+#: src/units/cpp/core/screens.dom.js:614 src/units/cpp/core/screens.dom.js:627
+#: src/units/cpp/work/contest.dom.js:94 src/units/cpp/work/track.dom.js:78
+#: src/units/cpp/work/work-list.element.js:154
+#: src/units/cpp/work/work-list.element.js:820
+#: src/units/cpp/work/work-list.element.js:1146
 msgid "Next"
 msgstr "Suivant"
 
-#: src/units/cpp/core/screens.dom.js:610
-msgid "{name} {value}"
-msgstr "{name} {value}"
+#: src/units/cpp/core/screens.dom.js:617
+#: src/units/cpp/work/work-list.element.js:323
+#: src/units/cpp/work/work-list.element.js:324
+#: src/units/cpp/work/work-list.element.js:1252
+msgid "Input"
+msgstr "Entrée"
 
-#: src/units/cpp/core/screens.dom.js:611
-msgid "{name} empty"
-msgstr "{name} vide"
+#: src/units/cpp/core/screens.dom.js:623
+msgid "The state table"
+msgstr "Le tableau d'état"
 
-#: src/units/cpp/core/screens.dom.js:614
+#: src/units/cpp/core/screens.dom.js:645
 msgid "Line {n}: {cells}."
 msgstr "Ligne {n} : {cells}."
 
-#: src/units/cpp/core/screens.dom.js:622
-msgid "Practice contest"
-msgstr "Concours d'entraînement"
-
-#: src/units/cpp/core/screens.dom.js:628
+#: src/units/cpp/core/screens.dom.js:659
 msgid "Submit one answer to {contest}, which AtCoder never rates. Write it in the contest page's own editor."
 msgstr "Soumettez une réponse à {contest}, qu'AtCoder ne classe jamais. Écrivez-la dans l'éditeur de la page du concours."
 
-#: src/units/cpp/core/screens.dom.js:631
+#: src/units/cpp/core/screens.dom.js:662
 msgid "AtCoder's practice contest"
 msgstr "Le concours d'entraînement d'AtCoder"
 
-#: src/units/cpp/core/screens.dom.js:635
+#: src/units/cpp/core/screens.dom.js:666
 msgid "Press Accepted once the page shows your submission accepted."
 msgstr "Appuyez sur Accepté quand la page montre que votre soumission est acceptée."
 
-#: src/units/cpp/core/screens.dom.js:636
+#: src/units/cpp/core/screens.dom.js:667
 msgid "Accepted"
 msgstr "Accepté"
 
-#: src/units/cpp/core/screens.dom.js:655
+#: src/units/cpp/core/screens.dom.js:686
 msgid "the AtCoder series {series}"
 msgstr "la série AtCoder {series}"
 
@@ -521,16 +542,19 @@ msgid "The runner does not answer. Start it with {command}, then run the program
 msgstr "Le runner ne répond pas. Lancez-le avec {command}, puis exécutez de nouveau le programme."
 
 #: src/units/cpp/core/session.logic.js:140
-#: src/units/cpp/core/session.logic.js:199 src/units/cpp/work/track.dom.js:286
-#: src/units/cpp/work/track.dom.js:1043
+#: src/units/cpp/core/session.logic.js:199
 msgid "Right."
 msgstr "Juste."
 
 #: src/units/cpp/core/session.logic.js:140
-#: src/units/cpp/core/session.logic.js:199 src/units/cpp/work/track.dom.js:286
-#: src/units/cpp/work/track.dom.js:1043
+#: src/units/cpp/core/session.logic.js:199
+#: src/units/cpp/work/work-list.element.js:1214
 msgid "Wrong."
 msgstr "Faux."
+
+#: src/units/cpp/core/session.logic.js:446
+msgid "Read the answer."
+msgstr "Lisez la réponse."
 
 #: src/units/cpp/core/track-setup.logic.js:36
 #: src/units/cpp/core/track-setup.logic.js:314
@@ -672,7 +696,7 @@ msgid "{report}, line {line}"
 msgstr "{report}, ligne {line}"
 
 #: src/units/cpp/core/track.logic.js:855 src/units/cpp/core/track.logic.js:869
-#: src/units/cpp/core/track.logic.js:873 src/units/cpp/work/track.dom.js:471
+#: src/units/cpp/core/track.logic.js:873 src/units/cpp/work/track.dom.js:520
 msgid "line {n}"
 msgstr "ligne {n}"
 
@@ -709,11 +733,11 @@ msgstr "{output} (il échoue)"
 msgid "{a} or {b}"
 msgstr "{a} ou {b}"
 
-#: src/units/cpp/core/unit.logic.js:91
+#: src/units/cpp/core/unit.logic.js:94
 msgid "item"
 msgstr "élément"
 
-#: src/units/cpp/core/unit.logic.js:92
+#: src/units/cpp/core/unit.logic.js:95
 msgid "items"
 msgstr "éléments"
 
@@ -797,10 +821,6 @@ msgstr "Configuration"
 msgid "Begin"
 msgstr "Commencer"
 
-#: src/units/cpp/work/contest.dom.js:20 src/units/cpp/work/contest.dom.js:45
-msgid "Contest"
-msgstr "Concours"
-
 #: src/units/cpp/work/contest.dom.js:24
 msgid "{series}: {start}, in your time zone, {zone}."
 msgstr "{series} : {start}, dans votre fuseau horaire, {zone}."
@@ -857,31 +877,39 @@ msgstr "Il ne reste rien."
 msgid "The next item comes back on {day}."
 msgstr "Le prochain élément revient le {day}."
 
-#: src/units/cpp/work/contest.dom.js:148
+#: src/units/cpp/work/contest.dom.js:150
 msgid "The runner and the contests wait on {link}."
 msgstr "Le runner et les concours attendent {link}."
 
-#: src/units/cpp/work/contest.dom.js:149
+#: src/units/cpp/work/contest.dom.js:151
 msgid "Start"
 msgstr "Commencer"
+
+#: src/units/cpp/work/miss.dom.js:61
+#: src/units/cpp/work/work-list.element.js:1074
+#: src/units/cpp/work/work-list.element.js:1076
+#: src/units/cpp/work/work-list.element.js:1100
+#: src/units/cpp/work/work-list.element.js:1101
+msgid "Result"
+msgstr "Résultat"
 
 #: src/units/cpp/work/parsons.dom.js:30
 msgid "Blank {n}"
 msgstr "Trou {n}"
 
-#: src/units/cpp/work/parsons.dom.js:56
+#: src/units/cpp/work/parsons.dom.js:59
 msgid "Take out line {n}"
 msgstr "Retirer la ligne {n}"
 
-#: src/units/cpp/work/parsons.dom.js:59
+#: src/units/cpp/work/parsons.dom.js:62
 msgid "Take out"
 msgstr "Retirer"
 
-#: src/units/cpp/work/parsons.dom.js:104
+#: src/units/cpp/work/parsons.dom.js:107
 msgid "An empty place"
 msgstr "Un emplacement vide"
 
-#: src/units/cpp/work/parsons.dom.js:116
+#: src/units/cpp/work/parsons.dom.js:119
 msgid "The lines to place"
 msgstr "Les lignes à placer"
 
@@ -929,589 +957,619 @@ msgstr "Lancer la configuration"
 msgid "Run Setup again"
 msgstr "Relancer la configuration"
 
-#: src/units/cpp/work/track.dom.js:84
+#: src/units/cpp/work/track.dom.js:89
 msgid "The clause"
 msgstr "La clause"
 
-#: src/units/cpp/work/track.dom.js:118
+#: src/units/cpp/work/track.dom.js:123
 msgid "The reading, task {n} of {total}: {name}."
 msgstr "La lecture, tâche {n} sur {total} : {name}."
 
-#: src/units/cpp/work/track.dom.js:151
-#: src/units/cpp/work/work-list.element.js:777
+#: src/units/cpp/work/track.dom.js:156
+#: src/units/cpp/work/work-list.element.js:1045
 msgid "Worked example"
 msgstr "Exemple résolu"
 
-#: src/units/cpp/work/track.dom.js:157
-#: src/units/cpp/work/work-list.element.js:782
+#: src/units/cpp/work/track.dom.js:162
+#: src/units/cpp/work/work-list.element.js:629
+#: src/units/cpp/work/work-list.element.js:1053
 msgid "The worked example"
 msgstr "L'exemple résolu"
 
-#: src/units/cpp/work/track.dom.js:175
+#: src/units/cpp/work/track.dom.js:180
 msgid "The rules of this stage"
 msgstr "Les règles de cette étape"
 
-#: src/units/cpp/work/track.dom.js:196
+#: src/units/cpp/work/track.dom.js:201
 msgid "The next reading opens once Eruko adds its new tasks."
 msgstr "La lecture suivante s'ouvre quand Eruko ajoute ses nouvelles tâches."
 
-#: src/units/cpp/work/track.dom.js:198
+#: src/units/cpp/work/track.dom.js:203
 msgid "{name} opens again once Eruko adds new items to it."
 msgstr "{name} s'ouvre de nouveau quand Eruko y ajoute de nouveaux exercices."
 
-#: src/units/cpp/work/track.dom.js:199
+#: src/units/cpp/work/track.dom.js:204
 msgid "This kind opens again once Eruko adds new items to it."
 msgstr "Ce type s'ouvre de nouveau quand Eruko y ajoute de nouveaux exercices."
 
-#: src/units/cpp/work/track.dom.js:212
+#: src/units/cpp/work/track.dom.js:217
 msgid "Not read"
 msgstr "Non lu"
 
-#: src/units/cpp/work/track.dom.js:220
+#: src/units/cpp/work/track.dom.js:225
 msgid "Task {n}, {task}: no task passed its entry check, so the reading leaves it out."
 msgstr "Tâche {n}, {task} : aucune tâche n'a réussi sa vérification d'entrée, donc la lecture l'omet."
 
-#: src/units/cpp/work/track.dom.js:267
-msgid "Verdict item"
-msgstr "Exercice de verdict"
-
-#: src/units/cpp/work/track.dom.js:268
-msgid "Count item"
-msgstr "Exercice de dénombrement"
-
-#: src/units/cpp/work/track.dom.js:269
-msgid "Item alone"
-msgstr "Exercice seul"
-
-#: src/units/cpp/work/track.dom.js:270
-msgid "Witness"
-msgstr "Témoin"
-
-#: src/units/cpp/work/track.dom.js:271
-msgid "The bound"
-msgstr "La borne"
-
-#: src/units/cpp/work/track.dom.js:290
-msgid "Your count: none."
-msgstr "Votre décompte : aucun."
-
-#: src/units/cpp/work/track.dom.js:290
-msgid "Your count: {count}."
-msgstr "Votre décompte : {count}."
-
-#: src/units/cpp/work/track.dom.js:292 src/units/cpp/work/track.dom.js:522
-#: src/units/cpp/work/track.dom.js:674
-msgid "Stored: {answer}."
-msgstr "Enregistré : {answer}."
-
-#: src/units/cpp/work/track.dom.js:293
-msgid "Where it comes from"
-msgstr "D'où cela vient"
-
-#: src/units/cpp/work/track.dom.js:295 src/units/cpp/work/track.dom.js:548
-msgid "Two derivations, written apart"
-msgstr "Deux démonstrations, écrites séparément"
-
-#: src/units/cpp/work/track.dom.js:307
+#: src/units/cpp/work/track.dom.js:312 src/units/cpp/work/track.dom.js:356
 msgid "State {count}."
 msgstr "Indiquez {count}."
 
-#: src/units/cpp/work/track.dom.js:324 src/units/cpp/work/track.dom.js:364
-#: src/units/cpp/work/track.dom.js:581 src/units/cpp/work/track.dom.js:880
-#: src/units/cpp/work/work-list.element.js:888
-#: src/units/cpp/work/work-list.element.js:1030
-#: src/units/cpp/work/work-list.element.js:1091
-#: src/units/cpp/work/work-list.element.js:1174
+#: src/units/cpp/work/track.dom.js:316 src/units/cpp/work/track.dom.js:342
+msgid "Where it comes from"
+msgstr "D'où cela vient"
+
+#: src/units/cpp/work/track.dom.js:317 src/units/cpp/work/track.dom.js:344
+#: src/units/cpp/work/track.dom.js:578 src/units/cpp/work/track.dom.js:619
+msgid "Two derivations, written apart"
+msgstr "Deux démonstrations, écrites séparément"
+
+#: src/units/cpp/work/track.dom.js:322
+msgid "Verdict item"
+msgstr "Exercice de verdict"
+
+#: src/units/cpp/work/track.dom.js:323
+msgid "Count item"
+msgstr "Exercice de dénombrement"
+
+#: src/units/cpp/work/track.dom.js:324
+msgid "Item alone"
+msgstr "Exercice seul"
+
+#: src/units/cpp/work/track.dom.js:325
+msgid "Witness"
+msgstr "Témoin"
+
+#: src/units/cpp/work/track.dom.js:326
+msgid "The bound"
+msgstr "La borne"
+
+#: src/units/cpp/work/track.dom.js:373 src/units/cpp/work/track.dom.js:413
+#: src/units/cpp/work/track.dom.js:652 src/units/cpp/work/track.dom.js:958
+#: src/units/cpp/work/work-list.element.js:1201
+#: src/units/cpp/work/work-list.element.js:1378
+#: src/units/cpp/work/work-list.element.js:1441
+#: src/units/cpp/work/work-list.element.js:1526
 msgid "Check"
 msgstr "Vérifier"
 
-#: src/units/cpp/work/track.dom.js:353
+#: src/units/cpp/work/track.dom.js:402
 msgid "Say the verdict on this program, its launch and the pin before any run."
 msgstr "Donnez le verdict sur ce programme, son lancement et l'épinglage avant toute exécution."
 
-#: src/units/cpp/work/track.dom.js:355
+#: src/units/cpp/work/track.dom.js:404
 msgid "Say the verdict at each level before any run. g++ 16 compiles every level with -pedantic-errors."
 msgstr "Donnez le verdict à chaque niveau avant toute exécution. g++ 16 compile chaque niveau avec -pedantic-errors."
 
-#: src/units/cpp/work/track.dom.js:387
+#: src/units/cpp/work/track.dom.js:436
 msgid "Level {level}"
 msgstr "Niveau {level}"
 
-#: src/units/cpp/work/track.dom.js:387
+#: src/units/cpp/work/track.dom.js:436
 msgid "The verdict"
 msgstr "Le verdict"
 
-#: src/units/cpp/work/track.dom.js:398
+#: src/units/cpp/work/track.dom.js:447
 msgid "Choose a verdict"
 msgstr "Choisissez un verdict"
 
-#: src/units/cpp/work/track.dom.js:419
+#: src/units/cpp/work/track.dom.js:468
 msgid "The lines of the diagnostics, such as 7, 9"
 msgstr "Les lignes des diagnostics, par exemple 7, 9"
 
-#: src/units/cpp/work/track.dom.js:450
+#: src/units/cpp/work/track.dom.js:499
 msgid "Every result the clause permits, one on each line"
 msgstr "Chaque résultat que la clause permet, un par ligne"
 
-#: src/units/cpp/work/track.dom.js:470
+#: src/units/cpp/work/track.dom.js:519
 msgid "Rejected, errors at {lines}."
 msgstr "Rejeté, erreurs aux lignes {lines}."
 
-#: src/units/cpp/work/track.dom.js:473
+#: src/units/cpp/work/track.dom.js:522
 msgid "Rejected, errors at no line of the program."
 msgstr "Rejeté, erreurs à aucune ligne du programme."
 
-#: src/units/cpp/work/track.dom.js:475
+#: src/units/cpp/work/track.dom.js:524
 msgid "Accepted. The sanitizer reports {kind} at line {line}."
 msgstr "Accepté. Le sanitizer signale {kind} à la ligne {line}."
 
-#: src/units/cpp/work/track.dom.js:480
+#: src/units/cpp/work/track.dom.js:529
 msgid "Accepted. It runs clean and prints what is shown."
 msgstr "Accepté. Il s'exécute sans erreur et affiche ce qui est montré."
 
-#: src/units/cpp/work/track.dom.js:481
+#: src/units/cpp/work/track.dom.js:530
 msgid "Accepted. It runs clean."
 msgstr "Accepté. Il s'exécute sans erreur."
 
-#: src/units/cpp/work/track.dom.js:514
-msgid "{passed} of {total} levels right."
-msgstr "{passed} niveaux justes sur {total}."
-
-#: src/units/cpp/work/track.dom.js:519 src/units/cpp/work/track.dom.js:1101
-msgid "Level {level}."
-msgstr "Niveau {level}."
-
-#: src/units/cpp/work/track.dom.js:519
-msgid "The verdict."
-msgstr "Le verdict."
-
-#: src/units/cpp/work/track.dom.js:521 src/units/cpp/work/track.dom.js:671
-msgid "Your answer: {answer}."
-msgstr "Votre réponse : {answer}."
-
-#: src/units/cpp/work/track.dom.js:525
-msgid "The check"
-msgstr "La vérification"
-
-#: src/units/cpp/work/track.dom.js:537
-msgid "nvcc: {seen}"
-msgstr "nvcc : {seen}"
-
-#: src/units/cpp/work/track.dom.js:538
+#: src/units/cpp/work/track.dom.js:557
 msgid "g++ at {level}: {seen}"
 msgstr "g++ au niveau {level} : {seen}"
 
-#: src/units/cpp/work/track.dom.js:542
+#: src/units/cpp/work/track.dom.js:557
+msgid "nvcc: {seen}"
+msgstr "nvcc : {seen}"
+
+#: src/units/cpp/work/track.dom.js:559
 msgid "What it prints at {level}"
 msgstr "Ce qu'il affiche au niveau {level}"
 
-#: src/units/cpp/work/track.dom.js:543
+#: src/units/cpp/work/track.dom.js:560
 msgid "Error text at {level}"
 msgstr "Texte d'erreur au niveau {level}"
 
-#: src/units/cpp/work/track.dom.js:570
+#: src/units/cpp/work/track.dom.js:573 src/units/cpp/work/track.dom.js:613
+msgid "{passed} of {total} levels right."
+msgstr "{passed} niveaux justes sur {total}."
+
+#: src/units/cpp/work/track.dom.js:575 src/units/cpp/work/track.dom.js:617
+msgid "The check"
+msgstr "La vérification"
+
+#: src/units/cpp/work/track.dom.js:611
+msgid "What is the verdict on this program at {level}?"
+msgstr "Quel est le verdict sur ce programme au niveau {level} ?"
+
+#: src/units/cpp/work/track.dom.js:611
+msgid "What is the verdict on this program?"
+msgstr "Quel est le verdict sur ce programme ?"
+
+#: src/units/cpp/work/track.dom.js:641
 msgid "Fill each row before the program runs: how many times its line moves each count."
 msgstr "Remplissez chaque rangée avant l'exécution du programme : combien de fois sa ligne modifie chaque compteur."
 
-#: src/units/cpp/work/track.dom.js:595 src/units/cpp/work/track.dom.js:680
-#: src/units/cpp/work/work-list.element.js:395
-#: src/units/cpp/work/work-list.element.js:396
+#: src/units/cpp/work/track.dom.js:666
+#: src/units/cpp/work/work-list.element.js:491
+#: src/units/cpp/work/work-list.element.js:492
 msgid "Your table"
 msgstr "Votre tableau"
 
-#: src/units/cpp/work/track.dom.js:629
+#: src/units/cpp/work/track.dom.js:700
 msgid "Line {line}, {name}"
 msgstr "Ligne {line}, {name}"
 
-#: src/units/cpp/work/track.dom.js:660
+#: src/units/cpp/work/track.dom.js:722 src/units/cpp/work/track.dom.js:760
 msgid "{passed} of {total} counts right."
 msgstr "{passed} compteurs justes sur {total}."
 
-#: src/units/cpp/work/track.dom.js:665
-msgid "Line {line}, {name}."
-msgstr "Ligne {line}, {name}."
-
-#: src/units/cpp/work/track.dom.js:672
-msgid "Your answer: nothing."
-msgstr "Votre réponse : aucune."
-
-#: src/units/cpp/work/track.dom.js:684 src/units/cpp/work/track.dom.js:689
-#: src/units/cpp/work/work-list.element.js:401
-#: src/units/cpp/work/work-list.element.js:405
+#: src/units/cpp/work/track.dom.js:724 src/units/cpp/work/track.dom.js:725
+#: src/units/cpp/work/work-list.element.js:497
+#: src/units/cpp/work/work-list.element.js:501
 msgid "The run's table"
 msgstr "Le tableau de l'exécution"
 
-#: src/units/cpp/work/track.dom.js:705
+#: src/units/cpp/work/track.dom.js:758
+msgid "How many times does {line} move each count?"
+msgstr "Combien de fois {line} fait-elle avancer chaque compteur ?"
+
+#: src/units/cpp/work/track.dom.js:783
 msgid "Write a program on which this rule's scan is silent. The scan is loud on the rule's bad example below."
 msgstr "Écrivez un programme sur lequel l'analyse de cette règle ne signale rien. L'analyse se déclenche sur le mauvais exemple de la règle ci-dessous."
 
-#: src/units/cpp/work/track.dom.js:709
+#: src/units/cpp/work/track.dom.js:787
 msgid "Write an input on which the right program and a program that gets this part wrong give different results."
 msgstr "Écrivez une entrée sur laquelle le bon programme et un programme qui se trompe sur cette partie donnent des résultats différents."
 
-#: src/units/cpp/work/track.dom.js:712
+#: src/units/cpp/work/track.dom.js:790
 msgid "Write lines to add at the end of the program: the right version and a version that gets this part wrong must not both accept them, or both reject them."
 msgstr "Écrivez des lignes à ajouter à la fin du programme : la bonne version et une version qui se trompe sur cette partie ne doivent pas toutes deux les accepter, ni toutes deux les rejeter."
 
-#: src/units/cpp/work/track.dom.js:750 src/units/cpp/work/track.dom.js:751
-#: src/units/cpp/work/track.dom.js:1055 src/units/cpp/work/track.dom.js:1056
+#: src/units/cpp/work/track.dom.js:828 src/units/cpp/work/track.dom.js:829
+#: src/units/cpp/work/track.dom.js:1117 src/units/cpp/work/track.dom.js:1159
+#: src/units/cpp/work/track.dom.js:1160
 msgid "The rule's bad example"
 msgstr "Le mauvais exemple de la règle"
 
-#: src/units/cpp/work/track.dom.js:755 src/units/cpp/work/track.dom.js:756
-#: src/units/cpp/work/track.dom.js:1017 src/units/cpp/work/track.dom.js:1018
+#: src/units/cpp/work/track.dom.js:833 src/units/cpp/work/track.dom.js:834
+#: src/units/cpp/work/track.dom.js:1072 src/units/cpp/work/track.dom.js:1073
+#: src/units/cpp/work/track.dom.js:1118
 msgid "The right version"
 msgstr "La bonne version"
 
-#: src/units/cpp/work/track.dom.js:767 src/units/cpp/work/track.dom.js:768
+#: src/units/cpp/work/track.dom.js:845 src/units/cpp/work/track.dom.js:846
 msgid "The probe lines"
 msgstr "Les lignes de test"
 
-#: src/units/cpp/work/track.dom.js:773
+#: src/units/cpp/work/track.dom.js:851
 msgid "Lines {accept} must be accepted; lines {reject} must each be rejected at their own line."
 msgstr "Les lignes {accept} doivent être acceptées ; les lignes {reject} doivent chacune être rejetées à leur propre ligne."
 
-#: src/units/cpp/work/track.dom.js:797
+#: src/units/cpp/work/track.dom.js:875
 msgid "Your input"
 msgstr "Votre entrée"
 
-#: src/units/cpp/work/track.dom.js:798
+#: src/units/cpp/work/track.dom.js:876
 msgid "Your lines"
 msgstr "Vos lignes"
 
-#: src/units/cpp/work/track.dom.js:799 src/units/cpp/work/track.dom.js:1095
-#: src/units/cpp/work/track.dom.js:1096
-#: src/units/cpp/work/work-list.element.js:187
-#: src/units/cpp/work/work-list.element.js:359
-#: src/units/cpp/work/work-list.element.js:360
-#: src/units/cpp/work/work-list.element.js:448
-#: src/units/cpp/work/work-list.element.js:449
+#: src/units/cpp/work/track.dom.js:877 src/units/cpp/work/track.dom.js:1219
+#: src/units/cpp/work/work-list.element.js:203
+#: src/units/cpp/work/work-list.element.js:439
+#: src/units/cpp/work/work-list.element.js:442
 msgid "Your program"
 msgstr "Votre programme"
 
-#: src/units/cpp/work/track.dom.js:844
+#: src/units/cpp/work/track.dom.js:922
 msgid "The lines where the compiler rejects your program, such as 7, 9"
 msgstr "Les lignes où le compilateur rejette votre programme, par exemple 7, 9"
 
-#: src/units/cpp/work/track.dom.js:845
+#: src/units/cpp/work/track.dom.js:923
 msgid "The lines of your program that use C++23, such as 7, 9"
 msgstr "Les lignes de votre programme qui utilisent C++23, par exemple 7, 9"
 
-#: src/units/cpp/work/track.dom.js:869
+#: src/units/cpp/work/track.dom.js:947
 msgid "Both versions run."
 msgstr "Les deux versions s'exécutent."
 
-#: src/units/cpp/work/track.dom.js:869
+#: src/units/cpp/work/track.dom.js:947
 msgid "The checks run."
 msgstr "Les vérifications s'exécutent."
 
-#: src/units/cpp/work/track.dom.js:872
-#: src/units/cpp/work/work-list.element.js:1115
+#: src/units/cpp/work/track.dom.js:950
+#: src/units/cpp/work/work-list.element.js:1465
 msgid "Stop"
 msgstr "Arrêter"
 
-#: src/units/cpp/work/track.dom.js:937
+#: src/units/cpp/work/track.dom.js:1015
 msgid "Choose the order"
 msgstr "Choisissez l'ordre"
 
-#: src/units/cpp/work/track.dom.js:937
+#: src/units/cpp/work/track.dom.js:1015
 msgid "Choose the scope"
 msgstr "Choisissez la portée"
 
-#: src/units/cpp/work/track.dom.js:951
+#: src/units/cpp/work/track.dom.js:1029
 msgid "Type the weakest memory order and the narrowest thread scope each atomic operation needs."
 msgstr "Saisissez l'ordre mémoire le plus faible et la portée de threads la plus étroite dont chaque opération atomique a besoin."
 
-#: src/units/cpp/work/track.dom.js:953
+#: src/units/cpp/work/track.dom.js:1031
 msgid "Type the weakest memory order each atomic operation needs."
 msgstr "Saisissez l'ordre mémoire le plus faible dont chaque opération atomique a besoin."
 
-#: src/units/cpp/work/track.dom.js:1001 src/units/cpp/work/track.dom.js:1044
-#: src/units/cpp/work/track.dom.js:1091
-#: src/units/cpp/work/work-list.element.js:355
-#: src/units/cpp/work/work-list.element.js:443
-msgid "Stopped."
-msgstr "Arrêté."
-
-#: src/units/cpp/work/track.dom.js:1005
-msgid "The right version gave"
-msgstr "La bonne version a donné"
-
-#: src/units/cpp/work/track.dom.js:1006
-msgid "The wrong version gave"
-msgstr "La version fausse a donné"
-
-#: src/units/cpp/work/track.dom.js:1009 src/units/cpp/work/track.dom.js:1010
-#: src/units/cpp/work/track.dom.js:1047 src/units/cpp/work/track.dom.js:1048
+#: src/units/cpp/work/track.dom.js:1061 src/units/cpp/work/track.dom.js:1062
+#: src/units/cpp/work/track.dom.js:1128 src/units/cpp/work/track.dom.js:1133
+#: src/units/cpp/work/track.dom.js:1151 src/units/cpp/work/track.dom.js:1152
 msgid "Your witness"
 msgstr "Votre témoin"
 
-#: src/units/cpp/work/track.dom.js:1023 src/units/cpp/work/track.dom.js:1024
+#: src/units/cpp/work/track.dom.js:1078 src/units/cpp/work/track.dom.js:1079
+#: src/units/cpp/work/track.dom.js:1118
 msgid "The wrong version"
 msgstr "La version fausse"
 
-#: src/units/cpp/work/track.dom.js:1061 src/units/cpp/work/track.dom.js:1062
+#: src/units/cpp/work/track.dom.js:1094
+msgid "The right version gave"
+msgstr "La bonne version a donné"
+
+#: src/units/cpp/work/track.dom.js:1095
+msgid "The wrong version gave"
+msgstr "La version fausse a donné"
+
+#: src/units/cpp/work/track.dom.js:1117 src/units/cpp/work/track.dom.js:1165
+#: src/units/cpp/work/track.dom.js:1166
 msgid "The rule's good example"
 msgstr "Le bon exemple de la règle"
 
-#: src/units/cpp/work/track.dom.js:1082
+#: src/units/cpp/work/track.dom.js:1124 src/units/cpp/work/track.dom.js:1228
+#: src/units/cpp/work/work-list.element.js:428
+msgid "Stopped."
+msgstr "Arrêté."
+
+#: src/units/cpp/work/track.dom.js:1181
 msgid "{passed} of {total} levels passed."
 msgstr "{passed} niveaux réussis sur {total}."
 
-#: src/units/cpp/work/track.dom.js:1084
+#: src/units/cpp/work/track.dom.js:1182
 msgid "{passed} of {total} probes passed."
 msgstr "{passed} sondes réussies sur {total}."
 
-#: src/units/cpp/work/track.dom.js:1086
-#: src/units/cpp/work/work-list.element.js:356
-#: src/units/cpp/work/work-list.element.js:444
-msgid "{passed} of {total} tests passed."
-msgstr "{passed} tests réussis sur {total}."
-
-#: src/units/cpp/work/track.dom.js:1087
+#: src/units/cpp/work/track.dom.js:1183
 msgid "{passed} of {total} counts passed."
 msgstr "{passed} décomptes réussis sur {total}."
 
-#: src/units/cpp/work/track.dom.js:1102
-msgid "Probe {probe}."
-msgstr "Sonde {probe}."
+#: src/units/cpp/work/track.dom.js:1183
+#: src/units/cpp/work/work-list.element.js:396
+msgid "{passed} of {total} tests passed."
+msgstr "{passed} tests réussis sur {total}."
 
-#: src/units/cpp/work/track.dom.js:1107
-#: src/units/cpp/work/work-list.element.js:276
-#: src/units/cpp/work/work-list.element.js:277
-#: src/units/cpp/work/work-list.element.js:313
-msgid "Given"
-msgstr "Obtenu"
-
-#: src/units/cpp/work/track.dom.js:1110
-msgid "The sanitizer reports {report}."
-msgstr "Le sanitizer signale {report}."
-
-#: src/units/cpp/work/track.dom.js:1114 src/units/cpp/work/track.dom.js:1115
+#: src/units/cpp/work/track.dom.js:1199 src/units/cpp/work/track.dom.js:1200
+#: src/units/cpp/work/track.dom.js:1240 src/units/cpp/work/track.dom.js:1241
 msgid "The reference"
 msgstr "La référence"
 
-#: src/units/cpp/work/track.dom.js:1127
+#: src/units/cpp/work/track.dom.js:1225
+#: src/units/cpp/work/work-list.element.js:425
+#: src/units/cpp/work/work-list.element.js:538
+#: src/units/cpp/work/work-list.element.js:681
+msgid "What does it print for {input}?"
+msgstr "Qu'affiche-t-il pour {input} ?"
+
+#: src/units/cpp/work/track.dom.js:1232
+msgid "Level {level}."
+msgstr "Niveau {level}."
+
+#: src/units/cpp/work/track.dom.js:1233
+msgid "Probe {probe}."
+msgstr "Sonde {probe}."
+
+#: src/units/cpp/work/track.dom.js:1234
+msgid "The sanitizer reports {report}."
+msgstr "Le sanitizer signale {report}."
+
+#: src/units/cpp/work/track.dom.js:1253
 msgid "The scan of rule {rule}."
 msgstr "L'analyse de la règle {rule}."
 
-#: src/units/cpp/work/work-list.element.js:207
+#: src/units/cpp/work/work-list.element.js:223
 msgid "Tab indents 4 spaces. To leave the field, press Escape, then Tab."
 msgstr "Tab indente de 4 espaces. Pour quitter le champ, appuyez sur Échap, puis sur Tab."
 
-#: src/units/cpp/work/work-list.element.js:217
+#: src/units/cpp/work/work-list.element.js:233
 msgid "What the program prints for input 2"
 msgstr "Ce que le programme affiche pour l'entrée 2"
 
-#: src/units/cpp/work/work-list.element.js:243
+#: src/units/cpp/work/work-list.element.js:259
 msgid "Example {n}: expected"
 msgstr "Exemple {n} : attendu"
 
-#: src/units/cpp/work/work-list.element.js:244
+#: src/units/cpp/work/work-list.element.js:260
 msgid "Example {n}: given"
 msgstr "Exemple {n} : on donne"
 
-#: src/units/cpp/work/work-list.element.js:260
+#: src/units/cpp/work/work-list.element.js:276
 msgid "The example did not finish."
 msgstr "L'exemple ne s'est pas terminé."
 
-#: src/units/cpp/work/work-list.element.js:299
+#: src/units/cpp/work/work-list.element.js:292
+#: src/units/cpp/work/work-list.element.js:293
+#: src/units/cpp/work/work-list.element.js:329
+msgid "Given"
+msgstr "Obtenu"
+
+#: src/units/cpp/work/work-list.element.js:315
 msgid "Example {n}: error text"
 msgstr "Exemple {n} : texte de l'erreur"
 
-#: src/units/cpp/work/work-list.element.js:318
+#: src/units/cpp/work/work-list.element.js:353
+msgid "The task"
+msgstr "Le problème"
+
+#: src/units/cpp/work/work-list.element.js:378
 msgid "Section test."
 msgstr "Test de section."
 
-#: src/units/cpp/work/work-list.element.js:331
+#: src/units/cpp/work/work-list.element.js:391
 msgid "Where it is taught: kind {n}, {name}."
 msgstr "Où on l’apprend : type {n}, {name}."
 
-#: src/units/cpp/work/work-list.element.js:348
-#: src/units/cpp/work/work-list.element.js:435
-msgid "Result"
-msgstr "Résultat"
-
-#: src/units/cpp/work/work-list.element.js:364
-#: src/units/cpp/work/work-list.element.js:368
+#: src/units/cpp/work/work-list.element.js:408
+#: src/units/cpp/work/work-list.element.js:409
+#: src/units/cpp/work/work-list.element.js:454
+#: src/units/cpp/work/work-list.element.js:460
 msgid "The reference solution"
 msgstr "La solution de référence"
 
-#: src/units/cpp/work/work-list.element.js:385
-#: src/units/cpp/work/work-list.element.js:854
-msgid "Trace item"
-msgstr "Élément de trace"
+#: src/units/cpp/work/work-list.element.js:425
+msgid "What does {call} give?"
+msgstr "Que donne {call} ?"
 
-#: src/units/cpp/work/work-list.element.js:409
-#: src/units/cpp/work/work-list.element.js:410
-#: src/units/cpp/work/work-list.element.js:873
-#: src/units/cpp/work/work-list.element.js:874
-msgid "Input 2"
-msgstr "Entrée 2"
-
-#: src/units/cpp/work/work-list.element.js:414
-#: src/units/cpp/work/work-list.element.js:517
-msgid "You typed"
-msgstr "Vous avez saisi"
-
-#: src/units/cpp/work/work-list.element.js:415
-#: src/units/cpp/work/work-list.element.js:521
-#: src/units/cpp/work/work-list.element.js:522
-msgid "The program prints"
-msgstr "Le programme affiche"
-
-#: src/units/cpp/work/work-list.element.js:453
-msgid "The cause"
-msgstr "La cause"
-
-#: src/units/cpp/work/work-list.element.js:456
-#: src/units/cpp/work/work-list.element.js:464
-msgid "Its group in the worked example"
-msgstr "Son groupe dans l'exemple résolu"
-
-#: src/units/cpp/work/work-list.element.js:477
-msgid "Pick its cause."
-msgstr "Choisissez sa cause."
-
-#: src/units/cpp/work/work-list.element.js:529
-msgid "Every line is the same."
-msgstr "Chaque ligne est la même."
-
-#: src/units/cpp/work/work-list.element.js:530
-msgid "Lines that differ: {lines}."
-msgstr "Lignes qui diffèrent : {lines}."
-
-#: src/units/cpp/work/work-list.element.js:537
-msgid "Fill the state table for input 1, one row for each line as it runs."
-msgstr "Remplissez le tableau d'états pour l'entrée 1, une ligne pour chaque ligne du programme au fil de son exécution."
-
-#: src/units/cpp/work/work-list.element.js:538
-msgid "Type the line's number first, then the value of each name after it."
-msgstr "Saisissez d'abord le numéro de la ligne, puis la valeur de chaque nom après lui."
-
-#: src/units/cpp/work/work-list.element.js:658
-msgid "{name} opens again once Eruko adds new problems to it."
-msgstr "{name} rouvre dès qu'Eruko y ajoute de nouveaux problèmes."
-
-#: src/units/cpp/work/work-list.element.js:757
-msgid "A new kind"
-msgstr "Un nouveau type"
-
-#: src/units/cpp/work/work-list.element.js:762
-msgid "I already know this"
-msgstr "Je le sais déjà"
-
-#: src/units/cpp/work/work-list.element.js:767
-msgid "Show the worked example"
-msgstr "Afficher l'exemple résolu"
-
-#: src/units/cpp/work/work-list.element.js:856
-#: src/units/cpp/work/work-list.element.js:857
+#: src/units/cpp/work/work-list.element.js:480
+#: src/units/cpp/work/work-list.element.js:1155
 msgid "Input 1"
 msgstr "Entrée 1"
 
-#: src/units/cpp/work/work-list.element.js:864
+#: src/units/cpp/work/work-list.element.js:481
+#: src/units/cpp/work/work-list.element.js:1186
+msgid "Input 2"
+msgstr "Entrée 2"
+
+#: src/units/cpp/work/work-list.element.js:516
+msgid "What does the program hold after {line} runs, for {input}?"
+msgstr "Que contient le programme après l'exécution de {line}, pour {input} ?"
+
+#: src/units/cpp/work/work-list.element.js:518
+msgid "Which line runs first for {input}?"
+msgstr "Quelle ligne s'exécute en premier pour {input} ?"
+
+#: src/units/cpp/work/work-list.element.js:519
+msgid "Which line runs after {line}, for {input}?"
+msgstr "Quelle ligne s'exécute après {line}, pour {input} ?"
+
+#: src/units/cpp/work/work-list.element.js:543
+msgid "The program runs this line."
+msgstr "Le programme exécute cette ligne."
+
+#: src/units/cpp/work/work-list.element.js:559
+msgid "The output is right, the table is not."
+msgstr "La sortie est juste, le tableau ne l'est pas."
+
+#: src/units/cpp/work/work-list.element.js:585
+msgid "The cause"
+msgstr "La cause"
+
+#: src/units/cpp/work/work-list.element.js:589
+#: src/units/cpp/work/work-list.element.js:597
+#: src/units/cpp/work/work-list.element.js:625
+msgid "Its group in the worked example"
+msgstr "Son groupe dans l'exemple résolu"
+
+#: src/units/cpp/work/work-list.element.js:659
+msgid "Pick its cause."
+msgstr "Choisissez sa cause."
+
+#: src/units/cpp/work/work-list.element.js:682
+msgid "What does it print?"
+msgstr "Qu'affiche-t-il ?"
+
+#: src/units/cpp/work/work-list.element.js:685
+msgid "Lines that differ: {lines}."
+msgstr "Lignes qui diffèrent : {lines}."
+
+#: src/units/cpp/work/work-list.element.js:693
+msgid "Before: {line}"
+msgstr "Avant : {line}"
+
+#: src/units/cpp/work/work-list.element.js:703
+msgid "Fill the state table for input 1, one row for each line as it runs."
+msgstr "Remplissez le tableau d'états pour l'entrée 1, une ligne pour chaque ligne du programme au fil de son exécution."
+
+#: src/units/cpp/work/work-list.element.js:704
+msgid "Type the line's number first, then the value of each name after it."
+msgstr "Saisissez d'abord le numéro de la ligne, puis la valeur de chaque nom après lui."
+
+#: src/units/cpp/work/work-list.element.js:777
+msgid "{title}, part {part} of {parts}"
+msgstr "{title}, partie {part} sur {parts}"
+
+#: src/units/cpp/work/work-list.element.js:816
+#: src/units/cpp/work/work-list.element.js:1197
+msgid "Back"
+msgstr "Retour"
+
+#: src/units/cpp/work/work-list.element.js:910
+msgid "{name} opens again once Eruko adds new problems to it."
+msgstr "{name} rouvre dès qu'Eruko y ajoute de nouveaux problèmes."
+
+#: src/units/cpp/work/work-list.element.js:1009
+msgid "A new kind"
+msgstr "Un nouveau type"
+
+#: src/units/cpp/work/work-list.element.js:1014
+msgid "I already know this"
+msgstr "Je le sais déjà"
+
+#: src/units/cpp/work/work-list.element.js:1020
+msgid "Show the worked example"
+msgstr "Afficher l'exemple résolu"
+
+#: src/units/cpp/work/work-list.element.js:1068
+#: src/units/cpp/work/work-list.element.js:1143
+#: src/units/cpp/work/work-list.element.js:1155
+#: src/units/cpp/work/work-list.element.js:1186
+msgid "Trace item"
+msgstr "Élément de trace"
+
+#: src/units/cpp/work/work-list.element.js:1149
+#: src/units/cpp/work/work-list.element.js:1373
+#: src/units/cpp/work/work-list.element.js:1436
+#: src/units/cpp/work/work-list.element.js:1521
+msgid "I do not know"
+msgstr "Je ne sais pas"
+
+#: src/units/cpp/work/work-list.element.js:1161
 msgid "Your state table"
 msgstr "Votre tableau d'états"
 
-#: src/units/cpp/work/work-list.element.js:883
-#: src/units/cpp/work/work-list.element.js:1025
-#: src/units/cpp/work/work-list.element.js:1080
-#: src/units/cpp/work/work-list.element.js:1169
-msgid "No further step"
-msgstr "Pas d'étape suivante"
-
-#: src/units/cpp/work/work-list.element.js:890
+#: src/units/cpp/work/work-list.element.js:1203
 msgid "Fill the state table first."
 msgstr "Remplissez d'abord le tableau d'états."
 
-#: src/units/cpp/work/work-list.element.js:911
+#: src/units/cpp/work/work-list.element.js:1214
+#: src/units/cpp/work/work-list.element.js:1278
+msgid "Every line is the same."
+msgstr "Chaque ligne est la même."
+
+#: src/units/cpp/work/work-list.element.js:1232
+#: src/units/cpp/work/work-list.element.js:1234
 msgid "Changed example"
 msgstr "Exemple modifié"
 
-#: src/units/cpp/work/work-list.element.js:912
+#: src/units/cpp/work/work-list.element.js:1235
 msgid "This is the worked example with one change."
 msgstr "C'est l'exemple résolu avec un changement."
 
-#: src/units/cpp/work/work-list.element.js:914
+#: src/units/cpp/work/work-list.element.js:1237
 msgid "Line {n} is changed. Before, it read:"
 msgstr "La ligne {n} est changée. Avant, elle disait :"
 
-#: src/units/cpp/work/work-list.element.js:915
+#: src/units/cpp/work/work-list.element.js:1238
 msgid "Line {n} before"
 msgstr "Ligne {n} avant"
 
-#: src/units/cpp/work/work-list.element.js:924
+#: src/units/cpp/work/work-list.element.js:1249
 msgid "Its input is changed. Before, it read:"
 msgstr "Son entrée est changée. Avant, elle disait :"
 
-#: src/units/cpp/work/work-list.element.js:925
+#: src/units/cpp/work/work-list.element.js:1250
 msgid "Input before"
 msgstr "Entrée avant"
 
-#: src/units/cpp/work/work-list.element.js:937
+#: src/units/cpp/work/work-list.element.js:1262
 msgid "What you expect it to print"
 msgstr "Ce que vous pensez qu'il affiche"
 
-#: src/units/cpp/work/work-list.element.js:943
+#: src/units/cpp/work/work-list.element.js:1268
 msgid "Run"
 msgstr "Exécuter"
 
-#: src/units/cpp/work/work-list.element.js:945
+#: src/units/cpp/work/work-list.element.js:1270
 msgid "Type what you expect it to print first."
 msgstr "Saisissez d'abord ce que vous pensez qu'il affiche."
 
-#: src/units/cpp/work/work-list.element.js:967
+#: src/units/cpp/work/work-list.element.js:1276
+#: src/units/cpp/work/work-list.element.js:1277
+msgid "The program prints"
+msgstr "Le programme affiche"
+
+#: src/units/cpp/work/work-list.element.js:1298
 msgid "Bug item"
 msgstr "Élément de bogue"
 
-#: src/units/cpp/work/work-list.element.js:968
-msgid "This program has one fault. It fails the test below."
-msgstr "Ce programme a un défaut. Il échoue au test ci-dessous."
-
-#: src/units/cpp/work/work-list.element.js:973
-msgid "Press the line at fault."
-msgstr "Appuyez sur la ligne fautive."
-
-#: src/units/cpp/work/work-list.element.js:988
+#: src/units/cpp/work/work-list.element.js:1302
 msgid "Line {n} is at fault."
 msgstr "La ligne {n} est fautive."
 
-#: src/units/cpp/work/work-list.element.js:1014
+#: src/units/cpp/work/work-list.element.js:1308
 msgid "Fix the program, then press Check."
 msgstr "Corrigez le programme, puis appuyez sur Vérifier."
 
-#: src/units/cpp/work/work-list.element.js:1032
-#: src/units/cpp/work/work-list.element.js:1086
-#: src/units/cpp/work/work-list.element.js:1093
+#: src/units/cpp/work/work-list.element.js:1309
+msgid "This program has one fault. It fails the test below."
+msgstr "Ce programme a un défaut. Il échoue au test ci-dessous."
+
+#: src/units/cpp/work/work-list.element.js:1314
+msgid "Press the line at fault."
+msgstr "Appuyez sur la ligne fautive."
+
+#: src/units/cpp/work/work-list.element.js:1380
+#: src/units/cpp/work/work-list.element.js:1432
+#: src/units/cpp/work/work-list.element.js:1443
 msgid "Write your program first."
 msgstr "Écrivez d'abord votre programme."
 
-#: src/units/cpp/work/work-list.element.js:1062
+#: src/units/cpp/work/work-list.element.js:1410
 msgid "Problem"
 msgstr "Problème"
 
-#: src/units/cpp/work/work-list.element.js:1084
+#: src/units/cpp/work/work-list.element.js:1430
 msgid "Run on the examples"
 msgstr "Exécuter sur les exemples"
 
-#: src/units/cpp/work/work-list.element.js:1111
+#: src/units/cpp/work/work-list.element.js:1461
 msgid "The hidden tests run."
 msgstr "Les tests cachés s'exécutent."
 
-#: src/units/cpp/work/work-list.element.js:1111
+#: src/units/cpp/work/work-list.element.js:1461
 msgid "The program runs on the examples."
 msgstr "Le programme s'exécute sur les exemples."
 
-#: src/units/cpp/work/work-list.element.js:1140
+#: src/units/cpp/work/work-list.element.js:1490
 msgid "Parsons problem"
 msgstr "Problème de Parsons"
 
-#: src/units/cpp/work/work-list.element.js:1147
+#: src/units/cpp/work/work-list.element.js:1497
 msgid "Press each line in the order it runs: it goes to the next empty place. Then fill each blank."
 msgstr "Appuyez sur chaque ligne dans l'ordre où elle s'exécute : elle va à la prochaine place libre. Puis remplissez chaque blanc."
 
-#: src/units/cpp/work/work-list.element.js:1177
+#: src/units/cpp/work/work-list.element.js:1529
 msgid "Put every line in its place first."
 msgstr "Mettez d'abord chaque ligne à sa place."
 
@@ -31984,15 +32042,51 @@ msgstr "L'erreur directe d'une résolution en fonction du produit du conditionne
 msgid "the forward error of a solve against the condition number times the backward error"
 msgstr "l'erreur directe d'une résolution comparée au conditionnement multiplié par l'erreur inverse"
 
-#: src/units/cpp/work/track.dom.js:983
+#: src/units/cpp/work/track.dom.js:1047
 msgctxt "the spoken name of the box of what the right version gave"
 msgid "right_gave"
 msgstr "Résultat de la bonne version"
 
-#: src/units/cpp/work/track.dom.js:984
+#: src/units/cpp/work/track.dom.js:1048
 msgctxt "the spoken name of the box of what the wrong version gave"
 msgid "wrong_gave"
 msgstr "Résultat de la mauvaise version"
+
+#~ msgid "Write C++ programs that do what a statement asks, one kind of program at a time. For each kind, read a worked example, fill the state table of a traced program, predict what a changed example prints, put a Parsons problem in order, then write a problem alone. Once a kind is done, find and fix the fault in a program of it. Write each program whole in C++23 and press Check once; the hidden tests run. Sit one rated AtCoder contest a week. Each problem comes back on its date."
+#~ msgstr "Écrivez des programmes C++ qui font ce qu'un énoncé demande, un type de programme à la fois. Pour chaque type, lisez un exemple résolu, remplissez le tableau d'états d'un programme tracé, prévoyez ce qu'affiche un exemple modifié, remettez en ordre un problème de Parsons, puis écrivez seul un problème. Une fois un type terminé, trouvez et corrigez le défaut d'un programme de ce type. Écrivez chaque programme en entier en C++23 et appuyez une fois sur Vérifier ; les tests cachés s'exécutent. Participez chaque semaine à un concours AtCoder classé. Chaque problème revient à sa date."
+
+#~ msgid "your account and the compiler"
+#~ msgstr "votre compte et le compilateur"
+
+#~ msgid "The verdict."
+#~ msgstr "Le verdict."
+
+#~ msgid "Line {line}, {name}."
+#~ msgstr "Ligne {line}, {name}."
+
+#~ msgid "Previous"
+#~ msgstr "Précédent"
+
+#~ msgid "Your count: none."
+#~ msgstr "Votre décompte : aucun."
+
+#~ msgid "Your count: {count}."
+#~ msgstr "Votre décompte : {count}."
+
+#~ msgid "Stored: {answer}."
+#~ msgstr "Enregistré : {answer}."
+
+#~ msgid "Your answer: {answer}."
+#~ msgstr "Votre réponse : {answer}."
+
+#~ msgid "Your answer: nothing."
+#~ msgstr "Votre réponse : aucune."
+
+#~ msgid "You typed"
+#~ msgstr "Vous avez saisi"
+
+#~ msgid "C++ course"
+#~ msgstr "Cours de C++"
 
 #~ msgid "Write C++ programs that do what a statement asks, one kind of program at a time. For each kind, read a worked example, fill the state table of a traced program, put a Parsons problem in order, then write a problem alone. Write each program whole in C++23 and press Check once; the hidden tests run. Sit one rated AtCoder contest a week. Each problem comes back on its date."
 #~ msgstr "Écrivez des programmes C++ qui font ce qu'un énoncé demande, un type de programme à la fois. Pour chaque type, lisez un exemple résolu, remplissez le tableau d'états d'un programme tracé, remettez en ordre un problème de Parsons, puis écrivez seul un problème. Écrivez chaque programme en entier en C++23 et appuyez une fois sur Vérifier ; les tests cachés s'exécutent. Participez chaque semaine à un concours AtCoder classé. Chaque problème revient à sa date."

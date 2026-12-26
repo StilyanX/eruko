@@ -1,6 +1,6 @@
 /* The family a formula is set in, "Eruko Maths", of three faces split by unicode-range (cut by
-   scripts/maths-fonts.py): Literata's own digits and upright letters, Literata Italic's letters
-   for the one-letter variables, and TeX Gyre Bonum Math's signs, radicals, brackets, Greek and
+   scripts/maths-fonts.py): Schibsted Grotesk's own digits and upright letters, Vollkorn
+   Italic's letters for the one-letter variables, and TeX Gyre Bonum Math's signs, radicals, brackets, Greek and
    layout constants. Then Temml's maths stylesheet (src/style/maths/), in its own layer. */
 @import './fonts/eruko-maths-signs-1.005/faces.css';
 @import './maths/temml.css' layer(maths);
@@ -8,6 +8,10 @@
 @layer maths {
   math {
     font-family: var(--font-maths);
+    /* The browser's own maths layout. Temml lays a formula out as a flex row outside Firefox, so
+       that Chromium can wrap it; that drops the space MathML gives a sign (7<9 for 7 < 9), and
+       the screens wrap a formula by its pieces instead (parts/maths-screens.dom.js). */
+    display: revert;
   }
   /* A table's cells keep the padding above and below that MathML Core gives them, which the
      base layer's reset (app.css) takes off: Temml sets only their sides. */

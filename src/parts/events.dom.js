@@ -4,7 +4,9 @@ export const EVENTS = {
   // A study page has rendered and typeset, so a link to one of its sections can scroll there.
   pageReady: 'eruko:page-ready',
   // A study step's line for screen readers, spoken by the study page's one live region.
-  say: 'eruko:say'
+  say: 'eruko:say',
+  // A part of the page is read aloud, by the voice Listen reads with; the detail is its element.
+  listen: 'eruko:listen'
 }
 
 /**

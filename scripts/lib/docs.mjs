@@ -8,7 +8,7 @@ import { parse as parseToml } from 'smol-toml'
 /** The documents translated into each language; README.md only in the sections below. */
 export const TRANSLATED = ['README.md', 'ACCESSIBILITY.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md']
 /** The README's sections a learner reads; its head (title and opening lines) goes with them. */
-const README_TRANSLATED = ['Units', 'What Eruko refuses', 'Your records', 'The project']
+const README_TRANSLATED = ['Courses', 'What Eruko refuses', 'Your records', 'The project']
 const README_ENGLISH = [
   'Run it',
   'Services outside your browser',

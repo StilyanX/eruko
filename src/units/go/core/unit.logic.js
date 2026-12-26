@@ -1,10 +1,10 @@
 // Hides: what the app around Go reads of it, as plain functions of the learner's records: the place
 // line, the pages done, the unit page's rows and the dated list. `r` is every unit's record at
 // once, each part by its name (kernel/pages.logic.js UnitRecords).
-import { START, UNIT } from './entry.logic.js'
+import { UNIT } from './entry.logic.js'
 import { MASTERED, mastered } from '../../../kernel/days.logic.js'
 import { kindKey, ownOf } from './decode.logic.js'
-import { datesOf, freshToday, gameToday, openKind, openPart, place as placeLine, positionsLeft, testSections, titled } from './next.logic.js'
+import { NO_GAMES, datesOf, freshToday, gameToday, noGames, openKind, openPart, place as placeLine, positionsLeft, testSections, titled } from './next.logic.js'
 import { testRows } from '../../../kernel/section-test.logic.js'
 import { courseOf, sectionsOf } from './own.logic.js'
 import { kindLine, recordOf } from './record.logic.js'
@@ -40,10 +40,11 @@ const finished = r => {
 }
 
 /**
- * The course's rows: the five rules parts, then the kinds in course order. A part done opens to
- * be read again, the part in hand opens the work list, and a part not reached yet opens nothing.
- * A kind on the work list opens it; every other kind opens its own page: its worked example, the
- * problems tried, and, once it may open, a way to begin it.
+ * The course's rows: the five rules parts, then the kinds in course order, each open in any order.
+ * The part in hand opens the work list, and any other its own items, or once done those items to
+ * read again. The kind on the work list opens it, one begun besides opens it at its own problems,
+ * and every other kind opens its own page: its worked example, the problems tried, and a way to
+ * begin it.
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').GoRecord} record
  * @returns {import('../../../kernel/pages.logic.js').Item[]}
@@ -54,12 +55,11 @@ function courseRows(course, record) {
   const listed = openKind(course, record)
   return [
     ...course.parts.map(p => {
-      const met = p.items.some(id => record.recall[id])
       const done = p.items.every(id => record.recall[id])
       return {
         key: `part-${p.n}`,
         title: titled(p.name),
-        to: done ? `${BASE}/work?part=${p.n}` : met || p === open ? `${BASE}/work` : undefined,
+        to: p === open ? `${BASE}/work` : `${BASE}/work?part=${p.n}`,
         done
       }
     }),
@@ -68,7 +68,11 @@ function courseRows(course, record) {
       return {
         key: `kind-${k.id}`,
         title: titled(k.name),
-        to: !line?.retired && k === listed ? `${BASE}/work` : `${BASE}/work?kind=${k.id}`,
+        to: line?.retired
+          ? `${BASE}/work?kind=${k.id}`
+          : k === listed
+            ? `${BASE}/work`
+            : `${BASE}/work?${line?.opened ? 'begun' : 'kind'}=${k.id}`,
         done: Boolean(line?.retired),
         ...(mastered(record.recall[kindKey(k.id)], line?.retired) ? { state: MASTERED() } : {})
       }
@@ -77,7 +81,7 @@ function courseRows(course, record) {
 }
 
 /**
- * The unit page's rows: Start, then the five rules parts and the kinds in course order, each
+ * The unit page's rows: the five rules parts and the kinds in course order, each
  * section of kinds ending on its test once done, and its sections, which grow by one when the
  * learner's own games have made kinds.
  * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
@@ -90,7 +94,7 @@ function rows(r, today) {
   /** @param {import('../../../kernel/pages.logic.js').Page} p */
   const page = p => ({ key: p.slug, title: p.title, to: `${BASE}/${p.slug}`, done: done.has(p.slug) })
   return {
-    start: page(START),
+    missing: noGames(record) ? NO_GAMES : undefined,
     top: UNIT.pages.filter(p => p.repeats).map(page),
     items: courseRows(course, record),
     ends: testRows(testSections(course, record), record.tests, today, `${BASE}/work`),

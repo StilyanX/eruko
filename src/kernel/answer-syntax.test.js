@@ -35,7 +35,7 @@ test('letters keep their case; spaces and the typographic minus are read through
   assert.equal(tex('12 345'), '12345')
 })
 
-test('not read: a missing *, a bare decimal point, unbalanced brackets, an unknown character', () => {
+test('not read: a * left out where it reads two ways, a bare decimal point, unbalanced brackets, an unknown character', () => {
   /**
    * @param {string} s
    * @param {string} message
@@ -44,10 +44,11 @@ test('not read: a missing *, a bare decimal point, unbalanced brackets, an unkno
     const r = read(s)
     assert.equal(r.ok ? null : readMessage(r.error), message, s)
   }
-  no('2x', 'Use * between factors.')
-  no('ab', 'Use * between factors.')
-  no('2(x+1)', 'Use * between factors.')
-  no('(x+1)(x-1)', 'Use * between factors.')
+  for (const s of ['1/2x', '1/xy', 'a/(b)(c)', 'a/-2x', 'x^1/2y', 'x2', '(x+1)2', 'x*sin(x)', 'abs(x)', 'None', 'sinx'])
+    no(s, 'Use * between factors.')
+  no('2PI', 'Write sqrt and pi in small letters.')
+  no('Pi', 'Write sqrt and pi in small letters.')
+  no('xsqrt', 'Check the brackets and the signs.')
   no('.5', 'Write a digit on each side of the decimal point.')
   no('5.', 'Write a digit on each side of the decimal point.')
   no('(x+1', 'A bracket ( has no ) after it.')
@@ -70,6 +71,23 @@ test('not read: a missing *, a bare decimal point, unbalanced brackets, an unkno
   no('é', 'An answer does not use the character é.')
   no('x=', 'Write something on both sides of each =, comma and semicolon.')
   no('1,,2', 'Write something on both sides of each =, comma and semicolon.')
+})
+
+test('a * may be left out where the answer reads one way', () => {
+  /** @type {[string, string][]} */
+  const pairs = [
+    ['2880xyz', '2880*x*y*z'],
+    ['2(x+1)', '2*(x+1)'],
+    ['(x+1)(x-1)', '(x+1)*(x-1)'],
+    ['3x^2y', '3*x^2*y'],
+    ['2pir', '2*pi*r'],
+    ['5xsqrt(2)', '5*x*sqrt(2)'],
+    ['3x/2', '3*x/2'],
+    ['1/2*xy', '1/2*x*y'],
+    ['1/(2x)', '1/(2*x)'],
+    ['x/2-3y', 'x/2-3*y']
+  ]
+  for (const [short, long] of pairs) assert.deepEqual(parse(short), parse(long), short)
 })
 
 test('a whole answer: an equation, a list, pairs', () => {

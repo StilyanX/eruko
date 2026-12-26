@@ -19,107 +19,98 @@ msgid "Number facts"
 msgstr "Faits numériques"
 
 #: src/units/algebra/core/entry.logic.js:17
-#: src/units/algebra/mixed-practice/mixed-practice.element.js:42
+#: src/units/algebra/mixed-practice/mixed-practice.element.js:43
 msgid "Mixed practice"
 msgstr "Exercices variés"
 
 #: src/units/algebra/core/entry.logic.js:18
-#: src/units/algebra/end-level/end-level.element.js:9
+#: src/units/algebra/end-level/end-level.element.js:10
 msgid "End level"
 msgstr "Niveau final"
 
-#: src/units/algebra/core/entry.logic.js:43
-msgid "No topic is written yet: the topics come from the books listed below."
-msgstr "Aucun sujet n'est encore rédigé : les sujets viennent des livres listés ci-dessous."
-
-#: src/units/algebra/core/entry.logic.js:44
-msgid "{n} topic is written, in the books' order."
-msgid_plural "{n} topics are written, in the books' order."
-msgstr[0] "{n} sujet est rédigé, dans l'ordre des livres."
-msgstr[1] "{n} sujets sont rédigés, dans l'ordre des livres."
-
-#: src/units/algebra/core/entry.logic.js:52
-#: src/units/algebra/core/entry.logic.js:56
+#: src/units/algebra/core/entry.logic.js:41
+#: src/units/algebra/core/entry.logic.js:45
 msgid "Algebra"
 msgstr "Algèbre"
 
-#: src/units/algebra/core/entry.logic.js:58
+#: src/units/algebra/core/entry.logic.js:47
+msgid "Equations and functions"
+msgstr "Équations et fonctions"
+
+#: src/units/algebra/core/entry.logic.js:49
 msgid "Mathematics"
 msgstr "Mathématiques"
 
-#: src/units/algebra/core/entry.logic.js:64
-msgid "School algebra from the first equation to olympiad problems, with no calculator."
-msgstr "L'algèbre du collège et du lycée, de la première équation aux problèmes d'olympiade, sans calculatrice."
-
-#: src/units/algebra/core/entry.logic.js:67
-msgid "In a topic with a new method, try one problem first and study the worked examples. Work each answer on paper, then show the answer and mark yourself Right or Wrong."
-msgstr "Dans un sujet avec une nouvelle méthode, essayez d'abord un problème et étudiez les exemples résolus. Faites chaque réponse sur papier, puis affichez la réponse et notez-vous Juste ou Faux."
-
-#: src/units/algebra/core/screens.dom.js:53
+#: src/units/algebra/core/screens.dom.js:54
 msgid "The solution to check"
 msgstr "La solution à vérifier"
 
-#: src/units/algebra/core/screens.dom.js:78
+#: src/units/algebra/core/screens.dom.js:79
 msgid "Type the number of the wrong line, as in 3."
 msgstr "Saisissez le numéro de la ligne fausse, comme 3."
 
-#: src/units/algebra/core/screens.dom.js:81
+#: src/units/algebra/core/screens.dom.js:82
 msgid "That is the wrong line. Its line written right is below."
 msgstr "C'est la ligne fausse. Cette ligne écrite correctement est ci-dessous."
 
-#: src/units/algebra/core/screens.dom.js:84
+#: src/units/algebra/core/screens.dom.js:85
 msgid "Write the wrong line written right on paper. Then type its number."
 msgstr "Écrivez sur papier la ligne fausse écrite correctement. Saisissez ensuite son numéro."
 
-#: src/units/algebra/core/screens.dom.js:88
+#: src/units/algebra/core/screens.dom.js:89
 msgid "The number of the wrong line"
 msgstr "Le numéro de la ligne fausse"
 
-#: src/units/algebra/core/screens.dom.js:95
+#: src/units/algebra/core/screens.dom.js:96
 msgid "Check the line number"
 msgstr "Vérifier le numéro de la ligne"
 
-#: src/units/algebra/core/screens.dom.js:103
+#: src/units/algebra/core/screens.dom.js:102
 msgid "The wrong line and that line written right: {answer}"
 msgstr "La ligne fausse et cette ligne écrite correctement : {answer}"
 
-#: src/units/algebra/core/screens.dom.js:105
+#: src/units/algebra/core/screens.dom.js:104
 msgid "Right when your line written right says the same as this one."
 msgstr "Juste si votre ligne écrite correctement dit la même chose que celle-ci."
 
-#: src/units/algebra/core/screens.dom.js:114
+#: src/units/algebra/core/screens.dom.js:113
 msgid "Sketch the graph on paper, on axes you draw. Mark where it meets the axes, its turning points, corners and end points, and its asymptotes."
 msgstr "Esquissez la courbe représentative sur papier, sur des axes que vous tracez. Marquez où elle coupe les axes, ses points de retournement, ses points anguleux et ses extrémités, et ses asymptotes."
 
-#: src/units/algebra/core/screens.dom.js:115
+#: src/units/algebra/core/screens.dom.js:114
 msgid "Sketch the region on paper, on axes you draw. Draw each boundary, dashed where it is strict and solid where it is not, and shade the side that satisfies it."
 msgstr "Esquissez la région sur papier, sur des axes que vous tracez. Tracez chaque frontière, en pointillés quand elle est stricte et en trait plein quand elle ne l'est pas, et hachurez le côté qui la satisfait."
 
-#: src/units/algebra/core/screens.dom.js:116
+#: src/units/algebra/core/screens.dom.js:115
 msgid "Sketch the set on paper, on a number line. Mark each end with an open circle or a filled dot, and shade the numbers that satisfy it."
 msgstr "Esquissez l'ensemble sur papier, sur une droite graduée. Marquez chaque extrémité par un cercle vide ou un point plein, et hachurez les nombres qui le satisfont."
 
-#: src/units/algebra/core/screens.dom.js:135
+#: src/units/algebra/core/screens.dom.js:134
 msgid "Show the stored graph"
 msgstr "Afficher la courbe représentative enregistrée"
 
-#: src/units/algebra/core/screens.dom.js:138
+#: src/units/algebra/core/screens.dom.js:137
+#: src/units/algebra/topic/topic.dom.js:28
 msgid "The stored graph and what it is checked on are below."
 msgstr "La courbe représentative enregistrée et ce sur quoi l'esquisse est vérifiée sont ci-dessous."
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Asymptotes"
 msgstr "Asymptotes"
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Intercepts"
 msgstr "Intersections avec les axes"
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Shaded set"
 msgstr "Ensemble hachuré"
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Turning points, corners and end points"
 msgstr "Points de retournement, points anguleux et extrémités"
 
@@ -129,42 +120,51 @@ msgid "Stored graph"
 msgstr "Courbe représentative enregistrée"
 
 #: src/units/algebra/core/screens.dom.js:152
+#: src/units/algebra/topic/topic.dom.js:29
 msgid "What the sketch is checked on"
 msgstr "Ce sur quoi l'esquisse est vérifiée"
 
 #: src/units/algebra/core/screens.dom.js:158
+#: src/units/algebra/topic/topic.dom.js:32
 msgid "{name}: {items}"
 msgstr "{name} : {items}"
 
 #: src/units/algebra/core/screens.dom.js:159
+#: src/units/algebra/topic/topic.dom.js:33
 msgid "{name}: none"
 msgstr "{name} : néant"
 
 #: src/units/algebra/core/screens.dom.js:165
+#: src/units/algebra/topic/topic.dom.js:26
 msgid "Right when your number line shades this set with these ends. Nothing else is checked."
 msgstr "Correct si votre droite graduée colore cet ensemble avec ces extrémités. Rien d'autre n'est vérifié."
 
 #: src/units/algebra/core/screens.dom.js:166
+#: src/units/algebra/topic/topic.dom.js:27
 msgid "Right when your sketch has these intercepts, turning points, corners, end points and asymptotes. Nothing else is checked."
 msgstr "Juste si votre esquisse a ces intersections avec les axes, ces points de retournement, ces points anguleux, ces extrémités et ces asymptotes. Rien d'autre n'est vérifié."
 
-#: src/units/algebra/core/unit.logic.js:43
+#: src/units/algebra/core/unit.logic.js:42
 msgid "No topic written yet."
 msgstr "Aucun sujet rédigé pour l'instant."
 
-#: src/units/algebra/core/unit.logic.js:47
+#: src/units/algebra/core/unit.logic.js:46
 msgid "Algebra done: every topic and the end level."
 msgstr "Algèbre terminée : tous les sujets et le niveau final."
 
-#: src/units/algebra/core/unit.logic.js:48
+#: src/units/algebra/core/unit.logic.js:47
 msgid "All {n} topics done. The end level is open."
 msgstr "Les {n} sujets sont terminés. Le niveau final est ouvert."
 
-#: src/units/algebra/core/unit.logic.js:72
+#: src/units/algebra/core/unit.logic.js:58
+msgid "opens after the last topic"
+msgstr "s'ouvre après le dernier sujet"
+
+#: src/units/algebra/core/unit.logic.js:80
 msgid "end-level paper"
 msgstr "épreuve de niveau final"
 
-#: src/units/algebra/core/unit.logic.js:72
+#: src/units/algebra/core/unit.logic.js:80
 msgid "end-level papers"
 msgstr "épreuves de niveau final"
 
@@ -279,74 +279,6 @@ msgstr "Votre plus ancien problème perdu, A{n} de l'IMO Shortlist {year}, est l
 #: src/units/algebra/end-level/end-paper.element.js:305
 msgid "The next paper is not written yet."
 msgstr "L'épreuve suivante n'est pas encore écrite."
-
-#: src/units/algebra/start/start.element.js:10
-msgid "Have these at your desk before your first session."
-msgstr "Ayez ceci sur votre bureau avant votre première séance."
-
-#: src/units/algebra/start/start.element.js:14
-msgid "Plain white A4 paper, 80 g/m², in loose sheets. Write on one side."
-msgstr "Papier A4 blanc uni, 80 g/m², en feuilles volantes. Écrivez sur un seul côté."
-
-#: src/units/algebra/start/start.element.js:19
-msgid "One pen with permanent black ink. Do not use a gel pen or an erasable pen. Cross a mistake through. Never erase it."
-msgstr "Un stylo à encre noire permanente. N'utilisez pas de stylo gel ni de stylo effaçable. Barrez une erreur. Ne l'effacez jamais."
-
-#: src/units/algebra/start/start.element.js:22
-msgid "No calculator. Every answer in this unit is exact."
-msgstr "Pas de calculatrice. Chaque réponse de cette unité est exacte."
-
-#: src/units/algebra/start/start.element.js:27
-msgid "Number facts is Arithmetic's page and record, so a sheet you pass once counts here too."
-msgstr "Number facts est la page et l'historique d'Arithmétique, donc une feuille réussie une fois compte aussi ici."
-
-#: src/units/algebra/start/start.element.js:35
-msgid "What you need"
-msgstr "Ce qu'il vous faut"
-
-#: src/units/algebra/start/start.element.js:36
-msgid "What is written"
-msgstr "Ce qui est écrit"
-
-#: src/units/algebra/topic/topic.dom.js:28
-msgid "Try this problem"
-msgstr "Essayez ce problème"
-
-#: src/units/algebra/topic/topic.dom.js:39
-msgid "The idea"
-msgstr "L'idée"
-
-#: src/units/algebra/topic/topic.dom.js:39
-msgid "The ideas"
-msgstr "Les idées"
-
-#: src/units/algebra/topic/topic.dom.js:41
-msgid "Idea pages"
-msgstr "Pages d'idées"
-
-#: src/units/algebra/topic/topic.dom.js:50
-msgid "Idea"
-msgstr "Idée"
-
-#: src/units/algebra/topic/topic.dom.js:50
-msgid "Idea {n} of {total}"
-msgstr "Idée {n} sur {total}"
-
-#: src/units/algebra/topic/topic.dom.js:55
-msgid "State the idea"
-msgstr "Énoncez l'idée"
-
-#: src/units/algebra/topic/topic.dom.js:55
-msgid "Worked examples"
-msgstr "Exemples résolus"
-
-#: src/units/algebra/topic/topic.dom.js:67
-msgid "Proofs to read"
-msgstr "Preuves à lire"
-
-#: src/units/algebra/topic/topic.dom.js:72
-msgid "Statements to prove"
-msgstr "Énoncés à prouver"
 
 #: src/units/algebra/content/bank/absolute-value-equations-and-graphs.js:default[0].prompt
 #: src/units/algebra/content/bank/absolute-value-equations-and-graphs.js:default[0].solution[0]
@@ -403288,3 +403220,68 @@ msgstr "Moyennes et bornes"
 #: src/units/algebra/core/course.gen.js:SECTIONS[22].title
 msgid "Recurrences"
 msgstr "Relations de récurrence"
+
+#~ msgid "No topic is written yet: the topics come from the books listed below."
+#~ msgstr "Aucun sujet n'est encore rédigé : les sujets viennent des livres listés ci-dessous."
+
+#~ msgid "{n} topic is written, in the books' order."
+#~ msgid_plural "{n} topics are written, in the books' order."
+#~ msgstr[0] "{n} sujet est rédigé, dans l'ordre des livres."
+#~ msgstr[1] "{n} sujets sont rédigés, dans l'ordre des livres."
+
+#~ msgid "School algebra from the first equation to olympiad problems, with no calculator."
+#~ msgstr "L'algèbre du collège et du lycée, de la première équation aux problèmes d'olympiade, sans calculatrice."
+
+#~ msgid "In a topic with a new method, try one problem first and study the worked examples. Work each answer on paper, then show the answer and mark yourself Right or Wrong."
+#~ msgstr "Dans un sujet avec une nouvelle méthode, essayez d'abord un problème et étudiez les exemples résolus. Faites chaque réponse sur papier, puis affichez la réponse et notez-vous Juste ou Faux."
+
+#~ msgid "Number facts is Arithmetic's page and record, so a sheet you pass once counts here too."
+#~ msgstr "Number facts est la page et l'historique d'Arithmétique, donc une feuille réussie une fois compte aussi ici."
+
+#~ msgid "Have these at your desk before your first session."
+#~ msgstr "Ayez ceci sur votre bureau avant votre première séance."
+
+#~ msgid "Plain white A4 paper, 80 g/m², in loose sheets. Write on one side."
+#~ msgstr "Papier A4 blanc uni, 80 g/m², en feuilles volantes. Écrivez sur un seul côté."
+
+#~ msgid "One pen with permanent black ink. Do not use a gel pen or an erasable pen. Cross a mistake through. Never erase it."
+#~ msgstr "Un stylo à encre noire permanente. N'utilisez pas de stylo gel ni de stylo effaçable. Barrez une erreur. Ne l'effacez jamais."
+
+#~ msgid "No calculator. Every answer in this unit is exact."
+#~ msgstr "Pas de calculatrice. Chaque réponse de cette unité est exacte."
+
+#~ msgid "What you need"
+#~ msgstr "Ce qu'il vous faut"
+
+#~ msgid "What is written"
+#~ msgstr "Ce qui est écrit"
+
+#~ msgid "Try this problem"
+#~ msgstr "Essayez ce problème"
+
+#~ msgid "The idea"
+#~ msgstr "L'idée"
+
+#~ msgid "The ideas"
+#~ msgstr "Les idées"
+
+#~ msgid "Idea pages"
+#~ msgstr "Pages d'idées"
+
+#~ msgid "Idea"
+#~ msgstr "Idée"
+
+#~ msgid "Idea {n} of {total}"
+#~ msgstr "Idée {n} sur {total}"
+
+#~ msgid "State the idea"
+#~ msgstr "Énoncez l'idée"
+
+#~ msgid "Worked examples"
+#~ msgstr "Exemples résolus"
+
+#~ msgid "Proofs to read"
+#~ msgstr "Preuves à lire"
+
+#~ msgid "Statements to prove"
+#~ msgstr "Énoncés à prouver"

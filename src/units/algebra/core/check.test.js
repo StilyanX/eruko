@@ -72,6 +72,28 @@ for (const [form, stored, accepted, refused] of CASES)
     for (const typed of refused) assert.equal(matchAnswer(typed, stored, form), false, `refuses ${typed}`)
   })
 
+test('an answer with its * signs left out is right, and a wrong one stays wrong', () => {
+  const EXPRESSION = 'Answer as an expression, or equivalent.'
+  /** @type {[string, string, string[], string[]][]} */
+  const cases = [
+    [EXPRESSION, '2880*x*y*z', ['2880xyz', '2880 x y z', 'xyz*2880'], ['288xyz', '2880xy', '2880xyzz', '2880+xyz', '2880x', 'xyz2880', '2880/xyz', '-2880xyz', '2880abc']],
+    [EXPRESSION, 'x/2', ['x/2', '(1/2)x'], ['1/2x', '1/(2x)', '2x', 'x2']],
+    [EXPRESSION, 'x^2*y', ['x^2y', 'yx^2'], ['x^(2y)', 'x2y', 'xy^2', 'x^2+y']],
+    [EXPRESSION, '1/(2*x)', ['1/(2x)'], ['1/2x', '(1/2)x']],
+    ['Answer with the brackets multiplied out and like terms collected, as in 2*x^2-5*x+3.', '2*x^2-5*x+3', ['2x^2-5x+3'], ['(2x-3)(x-1)', '2x^2-6x+x+3', '2x^2+5x+3', '2x-5x+3']],
+    ['Answer as a product of brackets, as in (x+2)*(x-3).', '(x+2)*(x-3)', ['(x+2)(x-3)', '(x-3)(x+2)'], ['x^2-x-6', '(x-2)(x+3)', '(x+2)(x+3)']],
+    ['Answer in simplest surd form, as in 3+2*sqrt(5).', '3+2*sqrt(5)', ['3+2sqrt(5)'], ['3+sqrt(20)', '3+2sqrt(3)', '32sqrt(5)']],
+    [COMPLEX, '3-2*i', ['3-2i'], ['3+2i', '3-2', '3-i2', '2-3i']],
+    [COMPLEX, '3+2*i*sqrt(5)', ['3+2isqrt(5)', '3+2sqrt(5)i'], ['3+2sqrt(5)', '3+isqrt(20)', '3-2isqrt(5)']],
+    [LINE, 'y = 2*x-3', ['y = 2x-3'], ['y = 2x+3', 'y = x2-3', 'y = 3x-2']],
+    [STANDARD, '3*x-2*y = 6', ['3x-2y = 6'], ['3x+2y = 6', '6x-4y = 12', '2x-3y = 6']]
+  ]
+  for (const [form, stored, right, wrong] of cases) {
+    for (const typed of right) assert.equal(matchAnswer(typed, stored, form), true, `${stored} takes ${typed}`)
+    for (const typed of wrong) assert.equal(matchAnswer(typed, stored, form), false, `${stored} refuses ${typed}`)
+  }
+})
+
 test('every form with an example takes its own example, and a form the learner marks is named so', () => {
   for (const form of Object.keys(FORMS)) {
     const example = /, as in (.*)\.$/.exec(form)?.[1]

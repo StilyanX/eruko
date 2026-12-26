@@ -253,9 +253,9 @@ async function move(base, root) {
       }
     }
   }
-  const mark = await (await root.getFileHandle(MOVED, { create: true })).createWritable()
-  await mark.write(`${NEW_FILE} copied from ${POOL_DIR}${FILE}; the old file is kept.\n`)
-  await mark.close()
+  // An empty file, made in one step: Safari before 26 cannot write it (no createWritable), and a
+  // mark left behind by a failed write would open an empty record at the next start.
+  await root.getFileHandle(MOVED, { create: true })
 }
 
 /**

@@ -198,7 +198,7 @@ let boxes = 0
  * @param {readonly (string | { term: string })[]} pieces
  * @param {{ first: boolean }} group
  */
-function termed(pieces, group) {
+export function termed(pieces, group) {
   return pieces.map((p, i) => {
     if (typeof p === 'string') return p
     const meaning = meanings.get(p.term)
@@ -231,7 +231,7 @@ function termed(pieces, group) {
 }
 
 /**
- * Keeps a term's open box just under its term, inside the window, as it opens and as the page or
+ * Keeps a term's open box right under its term, or over it at the window's foot, inside the window, as it opens and as the page or
  * its box of code scrolls. Escape and a press elsewhere close it by the popover's own rules; Tab
  * closes it here.
  */
@@ -245,8 +245,10 @@ function place(box) {
   // (scrollbar-gutter), which no window measure leaves out, so the box measures it itself
   box.style.cssText = 'left: 0; width: 100%; max-width: none'
   const width = box.offsetWidth
-  box.style.cssText = `top: ${term.bottom + 4}px`
+  box.style.cssText = ''
   box.style.left = `${Math.max(8, Math.min(term.left, width - box.offsetWidth - 8))}px`
+  const { offsetHeight: high } = box
+  box.style.top = `${term.bottom + 4 + high > innerHeight - 8 ? term.top - 4 - high : term.bottom + 4}px`
 }
 // The box is placed as it opens, before the page is next drawn: beforetoggle comes while it is still
 // hidden, so the place is set in the next frame's callback, which runs once it shows and before
@@ -275,6 +277,19 @@ document.addEventListener(
 /** The step each arrow key takes through a group's term buttons. @type {Readonly<Record<string, number>>} */
 const ARROWS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
 
+/** The terms in view: a program shown in parts hides the rest. @param {Element | null} group */
+const termsShown = group => [...(group?.querySelectorAll('.cpp-term') ?? [])].filter(el => el.checkVisibility())
+
+/** Gives each program of a box whose Tab stop stands in another part one that is in view. @param {Element} box */
+export function stopInView(box) {
+  for (const code of box.querySelectorAll('.cpp-code')) {
+    const terms = termsShown(code)
+    if (terms.some(el => el.matches('[tabindex="0"]'))) continue
+    code.querySelector('.cpp-term[tabindex="0"]')?.setAttribute('tabindex', '-1')
+    terms[0]?.setAttribute('tabindex', '0')
+  }
+}
+
 /**
  * Moves the focus between the term buttons of one box of code with the arrow keys, Home and End,
  * the button left becoming the group's Tab stop.
@@ -285,7 +300,7 @@ document.addEventListener('keydown', e => {
   const to = ARROWS[e.key]
   if (to === undefined && e.key !== 'Home' && e.key !== 'End') return
   const group = at.closest('.cpp-code') ?? at.closest('p, li, td') ?? at.parentElement
-  const all = [...(group?.querySelectorAll('.cpp-term') ?? [])]
+  const all = termsShown(group)
   const i = all.indexOf(at)
   const next =
     all[
@@ -302,6 +317,21 @@ document.addEventListener('keydown', e => {
   next.focus()
 })
 
+/** How far a line of code stands in, for what wraps to hang under it (unit.css). @param {string} text */
+export const standsIn = text => `--in: ${text.length - text.trimStart().length}`
+
+/**
+ * A line's pieces with its spaces at the start apart, so a phone shows them narrower. The text stays
+ * the source's own: what is copied or read aloud has every space.
+ * @param {import('../../../parts/view.dom.js').Child[]} pieces
+ * @returns {import('../../../parts/view.dom.js').Child[]}
+ */
+export function indented([first, ...rest]) {
+  if (typeof first !== 'string' || !first.startsWith(' ')) return [first, ...rest]
+  const text = first.trimStart()
+  return [h('span', { key: 'in', class: 'cpp-in' }, first.slice(0, first.length - text.length)), text, ...rest]
+}
+
 /**
  * A program as text: each line in the code face, its number in the margin where a step cites its
  * lines, and each label above the line it stands over, a label inside a group one level in.
@@ -315,7 +345,7 @@ export const codeBlock = ({ lines, name, numbered = false, labels = [], onLine, 
   return h(
     'div',
     { class: 'cpp-code cpp-scroll', 'data-name': name, key: `code ${name}` },
-    lines.map((_, at) => [
+    lines.map((line, at) => [
       labels
         .filter(l => l.at === at)
         .map((l, i) =>
@@ -331,6 +361,7 @@ export const codeBlock = ({ lines, name, numbered = false, labels = [], onLine, 
             {
               key: `c${at}`,
               class: 'cpp-line cpp-press',
+              style: standsIn(line),
               onclick: (/** @type {MouseEvent} */ e) => {
                 if (!(e.target instanceof Element && e.target.closest('.cpp-term, .cpp-term-box')))
                   onLine(at)
@@ -349,13 +380,13 @@ export const codeBlock = ({ lines, name, numbered = false, labels = [], onLine, 
               },
               at + 1
             ),
-            termed(pieces[at] ?? [], group)
+            indented(termed(pieces[at] ?? [], group))
           )
         : h(
             'code',
-            { key: `c${at}`, class: at === marked ? 'cpp-line cpp-marked' : 'cpp-line' },
+            { key: `c${at}`, class: at === marked ? 'cpp-line cpp-marked' : 'cpp-line', style: standsIn(line) },
             numbered && h('span', { class: 'cpp-num' }, at + 1),
-            termed(pieces[at] ?? [], group)
+            indented(termed(pieces[at] ?? [], group))
           )
     ])
   )
@@ -533,7 +564,7 @@ const cellField = (r, c, value, columns, edit) =>
  * beside it where both fit the frame, else under it: so the whole program and the whole table
  * show together.
  * @param {readonly string[]} lines
- * @param {import('../../../parts/view.dom.js').Child} table
+ * @param {import('../../../parts/view.dom.js').Child} table or the field for what it prints
  */
 export const programBeside = (lines, table) =>
   h(
@@ -547,6 +578,15 @@ export const programBeside = (lines, table) =>
     h('div', null, table)
   )
 
+/**
+ * The heading of a trace with the input the program runs on, on one line.
+ * @param {string} title
+ * @param {string} name the input's
+ * @param {string} input
+ */
+export const givenInput = (title, name, input) =>
+  h('div', { class: 'cpp-given', key: `given ${name}` }, heading(title), h('div', { class: 'cpp-input' }, label(name), printed(input, name)))
+
 /** What a cell of the state table holds, said once above every state table. */
 const CELL_RULE = t(
   'Each cell holds what `std::println("{}", name)` prints for that name after its line runs; leave it empty while the name does not exist.'
@@ -559,42 +599,33 @@ export const cellRule = () => h('p', { key: 'cell-rule' }, codeSpans(CELL_RULE))
  * The filled trace of the Start screen (Programming, Running it: Start from zero): the first
  * kind's own traced program, its input, and its state table, whose rows appear one at a time, each
  * as its line runs, by "Next" (SS: "row by row, read once"); once every row shows, the same
- * "Next" moves on. `shown` is how many rows show.
+ * "Next" moves on. `shown` is how many rows show; `how` says first how the table is read.
  * @param {import('./decode.logic.js').StartTrace} trace
  * @param {number} shown
- * @param {{ onRow: () => void, onNext: () => void }} p
+ * @param {{ how: boolean, onHow: () => void, onRow: () => void, onNext: () => void }} p
  */
-export const filledTrace = (trace, shown, { onRow, onNext }) => [
-  heading(t('A program traced line by line')),
-  h(
-    'p',
-    { key: 'how' },
-    t('Read the program and its input. Then read its state table, one row at a time.')
-  ),
-  h(
-    'p',
-    { key: 'rows' },
-    t('Each row is one line as it runs: its number, then the value of each name after it.')
-  ),
-  label(t('Input')),
-  printed(trace.input, t('Input')),
-  cellRule(),
-  programBeside(
-    trace.lines,
-    stateTable({
-      columns: trace.columns,
-      rows: trace.rows.slice(0, shown).map(r => [String(r.line), ...r.values]),
-      name: t('The state table')
-    })
-  ),
-  // one control in one place: "Next" shows the next row until every row shows, then moves on
-  actionsAs(
-    'start',
-    shown < trace.rows.length
-      ? choice({ key: 'go', primary: true, label: t('Next'), onPress: onRow })
-      : choice({ key: 'go', primary: true, label: t('Next'), onPress: onNext })
-  )
-]
+export const filledTrace = (trace, shown, { how, onHow, onRow, onNext }) =>
+  how
+    ? [
+        heading(t('A program traced line by line')),
+        h('p', { key: 'how' }, t('Read the program and its input. Then read its state table, one row at a time.')),
+        h('p', { key: 'rows' }, t('Each row is one line as it runs: its number, then the value of each name after it.')),
+        cellRule(),
+        actionsAs('start', choice({ key: 'go', primary: true, label: t('Next'), onPress: onHow }))
+      ]
+    : [
+        givenInput(t('A program traced line by line'), t('Input'), trace.input),
+        programBeside(
+          trace.lines,
+          stateTable({
+            columns: trace.columns,
+            rows: trace.rows.slice(0, shown).map(r => [String(r.line), ...r.values]),
+            name: t('The state table')
+          })
+        ),
+        // one control in one place: "Next" shows the next row until every row shows, then moves on
+        actionsAs('start', choice({ key: 'go', primary: true, label: t('Next'), onPress: shown < trace.rows.length ? onRow : onNext }))
+      ]
 
 /**
  * A row of the filled trace as a screen reader says it when it appears: "Line 6: price 0,

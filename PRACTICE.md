@@ -58,6 +58,10 @@ A due item you answer wrong is asked again later in the same session, after the 
 
 Before you begin a kind, "I already know this" asks one problem of it alone: one for each form in Arithmetic and Algebra, one in the Go course and the C++ course. Right retires the kind, and it joins the dated list as if you had retired it the usual way. Wrong shows the solution, and the kind is taught from its worked example. A kind retired this way that is wrong at its first return is taught again from the start.
 
+## I do not know
+
+"I do not know" shows the answer. Eruko counts it as a wrong answer when it picks the next day, so the item comes back.
+
 ## The section test
 
 Seven days after you finish a section of kinds, its section test opens, in Arithmetic, Algebra, the Go course and the C++ course. It asks one problem you have never tried of each kind in the section, and as many again from earlier sections, the kind you met longest ago first, in shuffled order. It comes right after the due items until you sit it, and picks up where you stopped. A right answer writes no line. A miss shows the answer and where the kind is taught, makes the kind due the next day, and adds another problem of the kind until one is right.

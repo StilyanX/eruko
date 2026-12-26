@@ -4,7 +4,7 @@
 // decoded once (decode.logic.js).
 import { t } from '../../../kernel/text.logic.js'
 import { UNIT } from './entry.logic.js'
-import { firstLife, place as placeLine, recallDate } from './next.logic.js'
+import { firstLife, place as placeLine, recallDate, yearName } from './next.logic.js'
 import { COURSE } from './course.gen.js'
 import { decodeLives, lifeId } from './decode.logic.js'
 import { NO_END, endDone, roundDate } from './end.logic.js'
@@ -49,24 +49,37 @@ const finished = r => {
 }
 
 /**
- * The unit page's rows: Start, and no list, since the life is one page and no lesson is listed
- * ahead of its decision. The life's page stands after the course, where only Continue reads it
- * (a unit page with no sections draws no Contents), so Continue leads to the lesson in hand.
+ * The unit page's rows: Start, then the lessons done, by number and year, and the one after them,
+ * which opens the life's page. No later lesson is listed, since a decision told ahead is spoiled:
+ * `later` counts them. The end level, on the life's page too, stands after the course and opens once
+ * every lesson is done; until then the page opens from the next lesson's row.
  * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
+ * @returns {import('../../../kernel/pages.logic.js').Rows}
  */
-const rows = r => ({
-  start: { key: 'start', title: t('Start'), to: `${BASE}/start`, done: false },
-  top: [],
-  items: [],
-  after: [
-    {
-      key: 'life',
-      title: t('The life of Augustus'),
-      to: `${BASE}/life`,
-      done: finished(r).has('life')
-    }
-  ]
-})
+function rows(r) {
+  const life = firstLife(COURSE)
+  const done = (livesOf(r).lives[lifeId(life.id)]?.lastLesson ?? -1) + 1
+  const items = COURSE.lessons.slice(0, Math.min(done + 1, life.lessons)).map(({ date }, i) => ({
+    key: `lesson-${i + 1}`,
+    title: t('Lesson {n}', { n: i + 1 }),
+    done: i < done,
+    ...(i < done ? { state: date ? yearName(date.y) : '' } : { to: `${BASE}/life` })
+  }))
+  return {
+    top: [],
+    items,
+    later: life.lessons - items.length,
+    sections: [{ title: t('The life of Augustus'), first: 1, last: items.length }],
+    after: [
+      {
+        key: 'life',
+        title: t('End level'),
+        ...(done < life.lessons ? {} : { to: `${BASE}/life` }),
+        done: finished(r).has('life')
+      }
+    ]
+  }
+}
 
 /**
  * The unit's dated list (kernel/days.logic.js datedView): each life in recall, told on the life's

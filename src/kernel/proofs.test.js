@@ -9,8 +9,7 @@ import {
   methodsLeft,
   openStatements,
   optionalStatement,
-  proofTopicState as topicState,
-  proofsToday
+  proofTopicState as topicState
 } from './proofs.logic.js'
 
 const day = '2026-09-24'
@@ -105,11 +104,4 @@ test('a proof is known once a check passes, after a failed one too', () => {
   assert.equal(rec.checks.at(-1)?.next, '2026-09-03')
   rec = checkProof(rec, true, '2026-09-03')
   assert.equal(rec.known, true)
-})
-
-test("a proof read today is a part of the open topic taken; a proof's check today is not", () => {
-  const read = { read: day, checks: [], known: false, wrong: [] }
-  const checked = { read: '2026-09-20', checks: [{ date: day, right: true, next: '2026-10-01' }], known: true, wrong: [] }
-  assert.equal(proofsToday(topic, record({ proofs: { p1: read } }), day), true)
-  assert.equal(proofsToday(topic, record({ proofs: { p1: checked } }), day), false)
 })

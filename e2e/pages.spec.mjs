@@ -3,15 +3,19 @@
 // and no page error.
 import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
-import { DISCIPLINES, UNITS } from '../src/shell/registry.js'
+import { UNITS } from '../src/shell/registry.js'
 
 const ROUTES = [
-  '',
-  ...DISCIPLINES.map(d => `explore/${d.id}`),
+  ...['', 'explore', 'settings', 'answers', 'about', 'accessibility', 'licences', 'sources'],
+  ...UNITS.flatMap(u => (u.sections ? [`${u.slug}?view=all`] : [])),
   ...UNITS.flatMap(u => [u.slug, ...u.pages.map(p => `${u.slug}/${p.slug}`)])
 ]
 const THEMES = ['light', 'dark', 'light-more', 'dark-more']
 const WIDTHS = [390, 1440]
+/** The pages a hundred at a time, so that a run can be cut into shards of about a minute. */
+const PARTS = Array.from({ length: Math.ceil(ROUTES.length / 100) }, (_, i) =>
+  ROUTES.slice(i * 100, i * 100 + 100)
+)
 
 /**
  * The words a flex or grid box runs together: each of its children is laid out on its own, so a
@@ -38,32 +42,37 @@ function lostSpaces() {
 
 for (const theme of THEMES)
   for (const width of WIDTHS)
-    test(`every page in the ${theme} theme at ${width}px: no axe violation, no sideways scroll, no lost space`, async ({
-      page
-    }) => {
-      test.setTimeout(ROUTES.length * 6000)
-      /** @type {string[]} */
-      const errors = []
-      page.on('pageerror', e => {
-      // Safari's engine reports a refused fetch of a local service that is not running (the
-      // C++ runner) as a page error; the page itself handles it.
-      if (!/127\.0\.0\.1:876\d.*access control checks/.test(e.message)) errors.push(e.message)
-    })
-      await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript(t => localStorage.setItem('aether-theme', t), theme)
-      /** @type {string[]} */
-      const faults = []
-      for (const route of ROUTES) {
-        await page.goto(route)
-        await expect(page.locator('h1').first()).toBeVisible()
-        const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
-        if (wide) faults.push(`/${route}: scrolls sideways`)
-        for (const f of await page.evaluate(lostSpaces)) faults.push(`/${route}: ${f}`)
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-          .analyze()
-        for (const v of violations) faults.push(`/${route}: ${v.id} (${v.nodes.length})`)
-      }
-      expect(faults).toEqual([])
-      expect(errors).toEqual([])
-    })
+    for (const [i, routes] of PARTS.entries())
+      test(`pages ${i * 100 + 1} to ${i * 100 + routes.length} in the ${theme} theme at ${width}px: no axe violation, no sideways scroll, no lost space`, async ({
+        page
+      }) => {
+        test.setTimeout(routes.length * 6000)
+        /** @type {string[]} */
+        const errors = []
+        page.on('pageerror', e => {
+          // Safari's engine reports a refused fetch of a local service that is not running (the
+          // C++ runner) as a page error; the page itself handles it.
+          if (!/127\.0\.0\.1:876\d.*access control checks/.test(e.message)) errors.push(e.message)
+        })
+        await page.setViewportSize({ width, height: 900 })
+        await page.addInitScript(t => localStorage.setItem('aether-theme', t), theme)
+        /** @type {string[]} */
+        const faults = []
+        for (const route of routes) {
+          await page.goto(route)
+          await expect(page.locator('h1').first()).toBeVisible()
+          // A list that opens fades in: its colours are read once it stands.
+          await page.evaluate(() =>
+            Promise.allSettled(document.getAnimations().map(a => a.finished))
+          )
+          const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+          if (wide) faults.push(`/${route}: scrolls sideways`)
+          for (const f of await page.evaluate(lostSpaces)) faults.push(`/${route}: ${f}`)
+          const { violations } = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze()
+          for (const v of violations) faults.push(`/${route}: ${v.id} (${v.nodes.length})`)
+        }
+        expect(faults).toEqual([])
+        expect(errors).toEqual([])
+      })

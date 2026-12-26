@@ -193,14 +193,14 @@ test('mixed practice: a problem missed today is asked again until a retry is rig
   assert.deepEqual(practiceOrder(bank, missedAgain.record, day).map(p => p.id), ['k2-p1', 'k1-p1'])
   const right = answer(missedAgain.record, true)
   assert.deepEqual(right.record.list, wrong.record.list)
-  assert.deepEqual(right.record.again, { day, ids: [] })
+  assert.deepEqual(right.record.again, { day, ids: [], tries: 2, right: 1 }, 'two retries counted, one right')
   assert.deepEqual(practiceOrder(bank, right.record, day).map(p => p.id), ['k2-p1'])
   // The next day the kind is due on its wrong line, after the kind due since earlier.
   assert.deepEqual(practiceOrder(bank, right.record, '2026-09-23').map(p => p.id), ['k2-p1', 'k1-p1'])
   // A retry's mark changed only puts the item back among those asked again; today's line stays.
   const changed = mathsStep(right.record, { t: 'mix-change', problem: P1, lost: null, day })
   assert.deepEqual(changed.record.list, wrong.record.list)
-  assert.deepEqual(changed.record.again, { day, ids: ['k1'] })
+  assert.deepEqual(changed.record.again, { day, ids: ['k1'], tries: 2, right: 0 }, 'the retry stays counted; it is no longer right')
   assert.deepEqual(changed.record.mix, { day, id: P1.id, phase: 'wrong', again: true })
   assert.deepEqual(practiceOrder(bank, changed.record, day).map(p => p.id), ['k2-p1', 'k1-p1'])
 })

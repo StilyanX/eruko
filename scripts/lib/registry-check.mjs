@@ -2,8 +2,8 @@
 // with no loader behind it in its unit's manifest, which shell/page.js cannot load). A
 // pure function over the registry, so tests/registry.test.mjs runs it.
 
-/** @type {('title' | 'slug' | 'description')[]} */
-const UNIT_KEYS = ['title', 'slug', 'description']
+/** @type {('title' | 'slug')[]} */
+const UNIT_KEYS = ['title', 'slug']
 /** @type {('title' | 'slug' | 'file')[]} */
 const PAGE_KEYS = ['title', 'slug', 'file']
 

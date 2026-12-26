@@ -28,6 +28,30 @@
   arithmetic-number-line .lrn-line-axis .lrn-line-base {
     stroke-width: 1px;
   }
+  /* A mark: its dot on the line and its stem, in its quantity's colour. */
+  arithmetic-number-line .lrn-line-axis .lrn-line-stem {
+    stroke-width: 2.5px;
+  }
+  arithmetic-number-line .lrn-line-axis circle {
+    fill: currentColor;
+  }
+  arithmetic-number-line .lrn-line-axis .lrn-line-c1 {
+    color: var(--v1);
+  }
+  arithmetic-number-line .lrn-line-axis .lrn-line-c2 {
+    color: var(--v2);
+  }
+  arithmetic-number-line .lrn-line-axis .lrn-line-c3 {
+    color: var(--v3);
+  }
+  /* A whole number asked for: its place, empty. */
+  arithmetic-number-line .lrn-line-gap {
+    width: 1.5em;
+    height: 1.4em;
+    background: var(--chosen);
+    border: 1.5px solid var(--border);
+    border-radius: 0.36em;
+  }
   /* A sign set over a label, such as the arrow over a vector's letters, stays at the label's size:
      the smallest sign of a figure is never below the text. */
   arithmetic-number-line mover > :last-child {

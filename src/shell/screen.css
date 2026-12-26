@@ -1,0 +1,603 @@
+@layer shell {
+  /* The shape of every screen that is no lesson: words at the left, few and in one place, and one
+     large panel at the right that shows the subject. On a phone the panel stands under the title,
+     then the rows, and the main action rests above the menu. `st-lead` holds the title, `st-stage`
+     the panel, `st-more` the rows, `st-act` the one main action. */
+  .st {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--menu-h) - env(safe-area-inset-bottom));
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  :is(.st, .lessons, .courses-lead, .settings) h1 {
+    font-size: 2.5rem;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+  }
+  .st h1 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .st-lead {
+    padding: 18px var(--margin) 0;
+  }
+  .st-lead p {
+    margin-top: 6px;
+    font-size: 1.12rem;
+    line-height: 1.4;
+  }
+  /* The name of what the button below starts. */
+  .st-lead .st-what {
+    margin-top: 10px;
+    font-size: 1.06rem;
+    color: var(--text-2);
+  }
+  .st-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    margin: 20px var(--edge) 0;
+    padding: 20px 14px;
+    background: var(--raised);
+    border-radius: 26px;
+  }
+  .st-more {
+    padding: 18px var(--margin) 8px;
+  }
+  .st-more:empty {
+    display: none;
+  }
+  .st-act {
+    position: sticky;
+    bottom: calc(var(--menu-h) + env(safe-area-inset-bottom));
+    z-index: 5;
+    display: flex;
+    flex-flow: row-reverse wrap;
+    gap: 8px 10px;
+    margin-top: auto;
+    padding: 12px 14px 24px;
+    background: var(--bg);
+  }
+  .st-act > * {
+    flex: 1.5;
+  }
+  .st-act > .btn-quiet {
+    flex: 1;
+    padding-inline: 12px;
+  }
+  .st-note {
+    line-height: 1.42;
+    color: var(--text-2);
+  }
+  /* The way back from a screen under another: above its title, named by where it leads. */
+  .st-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin-inline-start: -10px;
+    padding: 0 14px 0 10px;
+    font-weight: var(--weight-label);
+    text-decoration: none;
+    color: var(--text-2);
+    border-radius: 14px;
+  }
+  .st-back .chevron {
+    rotate: 180deg;
+  }
+  .st-back:hover {
+    color: var(--text);
+    background: var(--hover);
+  }
+  /* Every language's words fit the same two buttons, so nothing moves when the language changes. */
+  .chips {
+    display: grid;
+    grid-template-columns: 8fr 5fr;
+    gap: 8px;
+    max-width: 24rem;
+    margin-top: 10px;
+  }
+  .chips .btn {
+    gap: 10px;
+    width: 100%;
+    padding-inline: 8px;
+    font-size: 1rem;
+  }
+  /* On a phone Start is the lowest: over it the other courses, over them the two buttons, whose
+     list opens over the picture, clear of every word. */
+  @media (max-width: 62.4375em) {
+    .home-first .st-more {
+      display: flex;
+      flex-direction: column-reverse;
+      padding-bottom: 0;
+    }
+    .home-first .chips {
+      margin: 0 0 8px;
+    }
+    .chips .pick {
+      position-area: start span-end;
+    }
+  }
+  @media (max-width: 62.4375em) and (max-height: 44em) {
+    .home-first .day > .sign-big {
+      height: min(72cqw, 22dvh);
+    }
+  }
+  @media (hover: hover) {
+    .st-stage .rows :is(a, button, summary):hover {
+      background: var(--hover);
+    }
+  }
+
+  /* On a short phone, or with the reader's own larger text, the button goes with the page. */
+  @media (max-width: 62.4375em) and (max-height: 30em) {
+    .st-act {
+      position: static;
+    }
+  }
+
+  @media (min-width: 62.5em) {
+    .st {
+      --hang: 1rem;
+      --words: min(26rem, 100% - 1.8rem);
+      display: grid;
+      grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+      grid-template-rows: auto auto auto minmax(0, 1fr) var(--edge);
+      min-height: calc(100dvh - var(--topbar-h));
+    }
+    /* One title on every page of the menu: one size, on one line under the bar. */
+    :is(.st, .lessons, .courses-lead, .settings) h1 {
+      margin-inline-start: -0.04em;
+      font-size: 3rem;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+    .st-lead,
+    .st-act,
+    .st-more {
+      grid-column: 1;
+      padding: 0 0 0 var(--title-x);
+    }
+    /* Room for the title and a name of two lines, so every main button stands on one height. */
+    .st-lead {
+      grid-row: 1;
+      min-height: 10.3rem;
+      padding-block: 3rem 0.6rem;
+    }
+    .st-lead p {
+      max-width: 26rem;
+      margin-top: 0.5rem;
+      font-size: 1.35rem;
+      line-height: 1.35;
+    }
+    .st-lead .st-what {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      max-width: 27rem;
+      margin-top: 0.35rem;
+      font-size: 1.2rem;
+      line-height: 1.25;
+    }
+    .st-act {
+      grid-row: 2;
+      position: static;
+      flex-flow: row wrap;
+      gap: 0.7rem;
+      width: calc(var(--words) + var(--title-x));
+      margin: 0;
+      background: none;
+    }
+    .st-act > :only-child {
+      width: calc(100% + 2 * var(--hang));
+      flex: none;
+      margin-inline: calc(-1 * var(--hang));
+    }
+    .st-act:has(> :nth-child(2)) > :first-child {
+      margin-inline-start: calc(-1 * var(--hang));
+    }
+    .st-act > .btn {
+      flex: 1 0 auto;
+    }
+    .st-act > .btn-quiet {
+      flex: none;
+      font-size: 1.3rem;
+    }
+    .st-more {
+      grid-row: 3;
+      padding-top: 1.5rem;
+    }
+    .st-more > *,
+    .st-more .plan {
+      width: var(--words);
+    }
+    .st-stage {
+      grid-area: 1 / 2 / 5 / 3;
+      height: calc(100dvh - var(--topbar-h) - var(--edge));
+      margin: 0 var(--edge) 0 0;
+      padding: 3rem 4.5rem;
+      border-radius: var(--radius-panel);
+    }
+    /* On the menu's line, its chevron on the titles' edge. */
+    .st-back {
+      position: absolute;
+      top: calc((var(--topbar-h) - 44px) / 2);
+      left: var(--title-x);
+      z-index: calc(var(--z-bar) + 1);
+      font-size: max(16px, 0.95rem);
+      color: var(--text);
+    }
+    .chips {
+      gap: 0.6rem;
+      margin-block: 1rem 0;
+    }
+
+    /* A screen to read or to look things up in: a panel as tall as what it holds. */
+    .st-read .st-stage {
+      place-items: start;
+      height: auto;
+      min-height: calc(100dvh - var(--topbar-h) - var(--edge));
+      padding: 3rem var(--content-end);
+    }
+  }
+  /* A page with no main button: what stands under the title starts close to it. */
+  @media (min-width: 62.5em) {
+    .st:not(:has(> .st-act)) .st-lead {
+      min-height: 0;
+    }
+  }
+
+  /* A page that says everything at once: sections under each other, a name and its lines. The
+     panel scrolls; the words at its left stay. */
+  .st-table {
+    width: 100%;
+    margin-top: -1.05rem;
+    font-size: 1.06rem;
+    line-height: 1.4;
+  }
+  .st-stage:has(> .st-table) {
+    place-items: start;
+    padding: 20px 18px;
+  }
+  .st-table section {
+    padding: 1.05rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .st-table > section:last-child {
+    border: 0;
+    padding-bottom: 0;
+  }
+  .st-table h2 {
+    margin: 0 0 0.35rem;
+    font-size: 1.12rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .st-table section > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .st-table section > div > * {
+    margin-block: 0;
+  }
+  .st-table section > div > * + *,
+  .st-table li + li {
+    margin-top: 0.4rem;
+  }
+  .st-table section > div > :is(ul, ol):not(.rows) {
+    padding-inline-start: 1.4em;
+  }
+  .st-table ::marker {
+    font-variant-numeric: normal;
+  }
+  .st-table dl {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem 1.4rem;
+  }
+  .st-table dt {
+    color: var(--text-2);
+  }
+  .st-table .rows {
+    --margin: 14px;
+  }
+  .st-table .rows li + li {
+    margin: 0;
+  }
+  .st-table .rows :is(a, button) {
+    min-height: 48px;
+    font-size: inherit;
+  }
+  @media (min-width: 62.5em) {
+    .st-stage:has(> .st-table) {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding: min(2.4rem, 4.4dvh) var(--content-end) 1.4rem;
+    }
+    .st-table section {
+      display: grid;
+      grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+      gap: 0 1.6rem;
+      align-items: first baseline;
+    }
+    .st-table h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .st-table section > div {
+      max-width: 44rem;
+      font-size: 1.2rem;
+    }
+  }
+  @media (max-width: 62.4375em) {
+    .st-read .st-stage {
+      place-items: start;
+      padding: 22px 18px;
+    }
+    .st-read .st-stage .rows {
+      --margin: 14px;
+    }
+  }
+
+  /* ---------- Home: the day ---------- */
+
+  .day {
+    position: relative;
+    display: block;
+    width: 100%;
+    color: inherit;
+    text-decoration: none;
+    container-type: inline-size;
+  }
+  .day-curve {
+    --high: clamp(60cqw, 100dvh - 29.6rem, 108cqw);
+    display: block;
+    width: 100%;
+    height: var(--high);
+  }
+  .day-curve .sign-line {
+    stroke-width: max(3px, 0.9cqw);
+    vector-effect: non-scaling-stroke;
+  }
+  .sign-grows rect {
+    animation: sign-widen 0.5s 0.2s var(--ease) backwards;
+  }
+  @keyframes sign-widen {
+    from {
+      width: var(--from);
+    }
+  }
+  .day > .sign-big {
+    width: 72%;
+    height: min(72cqw, 40dvh);
+    margin: auto;
+  }
+  .day-left {
+    margin-top: 3.4cqw;
+    font-size: 1.15rem;
+    font-weight: var(--weight-label);
+    line-height: 1.16;
+    white-space: pre-line;
+    text-align: center;
+  }
+  .day-left b {
+    display: block;
+    font-size: 14cqw;
+    font-weight: var(--weight-head);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  /* The count stands in the empty half of the curve, where the rest of the day is. */
+  .day-in {
+    --high: clamp(60cqw, 100dvh - 29.6rem, 108cqw);
+    position: absolute;
+    left: 72.7%;
+    top: calc(var(--high) * 0.513);
+    margin: 0;
+    width: 26cqw;
+    font-size: max(1.08rem, var(--high) * 0.0465);
+    text-wrap: balance;
+    translate: -50% 0;
+  }
+  .day-in b {
+    font-size: calc(var(--high) * 0.14);
+    line-height: 0.9;
+  }
+  @media (max-width: 62.4375em) {
+    .home .st-stage {
+      flex: 1;
+    }
+    .home .rows i {
+      white-space: nowrap;
+    }
+  }
+  @media (min-width: 37.5em) and (max-width: 62.4375em) {
+    .day {
+      width: min(100%, 72dvh);
+    }
+  }
+  /* With larger letters the count stands under the sign. */
+  @container (max-width: 320px) or (max-width: 18em) {
+    .day-in {
+      position: static;
+      width: auto;
+      margin-top: 10px;
+      translate: none;
+    }
+    .day-in b {
+      display: inline;
+      font-size: inherit;
+      letter-spacing: 0;
+    }
+  }
+  @media (min-width: 62.5em) {
+    .day {
+      width: min(100%, (100dvh - 12.5rem) * 1.358);
+    }
+    .day-curve {
+      height: auto;
+      aspect-ratio: 220 / 162;
+    }
+    .day-curve .sign-line {
+      stroke-width: 0.63cqw;
+    }
+    .day > .sign-big {
+      width: min(62%, (100dvh - 24rem) * 0.88);
+      height: auto;
+      aspect-ratio: var(--r);
+    }
+    .day-left {
+      font-size: max(16px, 3.8cqw);
+    }
+    .day-left b {
+      font-size: 12cqw;
+    }
+    .day-in {
+      --high: calc(min(100cqw, (100dvh - 12.5rem) * 1.358) * 162 / 220);
+    }
+    .day-in b {
+      font-size: 13cqw;
+      line-height: 0.98;
+    }
+  }
+  @media (min-width: 62.5em) and (max-width: 81.25em) {
+    :is(.st, .lessons, .courses-lead, .settings) h1 {
+      font-size: 2.55rem;
+    }
+  }
+  /* A narrow column: the longest course's name stays on one line. */
+  @media (min-width: 62.5em) and (max-width: 75em) {
+    :is(.st, .lessons, .courses-lead, .settings) h1 {
+      font-size: 2rem;
+    }
+  }
+
+  /* ---------- Courses ---------- */
+
+  .courses {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--menu-h) - env(safe-area-inset-bottom));
+  }
+  .courses-lead {
+    padding: 26px var(--margin) 0;
+  }
+  @media (max-width: 62.4375em) {
+    .courses-lead h1 {
+      font-size: min(2.1rem, 7.2vw);
+    }
+  }
+  /* Two in a row, so the list has room on every screen with nothing under it but the picture. */
+  .chips .pick:popover-open {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .chips .pick p {
+    grid-column: 1 / -1;
+    max-width: 17rem;
+    padding: 8px 16px;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  /* On a phone one list, the signs in a column of their own. */
+  .cards {
+    display: grid;
+    gap: 6px;
+    padding: 16px var(--edge) 14px;
+    list-style: none;
+  }
+  .card {
+    --u: 50px;
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    align-content: center;
+    column-gap: 14px;
+    min-height: 74px;
+    padding: 9px 16px 9px 10px;
+    line-height: 1.25;
+    text-decoration: none;
+    color: var(--text);
+    background: var(--raised);
+    border-radius: 22px;
+    transition: background-color 0.14s;
+  }
+  .card:hover {
+    background: var(--hover);
+  }
+  .card-sign {
+    flex: none;
+    width: calc(var(--u) * var(--w));
+    height: calc(var(--u) * var(--h));
+    grid-row: 1 / 9;
+    place-self: center;
+    overflow: visible;
+  }
+  .card b {
+    font-size: 1.06rem;
+    font-weight: var(--weight-head);
+    letter-spacing: -0.012em;
+  }
+  .card small {
+    margin-top: 1px;
+    font-size: 0.89rem;
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+  .card .card-first {
+    color: var(--text);
+  }
+  @media (min-width: 62.5em) {
+    .courses {
+      min-height: calc(100dvh - var(--topbar-h));
+    }
+    .courses-lead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 2rem;
+      padding: 3rem calc(var(--edge) + var(--content-end)) 0 var(--title-x);
+    }
+    .cards {
+      flex: 1;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 0.7rem;
+      padding: 1.2rem var(--edge) var(--edge);
+    }
+    .cards:not(:has(> :nth-child(7))) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card {
+      --u: min(11.5rem, 14.5dvh);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 1.7rem 1.2rem 1.4rem calc(var(--title-x) - var(--edge));
+      border-radius: 1.8rem;
+    }
+    .card-sign {
+      place-self: start;
+      margin-top: calc(var(--u) - var(--u) * var(--h));
+    }
+    .card b {
+      margin-top: 9px;
+      font-size: 1.5rem;
+      letter-spacing: -0.018em;
+    }
+    .card small {
+      margin-top: 0.3rem;
+      font-size: max(16px, 1rem);
+    }
+    .card .card-first {
+      align-self: flex-start;
+      margin-top: 0.5rem;
+      background: var(--hover);
+      padding: 0.35rem 1rem;
+      border-radius: 99px;
+    }
+  }
+}

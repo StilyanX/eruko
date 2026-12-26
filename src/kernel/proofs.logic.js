@@ -124,24 +124,6 @@ export function topicDoneDay(topic, record) {
 }
 
 /**
- * Whether a proof of the topic was read on `today`, or a statement of it proved or given up on
- * `today`: a part of the open topic. A proof's check is the work list's earlier case and counts
- * for none. A proof or a statement in hand has no day stored, so it counts once done.
- * @param {import('./proofs-decode.logic.js').ProofCourseTopic} topic
- * @param {import('./proofs-decode.logic.js').ProofsRecord} record
- * @param {string} today
- */
-export const proofsToday = (topic, record, today) =>
-  topic.proofs.some(id => {
-    const p = record.proofs?.[id]
-    return isRead(p) && p.read === today
-  }) ||
-  topic.prove.some(s => {
-    const p = record.proved?.[s.id]
-    return (isDone(p) && p.done === today) || (isSeen(p) && p.seen === today)
-  })
-
-/**
  * The dated list's rows of proofs read, one for each topic with proofs, after the shared rows.
  * Proofs are listed topic by topic because each is checked on its topic's page: each proof read
  * links to itself in its section of the page, `anchor`.

@@ -189,7 +189,7 @@ export function step(record, event) {
   /** @type {Effect[]} */
   const effects =
     event.t === 'answer'
-      ? [{ t: 'say', text: event.right ? t('Right.') : [t('Wrong.'), event.answer].filter(Boolean).join(' ') }]
+      ? [{ t: 'say', text: event.right ? t('Right.') : [event.given && t('Wrong.'), event.answer].filter(Boolean).join(' ') }]
       : event.t === 'review-loss'
         ? [{ t: 'say', text: t('Your move {move}: {points} points lost.', { move: event.typed, points: points(event.lossPts) }) }]
         : []

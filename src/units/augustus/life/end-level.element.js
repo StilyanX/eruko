@@ -7,6 +7,7 @@
 import { dayName } from '../../../kernel/days.logic.js'
 import { t, tn } from '../../../kernel/text.logic.js'
 import { today } from '../../../parts/clock.dom.js'
+import { outcome } from '../../../parts/outcome.dom.js'
 import { choice, step, turn, verdict, whereIn } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
 import { lifeId } from '../core/decode.logic.js'
@@ -54,11 +55,16 @@ const CLASSES = {
  */
 const witnessName = w => (w === 'the Res Gestae' ? t('the Res Gestae') : w)
 
-/** @param {boolean} ok */
-const word = ok => (ok ? t('Right.') : t('Wrong.'))
+/**
+ * An entry after Done, as every answer of Eruko is shown; nothing given is no wrong answer.
+ * @param {string} given
+ * @param {string} answer
+ * @param {boolean} ok
+ */
+const marked = (given, answer, ok) => outcome({ right: given ? ok : null, wrote: given, answer })
 
 /**
- * A Footing entry after Done: the sentence, its class, the class chosen, and the mark.
+ * A Footing entry after Done: the sentence, the class chosen, the mark and its class.
  * @param {import('../core/end.logic.js').Pools} pools
  * @param {string} id
  * @param {string | undefined} given
@@ -67,61 +73,32 @@ const word = ok => (ok ? t('Right.') : t('Wrong.'))
 function footingKey(pools, id, given, ok) {
   const s = pools.byId.get(id)
   const f = s ? footingOf(s) : null
-  const footing = f ? CLASSES[f][0] : ''
   const chosen = FOOTINGS.find(c => c === given)
   return h(
     'div',
     { key: id, class: 'lrn-bio-entry' },
     h('p', null, s?.text),
-    h(
-      'p',
-      { class: 'lrn-ss-note' },
-      chosen
-        ? t('Its footing: {footing}. You chose {chosen}.', { footing, chosen: CLASSES[chosen][0] })
-        : t('Its footing: {footing}. You chose none.', { footing }),
-      ' ',
-      word(ok)
-    )
+    marked(chosen ? CLASSES[chosen][0] : '', f ? CLASSES[f][0] : '', ok)
   )
 }
 
-/**
- * A Gaps entry's key after Done: the years to the next decision and what was typed.
- * @param {number} n the years
- * @param {string} typed
- */
-const gapKey = (n, typed) =>
-  // one form in English, as it always read; the plural is for languages whose noun changes
-  typed
-    ? tn('Then {n} years. You typed {typed}.', 'Then {n} years. You typed {typed}.', { n, typed })
-    : tn('Then {n} years. You typed nothing.', 'Then {n} years. You typed nothing.', { n })
+/** The years between two decisions. @param {string | number} n */
+const yearsOf = n => tn('{n} year', '{n} years', { n: Number(n) })
 
 /**
- * A Witnesses entry after Done: the sentence, the witness its evidence names, the one chosen,
- * and the mark.
+ * A Witnesses entry after Done: the sentence, the witness chosen, the mark and the one its evidence names.
  * @param {import('../core/end.logic.js').Pools} pools
  * @param {string} id
  * @param {string | undefined} given
  * @param {boolean} ok
  */
 function witnessKey(pools, id, given, ok) {
-  const witness = witnessName(soleWitness(pools.byId.get(id)?.evidence ?? '') ?? '')
+  const text = pools.byId.get(id)
   return h(
     'div',
     { key: id, class: 'lrn-bio-entry' },
-    h('p', null, pools.byId.get(id)?.text),
-    h(
-      'p',
-      { class: 'lrn-ss-note' },
-      given
-        ? t('The main account names: {witness}. You chose {chosen}.', {
-            witness,
-            chosen: witnessName(given)
-          })
-        : t('The main account names: {witness}. You chose none.', { witness }),
-      ' ',
-      word(ok)
-    )
+    h('p', null, text?.text),
+    marked(given ? witnessName(given) : '', witnessName(soleWitness(text?.evidence ?? '') ?? ''), ok)
   )
 }
 
@@ -429,13 +406,7 @@ export class AugustusEndLevel extends LifeScreen {
             { key: i },
             stem(life.lessons[i]?.question?.text ?? ''),
             k < 6 &&
-              h(
-                'p',
-                { class: 'lrn-ss-note' },
-                gapKey(key[k] ?? 0, round.answers.gaps[k]?.trim() ?? ''),
-                ' ',
-                word(marks.gaps[k] === true)
-              )
+              marked(round.answers.gaps[k]?.trim() ?? '', yearsOf(key[k] ?? 0), marks.gaps[k] === true)
           )
         )
       ),

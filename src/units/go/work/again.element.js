@@ -1,9 +1,9 @@
 // Hides: what a part read again, or a kind's own page, shows, from its row on the unit page: a part
 // shows its items already answered, each with the cases asked, their answers, and its rule. A kind shows its worked
 // example, its first problem solved, then its problems already tried, each with its solution; one
-// not begun offers to begin it once it may open, and else links what it waits on. The engine's
+// not begun offers to begin it. The engine's
 // pass and the problems from the learner's games run behind it, as behind every Go page.
-import { kindReady, noKindBegun, waitsOn } from '../core/next.logic.js'
+import { noKindBegun } from '../core/next.logic.js'
 import { kindLine } from '../core/record.logic.js'
 import { today } from '../../../parts/clock.dom.js'
 import { linkTo } from '../../../parts/links.dom.js'
@@ -12,7 +12,7 @@ import { fill, h } from '../../../parts/view.dom.js'
 import { t } from '../../../kernel/text.logic.js'
 import { Background, afterRedraw } from '../core/background.dom.js'
 import { board } from '../core/board.dom.js'
-import { HOME, RESULTS, asked, bankOf, goStore, goView, solution } from '../core/screens.dom.js'
+import { HOME, RESULTS, bankOf, goStore, goView, solution, task } from '../core/screens.dom.js'
 import { send } from '../core/session.dom.js'
 
 /**
@@ -54,7 +54,7 @@ const itemAgain = (entry, lines) => {
 }
 
 /**
- * "Begin this kind", once the kind may open: the work list, with the kind's first run begun.
+ * "Begin this kind": the work list at the kind's own problems, its first run begun.
  * @param {import('../core/decode.logic.js').KindId} kind
  */
 const begin = kind =>
@@ -63,7 +63,7 @@ const begin = kind =>
       'a',
       {
         class: PRIMARY,
-        href: linkTo(`${HOME}/work`),
+        href: linkTo(`${HOME}/work?begun=${kind}`),
         onclick: () => send({ t: 'example-read', kind, day: today() })
       },
       t('Begin this kind')
@@ -82,22 +82,6 @@ const notYet = part => {
     fill(part ? t('This part opens once you reach it on {list}.') : t('This kind opens once you reach it on {list}.'), { list })
   )
 }
-
-/**
- * What a kind not yet open waits on, each linked: a kind its own page, the rules parts the work list that asks them.
- * @param {ReturnType<typeof waitsOn>} waits
- */
-const waitsLine = waits =>
-  h(
-    'p',
-    { class: 'lrn-ss-note', key: 'waits' },
-    fill(t('Its problems open once these are done: {list}.'), {
-      list: waits.flatMap((w, i) => [
-        i > 0 && ', ',
-        h('a', { href: linkTo(`${HOME}/work${w.kind ? `?kind=${w.kind}` : ''}`) }, w.name)
-      ])
-    })
-  )
 
 export class GoAgain extends StepScreen {
   /** @type {Readonly<Record<string, import('../core/decode.logic.js').Problem>>} */
@@ -143,7 +127,6 @@ export class GoAgain extends StepScreen {
     const entry = items[id]
     const problem = bank[id]
     const begun = k && kindLine(record, k.id)?.opened
-    const waits = k && !begun ? waitsOn(course, record, k) : []
     return [
       shown.length > 1 &&
         whereIn(
@@ -155,7 +138,7 @@ export class GoAgain extends StepScreen {
         part && entry
           ? itemAgain(entry, record.recall[id] ?? [])
           : problem && [
-              asked(problem),
+              task(problem),
               solution(problem, course),
               n === 0 && k?.term && h('p', { key: 'term' }, k.term),
               n === 0 && !begun && noKindBegun(course, record) && RESULTS.map(line => h('p', { key: line }, line))
@@ -174,8 +157,7 @@ export class GoAgain extends StepScreen {
             this.focusSoon('.lrn-ss-note[tabindex]')
           }
         }),
-      k && !begun && kindReady(course, record, k) && begin(k.id),
-      waits.length > 0 && waitsLine(waits)
+      k && !begun && begin(k.id)
     ]
   }
 }

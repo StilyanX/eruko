@@ -107,8 +107,11 @@ const afterRetry = work => void retries.add(work)
  */
 function keepDamaged(key, raw) {
   const kept = damagedRecords()
-  if (!(key in kept)) void save(KEYS.damaged, { ...kept, [key]: raw })
-  const damaged = Object.keys({ ...kept, [key]: raw })
+  // A second unreadable text of the same part stands beside the first, never in its place.
+  let at = key
+  while (at in kept && kept[at] !== raw) at += '+'
+  if (!(at in kept)) void save(KEYS.damaged, { ...kept, [at]: raw })
+  const damaged = Object.keys({ ...kept, [at]: raw })
   // A part is first read while a page renders: the note above the page changes after it.
   queueMicrotask(() => health.set(h => ({ ...h, damaged })))
 }

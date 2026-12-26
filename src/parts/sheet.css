@@ -1,0 +1,458 @@
+/* Hides: the working page of a unit that studies in its own way (its className holds lrn-sheet):
+   one raised card as tall as the screen, whose first line is the bar on a monitor. The words begin
+   at the card's top, what they are about stands at the right on a monitor, and the row that holds
+   the one main action rests at the card's foot, in view however long the page is. A step has no
+   box of its own in it. */
+@layer study {
+  .lrn-sheet {
+    --sheet-pad: 20px;
+    --sheet-end: 18px;
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    min-height: calc(100dvh - var(--topbar-h));
+    padding: 0 var(--edge) var(--edge);
+  }
+  .lrn-sheet > .page-col {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    padding: 24px var(--sheet-pad) var(--sheet-end);
+    background: var(--raised);
+    border-radius: 26px;
+  }
+  /* The bar says the page's name; it stays for who hears the page. */
+  .lrn-sheet .lrn-page-header {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .lrn-sheet .contents {
+    margin-bottom: var(--space-4);
+  }
+  .lrn-sheet .lrn-section > h2,
+  .lrn-sheet .lrn-ss > h3:first-child {
+    margin: 0 0 var(--space-3);
+    font-size: var(--type-ui);
+    font-weight: var(--weight-head);
+    line-height: var(--leading-h3);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+  /* What a step asks is read first, so it is larger than the rest. */
+  .lrn-sheet .lrn-ask {
+    font-size: 1.32rem;
+    line-height: 1.45;
+  }
+
+  /* The one section of a page fills the card, and so does the step in it, down to its foot. */
+  .lrn-sheet .lrn-section:not(.lrn-section ~ .lrn-section):not(:has(~ .lrn-section[id])),
+  .lrn-sheet .lrn-ss:is(:last-child, :has(.lrn-ss-primary)):not(:has(~ .lrn-ss)),
+  .lrn-sheet .lrn-ss > form,
+  .lrn-sheet
+    .lrn-ss
+    :is(div, form):last-child:not(.actions, .actions *, .mark, .mark *, .lrn-ss-pager):has(
+      .lrn-ss-primary,
+      > :is(.mark, .actions, .lrn-ss-pager):last-child
+    ) {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .lrn-sheet .lrn-ss {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .lrn-sheet .lrn-ss + .lrn-ss {
+    margin-top: var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* On the card a quiet button and an option are a step from it, and lines are quiet. */
+  .lrn-sheet .btn:not(.btn-primary, [aria-disabled='true']) {
+    background: var(--hover);
+  }
+  @media (hover: hover) {
+    .lrn-sheet .btn:not(.btn-primary, [aria-disabled='true']):hover {
+      background: var(--chosen);
+    }
+  }
+  .lrn-sheet .field {
+    border-radius: 1.05rem;
+  }
+  .lrn-sheet .form > .label + .field {
+    margin-top: calc(var(--space-2) - var(--space-5));
+  }
+  .lrn-sheet .form > .field + .label {
+    margin-top: 0;
+  }
+  .lrn-sheet .radio {
+    background: var(--hover);
+    border-color: transparent;
+  }
+  .lrn-sheet .radio:has(input:checked) {
+    border-color: var(--text);
+  }
+
+  /* What takes focus stops above the row at the foot. */
+  .lrn-sheet .lrn-ss :is(a, button, input, textarea, summary) {
+    scroll-margin-bottom: 8rem;
+  }
+
+  /* The row of the main action: at the card's foot, the main one at the right on a phone. A row
+     in a list, or a mark's own, is not the foot; a step's last row is, though it holds only
+     Pause or Stop. */
+  .lrn-sheet
+    :is(
+      .lrn-ss > .actions,
+      .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+      :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+    ):last-child,
+  .lrn-sheet .lrn-ss .mark:last-child:not(li *) {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto calc(-1 * var(--sheet-pad)) calc(-1 * var(--sheet-end));
+    padding: 26px 14px max(14px, env(safe-area-inset-bottom));
+    /* What scrolls under the row fades out above it. */
+    background: linear-gradient(transparent, var(--raised) 26px);
+    border-radius: 0 0 26px 26px;
+  }
+  .lrn-sheet .lrn-ss .mark .actions:last-child {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+  .lrn-sheet
+    :is(
+      .lrn-ss > .actions,
+      .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+      :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+    ):last-child,
+  .lrn-sheet .lrn-ss .mark:last-child:not(li *) > .actions {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .lrn-sheet
+    :is(
+      .lrn-ss > .actions,
+      .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+      :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+    ):last-child
+    .btn,
+  .lrn-sheet .lrn-ss .mark:last-child:not(li *) .btn {
+    flex: 1 1 8rem;
+    min-height: 58px;
+    padding-inline: 10px;
+    font-size: 1.06rem;
+    line-height: 1.15;
+    border-radius: var(--radius-act);
+  }
+  .lrn-sheet .lrn-section .lrn-ss-primary {
+    order: 1;
+  }
+  /* On a phone every button has one place, as in a lesson: the main one at the bottom right, beside
+     it the one before it; the rest in the row above. */
+  @media (max-width: 62.4375em) {
+    .lrn-sheet
+      :is(
+        .lrn-ss > .actions,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+        :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+      ):last-child,
+    .lrn-sheet .lrn-ss .mark:last-child:not(li *) > .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .lrn-sheet :is(.actions, .lrn-ss-pager) > .lrn-ss-rare .btn {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+    /* With Back in the row above too, they share it. */
+    .lrn-sheet
+      .lrn-section
+      .actions:has(> .lrn-ss-rare):has(> :nth-child(3 of :not(.lrn-ss-rare)))
+      > :is(:first-child, .lrn-ss-rare)
+      .btn {
+      grid-column: auto;
+      order: -1;
+    }
+    .lrn-sheet
+      :is(.actions, .lrn-ss-pager)
+      > :nth-child(1 of :not(.lrn-ss-rare)):nth-last-child(odd of :not(.lrn-ss-rare))
+      .btn {
+      grid-column: 1 / -1;
+    }
+  }
+  .lrn-sheet .lrn-ss .lrn-ss-pager:last-child .lrn-ss-next {
+    display: contents;
+  }
+  .lrn-sheet .lrn-ss .mark:last-child:not(li *) > .label {
+    margin-bottom: 10px;
+    padding-inline: 6px;
+    color: var(--text-2);
+  }
+  /* The main action keeps its colour while it waits for an answer; what it waits for is read with
+     it, and shown once it is pressed. */
+  .lrn-sheet .lrn-ss-primary[aria-disabled='true'] {
+    color: var(--on-act);
+    background: var(--act);
+    outline-color: transparent;
+    cursor: pointer;
+  }
+  .lrn-sheet .lrn-ss-primary[aria-disabled='true']:focus-visible {
+    outline-color: var(--accent);
+  }
+  .lrn-sheet
+    :is(
+      .lrn-ss > .actions,
+      .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+      :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+    ):last-child
+    .btn:not(:focus)
+    + .why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Shown over the row, in no line's place: what is under a finger never moves as it goes. */
+  .lrn-sheet
+    :is(
+      .lrn-ss > .actions,
+      .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+      :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+    ):last-child
+    .btn:focus
+    + .why {
+    position: absolute;
+    inset: auto 0 100%;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 10px var(--sheet-pad) 0;
+    text-align: start;
+    background: var(--raised);
+    pointer-events: none;
+  }
+  /* A step with more under it keeps its row off what follows. */
+  .lrn-sheet .lrn-ss:has(~ *) .actions:last-child {
+    margin-bottom: 0;
+  }
+  /* The place's name at the top leads back, so the way there at the foot shows only on a page
+     with nothing left to do. */
+  .lrn-sheet:has(.lrn-ss-primary, .lrn-ss .mark) :is(.lrn-section.lrn-ss-pager, .lrn-way-on) {
+    display: none;
+  }
+  .lrn-sheet .lrn-way-on {
+    margin-top: auto;
+    padding-top: var(--space-5);
+  }
+
+  @media (max-width: 62.4375em) {
+    .lrn-sheet .lrn-way-on .btn {
+      width: 100%;
+    }
+    /* The card ends where the screen does, however tall the bar's words are. */
+    #root:has(.lrn-sheet) {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+    /* Report stands in the card under its buttons, as in a lesson. */
+    .lrn-sheet {
+      --sheet-end: 58px;
+      flex: 1 0 auto;
+      min-height: 0;
+    }
+    .lrn-sheet > .report {
+      z-index: 3;
+      align-self: center;
+      height: 44px;
+      margin: -50px auto 6px;
+    }
+    /* Where a row of buttons stays in view, Report stays in it. */
+    .lrn-sheet:has(
+        .lrn-ss > .actions:last-child,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager):last-child,
+        :is(.actions, .lrn-ss-pager):last-child .lrn-ss-primary,
+        .lrn-ss .mark:last-child:not(li *)
+      ):not(:has(.contents, .lrn-ss ~ .lrn-ss))
+      > .report {
+      position: sticky;
+      bottom: 6px;
+    }
+    .lrn-sheet
+      :is(
+        .lrn-ss > .actions,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+        :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+      ):last-child,
+    .lrn-sheet .lrn-ss .mark:last-child:not(li *) {
+      padding-bottom: 54px;
+    }
+  }
+  /* On a short screen (a phone with its keyboard open) the row goes with the page. */
+  @media (max-width: 62.4375em) and (max-height: 30em) {
+    .lrn-sheet.study .lrn-section :is(.actions, .lrn-ss-pager, .mark):last-child:last-child {
+      position: static;
+    }
+  }
+
+  /* On a page of several sections a form's row stands under its fields, never over them. */
+  .lrn-sheet.lrn-sheet:has(.contents) .lrn-section .lrn-ss > .form > .actions:last-child {
+    position: static;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+
+  @media (min-width: 62.5em) {
+    /* The bar's space over the card is the page's own, not added to it. */
+    #root:has(.lrn-sheet) {
+      display: flow-root;
+    }
+    .lrn-sheet {
+      --sheet-pad: var(--card-in);
+      --sheet-top: calc(var(--card-bar) + 2rem);
+      --sheet-end: 2.2rem;
+      display: flex;
+      min-height: 100dvh;
+      padding: var(--card-top) var(--card-out);
+    }
+    .lrn-sheet.study > .page-col {
+      display: flex;
+      padding-top: var(--sheet-top);
+      border-radius: var(--radius-panel);
+    }
+    /* Where a row of buttons stays in view, Report stays in it. */
+    .lrn-sheet:has(
+        .lrn-ss > .actions:last-child,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager):last-child,
+        :is(.actions, .lrn-ss-pager):last-child .lrn-ss-primary,
+        .lrn-ss .mark:last-child:not(li *)
+      ):not(:has(.contents, .lrn-ss ~ .lrn-ss))
+      > .report {
+      position: sticky;
+      bottom: calc(2.2rem + (3.5rem - 44px) / 2);
+    }
+    .lrn-sheet > .report {
+      z-index: 3;
+      height: 44px;
+      margin: calc(-1 * (2.2rem + (3.5rem + 44px) / 2)) var(--sheet-pad)
+        calc(2.2rem + (3.5rem - 44px) / 2) auto;
+    }
+    .lrn-sheet .lrn-ask {
+      font-size: 1.84rem;
+    }
+    .lrn-sheet .lrn-ss-pager .lrn-ss-next {
+      margin-inline-start: 0;
+    }
+    .lrn-sheet .lrn-ss > :is(p, h3, ul, ol, form),
+    .lrn-sheet .lrn-section > :is(p, ul, ol) {
+      max-width: 46rem;
+    }
+    .lrn-sheet
+      :is(
+        .lrn-ss > .actions,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+        :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+      ):last-child,
+    .lrn-sheet .lrn-ss .mark:last-child:not(li *) {
+      padding: 26px var(--sheet-pad) 2.2rem;
+      border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+    }
+    /* A monitor has room for it beside the buttons, over no answer and in no more height, so the
+       row never moves as it goes; Report keeps the row's end. */
+    .lrn-sheet
+      :is(
+        .lrn-ss > .actions,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+        :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+      ):last-child
+      .btn:focus
+      + .why {
+      position: static;
+      flex: 1 1 0;
+      order: -1;
+      height: 3.5rem;
+      align-content: center;
+      min-width: 0;
+      max-width: 30rem;
+      margin-inline-end: -0.7rem;
+      padding: 0;
+    }
+    /* On a monitor the main action comes first, at the words' edge. */
+    .lrn-sheet
+      :is(
+        .lrn-ss > .actions,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+        :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+      ):last-child {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+      gap: 0.7rem;
+    }
+    .lrn-sheet
+      :is(
+        .lrn-ss > .actions,
+        .lrn-ss > div:last-child:not(.mark) > :is(.actions, .lrn-ss-pager),
+        :is(.actions, .lrn-ss-pager):has(.lrn-ss-primary):not(.mark *)
+      ):last-child
+      .btn,
+    .lrn-sheet .lrn-ss .mark:last-child:not(li *) .btn {
+      flex: none;
+      min-height: 3.5rem;
+      padding-inline: 1.7rem;
+      font-size: 1.15rem;
+      border-radius: 1.15rem;
+    }
+    .lrn-sheet :is(.actions, .lrn-ss-pager):last-child .lrn-ss-primary,
+    .lrn-sheet .lrn-ss .mark:last-child:not(li *) .btn {
+      min-width: 15rem;
+    }
+    /* Four buttons stand in one line too, each a little narrower. */
+    .lrn-sheet .lrn-section .lrn-ss .form > .actions:has(> :nth-child(4)):last-child .btn {
+      min-width: 0;
+      padding-inline: 1.1rem;
+    }
+    .lrn-sheet
+      .lrn-section
+      .lrn-ss
+      .form
+      > .actions:has(> :nth-child(4)):last-child
+      .lrn-ss-primary {
+      min-width: 11rem;
+    }
+    .lrn-sheet .lrn-ss .mark .actions:last-child {
+      padding: 0;
+    }
+    .lrn-sheet .lrn-ss .mark:last-child:not(li *) > .label {
+      padding-inline: 0;
+    }
+    /* A page of several sections keeps its contents beside them. */
+    .lrn-sheet.study > .page-col:has(> .contents) {
+      display: grid;
+      grid-template-columns: 17rem minmax(0, 46rem);
+      align-content: start;
+      column-gap: 3.4rem;
+    }
+    .lrn-sheet.study > .page-col:has(> .contents) > :not(.lrn-page-header, .contents) {
+      grid-column: 2;
+    }
+    .lrn-sheet.study > .page-col > .contents {
+      position: sticky;
+      top: calc(var(--card-bar) + 1rem);
+      grid-area: 1 / 1 / span 20;
+      align-self: start;
+    }
+  }
+}

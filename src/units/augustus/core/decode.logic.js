@@ -77,10 +77,10 @@ export const builtLife = built => /** @type {Life} */ (built)
 /** @typedef {'agrees' | 'contested' | 'unchecked'} Verdict A claim set beside a witness; "unchecked" only in an older record, read as contested. */
 /**
  * A forecast: the decision's question and answer, and the learner's chance of yes, reason and
- * score, or `known` ("I already know", read with no score).
+ * score, or `known` (read with no score: "I already know this", or with `unsure` "I do not know").
  * @typedef {Readonly<{ id: ItemId, kind: 'forecast', life: LifeId, date: string, lesson: LessonId,
  *   lifeDate?: HistDate, situation: readonly ScreenData[], question: string, answer: number,
- *   known?: boolean, move?: string, p?: number, reason?: string, score?: number }>} Forecast
+ *   known?: boolean, unsure?: boolean, move?: string, p?: number, reason?: string, score?: number }>} Forecast
  */
 /**
  * A claim kept: a sentence of the account in the learner's words, with its verdict and, when
@@ -290,6 +290,7 @@ const KINDS = {
     question: text(i.question),
     answer: number(i.answer),
     ...opt('known', i.known === true ? true : undefined),
+    ...opt('unsure', i.unsure === true ? true : undefined),
     ...opt('move', optText(i.move)),
     ...opt('p', optNumber(i.p)),
     ...opt('reason', optText(i.reason)),

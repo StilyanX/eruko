@@ -7,7 +7,7 @@
 import { isRecord } from '../../../kernel/decode.logic.js'
 import { fail, ok } from '../../../kernel/result.logic.js'
 import { againOf, nextDate, nextOf, studyDay } from '../../../kernel/days.logic.js'
-import { t } from '../../../kernel/text.logic.js'
+import { contentLine, t } from '../../../kernel/text.logic.js'
 import { testsOf } from '../../../kernel/section-test.logic.js'
 import { datedOf, decodeTrack, unitsOf } from './track-decode.logic.js'
 
@@ -119,6 +119,15 @@ export const itemId = text =>
 /** @typedef {Readonly<{ id: KindId, example: Problem, trace: Trace, traces: readonly Trace[], start: StartTrace | null, change: Change | null, bugs: readonly Bug[], problems: Readonly<Record<string, Problem>> }>} KindContent A kind's content file (content/k<NN>.gen.js); `traces` the kind's returning traces, made from its problems' reference solutions; `start` only in the first kind's */
 
 /**
+ * A kind of the course file with its name in the chosen language.
+ * @param {unknown} kind
+ */
+const named = kind => {
+  const k = /** @type {{ name: string }} */ (kind)
+  return { ...k, name: contentLine(k.name) }
+}
+
+/**
  * The course from the course file the generator wrote (course.gen.js), and the track from its
  * shape file (track.gen.js).
  * @param {readonly unknown[]} sections
@@ -141,10 +150,10 @@ export const courseFrom = (
     /** @type {unknown} */ ({
       sections,
       // a kind with no bug item and no changed example says so in its fields
-      kinds: kinds.map(k => ({ bugs: [], change: false, .../** @type {object} */ (k) })),
-      track,
+      kinds: kinds.map(k => ({ bugs: [], change: false, ...named(k) })),
+      track: track.map(named),
       stages,
-      reading,
+      reading: reading.map(named),
       readingGaps
     })
   )

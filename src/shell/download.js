@@ -19,10 +19,16 @@ export function download(blob, name) {
   a.click()
 }
 
-/** Save every record as one backup file, and note when, for Settings' reminder. */
+/** Every record as one file. */
+export const backupFile = () =>
+  new File([backupText(allRecords(PARTS), new Date().toISOString())], backupName(new Date()), {
+    type: 'application/json'
+  })
+
+/** Save every record as one file, note when, and give the file's name. */
 export function downloadBackup() {
-  const saved = new Date().toISOString()
-  const text = backupText(allRecords(PARTS), saved)
-  download(new Blob([text], { type: 'application/json' }), backupName(new Date()))
-  persistedStore(KEYS.backup).set({ saved })
+  const file = backupFile()
+  download(file, file.name)
+  persistedStore(KEYS.backup).set({ saved: new Date().toISOString() })
+  return file.name
 }

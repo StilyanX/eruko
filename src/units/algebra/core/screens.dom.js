@@ -10,7 +10,8 @@ import { piecesIn } from '../../../kernel/maths-text.logic.js'
 import { t } from '../../../kernel/text.logic.js'
 import { knows } from '../../../parts/mathml.dom.js'
 import '../../../parts/mixed-practice.element.js'
-import { STUCK, lines, rich } from '../../../parts/maths-screens.dom.js'
+import { STUCK } from '../../../parts/answer.dom.js'
+import { lines, rich } from '../../../parts/maths-screens.dom.js'
 import { proofProblem } from '../../../parts/proof-problem.dom.js'
 import { actionsAs, choice, mark, say } from '../../../parts/study.dom.js'
 import { fill, h } from '../../../parts/view.dom.js'
@@ -48,7 +49,7 @@ const working = ({ lines: all, hide, figures: figs }, key) =>
  * numbered from 1; nothing where it gives none.
  * @param {object} problem
  */
-export const givenLines = problem => {
+const givenLines = problem => {
   const given = givenOf(problem)
   return given.length ? lines({ lines: given, label: t('The solution to check'), key: 'error-given' }) : null
 }
@@ -76,7 +77,7 @@ function errorLine(problem, hand) {
             const typed = e.target instanceof HTMLFormElement ? new FormData(e.target).get('line') : null
             const got = typeof typed === 'string' && /^\s*\d+\s*$/.test(typed) ? Number(typed) : null
             if (got === null) return say(t('Type the number of the wrong line, as in 3.'))
-            if (got !== n) return hand.onStuck()
+            if (got !== n) return hand.onDone(false)
             hand.onOpen()
             say(t('That is the wrong line. Its line written right is below.'))
           }
@@ -96,21 +97,19 @@ function errorLine(problem, hand) {
         )
       )
     ]
-  return h(
-    'div',
-    { key: 'error-open' },
+  return [
     given,
-    h('p', null, fill(t('The wrong line and that line written right: {answer}'), { answer: typedAnswer(problem) })),
+    h('p', { key: 'error-right' }, fill(t('The wrong line and that line written right: {answer}'), { answer: typedAnswer(problem) })),
     mark({
       when: t('Right when your line written right says the same as this one.'),
       onWrong: () => hand.onDone(false),
       onRight: () => hand.onDone(true)
     })
-  )
+  ]
 }
 
 /** What to draw on paper: a graph, a region of the plane, or a set on a number line. */
-const SAY = {
+export const SAY = {
   graph: t('Sketch the graph on paper, on axes you draw. Mark where it meets the axes, its turning points, corners and end points, and its asymptotes.'),
   region: t('Sketch the region on paper, on axes you draw. Draw each boundary, dashed where it is strict and solid where it is not, and shade the side that satisfies it.'),
   line: t('Sketch the set on paper, on a number line. Mark each end with an open circle or a filled dot, and shade the numbers that satisfy it.')
@@ -143,7 +142,8 @@ function sketch(problem, hand) {
   const f = featuresOf(problem)
   /** @type {[string, readonly string[]][]} */
   const rows = !f ? [] : f.shaded.length ? [[t('Shaded set'), f.shaded]] : [[t('Intercepts'), f.intercepts], [t('Turning points, corners and end points'), f.turning], [t('Asymptotes'), f.asymptotes]]
-  return h(
+  return [
+    h(
     'div',
     { key: 'sketch-open', role: 'group', 'aria-label': t('Stored graph') },
     lines({ lines: hand.lines, figures: hand.figures, label: t('Stored graph') }),
@@ -159,7 +159,7 @@ function sketch(problem, hand) {
             : t('{name}: none', { name })
         )
       )
-    ),
+    )),
     mark({
       when: f?.shaded.length
         ? t('Right when your number line shades this set with these ends. Nothing else is checked.')
@@ -167,14 +167,14 @@ function sketch(problem, hand) {
       onWrong: () => hand.onDone(false),
       onRight: () => hand.onDone(true)
     })
-  )
+  ]
 }
 
 /**
  * A problem answered in a way of this unit's own: Find the error or a sketch; null for any other.
  * @type {import('../../../parts/maths-steps.dom.js').Written}
  */
-export const written = (problem, hand) =>
+const written = (problem, hand) =>
   problem.form === ERROR_FORM ? errorLine(problem, hand) : problem.form === SKETCH_FORM || problem.form === LINE_FORM ? sketch(problem, hand) : null
 
 /** The end level's problems under 7, which return in mixed practice. */

@@ -2,7 +2,8 @@
 // written on paper, the published proof is shown, and the learner marks their own against it. A
 // unit hands its proof form; any other problem gets the shared answer box.
 import { t } from '../kernel/text.logic.js'
-import { STUCK, lines } from './maths-screens.dom.js'
+import { STUCK } from './answer.dom.js'
+import { lines } from './maths-screens.dom.js'
 import { actionsAs, choice, mark, say } from './study.dom.js'
 import { h } from './view.dom.js'
 
@@ -13,7 +14,7 @@ import { h } from './view.dom.js'
  */
 export const proofProblem =
   proofForm =>
-  (problem, phase, { figures, answer, show }) =>
+  (problem, phase, { figures, answer, stuck, show }) =>
     problem.form !== proofForm
       ? null
       : phase === 'solve'
@@ -25,7 +26,7 @@ export const proofProblem =
             ),
             actionsAs(
               'proof-choose',
-              choice({ label: STUCK, onPress: () => answer(false) }),
+              choice({ label: STUCK, onPress: stuck }),
               choice({
                 primary: true,
                 label: t('Show the published proof'),

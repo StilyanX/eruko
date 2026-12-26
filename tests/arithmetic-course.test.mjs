@@ -17,7 +17,7 @@ test('the registry lists every page in course order, then the end level, each ti
   const arithmetic = unitBySlug['explore/mathematics/arithmetic']
   assert.ok(arithmetic)
   const pages = arithmetic.pages
-  assert.deepEqual(pages.filter(p => !p.start && !p.review).map(p => p.slug), [...PAGES, 'end-level'])
+  assert.deepEqual(pages.filter(p => !p.start).map(p => p.slug), [...PAGES, 'end-level'])
   for (const p of pages) assert.ok(p.title && p.file, p.slug)
 })
 

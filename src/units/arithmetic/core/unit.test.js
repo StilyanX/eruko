@@ -53,18 +53,18 @@ test('the end level: every section a line opens on is a section of the course', 
   for (const l of LINES) if ('section' in l.opens) assert.ok(titles.has(l.opens.section), l.id)
 })
 
-test('the end level on the dated list: its returns beside the number facts, its line in hand after mixed practice and held as it is', () => {
+test('the end level on the dated list: its returns beside the number facts, its line in hand after mixed practice', () => {
   const facts = { addition: sheet, subtraction: sheet, multiplication: sheet, division: sheet }
   const due = { clean: 1, cleanMs: 0, timed: [{ time: 2, ms: 0, errors: 0, pass: true }], returns: [{ date: addDays(today, -1), right: true, next: today }] }
   const r = { math: { end: { lines: { facts: due } } }, facts }
   const groups = unit.dated(r, today)
   assert.deepEqual(
-    groups.slice(0, 4).map(g => [g.one, g.dates.length, g.fresh ?? 0, g.hold ?? false]),
+    groups.slice(0, 4).map(g => [g.one, g.dates.length, g.fresh ?? 0]),
     [
-      ['number-facts sheet', 4, 0, false],
-      ['end-level sheet', 1, 0, false],
-      ['problem', 0, 0, true],
-      ['end-level line', 0, 1, true]
+      ['number-facts sheet', 4, 0],
+      ['end-level sheet', 1, 0],
+      ['problem', 0, 0],
+      ['end-level line', 0, 1]
     ]
   )
   assert.equal(endGate(r, today).left, 3600)
@@ -109,7 +109,7 @@ test('a section done ends on its test: the day it opens, then open after the day
   const row = unit.rows({ math }, today).ends?.[0]?.[0]
   assert.equal(row?.title, 'Section test')
   assert.equal(row?.to, undefined)
-  assert.match(row?.opens ?? '', /^Opens on/)
+  assert.match(row?.opens ?? '', /^opens on/)
   const opens = addDays(done, 7)
   assert.equal(unit.rows({ math }, opens).ends?.[0]?.[0]?.to, '/explore/mathematics/arithmetic/mixed-practice')
   assert.equal(unit.test(decodeArithmetic(math), addDays(opens, -1)), null)
@@ -118,5 +118,5 @@ test('a section done ends on its test: the day it opens, then open after the day
   const drawn = new Set(test?.left.map(id => BANK_KINDS.find(([p]) => p === id)?.[1]))
   assert.equal(drawn.size, test?.left.length, 'one problem of each kind')
   assert.ok(test && test.left.length > 0)
-  assert.equal(unit.rows({ math }, opens).ends?.[1], undefined, 'a section not done has no test row')
+  assert.equal(unit.rows({ math }, opens).ends?.[1]?.[0]?.opens, 'opens 7 days after its last lesson', 'a section not done says the rule')
 })

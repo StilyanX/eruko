@@ -5,8 +5,8 @@
 // siblings.
 import { GO_PART } from './entry.logic.js'
 import { persistedStore } from '../../../record/store.js'
-import { dayName } from '../../../kernel/days.logic.js'
-import { ownOf, readMove } from './decode.logic.js'
+import { dayName, returns } from '../../../kernel/days.logic.js'
+import { kindKey, ownOf, readMove } from './decode.logic.js'
 import { pointLack } from './next.logic.js'
 import { courseOf } from './own.logic.js'
 import { REASONS } from './reasons.logic.js'
@@ -15,7 +15,8 @@ import { passAt } from './review.logic.js'
 import { SITE } from './server.dom.js'
 import { unit } from './unit.logic.js'
 import { linkTo } from '../../../parts/links.dom.js'
-import { actions, actionsAs, choice, verdict } from '../../../parts/study.dom.js'
+import { outcome } from '../../../parts/outcome.dom.js'
+import { TRY_FIRST, actions, actionsAs, choice } from '../../../parts/study.dom.js'
 import { h, fill } from '../../../parts/view.dom.js'
 import { t, tn } from '../../../kernel/text.logic.js'
 import { board } from './board.dom.js'
@@ -62,25 +63,40 @@ const taskOf = p =>
 export const QUESTION = 'go-q'
 
 /**
- * A problem as it is asked: the diagram, which may take a click (`pick`: board.dom.js's
- * `onPoint` and `chosen`), then the task and the ko field, next to the answer's fields.
+ * A problem's task and its ko field.
+ * @param {import('./decode.logic.js').Problem} problem
+ */
+export const task = problem =>
+  h(
+    'div',
+    { id: QUESTION },
+    h('p', { class: 'lrn-ask' }, taskOf(problem)),
+    h('p', { class: 'lrn-ss-note' }, problem.ko)
+  )
+
+/**
+ * A problem as it is asked: the task, then the diagram, which may take a click (`pick`:
+ * board.dom.js's `onPoint` and `chosen`). Once it is answered the task stands alone (`task`): the
+ * solution's first board begins at the same position.
  * @param {import('./decode.logic.js').Problem} problem
  * @param {{ onPoint?: (at: string) => void, chosen?: readonly string[] }} [pick]
  */
 export const asked = (problem, pick = {}) => [
-  board({ diagram: problem, plays: t('{side} plays first.', { side: SIDE[problem.toMove] ?? '' }), ...pick }),
-  h('div', { id: QUESTION }, h('p', null, taskOf(problem)), h('p', { class: 'lrn-ss-note' }, problem.ko))
+  task(problem),
+  board({ diagram: problem, plays: t('{side} plays first.', { side: SIDE[problem.toMove] ?? '' }), ...pick })
 ]
 
 /**
  * A field taking focus keeps the question above it in view: its scroll margin reaches up to the
- * question's top, measured now, and the field and the question are brought into view together.
+ * question's top, measured now, and the field and the question are brought into view together, or
+ * as much of what stands between them as a small screen holds.
  * @param {FocusEvent} e
  */
 const withQuestion = e => {
   const q = document.getElementById(QUESTION)
   if (!q || !(e.target instanceof HTMLElement)) return
-  e.target.style.scrollMarginTop = `${e.target.getBoundingClientRect().top - q.getBoundingClientRect().top}px`
+  const above = e.target.getBoundingClientRect().top - q.getBoundingClientRect().top
+  e.target.style.scrollMarginTop = `${Math.min(above, innerHeight * 0.6)}px`
   e.target.scrollIntoView({ block: 'nearest' })
 }
 
@@ -113,7 +129,7 @@ export const toggled = (text, at) => {
  * @param {import('./decode.logic.js').SolutionMove} m
  * @param {number} n
  */
-const moveLine = (m, n) => {
+export const moveLine = (m, n) => {
   const gaps = { n, side: SIDE[m.side] ?? '', at: m.at ?? '', reason: CLAUSE[m.reason] ?? '' }
   return m.at ? t('{n}. {side} {at}. {reason}.', gaps) : t('{n}. {side} passes. {reason}.', gaps)
 }
@@ -156,7 +172,7 @@ function variation(v) {
 const lineOf = (problem, line) =>
   h(
     'div',
-    { key: line.first },
+    { key: line.first, class: 'go-line-of' },
     h('go-line-pages', {
       key: `${problem.id} ${line.first}`,
       '.position': problem,
@@ -172,7 +188,7 @@ const lineOf = (problem, line) =>
  * @param {import('./decode.logic.js').Problem} problem
  * @param {import('./own.logic.js').Course} course
  */
-export function solution(problem, course) {
+export function solution(problem, course, first = true) {
   const kind = course.kinds.find(k => k.id === problem.kind)
   const { lines, changes } = problem.solution
   return [
@@ -180,14 +196,16 @@ export function solution(problem, course) {
     h(
       'p',
       { key: 'first' },
-      firstMoves(problem),
-      ' ',
+      first && [firstMoves(problem), ' '],
       changes.map(c => `${threatsLine(c)} `).join(''),
       // every problem the bank or the learner's games hold is of a kind of the course
       t('Kind: {kind}.', { kind: kind?.name ?? '' })
     )
   ]
 }
+
+/** A problem's answer as it is typed: "Q1 or Q3, dies". @param {Pick<import('./decode.logic.js').Problem, 'answers' | 'result'>} problem */
+export const answerOf = problem => `${orList(problem.answers)}, ${RESULT_SHOWN[problem.result] ?? problem.result}`
 
 /**
  * A problem's answer in one sentence: its best first moves and its result.
@@ -257,17 +275,13 @@ export const busy = children =>
 export const ogs = () => h('a', { href: SITE, target: '_blank', rel: 'noreferrer' }, 'OGS')
 
 /**
- * What to do when stuck, said once: on the item met before any answer is on the record.
+ * What is expected of the first item, said once: before any answer is on the record.
  * @param {import('./decode.logic.js').GoRecord} record
  */
-export const stuck = record =>
+export const tryFirst = record =>
   Object.keys(record.recall).length
     ? null
-    : h(
-        'p',
-        { class: 'lrn-ss-note' },
-        t('Keep trying until you see no further move. Then press "No further move" and read the answer. Pressing "No further move" counts as wrong.')
-      )
+    : h('p', { class: 'q-first' }, TRY_FIRST)
 
 /**
  * The one way on: Next.
@@ -276,15 +290,20 @@ export const stuck = record =>
 export const next = onPress => actionsAs('next', choice({ primary: true, label: t('Next'), onPress }))
 
 /**
- * The verdict of a problem or a rules item, with what was typed.
+ * What stands after a problem or a rules item: the learner's own, the verdict, the answer, its return.
  * @param {import('./decode.logic.js').Judged} item
+ * @param {string} answer
+ * @param {string} day
+ * @param {string} [reason] why it is wrong, in one sentence
  */
-export const judged = item =>
-  verdict(
-    item.right,
-    item.given ? t('You typed {given}.', { given: item.given }) : t('No further move counts as wrong.'),
-    'judged'
-  )
+export const judged = (item, answer, day, reason = '') =>
+  outcome({
+    right: item.right || (item.given ? false : null),
+    wrote: item.given,
+    answer: item.right ? item.given : answer,
+    reason: item.given && !item.right ? reason : '',
+    when: returns(goView().record, [String(item.id), ...(item.kind ? [kindKey(item.kind)] : [])], day)
+  })
 
 /** Why Check is locked while a field is empty. */
 const FILL = t('Fill in every field.')
@@ -301,7 +320,7 @@ export const check = filled => choice({ primary: true, type: 'submit', disabled:
  * @param {boolean} filled
  */
 export const answering = (onNone, filled) =>
-  actions(choice({ label: t('No further move'), onPress: onNone }), check(filled))
+  actions(choice({ label: t('I do not know'), onPress: onNone }), check(filled))
 
 /**
  * The course's problems by id, with the ones built from the learner's own games.

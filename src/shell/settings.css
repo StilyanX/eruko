@@ -1,70 +1,287 @@
 @layer shell {
-  /* Settings (the .panel pattern in app.css): its title and Close, kept at the top while the
-     panel scrolls; then the language, the theme and the records, one line between each. */
-  .set-head {
-    position: sticky;
-    top: calc(-1 * var(--space-5));
-    z-index: 1;
+  /* Settings: every choice open, on plates that fill the screen; the chosen one has the darker
+     plate and a tick. */
+  .settings {
+    padding: 22px var(--edge) 18px;
+  }
+  .settings h1 {
+    padding: 0 calc(var(--margin) - var(--edge));
+  }
+  .sets {
+    display: grid;
+    gap: 10px;
+    padding: 14px 0 10px;
+  }
+  .set {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 14px;
+    background: var(--raised);
+    border: 0;
+    border-radius: 22px;
+  }
+  .set h2 {
+    margin: 0 4px 10px;
+    font-size: 1.06rem;
+    font-weight: var(--weight-head);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  .set-options {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+  .set-theme .set-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .set label {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin: calc(-1 * var(--space-5)) calc(-1 * var(--gutter)) var(--space-5);
-    padding: var(--space-5) var(--gutter) var(--space-4);
-    background: var(--raised);
-    border-bottom: 1px solid var(--border);
+    gap: 16px;
+    min-height: 62px;
+    padding: 8px 16px;
+    line-height: 1.25;
+    border-radius: 16px;
+    transition: background-color 0.14s;
   }
-  /* Close keeps its whole word in every language; the title gives way first. */
-  .set-head .btn {
-    flex: none;
+  .set input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
   }
-  .set-head h2 {
+  .set label:has(:checked) {
+    background: var(--chosen);
+  }
+  .set label:has(:focus-visible) {
+    outline: var(--focus-width) solid var(--accent);
+    outline-offset: 3px;
+  }
+  .set-name {
+    display: flex;
+    align-items: center;
+    font-weight: var(--weight-label);
+  }
+  /* After the label, so every label starts on one edge. */
+  .set-name .tick {
+    display: none;
+    order: 1;
+    margin-inline-start: 10px;
+  }
+  .set :checked ~ .set-name {
+    font-weight: var(--weight-head);
+  }
+  .set :checked ~ .set-name .tick {
+    display: block;
+  }
+  .set-theme label {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 8px 12px;
+  }
+  .set-theme .set-name {
+    justify-content: center;
+  }
+  /* On a phone the tick has a line of its own under each name, so a long name moves nothing. */
+  @media (max-width: 62.4375em) {
+    .set-theme .set-name {
+      flex-direction: column;
+    }
+    .set-theme .set-name .tick {
+      display: block;
+      visibility: hidden;
+      margin: 4px 0 0;
+    }
+    .set-theme :checked ~ .set-name .tick {
+      visibility: visible;
+    }
+  }
+  .set-spacing label {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 10px 14px 14px;
+  }
+  .set .field {
+    position: static;
+    flex: 1 1 14rem;
+    height: auto;
+    opacity: 1;
+    cursor: text;
+  }
+  .set-plan label {
+    flex-wrap: wrap;
+    padding-inline: 4px;
+  }
+  .set-swatch {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 2px solid var(--text-2);
+    border-radius: 12px;
+    forced-color-adjust: none;
+  }
+  .set-swatch-light {
+    background: var(--swatch-light);
+  }
+  .set-swatch-dark {
+    background: var(--swatch-dark);
+  }
+  .set-swatch-both {
+    background: linear-gradient(105deg, var(--swatch-light) 50%, var(--swatch-dark) 50.2%) no-repeat border-box;
+  }
+  .set-sample {
+    display: flex;
+    align-items: flex-end;
+    min-height: 4.2em;
+    line-height: 1.45;
+    word-spacing: normal;
+    white-space: pre-line;
+  }
+  .set-sample-wide {
+    line-height: 2.1;
+    word-spacing: 0.08em;
+  }
+  .set-says {
+    padding: 0 4px 10px;
+  }
+  .set-says:empty {
+    display: none;
+  }
+  .set-more {
+    display: grid;
+    gap: 10px;
+  }
+  .set-more > * {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     min-width: 0;
-    overflow-wrap: normal;
-    hyphens: auto;
-    font-size: var(--type-h2);
-    line-height: var(--leading-h2);
-  }
-  /* One line between groups, a gap above and below it. */
-  .set-rule {
-    margin: var(--space-5) 0;
-    border: 0;
-    border-top: 1px solid var(--border);
-  }
-  .set-legend {
-    margin-bottom: var(--space-2);
-  }
-  /* Every choice row stands 56 pixels high, above the 44-pixel floor. */
-  .set-group .radio {
-    min-height: calc(var(--target) + var(--space-3));
-  }
-  /* The records: two buttons, each one thing to do; the word after one is done; and a question
-     asked in place before a backup replaces them, set off by a line of the text's own colour. */
-  .set-note {
-    margin-top: var(--space-3);
-    font-family: var(--font-ui);
-    font-size: var(--type-ui);
-    color: var(--text-2);
-  }
-  .set-lead {
-    margin-top: 0;
-    margin-bottom: var(--space-2);
+    min-height: 58px;
+    padding: 0 18px;
+    font-size: 1.06rem;
+    font-weight: var(--weight-head);
+    text-align: start;
+    text-decoration: none;
     color: var(--text);
+    background: var(--raised);
+    border-radius: 22px;
+    transition: background-color 0.14s;
   }
-  .set-note:empty {
-    margin: 0;
+  .set-more span {
+    flex: 1;
   }
-  .set-ask {
-    margin-top: var(--space-4);
-    padding-left: var(--space-3);
-    font-family: var(--font-ui);
-    font-size: var(--type-ui);
-    border-left: 2px solid var(--text);
+  @media (hover: hover) {
+    .set label:not(:has(:checked)):hover,
+    .set-more > :hover {
+      background: var(--hover);
+    }
   }
-  /* On a wide screen the panel is wide enough for a long title beside Close, in every language. */
-  @media (min-width: 48em) {
-    shell-settings.panel {
-      width: min(calc(100% - 2 * var(--space-3)), 24rem);
+  @media (min-width: 62.5em) {
+    .settings {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - var(--topbar-h));
+      padding: 3rem var(--edge) var(--edge);
+    }
+    .settings h1 {
+      margin-bottom: 1.2rem;
+      padding: 0 0 0 calc(var(--title-x) - var(--edge));
+    }
+    .sets {
+      flex: 1;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr;
+      gap: 0.9rem;
+      padding: 0;
+    }
+    .set {
+      padding: 1.1rem var(--content-end) 1.2rem calc(var(--title-x) - var(--edge));
+      border-radius: var(--radius-panel);
+    }
+    /* Two a row under the first; the last alone in its row fills it. */
+    .set-theme,
+    .set:last-child:nth-child(even),
+    .sets:has(.set-courses) .set:last-child {
+      grid-column: 1 / -1;
+    }
+    /* Three choices under the first where this copy has added courses. */
+    .sets:has(.set-courses) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sets:has(.set-courses) .set:not(.set-theme) label {
+      padding-inline: 1rem;
+    }
+    .sets:has(.set-courses) .set-sample {
+      font-size: 1.2rem;
+    }
+    .set-courses .set-options {
+      grid-template-columns: 1fr;
+    }
+    /* A course's own choice and the plan share the row under the three. */
+    .sets:has(.set-courses) .set-plan:nth-child(6) {
+      grid-column: 2 / -1;
+    }
+    .set h2 {
+      margin: 0 0 0.8rem;
+      font-size: 1.5rem;
+    }
+    .set-options,
+    .set-theme .set-options {
+      gap: 1rem;
+    }
+    .set label {
+      min-height: 0;
+      padding: 1rem 1.6rem;
+      border-radius: 1.4rem;
+    }
+    .set-name {
+      font-size: 1.36rem;
+    }
+    .set-language .set-name {
+      font-size: 1.5rem;
+    }
+    .set-theme label {
+      gap: 1rem;
+    }
+    .set-spacing label {
+      gap: 0.4rem;
+      justify-content: center;
+      padding: 0.4rem 2rem;
+    }
+    .set-swatch {
+      width: auto;
+      height: min(10.5rem, 9dvh);
+      max-width: 100%;
+      border-radius: 1.1rem;
+    }
+    .set-sample {
+      font-size: 1.5rem;
+    }
+    .set-says {
+      padding: 0.9rem 0 0;
+    }
+    .set-more {
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 0.9rem;
+      padding-top: 0.9rem;
+    }
+    .set-more > * {
+      min-height: max(48px, 3.9rem);
+      padding: 0 var(--content-end) 0 calc(var(--title-x) - var(--edge));
+      font-size: 1.36rem;
+      border-radius: var(--radius-panel);
     }
   }
 }

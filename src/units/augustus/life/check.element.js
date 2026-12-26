@@ -159,7 +159,7 @@ export class AugustusCheck extends LifeScreen {
         'beside',
         choice({
           key: 'previous',
-          label: t('Previous'),
+          label: t('Back'),
           onPress: () => send({ t: 'beside-back', ...at })
         }),
         choice({

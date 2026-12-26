@@ -106,3 +106,12 @@ export function afterAnswer(st, right, forms, twice = false) {
  * @param {Readonly<{ calc?: string }>} problem
  */
 export const calculator = problem => (problem.calc === 'no' ? t('Calculator: no.') : t('Calculator: yes.'))
+
+/**
+ * Whether a lesson's problem allows a calculator: by its own mark, and with none, when every bank
+ * problem of its topic allows one.
+ * @param {Readonly<{ calc?: string }>} problem
+ * @param {readonly Readonly<{ calc?: string }>[]} bank
+ */
+export const allowsCalculator = ({ calc }, bank) =>
+  calc ? calc === 'yes' : bank.length > 0 && bank.every(p => p.calc === 'yes')

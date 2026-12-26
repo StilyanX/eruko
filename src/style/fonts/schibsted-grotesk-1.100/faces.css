@@ -1,0 +1,7 @@
+/* Schibsted Grotesk speaks for the app: 1, I and l differ, and its figures sit well beside signs. */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  src: url(./files/schibsted.woff2) format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}

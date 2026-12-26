@@ -105,16 +105,32 @@ const COMMA = new Set(['de', 'fr', 'it'])
 export function decimalMark(text, lang) {
   if (!COMMA.has(lang)) return text
   // ponytail: words keep `2.5` when a letter or § stands right before it; a section number
-  // written bare in prose ("see 3.2") turns into a comma. A note per line if that ever shows.
+  // written bare in prose ("see 3.2") turns into a comma. A standard's own number is no decimal.
   return text
     .split(/(\$[^$]*\$)/)
     .map((part, i) =>
       i % 2
         ? part.replace(/(\d)\.(\d)/g, '$1{,}$2')
-        : part.replace(/(?<![\p{L}§.\d])(\d+)\.(\d+)(?![.\d])/gu, '$1,$2')
+        : part.replace(/(?<![\p{L}§.\d]|WCAG )(\d+)\.(\d+)(?![.\d])/gu, '$1,$2')
     )
     .join('')
 }
+
+/**
+ * A French text whose `?`, `!`, `:`, `;` and guillemets stay on the line of the word they stand by.
+ * Formulas and code are left alone; a line that ends in `;` or `{`, or is a lone `}`, is a program's.
+ * @param {string} text
+ * @param {string} lang
+ */
+export const frenchSpaces = (text, lang) =>
+  lang !== 'fr' || /(;|\{|^\s*\})[ \t]*$/m.test(text)
+    ? text
+    : text
+        .split(/(\$[^$]*\$|`[^`]*`)/)
+        .map((part, i) =>
+          i % 2 ? part : part.replace(/ (?=[?!:;»](?:[\s.,)*]|$))/g, '\u00a0').replace(/« /g, '«\u00a0')
+        )
+        .join('')
 
 /**
  * The approved lines of one translator file: key (note, U+0004, line when there is a note) to the
@@ -139,7 +155,7 @@ export function approved(file, lang) {
         all = false
         continue
       }
-      const forms = e.msgstr.map((/** @type {string} */ s) => decimalMark(s, lang))
+      const forms = e.msgstr.map((/** @type {string} */ s) => decimalMark(frenchSpaces(s, lang), lang))
       const key = ctx ? `${ctx}\u0004${e.msgid}` : e.msgid
       const fromCode = /(^|\s)src\/\S+\.js:\d+(\s|$)/.test(e.comments?.reference ?? '')
       if (fromCode) code[key] = e.msgid_plural ? forms : (forms[0] ?? '')

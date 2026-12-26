@@ -263,7 +263,10 @@ const parts = x => {
   return [join(terms.filter(u => !isI.test(u))), join(im)]
 }
 /** @type {import('../../../kernel/answer-forms.logic.js').Match} */
-const surdParts = (t, s) => {
+const surdParts = (typed, s) => {
+  // The parts are cut from the text, so each * left out is put back first.
+  if (!parse(typed).ok) return false
+  const t = tidy(typed).replace(/(\d|\)|i)(?=sqrt|i|\()/g, '$1*')
   /** @param {string} x @returns {string[]} each part over d when x is (p+q*i)/d */
   const split = x => {
     const [, top, d] = OVER.exec(tidy(x)) ?? []

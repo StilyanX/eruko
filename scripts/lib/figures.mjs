@@ -35,13 +35,30 @@ export async function figuresOf(unit) {
   )
 }
 
+/** A unit's figures one page alone draws, by the start of their names: a module of their own, so no other page loads them. */
+const APART = 'exam-'
+
 /**
- * The figures module of a unit, as the generator writes it: the header, the line naming its source
- * and the figures' SHA-256, then every figure.
+ * The figures modules of a unit, as the generator writes them, by file name in its core/: the
+ * header, the line naming its source and the figures' SHA-256, then the figures.
  * @param {string} unit
+ * @returns {Promise<Record<string, string>>}
  */
-export async function moduleOf(unit) {
-  const figures = await figuresOf(unit)
+export async function modulesOf(unit) {
+  const all = Object.entries(await figuresOf(unit))
+  const apart = all.filter(([n]) => n.startsWith(APART))
+  return {
+    'figures.gen.js': moduleOf(
+      unit,
+      all.filter(([n]) => !n.startsWith(APART))
+    ),
+    ...(apart.length && { [`${APART}figures.gen.js`]: moduleOf(unit, apart) })
+  }
+}
+
+/** @param {string} unit @param {[string, string][]} entries */
+function moduleOf(unit, entries) {
+  const figures = Object.fromEntries(entries)
   const sha = createHash('sha256').update(JSON.stringify(figures)).digest('hex')
   return generated(
     'scripts/gen/figures.mjs',

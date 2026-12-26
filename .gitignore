@@ -28,3 +28,6 @@ __pycache__/
 # Read-aloud voices: fetched by node scripts/voices.mjs, too large for the repository
 src/shell/speech/voices/*/model.onnx
 src/shell/speech/voices/*/model.onnx.json
+
+# The service worker's packs: written by node scripts/packs.mjs before the site is uploaded
+src/packs/

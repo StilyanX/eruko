@@ -4,11 +4,71 @@
    stone a solid disc, a white stone an open circle in the same line weight, a lighter grid, and a
    light ground on every screen whatever the theme: the board's colours are tokens), its lists of
    lines and its fields. */
+@import '../../parts/sheet.css';
 @import './work/work-list.css';
 
 @layer unit {
+  /* What stands after an answer stands off the question above it. */
+  go-work .lrn .lrn-ss > :not(.q-verdict) + .q-put,
+  go-work .lrn .lrn-ss > :not(.lrn-ask, .q-put) + .q-verdict {
+    margin-top: var(--space-4);
+  }
+  /* The form is no box of its own: its row stays in view under the board too. */
+  go-work .lrn-ss:has(.go-board) > form {
+    display: contents;
+  }
+  /* A step about a board: on a monitor the board stands at the right and stays while the words,
+     the answer and the way on go down the left. */
+  @media (min-width: 62.5em) {
+    go-work .lrn-ss:has(.go-board) {
+      display: grid;
+      grid-template: repeat(39, auto) minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 48%);
+      column-gap: 3.4rem;
+    }
+    go-work .go-line-of:not(.go-line-of ~ .go-line-of) {
+      display: contents;
+    }
+    go-work .lrn-ss > .go-board,
+    go-work .lrn-ss > form > .go-board,
+    go-work .lrn-ss > go-line-pages > .go-board,
+    go-work .go-line-of:not(.go-line-of ~ .go-line-of) .go-board {
+      grid-area: 1 / 2 / 41 / 3;
+      position: sticky;
+      top: var(--sheet-top);
+      align-self: start;
+      margin: 0;
+    }
+    /* After an answer the solution's line stands with its board, its buttons under it. */
+    go-work .lrn-ss:has(> .q-put) > .go-line-of:not(.go-line-of ~ .go-line-of) {
+      display: block;
+      grid-area: 1 / 2 / 41 / 3;
+    }
+    go-work .lrn-ss:has(> .q-put) .go-line-of .go-board {
+      position: static;
+      margin-bottom: var(--space-4);
+    }
+    go-work .lrn .lrn-ss > .lrn-ask + .q-put {
+      margin-top: 0;
+    }
+    go-work .lrn-ss:has(.go-board) > :last-child,
+    go-work .lrn-ss > form:has(> .go-board) > :last-child {
+      grid-area: 40 / 1 / 42 / 2;
+    }
+    /* The foot's row runs under both, so a tall board goes behind it. */
+    go-work .lrn-ss.lrn-ss:has(.go-board) :is(.actions, .mark):last-child:not(.mark *) {
+      grid-area: 41 / 1 / 42 / 3;
+    }
+  }
+  /* On a phone with its keyboard open the question stays over the field that answers it. */
+  @media (max-width: 62.4375em) and (max-height: 30em) {
+    go-work #go-q {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--raised);
+    }
+  }
   go-work .go-board,
-  go-review .go-board,
   go-start .go-board {
     margin: var(--space-4) 0;
   }
@@ -19,60 +79,50 @@
   }
   /* A board is drawn at its real size and scrolls in this box when it is wider than its column. */
   go-work .lrn-figure-scroll,
-  go-review .lrn-figure-scroll,
   go-start .lrn-figure-scroll {
     overflow-x: auto;
   }
   go-work .go-board svg,
-  go-review .go-board svg,
   go-start .go-board svg {
     display: block;
     max-width: none;
   }
   go-work .go-ground,
-  go-review .go-ground,
   go-start .go-ground {
     fill: var(--board-ground);
   }
   go-work .go-line,
-  go-review .go-line,
   go-start .go-line {
     stroke: var(--board-grid);
     stroke-width: 1;
   }
   go-work .go-edge,
-  go-review .go-edge,
   go-start .go-edge {
     stroke: var(--board-ink);
     stroke-width: 2;
   }
   go-work .go-star,
-  go-review .go-star,
   go-start .go-star {
     fill: var(--board-grid);
   }
   /* The last move: a ring inside its stone, light on a black stone and dark on a white one. */
   go-work .go-last,
-  go-review .go-last,
   go-start .go-last {
     fill: none;
     stroke: var(--board-ink);
     stroke-width: 2;
   }
   go-work .go-last-on-black,
-  go-review .go-last-on-black,
   go-start .go-last-on-black {
     stroke: var(--board-ground);
   }
   go-work .go-black,
-  go-review .go-black,
   go-start .go-black {
     fill: var(--board-ink);
     stroke: var(--board-ink);
     stroke-width: 1.5;
   }
   go-work .go-white,
-  go-review .go-white,
   go-start .go-white {
     fill: var(--board-ground);
     stroke: var(--board-ink);
@@ -80,82 +130,79 @@
   }
   /* A stone taken off as dead before the count: faint, and crossed. */
   go-work .go-dead,
-  go-review .go-dead,
   go-start .go-dead {
     opacity: 0.5;
   }
   go-work .go-dead-mark,
-  go-review .go-dead-mark,
   go-start .go-dead-mark {
     stroke: var(--board-ink);
     stroke-width: 2;
   }
   go-work .go-dead-mark-on-black,
-  go-review .go-dead-mark-on-black,
   go-start .go-dead-mark-on-black {
     stroke: var(--board-ground);
   }
   /* A board that takes a click: the point clicked fills the answer, and is ringed. */
   go-work .go-pick,
-  go-review .go-pick,
   go-start .go-pick {
     cursor: pointer;
   }
   go-work .go-chosen,
-  go-review .go-chosen,
   go-start .go-chosen {
     fill: none;
     stroke: var(--board-mark);
     stroke-width: 3;
   }
   go-work .go-num,
-  go-review .go-num,
   go-start .go-num,
   go-work .go-coord,
-  go-review .go-coord,
   go-start .go-coord {
     font-family: var(--font-text);
-    font-size: var(--type-body);
+    font-size: var(--go-label, var(--type-body));
     text-anchor: middle;
     dominant-baseline: central;
   }
   go-work .go-num,
-  go-review .go-num,
   go-start .go-num {
+    font-size: var(--go-number, 18px);
     fill: var(--board-ink);
   }
   go-work .go-num-on-black,
-  go-review .go-num-on-black,
   go-start .go-num-on-black {
     fill: var(--board-ground);
   }
   go-work .go-coord,
-  go-review .go-coord,
   go-start .go-coord {
     fill: var(--text-2);
   }
   go-work .go-line-list,
-  go-review .go-line-list,
   go-start .go-line-list {
     margin: var(--space-3) 0;
     padding: 0;
     list-style: none;
   }
   go-work .go-fields,
-  go-review .go-fields,
   go-start .go-fields {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+  /* The board's other size, offered only where its real one is wider than the column. */
+  go-work .go-more,
+  go-start .go-more {
+    margin-block: var(--space-2);
+  }
+  go-work .go-more[hidden],
+  go-start .go-more[hidden] {
+    display: none;
   }
   /* The text under a board is set at the body size, like the numbers and coordinates in it. */
   go-work .go-board figcaption,
-  go-review .go-board figcaption,
   go-start .go-board figcaption {
     font-size: var(--type-body);
   }
   /* A whole board's overview line opens its stone list: a target of the full size. */
   go-work .go-board summary,
-  go-review .go-board summary,
   go-start .go-board summary {
     box-sizing: border-box;
     min-height: var(--target);
@@ -164,7 +211,6 @@
   }
   /* The text beside a board: its stones as a plain list. */
   go-work .go-text,
-  go-review .go-text,
   go-start .go-text {
     margin: var(--space-2) 0;
     padding: 0;
@@ -175,12 +221,10 @@
      take the page's text colour. */
   @media (forced-colors: active) {
     go-work .go-board svg,
-    go-review .go-board svg,
     go-start .go-board svg {
       forced-color-adjust: none;
     }
     go-work .go-coord,
-    go-review .go-coord,
     go-start .go-coord {
       fill: CanvasText;
     }

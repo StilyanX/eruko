@@ -2,6 +2,7 @@
 // connection and saves on its own, no tab's save is lost to another's, and a stuck, hidden, closed
 // or frozen tab stops no other tab from saving.
 import { test, expect } from './test.mjs'
+import { UNITS } from '../src/shell/registry.js'
 
 const KEY = 'aether-test-tabs'
 
@@ -24,7 +25,7 @@ async function openTab(context) {
     })
   })
   await page.goto('./')
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   return page
 }
 
@@ -83,7 +84,7 @@ test('two tabs saving the same part at once keep both changes, in both tabs', as
   await expect.poll(() => saved(b).then(t => JSON.parse(t ?? '{}'))).toEqual(both)
   // and the record holds both after a reload
   await b.reload()
-  await expect(b.locator('h1')).toHaveText('Units')
+  await expect(b.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   expect(await value(b)).toEqual(both)
 })
 
@@ -100,8 +101,8 @@ test('three tabs saving many parts at once lose none', async ({ context }) => {
   for (let t = 0; t < 3; t++) for (let i = 0; i < 10; i++) all[`t${t}n${i}`] = true
   for (const tab of tabs) await expect.poll(() => value(tab), { timeout: 15000 }).toEqual(all)
   await first.reload()
-  await expect(first.locator('h1'))
-    .toHaveText('Units', { timeout: 8000 })
+  await expect(first.locator('.home-first h1'))
+    .toHaveText(UNITS[0]?.title ?? '', { timeout: 8000 })
     .catch(async e => {
       throw new Error(`${e}\n${await first.locator('body').innerText()}`)
     })

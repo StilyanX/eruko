@@ -32,6 +32,10 @@
   .lrn p:last-child {
     margin-bottom: 0;
   }
+  /* A note under a field stands clear of its edge. */
+  .lrn :is(.field, .label:has(> .field)) + p {
+    margin-top: var(--space-3);
+  }
   .lrn :where(ul, ol) {
     margin: var(--space-4) 0;
     padding-left: var(--space-5);
@@ -153,15 +157,15 @@
 
   /* The page header: the title. */
   .lrn-page-header {
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--space-5);
   }
 
   /* The contents of a page with more than one section: plain links to its sections, under the
-     title on a narrow screen, closed to one line, "Contents", that opens the list in place; in the
-     rail from 80em, always open, where they stay in view and scroll in their own box when taller
-     than the screen. */
+     title on a narrow screen, closed to one line, "Contents", that opens the list in place;
+     from 80em always open, staying in view and scrolling in their own box when taller than the
+     screen. */
   .contents {
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--space-5);
     font-family: var(--font-ui);
     font-size: var(--type-ui);
   }
@@ -190,29 +194,16 @@
     color: var(--text);
     -webkit-text-stroke: 0.04em currentColor;
   }
+  /* A list item, the browser's own form of a summary, so it keeps the marker that says it opens. */
   .contents summary {
-    display: flex;
-    align-items: center;
     min-height: var(--target);
+    padding-block: calc((var(--target) - 1lh) / 2);
     cursor: pointer;
   }
   @media (min-width: 80em) {
-    .study > .page-col {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: var(--rail) minmax(0, var(--measure));
-      align-items: start;
-      column-gap: var(--rail-gap);
-      max-width: none;
-    }
-    .study > .page-col > * {
-      grid-column: 2;
-    }
     .study .contents {
       position: sticky;
       top: calc(var(--topbar-h) + var(--space-6));
-      grid-column: 1;
-      grid-row: 1 / span 99;
       max-height: calc(100dvh - var(--topbar-h) - 2 * var(--space-6));
       overflow-y: auto;
       margin: 0;
@@ -289,37 +280,6 @@
     text-align: right;
   }
 
-  /* ---------- The Review page ---------- */
-
-  /* The dated list as a deck list: each kind of item a row between lines, its name at the start
-     and the number due at the end, in figures that line up. A kind with nothing due is set in the
-     quieter colour, and opens nothing. */
-  .lrn-rv {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-  }
-  .lrn-rv :is(th, td) {
-    padding: var(--space-3) 0;
-    font-weight: var(--weight-text);
-    text-align: left;
-    border-bottom: 1px solid var(--border);
-  }
-  .lrn-rv :is(th, td):last-child {
-    width: 1%;
-    padding-left: var(--space-5);
-    text-align: right;
-    white-space: nowrap;
-  }
-  .lrn-rv thead th {
-    font-family: var(--font-ui);
-    font-size: var(--type-ui);
-    color: var(--text-2);
-  }
-  .lrn-rv-none :is(th, td) {
-    color: var(--text-2);
-  }
-
   /* ---------- The papers' reading rules ---------- */
 
   /* The maths units and the language unit: no text smaller than the body. Bold marks only a term
@@ -354,10 +314,9 @@
   .lrn-ss-list {
     margin-top: var(--space-4);
   }
+  /* A list item, so it keeps the marker that says it opens. */
   .lrn-ss-list summary {
-    display: flex;
-    align-items: center;
-    min-height: var(--target);
+    padding-block: calc((var(--target) - 1.5em) / 2);
     font-family: var(--font-ui);
     font-size: var(--type-ui);
     cursor: pointer;
@@ -371,10 +330,20 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0 var(--space-4);
+    gap: 0 var(--space-2);
     margin: 0;
     padding: var(--space-2) 0;
-    font-variant-numeric: tabular-nums;
+  }
+  .lrn .lrn-ss-plan small {
+    flex-basis: 100%;
+    font-size: var(--type-ui);
+    color: var(--text-2);
+  }
+  /* Where each stands is a few words: on a phone always under the name, so every row is the same. */
+  @media (max-width: 62.4375em) {
+    .lrn-ss-stands span {
+      flex-basis: 100%;
+    }
   }
   .lrn .lrn-ss-plan li + li {
     border-top: 1px solid var(--border);
@@ -412,7 +381,7 @@
     size: A4;
   }
   @media print {
-    .lv-topbar,
+    .bar,
     .contents {
       display: none !important;
     }

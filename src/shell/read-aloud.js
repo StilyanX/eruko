@@ -1,4 +1,4 @@
-// Hides: reading the page aloud. Read aloud in the top bar reads
+// Hides: reading the page aloud. Listen in the menu reads
 // the page from the selection, or else from the first block in view, to its end: one sentence at
 // a time, the sentence read marked by a band and kept in view, in the voice of its own language
 // (a word marked as another language is read in that language's voice). A formula is read as
@@ -11,6 +11,7 @@ import { createStore } from '../record/store.js'
 import { KEYS } from '../kernel/storage.logic.js'
 import { onNewPage } from './router.js'
 import { t } from '../kernel/text.logic.js'
+import { EVENTS } from '../parts/events.dom.js'
 
 /** @typedef {'idle' | 'loading' | 'playing' | 'paused'} ReadState */
 /** @typedef {{ state: ReadState, loaded: number | null, failed: boolean }} Reading */
@@ -24,18 +25,18 @@ export const reading = createStore(IDLE)
 /** @typedef {'faster' | 'usual' | 'slower' | 'much-slower'} Speed */
 
 /**
- * How fast the voice speaks, with the words Settings shows; each stretches every sound by its
+ * How fast the voice speaks, with the words the speed list shows; each stretches every sound by its
  * factor (Piper's length scale). Usual is about 154 words a minute, the rate at which listeners
  * with aphasia were most efficient (Hux and colleagues, AJSLP 2020), against 198 at the voice's
  * own pace; a faster 178 lowered comprehension against 155. Faster is about 180, Slower about
- * 133, Much slower about 115, near the slowest rate Hux tested (113).
+ * 133, Slowest about 115, near the slowest rate Hux tested (113).
  * @type {[id: Speed, label: string, stretch: number][]}
  */
 export const SPEEDS = [
   ['faster', t('Faster', undefined, 'reading speed'), 1.15],
   ['usual', t('Usual', undefined, 'reading speed'), 1.37],
   ['slower', t('Slower', undefined, 'reading speed'), 1.6],
-  ['much-slower', t('Much slower', undefined, 'reading speed'), 1.85]
+  ['much-slower', t('Slowest', undefined, 'reading speed'), 1.85]
 ]
 
 /** @returns {Speed} */
@@ -110,6 +111,8 @@ async function blocksOf(root) {
         // hidden; what it holds is judged on its own.
         const shown =
           getComputedStyle(node).display === 'contents' ||
+          // Safari before 17.4 has none, and reads what is hidden too.
+          !('checkVisibility' in node) ||
           node.checkVisibility({ visibilityProperty: true })
         if (node.matches(SKIP) || !shown) return NodeFilter.FILTER_REJECT
         if (node.localName === 'button' && !node.parentElement?.closest(TEXT))
@@ -609,8 +612,18 @@ function mark(range) {
   if (!from.collapsed) words.push(from)
   CSS.highlights.set(MARK, new Highlight(...words))
   const box = range.getBoundingClientRect()
-  const top = (document.querySelector('.lv-topbar')?.getBoundingClientRect().bottom ?? 0) + 8
-  if (box.top < top || box.bottom > innerHeight - 8)
+  // A lesson's step scrolls in its card, not the page.
+  const card = scope?.closest('.lesson-page')
+  if (card) {
+    const seen = card.getBoundingClientRect()
+    if (box.top < seen.top || box.bottom > seen.bottom)
+      card.scrollBy({ top: box.top - seen.top - seen.height / 4, behavior: 'instant' })
+    return
+  }
+  const top = (document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0) + 8
+  // On a phone the menu stands over the foot of the page.
+  const menu = document.querySelector('.bar-menu .bar-tools')?.getBoundingClientRect().top ?? 0
+  if (box.top < top || box.bottom > (menu > innerHeight / 2 ? menu : innerHeight) - 8)
     scrollBy({ top: box.top - top - innerHeight / 4, behavior: 'instant' })
 }
 
@@ -636,17 +649,17 @@ function startOf(/** @type {Element[]} */ blocks) {
     const i = blocks.findIndex(b => b.contains(sel.anchorNode))
     if (i >= 0) return i
   }
-  const top = document.querySelector('.lv-topbar')?.getBoundingClientRect().bottom ?? 0
+  const top = document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0
   const i = blocks.findIndex(b => b.getBoundingClientRect().bottom > top)
   return Math.max(0, i)
 }
 
-/** Read the page from where the learner is. */
-export async function readPage() {
+/** Read the page from where the learner is, or one part of it alone. @param {Element} [part] */
+export async function readPage(part) {
   stop()
   const mine = ++run
-  const main = document.getElementById('main')
-  if (!main) return
+  const root = part ?? document.getElementById('main')
+  if (!root) return
   try {
     audio ??= new AudioContext()
     await audio.resume()
@@ -655,8 +668,8 @@ export async function readPage() {
     return finish(true)
   }
   reading.set({ state: 'loading', loaded: null, failed: false })
-  const blocks = await blocksOf(main)
-  const sentences = blocks.slice(startOf(blocks.map(b => b.block))).flatMap(sentencesOf)
+  const blocks = await blocksOf(root)
+  const sentences = blocks.slice(part ? 0 : startOf(blocks.map(b => b.block))).flatMap(sentencesOf)
   /** @type {Promise<AudioBuffer[]> | undefined} */
   let next
   const make = (/** @type {Sentence} */ s) => Promise.all(s.runs.map(soundOf))
@@ -708,6 +721,10 @@ export function resume() {
   void audio?.resume()
   reading.set(r => ({ ...r, state: 'playing' }))
 }
+
+addEventListener(EVENTS.listen, e => {
+  if (e instanceof CustomEvent && e.detail instanceof Element) void readPage(e.detail)
+})
 
 // A new page ends the reading.
 onNewPage(stop)

@@ -82,7 +82,7 @@ export function answerView(lesson, forecast, record) {
   const yes = question.answer === 1
   const first = record.items.find(i => i.kind === 'forecast' && !i.known)?.id === forecast?.id
   return [
-    h('p', { class: 'lrn-bio-q', tabindex: '-1' }, question.text),
+    h('p', { class: 'lrn-bio-q lrn-ask', tabindex: '-1' }, question.text),
     h('p', null, yes ? t('Yes.') : t('No.')),
     forecast &&
       !forecast.known && [

@@ -3,15 +3,17 @@
 // the dated list. `r` is every unit's record at once, each part by its name
 // (kernel/pages.logic.js UnitRecords).
 import { t } from '../../../kernel/text.logic.js'
-import { START, UNIT } from './entry.logic.js'
+import { UNIT } from './entry.logic.js'
 import { KINDS, SECTIONS } from './course.gen.js'
 import { READING, READING_GAPS, STAGES, TRACK } from './track.gen.js'
 import { courseFrom } from './decode.logic.js'
 import {
+  NO_PROGRAMS,
   contestToday,
   courseRows,
   datesOf,
   place as placeLine,
+  readsOnly,
   testSections,
   trackRows,
   waitingToday
@@ -49,9 +51,9 @@ const finished = r => {
 }
 
 /**
- * The unit page's rows: Start, the work list, then the kinds in their sections, each ending on its
+ * The unit page's rows: the work list, then the kinds in their sections, each ending on its
  * test once done, then the track's.
- * Until Start is done, the open kind opens Start, where Setup and its filled trace wait, so
+ * Half set up, the open kind opens Start, where the rest of Setup and its filled trace wait, so
  * Continue never names a work list that holds nothing yet.
  * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
  * @param {string} today
@@ -59,7 +61,8 @@ const finished = r => {
  */
 function rows(r, today) {
   const done = finished(r)
-  const work = done.has('start') ? `${BASE}/work` : `${BASE}/start`
+  const reads = readsOnly(cppOf(r))
+  const work = reads || done.has('start') ? `${BASE}/work` : `${BASE}/start`
   /** @param {import('../../../kernel/pages.logic.js').Page} p */
   const page = p => ({
     key: p.slug,
@@ -68,7 +71,7 @@ function rows(r, today) {
     done: done.has(p.slug)
   })
   return {
-    start: page(START),
+    missing: reads ? NO_PROGRAMS : undefined,
     top: UNIT.pages.filter(p => p.repeats).map(page),
     items: [...courseRows(COURSE, cppOf(r), work), ...trackRows(COURSE, cppOf(r), `${BASE}/work`)],
     ends: testRows(testSections(COURSE, cppOf(r)), cppOf(r).tests, today, work)
@@ -77,7 +80,7 @@ function rows(r, today) {
 
 /**
  * The unit's dated list: the kinds, problems, trace items and bug items with a date, and the steps with no date
- * that wait today on the work list; none before Start is done.
+ * that wait today on the work list; none while Setup is half done.
  * @param {import('../../../kernel/pages.logic.js').UnitRecords} r
  * @param {string} today
  * @returns {import('../../../kernel/days.logic.js').DatedGroup[]}
@@ -92,7 +95,7 @@ function dated(r, today) {
       many: t('items'),
       to: `${BASE}/work`,
       dates: datesOf(COURSE, record, today).filter(d => !contest || d > today),
-      fresh: finished(r).has('start') ? waitingToday(COURSE, record, today) : 0
+      fresh: readsOnly(record) || finished(r).has('start') ? waitingToday(COURSE, record, today) : 0
     }
   ]
 }

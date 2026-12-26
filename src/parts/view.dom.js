@@ -48,6 +48,9 @@ export const h = (tag, props, ...children) => ({ tag, props: props ?? {}, childr
 export const fill = (line, parts) =>
   line.split(/\{(\w+)\}/).map((piece, i) => (i % 2 ? (parts[piece] ?? `{${piece}}`) : piece))
 
+/** A lesson's name with its words of code, between backticks in the course's text, in the code face. @param {string} name @returns {Child[]} */
+export const coded = name => name.split('`').map((piece, i) => (i % 2 ? h('code', { key: `c${i}` }, piece) : piece))
+
 const SVG = 'http://www.w3.org/2000/svg'
 
 /** The props each element was last drawn with. @type {WeakMap<Element, Props>} */
@@ -105,10 +108,11 @@ function patch(el, node, ns) {
     if (!(name in node.props) && name !== 'key' && name !== 'ref') setProp(el, name, undefined)
   drawn.set(el, node.props)
   // A screen inside a screen draws itself, from the props just set; an element given its raw HTML
-  // (`.innerHTML`) holds that, not children.
+  // (`.innerHTML`) holds that, not children; and one described with a `ref` and no children is filled
+  // by its ref (the large sign), so a redraw leaves it as it is.
   if (node.tag.includes('-')) {
     if (el instanceof Screen) el.update()
-  } else if (!('.innerHTML' in node.props)) morph(el, node.children, node.tag === 'svg' ? SVG : ns)
+  } else if (!('.innerHTML' in node.props) && !(node.props.ref && !node.children.length)) morph(el, node.children, node.tag === 'svg' ? SVG : ns)
 }
 
 /**

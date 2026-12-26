@@ -1,0 +1,103 @@
+@layer shell {
+  /* A course's sign (parts/sign.dom.js). Gold is only what has been done; what is still to come is
+     a quiet grey inside the same outline. */
+  .sign {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    overflow: visible;
+  }
+  .sign-body,
+  .sign-ink {
+    fill: var(--text);
+  }
+  .sign-soft {
+    fill: var(--text);
+    fill-opacity: 0.28;
+  }
+  .sign-line,
+  .sign-grid {
+    fill: none;
+    stroke: var(--text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sign-grid {
+    stroke: var(--border);
+  }
+  .sign-black,
+  .sign-white {
+    fill: var(--stone-dark);
+    stroke: var(--text);
+    stroke-width: 6;
+  }
+  .sign-white {
+    fill: var(--stone-light);
+  }
+  :is(.sign, .card-sign) .sign-line {
+    stroke-width: 7;
+  }
+  :is(.sign, .card-sign) .sign-grid {
+    stroke-width: 5;
+  }
+  .sign-big {
+    display: block;
+    overflow: visible;
+  }
+  .sign-kept {
+    fill: var(--kept);
+  }
+  .sign-rest {
+    fill: var(--rest);
+  }
+  .sign-help {
+    fill: var(--help);
+  }
+  .sign-dot {
+    fill: var(--help-dot);
+  }
+  /* What was done since the sign was last seen pours in, once the old amount has been seen. */
+  .sign-new {
+    animation: sign-pour 0.5s 0.2s var(--ease) backwards;
+    transform-box: fill-box;
+    transform-origin: 0 0;
+  }
+  @keyframes sign-pour {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (min-width: 62.5em) {
+    .sign {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  /* Between the list of courses and a course's page its sign travels, and nothing else moves
+     (shell/app.js). The page under it can be read and pressed from the first frame. */
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-old(root) {
+    display: none;
+  }
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(sign) {
+    animation-duration: 0.25s;
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-old(sign),
+  ::view-transition-new(sign) {
+    height: 100%;
+    object-fit: contain;
+    animation: none;
+  }
+  /* Only the larger of the two drawings is seen on the way, so it stays sharp. */
+  html:has(.course)::view-transition-old(sign),
+  html:not(:has(.course))::view-transition-new(sign) {
+    display: none;
+  }
+}

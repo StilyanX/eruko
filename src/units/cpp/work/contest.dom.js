@@ -7,7 +7,7 @@ import { actionsAs, choice } from '../../../parts/study.dom.js'
 import { fill, h } from '../../../parts/view.dom.js'
 import { dayName } from '../../../kernel/days.logic.js'
 import { t } from '../../../kernel/text.logic.js'
-import { laterDate } from '../core/next.logic.js'
+import { NO_PROGRAMS, laterDate, readsOnly } from '../core/next.logic.js'
 import { readingLines } from '../core/readings.logic.js'
 import { HOME, away, cppView, heading, seriesName, startText } from '../core/screens.dom.js'
 
@@ -141,7 +141,9 @@ export function nothingLeft(record, day) {
     h('p', { key: 'none' }, t('Nothing left.')),
     later &&
       h('p', { key: 'later' }, t('The next item comes back on {day}.', { day: dayName(later) })),
+    readsOnly(record) && h('p', { key: 'programs' }, NO_PROGRAMS),
     !(record.runtime && record.server) &&
+      !readsOnly(record) &&
       h(
         'p',
         { key: 'start' },

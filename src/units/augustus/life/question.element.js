@@ -6,7 +6,7 @@ import { readChance } from '../core/decode.logic.js'
 import { P_NOTE, positionIn } from '../core/lesson.logic.js'
 import { dateLine } from '../core/next.logic.js'
 import { record, send } from '../core/session.dom.js'
-import { actions, choice, step } from '../../../parts/study.dom.js'
+import { TRY_FIRST, actions, choice, step } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
 import { LifeScreen, typed } from '../core/screens.dom.js'
 
@@ -20,6 +20,9 @@ const withQuestion = e => {
   if (!q || !(e.target instanceof HTMLElement)) return
   e.target.style.scrollMarginTop = `${e.target.getBoundingClientRect().top - q.getBoundingClientRect().top}px`
   e.target.scrollIntoView({ block: 'nearest' })
+  // Where both do not fit above the row at the foot, the question wins.
+  const over = q.getBoundingClientRect().top
+  if (over < 0) window.scrollBy(0, over)
 }
 
 export class AugustusQuestion extends LifeScreen {
@@ -27,7 +30,7 @@ export class AugustusQuestion extends LifeScreen {
   life = null
   /** The lesson's index in the life. */
   n = 0
-  /** Lock was pressed on a chance the app cannot read: named only then, never while typing. */
+  /** Check was pressed on a chance the app cannot read: named only then, never while typing. */
   checked = false
 
   /** The lesson asked, and what is typed. */
@@ -71,7 +74,8 @@ export class AugustusQuestion extends LifeScreen {
     const wrongP = this.checked && !readChance(pText).ok
     return step([
       h('h3', { class: 'lrn-bio-date', tabindex: '-1' }, dateLine(now.lesson.date, now.life.born)),
-      h('p', { class: 'lrn-bio-q', id: 'au-question' }, now.question.text),
+      !record().items.some(i => i.kind === 'forecast') && h('p', { class: 'q-first' }, TRY_FIRST),
+      h('p', { class: 'lrn-bio-q lrn-ask', id: 'au-question' }, now.question.text),
       h(
         'form',
         {
@@ -109,29 +113,34 @@ export class AugustusQuestion extends LifeScreen {
   }
 
   /**
-   * Previous, "I already know", and Lock.
+   * Back, "I already know this", "I do not know", and Check, which locks the forecast.
    * @param {{ at: import('../core/lesson.logic.js').At, lesson: import('../core/decode.logic.js').Lesson }} now
    * @param {boolean} filled
    */
   #actions(now, filled) {
     return actions(
       choice({
-        label: t('Previous'),
+        label: t('Back'),
         onPress: () => {
           send({ t: 'go', ...now.at, step: 'situation', screen: now.lesson.situation.length - 1 })
           this.dispatchEvent(new CustomEvent('turned'))
         }
       }),
       choice({
-        label: t('I already know'),
+        label: t('I already know this'),
+        rare: true,
         onPress: () => send({ t: 'know', ...now.at })
+      }),
+      choice({
+        label: t('I do not know'),
+        onPress: () => send({ t: 'know', ...now.at, unsure: true })
       }),
       choice({
         type: 'submit',
         primary: true,
         disabled: !filled,
         why: t('Fill in every field.'),
-        label: t('Lock')
+        label: t('Check')
       })
     )
   }

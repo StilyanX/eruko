@@ -2,7 +2,7 @@
 >
 > Ceci est une traduction. Elle n’énonce aucune condition contraignante. Le texte anglais fait foi en cas de divergence.
 >
-> Suit le texte anglais du 2026-11-25. Paragraphes affichés en anglais : 0.
+> Suit le texte anglais du 2026-12-26. Paragraphes affichés en anglais : 2.
 
 [English](../../ACCESSIBILITY.md) · [Deutsch](../de/ACCESSIBILITY.md) · **Français** · [Italiano](../it/ACCESSIBILITY.md)
 
@@ -23,10 +23,10 @@ Ce qui est aussi intégré :
 - Quand un appui retire son propre bouton, le focus passe à l’élément suivant sur lequel appuyer, dans la même étape, et la page défile jusqu’à lui.
 - Une ligne d’état sur chaque page d’étude indique à un lecteur d’écran ce qui a changé : la première ligne d’une nouvelle étape, ce que montre un dévoilement, et la bonne réponse après une mauvaise.
 - Une question est le libellé ou la description de son champ de réponse, et reste visible quand le champ prend le focus sur un téléphone.
-- Un bouton verrouillé affiche sa raison en dessous, lue comme sa description, dès qu’il s’affiche.
+- _(anglais)_ A locked button shows its reason beside it or over it, read as its description, from the moment it is drawn.
 - Une formule, un plateau ou une figure plus large que sa colonne défile dans une zone que le clavier peut atteindre, nommée par ce qu’elle contient et « défile horizontalement ».
 - Aucune commande ne fait moins de 44 pixels dans un sens ou dans l’autre, sauf un lien dans une phrase. Rien ne joue de son tout seul.
-- « Lire à voix haute », en haut de chaque page, lit la page phrase par phrase et surligne la phrase lue. Les voix sont produites sur votre appareil : cela fonctionne hors ligne et dans tous les navigateurs, et les formules mathématiques sont lues en mots.
+- _(anglais)_ Listen, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words.
 
 Les contrôles automatiques ne trouvent qu’une partie de ce qui bloque un apprenant. Aucun lecteur d’écran n’a encore été testé par une personne, donc aucune unité n’est classée « Ready » ([`STATUS.md`](../../STATUS.md)) tant que des apprenants handicapés, bénévoles, ne l’ont pas étudiée lors d’une série de tests sans y trouver d’obstacle non résolu.
 

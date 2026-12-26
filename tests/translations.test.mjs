@@ -2,7 +2,7 @@
 // plural forms in order, the decimal mark set by language; a fuzzy or empty line is never taken.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { approved, decimalMark } from '../scripts/lib/translated-fields.mjs'
+import { approved, decimalMark, frenchSpaces } from '../scripts/lib/translated-fields.mjs'
 
 const FIXTURE = 'tests/fixtures/de.po'
 
@@ -26,6 +26,7 @@ test('approved lines are taken, fuzzy and empty lines are not, and the file is n
 test('the decimal mark: a comma for de, in formulas and words; English and section numbers kept', () => {
   assert.equal(decimalMark('$0.25+1.5$ and 3.75 kg', 'de'), '$0{,}25+1{,}5$ and 3,75 kg')
   assert.equal(decimalMark('§7.1, II.1 and 7.1.2', 'de'), '§7.1, II.1 and 7.1.2')
+  assert.equal(decimalMark('WCAG 2.2', 'de'), 'WCAG 2.2')
   assert.equal(decimalMark('$0.25$ and 3.75', 'en'), '$0.25$ and 3.75')
 })
 
@@ -49,4 +50,11 @@ test('the check refuses a line whose formulas, bold, gaps, numbers or script dif
   assert.match(bad.stderr, /Different numbers/)
   assert.doesNotMatch(bad.stderr, /Add 7/)
   assert.equal(run('tests/fixtures/de.po').status, 0)
+})
+
+test('a French mark stays with the word before it; formulas, code and other languages are left alone', () => {
+  assert.equal(frenchSpaces('Vrai ? « Oui » : $a : b$ ; `x ? y : z` !', 'fr'), 'Vrai\u00a0? «\u00a0Oui\u00a0»\u00a0: $a : b$\u00a0; `x ? y : z`\u00a0!')
+  assert.equal(frenchSpaces('Vrai ? Oui', 'de'), 'Vrai ? Oui')
+  const program = 'for (auto c : s) {\n  n += c ? 1 : 0; // vrai ?\n}'
+  assert.equal(frenchSpaces(program, 'fr'), program)
 })

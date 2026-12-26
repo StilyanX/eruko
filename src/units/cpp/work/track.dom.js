@@ -4,13 +4,16 @@
 // the first wrong level or count with your answer and the stored one, and the clause under it.
 // What is typed is held by the work list's form; each press sends one event (session.dom.js).
 import { t } from '../../../kernel/text.logic.js'
+import { returns } from '../../../kernel/days.logic.js'
+import { named, outcome, pair } from '../../../parts/outcome.dom.js'
 import { actionsAs, choice, verdict } from '../../../parts/study.dom.js'
-import { h } from '../../../parts/view.dom.js'
+import { coded, h } from '../../../parts/view.dom.js'
 import {
   NOT_LOADED,
   busy,
   codeBlock,
   codeSpans,
+  cppView,
   errorText,
   examples,
   heading,
@@ -20,11 +23,13 @@ import {
   trackKindNow,
   why
 } from '../core/screens.dom.js'
+import { errorLine } from '../core/miss.logic.js'
 import { send } from '../core/session.dom.js'
 import { RUNNER_DOWN } from '../core/session.logic.js'
 import { VERDICTS, aloneAsks, slotsTyped, witnessAsks } from '../core/track.logic.js'
-import { firstOf, partsOf } from '../core/track-decode.logic.js'
+import { firstOf, partsOf, unitKey } from '../core/track-decode.logic.js'
 import { tasksOf } from '../core/track-decode.logic.js'
+import { answers, ask, asks, laidOut, value as codeOf } from './miss.dom.js'
 
 /**
  * What the track's form holds while an item is answered: the verdict typed at each level, the
@@ -115,11 +120,11 @@ const kindLine = (course, kind) => {
     return h(
       'p',
       { class: 'lrn-ss-note', key: 'kind' },
-      t('The reading, task {n} of {total}: {name}.', {
+      coded(t('The reading, task {n} of {total}: {name}.', {
         n: round.indexOf(task) + 1,
         total: round.length,
         name: task.name
-      })
+      }))
     )
   const k = course.track.find(x => x.id === kind)
   return (
@@ -127,11 +132,11 @@ const kindLine = (course, kind) => {
     h(
       'p',
       { class: 'lrn-ss-note', key: 'kind' },
-      t('Track kind {n} of {total}: {name}.', {
+      coded(t('Track kind {n} of {total}: {name}.', {
         n: course.track.indexOf(k) + 1,
         total: course.track.length,
         name: k.name
-      })
+      }))
     )
   )
 }
@@ -228,7 +233,20 @@ export const readingGaps = (course, round = 0) => {
   )
 }
 
-/** @typedef {{ form: TrackForm, set: (change: Partial<TrackForm>) => void, running: boolean, day: string }} Ctx */
+/** `noted` draws a wrong answer's notes with the way on (work-list.element.js). @typedef {{ form: TrackForm, set: (change: Partial<TrackForm>) => void, running: boolean, day: string, noted: (name: string, notes: readonly import('./miss.dom.js').Note[]) => import('../../../parts/view.dom.js').Child }} Ctx */
+
+/** A note of a name over its words, beside the program again. @param {string} name @param {import('../../../parts/view.dom.js').Child} words @param {import('./miss.dom.js').Shown} [shown] @returns {import('./miss.dom.js').Note} */
+const noteOf = (name, words, shown) => ({ say: [h('p', { key: `n ${name}`, class: 'cpp-named' }, named(name)), words], shown })
+/** @param {readonly string[]} lines @param {string} [name] @returns {import('./miss.dom.js').Shown} */
+const plain = (lines, name = t('The program')) => ({ name, lines })
+
+/**
+ * When an answered track item comes back, by its own key and its unit's.
+ * @param {Readonly<{ id: string, kind: string, unit: import('../core/track-decode.logic.js').Unit }>} item
+ * @param {string} day
+ */
+const backOf = ({ id, kind, unit }, day) =>
+  returns(cppView().record, unit === 'bound' ? [id] : [id, unitKey(kind, unit)], day)
 
 /**
  * A track item: asked, or judged until "Next".
@@ -238,6 +256,8 @@ export const readingGaps = (course, round = 0) => {
  */
 export function trackItem(course, item, ctx) {
   const task = course.reading.find(x => x.id === item.kind)
+  if (task && item.unit === 'bound' && 'right' in item && !item.right)
+    return ctx.noted(TITLES.bound, boundMissed(item, task, backOf(item, ctx.day)))
   if (task && item.unit === 'bound')
     return [
       heading(TITLES.bound),
@@ -252,15 +272,50 @@ export function trackItem(course, item, ctx) {
   if (!k) return h('p', null, NOT_LOADED)
   if (!content) return trackKindNow(item.kind) === 'failed' ? h('p', null, NOT_LOADED) : null
   const judged = 'right' in item ? item : null
+  const when = backOf(item, ctx.day)
+  const missed = judged && !judged.right && missedNotes(judged, content, k, when)
+  if (missed) return ctx.noted(TITLES[item.unit], missed)
   const head = [heading(TITLES[item.unit]), kindLine(course, item.kind)]
   if (item.unit === 'verdict' && 'levels' in content)
-    return [head, judged ? verdictJudged(judged, content, k) : verdictAsked(item, content, ctx)]
+    return [head, judged ? verdictJudged(judged, content, k, when) : verdictAsked(item, content, ctx)]
   if (item.unit === 'count' && 'rows' in content)
-    return [head, judged ? countJudged(judged, content, k) : countAsked(item, content, ctx)]
+    return [head, judged ? countJudged(judged, content, k, when) : countAsked(item, content, ctx)]
   if ('reference' in content)
-    return [head, judged ? aloneJudged(judged, content, k) : aloneAsked(item, content, ctx)]
+    return [head, judged ? aloneJudged(judged, content, k, when) : aloneAsked(item, content, ctx)]
   return h('p', null, NOT_LOADED)
 }
+
+/**
+ * A track item missed, as notes; null where the content is another unit's.
+ * @param {import('../core/decode.logic.js').TrackJudged} item
+ * @param {NonNullable<ReturnType<typeof trackItemNow>>} content
+ * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when
+ */
+function missedNotes(item, content, k, when) {
+  if (item.unit === 'verdict' && 'levels' in content) return verdictMissed(item, content, k, when)
+  if (item.unit === 'count' && 'rows' in content) return countMissed(item, content, k, when)
+  if (!('reference' in content)) return null
+  return item.unit === 'witness' ? witnessMissed(item, content, k, when) : aloneMissed(item, content, k, when)
+}
+
+/**
+ * A bound missed: the count asked, what was typed and what it is, then where it comes from and its derivations.
+ * @param {import('../core/decode.logic.js').TrackJudged} item
+ * @param {import('../core/track-decode.logic.js').ReadingTask} task
+ * @param {string} when
+ * @returns {import('./miss.dom.js').Note[]}
+ */
+const boundMissed = (item, task, when) => [
+  {
+    say: [
+      h('p', { key: 'ask', class: 'cpp-ask' }, t('State {count}.', { count: task.bound.count })),
+      outcome({ right: false, wrote: item.code, answer: task.bound.answer, when })
+    ]
+  },
+  noteOf(t('Where it comes from'), h('p', { key: 'source', class: 'cpp-note' }, task.bound.source)),
+  ...task.bound.derivations.map(d => noteOf(t('Two derivations, written apart'), h('p', { key: d, class: 'cpp-note' }, d)))
+]
 
 /** The screens' names, by unit. */
 const TITLES = {
@@ -283,13 +338,7 @@ function boundScreen(item, task, ctx) {
   if ('right' in item)
     return [
       intro,
-      h('p', { key: 'verdict' }, item.right ? t('Right.') : t('Wrong.')),
-      h(
-        'p',
-        { key: 'given' },
-        item.code ? t('Your count: {count}.', { count: item.code }) : t('Your count: none.')
-      ),
-      h('p', { key: 'stored' }, t('Stored: {answer}.', { answer: task.bound.answer })),
+      outcome({ right: true, answer: task.bound.answer, when: backOf(item, ctx.day) }),
       label(t('Where it comes from')),
       h('p', { key: 'source' }, task.bound.source),
       label(t('Two derivations, written apart')),
@@ -481,13 +530,6 @@ const seenLine = s =>
         : t('Accepted. It runs clean.')
 
 /**
- * The course's two lines, its count line with another word in place of "tests".
- * @param {boolean} right
- * @param {string} count
- */
-const twoLines = (right, count) => [verdict(right), h('p', { key: 'count' }, count)]
-
-/**
  * The passed and total counts of a judged item's verdict, as gaps.
  * @param {Readonly<Record<string, unknown>> | null} r
  */
@@ -501,56 +543,85 @@ const counted = r => ({ passed: field(r, 'passed'), total: field(r, 'total') })
 const field = (v, name) => (v && typeof v[name] === 'number' ? Number(v[name]) : 0)
 
 /**
- * A verdict item judged: the two lines, the first wrong level with your answer and the stored
- * one, what the compiler gave at each level, and the clause.
+ * What the compiler gave at one level, and what it printed or said.
+ * @param {import('../core/track-decode.logic.js').VerdictItem} v
+ * @param {string} lv
+ */
+function seenAt(v, lv) {
+  const s = v.seen[lv]
+  return (
+    s && [
+      h(
+        'p',
+        { key: 'seen' },
+        v.device ? t('nvcc: {seen}', { seen: seenLine(s) }) : t('g++ at {level}: {seen}', { level: lv, seen: seenLine(s) })
+      ),
+      s.compiled && s.stdout && printed(s.stdout, t('What it prints at {level}', { level: lv })),
+      !s.compiled && errorText(s.said, t('Error text at {level}', { level: lv }))
+    ]
+  )
+}
+
+/**
+ * A verdict item right: the verdict, what the compiler gave at each level, and the clause.
  * @param {import('../core/decode.logic.js').TrackJudged} item
  * @param {import('../core/track-decode.logic.js').VerdictItem} v
  * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
  */
-function verdictJudged(item, v, k) {
-  const r = item.verdict
-  const first = firstOf(r)
-  return [
-    twoLines(item.right, t('{passed} of {total} levels right.', counted(r))),
-    first && [
-      h(
-        'p',
-        { key: 'first' },
-        v.device ? t('The verdict.') : t('Level {level}.', { level: String(first.level) })
-      ),
-      h('p', { key: 'given' }, t('Your answer: {answer}.', { answer: String(first.given) })),
-      h('p', { key: 'stored' }, t('Stored: {answer}.', { answer: String(first.stored) }))
-    ],
-    codeBlock({ lines: v.lines, numbered: true, name: t('The program') }),
-    label(t('The check')),
-    v.levels.map(lv => {
-      const s = v.seen[lv]
-      return (
-        s &&
-        h(
-          'div',
-          { key: `seen ${lv}` },
+const verdictJudged = (item, v, k, when) => [
+  outcome({ right: true, reason: t('{passed} of {total} levels right.', counted(item.verdict)), when }),
+  codeBlock({ lines: v.lines, numbered: true, name: t('The program') }),
+  label(t('The check')),
+  v.levels.map(lv => h('div', { key: `seen ${lv}` }, seenAt(v, lv))),
+  v.derivations && [
+    label(t('Two derivations, written apart')),
+    v.derivations.map((d, i) => h('p', { key: `d${i}` }, d))
+  ],
+  clause(k.clause),
+  next(() => send({ t: 'next' }))
+]
+
+/**
+ * A verdict item missed: the first wrong level, the line its check names lit; then what the
+ * compiler gave at each level, the derivations and the clause.
+ * @param {import('../core/decode.logic.js').TrackJudged} item
+ * @param {import('../core/track-decode.logic.js').VerdictItem} v
+ * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
+ * @returns {readonly import('./miss.dom.js').Note[]}
+ */
+function verdictMissed(item, v, k, when) {
+  const first = firstOf(item.verdict)
+  /** @param {string} lv @returns {import('./miss.dom.js').Shown} */
+  const shown = lv => {
+    const s = v.seen[lv]
+    const at = s?.errors[0] ?? s?.report?.line
+    return { ...plain(v.lines), ...(at ? { lit: [at - 1] } : {}) }
+  }
+  const answer = first ? { wrote: String(first.given), answer: String(first.stored) } : {}
+  const level = String(first?.level ?? '')
+  return laidOut(
+    [
+      {
+        say: [
           h(
             'p',
-            null,
-            v.device
-              ? t('nvcc: {seen}', { seen: seenLine(s) })
-              : t('g++ at {level}: {seen}', { level: lv, seen: seenLine(s) })
+            { key: 'ask', class: 'cpp-ask' },
+            v.device ? t('What is the verdict on this program?') : t('What is the verdict on this program at {level}?', { level })
           ),
-          s.compiled &&
-            s.stdout &&
-            printed(s.stdout, t('What it prints at {level}', { level: lv })),
-          !s.compiled && errorText(s.said, t('Error text at {level}', { level: lv }))
-        )
-      )
-    }),
-    v.derivations && [
-      label(t('Two derivations, written apart')),
-      v.derivations.map((d, i) => h('p', { key: `d${i}` }, d))
+          outcome({ right: false, reason: t('{passed} of {total} levels right.', counted(item.verdict)), ...answer, when })
+        ],
+        shown: shown(level)
+      },
+      ...v.levels.map(lv => noteOf(t('The check'), seenAt(v, lv), shown(lv))),
+      ...(v.derivations ?? []).map(d =>
+        noteOf(t('Two derivations, written apart'), h('p', { key: d, class: 'cpp-note' }, d), shown(level))
+      ),
+      { say: clause(k.clause), shown: shown(level) }
     ],
-    clause(k.clause),
-    next(() => send({ t: 'next' }))
-  ]
+    first && pair(answer.wrote, answer.answer)
+  )
 }
 
 /**
@@ -641,58 +712,65 @@ const countTable = (c, cells, edit, name = t('Your table')) =>
   )
 
 /**
- * A count item judged: the two lines, the first wrong count, your table beside the run's.
+ * A count item right: the verdict, the program and the run's table.
  * @param {import('../core/decode.logic.js').TrackJudged} item
  * @param {import('../core/track-decode.logic.js').CountItem} c
  * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
  */
-function countJudged(item, c, k) {
-  const r = item.verdict
-  const first = firstOf(r)
-  /** @type {string[][]} */
-  let typed = []
-  try {
-    typed = JSON.parse(item.code || '[]')
-  } catch {
-    typed = []
-  }
-  return [
-    twoLines(item.right, t('{passed} of {total} counts right.', counted(r))),
-    first && [
-      h(
-        'p',
-        { key: 'first' },
-        t('Line {line}, {name}.', { line: String(first.line), name: String(first.column) })
-      ),
-      h(
-        'p',
-        { key: 'given' },
-        first.given
-          ? t('Your answer: {answer}.', { answer: first.given })
-          : t('Your answer: nothing.')
-      ),
-      h('p', { key: 'stored' }, t('Stored: {answer}.', { answer: String(first.stored) }))
+const countJudged = (item, c, k, when) => [
+  outcome({ right: true, reason: t('{passed} of {total} counts right.', counted(item.verdict)), when }),
+  codeBlock({ lines: c.lines, numbered: true, name: t('The program') }),
+  label(t("The run's table")),
+  countTable(c, c.rows.map(row => row.values.map(String)), undefined, t("The run's table")),
+  clause(k.clause),
+  next(() => send({ t: 'next' }))
+]
+
+/**
+ * A count item missed: each line whose counts were missed, lit with what it moves, one at a time;
+ * then the clause.
+ * @param {import('../core/decode.logic.js').TrackJudged} item
+ * @param {import('../core/track-decode.logic.js').CountItem} c
+ * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
+ * @returns {readonly import('./miss.dom.js').Note[]}
+ */
+function countMissed(item, c, k, when) {
+  const typed = trackFormOf(item.code, 'count').cells
+  const rows = c.rows.flatMap((row, r) => {
+    const off = row.values.flatMap((v, j) => ((typed[r]?.[j] ?? '').trim() === String(v) ? [] : [j]))
+    const said = (/** @type {readonly number[]} */ those, /** @type {(j: number) => string} */ of) =>
+      those.map(j => {
+        const [name, value] = [c.columns[j] ?? '', of(j)]
+        return value ? t('{name} {value}', { name, value }) : t('{name} empty', { name })
+      }).join(', ')
+    const value = (/** @type {number} */ j) => String(row.values[j] ?? '')
+    return off.length
+      ? [{
+          line: c.lines[row.line - 1]?.trim() ?? '',
+          wrote: said(off, j => (typed[r]?.[j] ?? '').trim()),
+          answer: said(off, value),
+          shown: { ...plain(c.lines), lit: [row.line - 1], holds: said(row.values.map((_, j) => j), value) }
+        }]
+      : []
+  })
+  const asked = (/** @type {string} */ line) => ask(t('How many times does {line} move each count?'), { line })
+  const [first, ...rest] = rows
+  const reason = t('{passed} of {total} counts right.', counted(item.verdict))
+  const end = { say: clause(k.clause), shown: plain(c.lines) }
+  if (!first) return laidOut([{ say: outcome({ right: false, reason, when }), shown: plain(c.lines) }, end])
+  return laidOut(
+    [
+      {
+        say: [asked(first.line), outcome({ right: false, reason, wrote: codeOf(first.wrote), answer: codeOf(first.answer), when })],
+        shown: first.shown
+      },
+      ...rest.map(r => ({ say: [asked(r.line), pair(codeOf(r.wrote), codeOf(r.answer))], shown: r.shown })),
+      end
     ],
-    codeBlock({ lines: c.lines, numbered: true, name: t('The program') }),
-    h(
-      'div',
-      { class: 'cpp-tables', key: 'tables' },
-      h('div', null, label(t('Your table')), countTable(c, typed, undefined, t('Your table'))),
-      h(
-        'div',
-        null,
-        label(t("The run's table")),
-        countTable(
-          c,
-          c.rows.map(row => row.values.map(String)),
-          undefined,
-          t("The run's table")
-        )
-      )
-    ),
-    clause(k.clause),
-    next(() => send({ t: 'next' }))
-  ]
+    pair(codeOf(first.wrote), codeOf(first.answer))
+  )
 }
 
 /**
@@ -961,20 +1039,6 @@ function ordersFields(a, ctx) {
 }
 
 /**
- * An item alone or a witness judged: the two lines, the first failure, the reference, and after
- * the witness the wrong version beside it; the clause under them.
- * @param {import('../core/decode.logic.js').TrackJudged} item
- * @param {import('../core/track-decode.logic.js').AloneItem} a
- * @param {import('../core/track-decode.logic.js').TrackKind} k
- */
-function aloneJudged(item, a, k) {
-  const r = item.verdict ?? {}
-  const stopped = r.stopped === true
-  if (item.unit === 'witness') return witnessJudgedView(item, a, k)
-  return aloneResult(item, a, k, r, stopped)
-}
-
-/**
  * The spoken name of the box of what a version gave: the record's key, as it always read.
  * @param {'right' | 'wrong'} side
  */
@@ -984,30 +1048,21 @@ const gaveName = side =>
     : t('wrong_gave', undefined, 'the spoken name of the box of what the wrong version gave')
 
 /**
- * A witness judged: what each version gave, the witness, both versions, the clause.
+ * A witness right: what each version gave, the witness, both versions, the clause.
  * @param {import('../core/decode.logic.js').TrackJudged} item
  * @param {import('../core/track-decode.logic.js').AloneItem} a
  * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
  */
-function witnessJudgedView(item, a, k) {
+function witnessJudgedView(item, a, k, when) {
   const r = item.verdict ?? {}
-  if (a.witness.kind === 'scan') return scanWitnessJudged(item, k, r)
-  const stopped = r.stopped === true
-  const show = (/** @type {string} */ key, /** @type {string} */ name) =>
-    printed(typeof r[key] === 'string' ? r[key] : '', name)
+  if (a.witness.kind === 'scan') return scanWitnessJudged(item, k, r, when)
   return [
-    verdict(item.right),
-    stopped
-      ? h('p', { key: 'count' }, t('Stopped.'))
-      : h(
-          'div',
-          { class: 'cpp-pair', key: 'gave' },
-          h('div', null, label(t('The right version gave')), show('right_gave', gaveName('right'))),
-          h('div', null, label(t('The wrong version gave')), show('wrong_gave', gaveName('wrong')))
-        ),
-    scanLine(r),
     label(t('Your witness')),
     printed(item.code, t('Your witness')),
+    outcome({ right: true, when }),
+    gave(r),
+    scanLine(r),
     h(
       'div',
       { class: 'cpp-pair', key: 'versions' },
@@ -1029,21 +1084,70 @@ function witnessJudgedView(item, a, k) {
   ]
 }
 
+/** What each version gave on the witness. @param {Readonly<Record<string, unknown>>} r */
+function gave(r) {
+  const show = (/** @type {string} */ key, /** @type {string} */ name) =>
+    printed(typeof r[key] === 'string' ? r[key] : '', name)
+  return h(
+    'div',
+    { class: 'cpp-pair', key: 'gave' },
+    h('div', null, label(t('The right version gave')), show('right_gave', gaveName('right'))),
+    h('div', null, label(t('The wrong version gave')), show('wrong_gave', gaveName('wrong')))
+  )
+}
+
+/**
+ * A witness missed: what it asks, the witness written, and what each version gave on it; then each
+ * version, or for a scan the rule's own examples; then the clause.
+ * @param {import('../core/decode.logic.js').TrackJudged} item
+ * @param {import('../core/track-decode.logic.js').AloneItem} a
+ * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
+ * @returns {readonly import('./miss.dom.js').Note[]}
+ */
+function witnessMissed(item, a, k, when) {
+  const r = item.verdict ?? {}
+  const scan = a.witness.kind === 'scan'
+  const own = trackKindNow(k.id)
+  const ex = own && own !== 'failed' ? own.scan : undefined
+  const error = typeof r.error === 'string' ? r.error : ''
+  const at = errorLine(error)
+  /** @type {readonly (readonly [string, readonly string[]])[]} */
+  const versions = scan
+    ? [[t("The rule's bad example"), ex?.bad ?? []], [t("The rule's good example"), ex?.good ?? []]]
+    : [[t('The right version'), a.reference], [t('The wrong version'), a.wrong]]
+  return laidOut(
+    [
+      {
+        say: [
+          h('p', { key: 'ask', class: 'cpp-ask' }, witnessHow(a)),
+          outcome({ right: false, reason: r.stopped === true && t('Stopped.'), when }),
+          scan ? error && errorText(error) : r.stopped !== true && gave(r),
+          scanLine(r)
+        ],
+        shown: { ...plain(item.code.trimEnd().split('\n'), t('Your witness')), ...(at === null ? {} : { lit: [at] }) }
+      },
+      ...versions.map(([name, lines]) => noteOf(name, null, plain(lines, name))),
+      { say: clause(k.clause) }
+    ],
+    h('p', { key: 'yours', class: 'cpp-named' }, named(t('Your witness')))
+  )
+}
+
 /**
  * A stage 7 witness judged: whether it builds and its scan is silent, your program, and the
  * rule's own bad and good examples.
  * @param {import('../core/decode.logic.js').TrackJudged} item
  * @param {import('../core/track-decode.logic.js').TrackKind} k
  * @param {Readonly<Record<string, unknown>>} r
+ * @param {string} when it comes back
  */
-function scanWitnessJudged(item, k, r) {
+function scanWitnessJudged(item, k, r, when) {
   const own = trackKindNow(k.id)
   const ex = own && own !== 'failed' ? own.scan : undefined
   return [
-    h('p', { key: 'verdict' }, item.right ? t('Right.') : t('Wrong.')),
-    r.stopped === true && h('p', { key: 'count' }, t('Stopped.')),
+    outcome({ right: true, when }),
     scanLine(r),
-    typeof r.error === 'string' && r.error && errorText(r.error),
     label(t('Your witness')),
     codeBlock({ lines: item.code.split('\n'), numbered: true, name: t('Your witness') }),
     h(
@@ -1068,54 +1172,76 @@ function scanWitnessJudged(item, k, r) {
 }
 
 /**
- * An item alone judged: the two lines, the first failure, the reference and the clause.
+ * The checks an item alone passed of how many, in its own words.
+ * @param {import('../core/track-decode.logic.js').AloneItem} a
+ * @param {Readonly<Record<string, unknown>> | null} r
+ */
+function passedOf(a, r) {
+  const count = counted(r)
+  if (a.form === 'flag') return t('{passed} of {total} levels passed.', count)
+  if (a.form === 'probes') return t('{passed} of {total} probes passed.', count)
+  return a.result === 'output' ? t('{passed} of {total} tests passed.', count) : t('{passed} of {total} counts passed.', count)
+}
+
+/**
+ * An item alone right: the verdict, the reference and the clause.
  * @param {import('../core/decode.logic.js').TrackJudged} item
  * @param {import('../core/track-decode.logic.js').AloneItem} a
  * @param {import('../core/track-decode.logic.js').TrackKind} k
- * @param {Readonly<Record<string, unknown>>} r
- * @param {boolean} stopped
+ * @param {string} when it comes back
  */
-function aloneResult(item, a, k, r, stopped) {
-  const count = counted(r)
-  const passed =
-    a.form === 'flag'
-      ? t('{passed} of {total} levels passed.', count)
-      : a.form === 'probes'
-        ? t('{passed} of {total} probes passed.', count)
-        : a.result === 'output'
-          ? t('{passed} of {total} tests passed.', count)
-          : t('{passed} of {total} counts passed.', count)
+const aloneJudged = (item, a, k, when) =>
+  item.unit === 'witness'
+    ? witnessJudgedView(item, a, k, when)
+    : [
+        verdict(true, [passedOf(a, item.verdict), ' ', when]),
+        scanLine(item.verdict ?? {}),
+        label(t('The reference')),
+        codeBlock({ lines: a.reference, numbered: true, name: t('The reference') }),
+        clause(k.clause),
+        next(() => send({ t: 'next' }))
+      ]
+
+/**
+ * An item alone missed: what it asks and its first failed check beside the program written, the
+ * line at fault lit where the error text names one; then the reference; then the clause.
+ * @param {import('../core/decode.logic.js').TrackJudged} item
+ * @param {import('../core/track-decode.logic.js').AloneItem} a
+ * @param {import('../core/track-decode.logic.js').TrackKind} k
+ * @param {string} when it comes back
+ * @returns {readonly import('./miss.dom.js').Note[]}
+ */
+function aloneMissed(item, a, k, when) {
+  const r = item.verdict ?? {}
   const first = firstOf(r)
-  return [
-    stopped
-      ? [verdict(false), h('p', { key: 'count' }, t('Stopped.'))]
-      : [verdict(item.right), h('p', { key: 'count' }, passed)],
-    typeof r.error === 'string' &&
-      r.error && [
-        label(t('Your program')),
-        codeBlock({ lines: item.code.split('\n'), name: t('Your program') }),
-        errorText(r.error)
-      ],
-    first && [
-      first.input !== undefined && [label(t('Input')), printed(first.input, t('Input'))],
-      first.level && h('p', { key: 'level' }, t('Level {level}.', { level: first.level })),
-      first.probe && h('p', { key: 'probe' }, t('Probe {probe}.', { probe: first.probe })),
-      h(
-        'div',
-        { class: 'cpp-pair', key: 'failed' },
-        h('div', null, label(t('Expected')), printed(first.expected ?? '', t('Expected'))),
-        h('div', null, label(t('Given')), printed(first.given ?? '', t('Given')))
-      ),
-      first.report &&
-        h('p', { key: 'report' }, t('The sanitizer reports {report}.', { report: first.report })),
-      first.error && errorText(first.error, t('Error text'))
+  const error = (typeof r.error === 'string' && r.error) || first?.error || ''
+  const at = errorLine(error)
+  const yours = t('Your program')
+  return laidOut(
+    [
+      {
+        say: [
+          asks(a),
+          first?.input !== undefined && ask(t('What does it print for {input}?'), { input: first.input }),
+          outcome({
+            right: false,
+            reason: r.stopped === true ? t('Stopped.') : passedOf(a, r),
+            ...(first ? { wrote: codeOf(first.given ?? ''), answer: codeOf(first.expected ?? '') } : {}),
+            when
+          }),
+          first?.level && h('p', { key: 'level' }, t('Level {level}.', { level: first.level })),
+          first?.probe && h('p', { key: 'probe' }, t('Probe {probe}.', { probe: first.probe })),
+          first?.report && h('p', { key: 'report' }, t('The sanitizer reports {report}.', { report: first.report })),
+          scanLine(r),
+          error && errorText(error, t('Error text'))
+        ],
+        shown: { ...plain(item.code.trimEnd().split('\n'), yours), ...(at === null ? {} : { lit: [at] }) }
+      },
+      { say: answers(), shown: plain(a.reference, t('The reference')) },
+      { say: clause(k.clause), shown: plain(a.reference, t('The reference')) }
     ],
-    scanLine(r),
-    label(t('The reference')),
-    codeBlock({ lines: a.reference, numbered: true, name: t('The reference') }),
-    clause(k.clause),
-    next(() => send({ t: 'next' }))
-  ]
+    h('p', { key: 'yours', class: 'cpp-named' }, named(yours))
+  )
 }
 
 /**

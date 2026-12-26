@@ -1,6 +1,6 @@
 // Hides: the theme and the text spacing. It is kept in the browser's small key store, so index.html's first script can
-// set it before the first paint. "System" follows the device live; high contrast is picked here or
-// asked for by the device, and changes the ground the browser's own bar takes. A pick made in
+// set it before the first paint. "System" follows the device live; high contrast is
+// asked for by the device (or kept by an older Eruko), and changes the ground the browser's own bar takes. A pick made in
 // another tab shows here at once.
 import { createStore } from '../record/store.js'
 import { KEYS } from '../kernel/storage.logic.js'
@@ -8,24 +8,14 @@ import { t } from '../kernel/text.logic.js'
 
 /** @typedef {'system' | 'dark' | 'light' | 'dark-more' | 'light-more'} Theme */
 
-/**
- * Every theme with the words Settings shows for it.
- * @type {[id: Theme, label: string][]}
- */
-export const THEMES = [
-  ['system', t('Your device decides')],
-  ['dark', t('Dark')],
-  ['light', t('Light')],
-  ['dark-more', t('Dark, high contrast')],
-  ['light-more', t('Light, high contrast')]
-]
+/** @type {readonly Theme[]} */
+const THEMES = ['system', 'dark', 'light', 'dark-more', 'light-more']
 
 /** @returns {Theme} */
 function savedTheme() {
   try {
     const saved = localStorage.getItem(KEYS.theme)
-    const theme = THEMES.find(([id]) => id === saved)?.[0]
-    return theme ?? 'system'
+    return THEMES.find(id => id === saved) ?? 'system'
   } catch {
     // Key store off: the device decides.
     return 'system'
@@ -50,15 +40,9 @@ function apply(theme) {
 /** The theme chosen, as a store. */
 export const theme = createStore(savedTheme())
 
-/** Whether the device asks for more contrast, which every theme then follows, as a store. */
-export const deviceContrast = createStore(prefersContrast.matches)
-
 apply(theme.get())
 prefersLight.addEventListener('change', () => apply(theme.get()))
-prefersContrast.addEventListener('change', () => {
-  deviceContrast.set(prefersContrast.matches)
-  apply(theme.get())
-})
+prefersContrast.addEventListener('change', () => apply(theme.get()))
 addEventListener('storage', e => {
   if (e.key !== KEYS.theme) return
   theme.set(savedTheme())

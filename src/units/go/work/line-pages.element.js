@@ -89,7 +89,7 @@ export class GoLinePages extends Screen {
         { key: 'pager', class: 'lrn-ss-pager', 'aria-label': t('Pages of the line') },
         // Shown only where they go somewhere, as the shared turn() does: a locked end button would
         // stand there with its reason on every page.
-        at > 0 && choice({ key: 'previous', label: t('Previous'), onPress: () => turn(at - 1) }),
+        at > 0 && choice({ key: 'previous', label: t('Back'), onPress: () => turn(at - 1) }),
         at < last && [
           choice({ key: 'next', label: t('Next move'), onPress: () => turn(at + 1) }),
           choice({ key: 'last', label: t('Last move'), onPress: () => turn(last) })

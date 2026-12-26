@@ -8,6 +8,7 @@
 import { againOf } from '../../../kernel/days.logic.js'
 import { testsOf } from '../../../kernel/section-test.logic.js'
 import { isRecord } from '../../../kernel/decode.logic.js'
+import { contentLine } from '../../../kernel/text.logic.js'
 import { fail, ok } from '../../../kernel/result.logic.js'
 import { KINDS as BUILT_KINDS, PARTS as BUILT_PARTS, SECTIONS } from './course.gen.js'
 import { parseCoord } from './rules.logic.js'
@@ -91,10 +92,16 @@ export const changeKey = (seed, at, act) => /** @type {PositionKey} */ (`w${seed
  * @typedef {Readonly<{ id: RuleId, part: number, cases: readonly RulesCase[], rule: string }>} RulesItem
  */
 
+/**
+ * A part or a kind of the course file, its name and its term in the chosen language.
+ * @param {{ name: string, term?: string }} x
+ */
+const named = x => ({ ...x, name: contentLine(x.name), ...(x.term ? { term: contentLine(x.term) } : {}) })
+
 /** The five rules parts, as the generator wrote them. @type {readonly Part[]} */
-export const PARTS = /** @type {readonly Part[]} */ (/** @type {unknown} */ (BUILT_PARTS))
+export const PARTS = /** @type {readonly Part[]} */ (/** @type {unknown} */ (BUILT_PARTS.map(named)))
 /** The bank's kinds in course order, as the generator wrote them. @type {readonly Kind[]} */
-export const KINDS = /** @type {readonly Kind[]} */ (/** @type {unknown} */ (BUILT_KINDS))
+export const KINDS = /** @type {readonly Kind[]} */ (/** @type {unknown} */ (BUILT_KINDS.map(named)))
 export { SECTIONS }
 
 /**
@@ -571,9 +578,9 @@ export function answerOf(reply) {
 // The address and the typed fields
 
 /**
- * What the work list's address opens: the work list, a part read again (?part=<n>), or a kind's
- * own page (?kind=<id>).
- * @typedef {Readonly<{ t: 'list' }> | Readonly<{ t: 'part', n: number }> | Readonly<{ t: 'kind', id: KindId }>} WorkAddress
+ * What the work list's address opens: the work list, a part (?part=<n>), read again once done, a
+ * kind's own page (?kind=<id>), or the work list at a kind the learner began (?begun=<id>).
+ * @typedef {Readonly<{ t: 'list' }> | Readonly<{ t: 'begun', id: KindId }> | Readonly<{ t: 'part', n: number }> | Readonly<{ t: 'kind', id: KindId }>} WorkAddress
  */
 
 /**
@@ -583,8 +590,10 @@ export function answerOf(reply) {
 export function workAddress(params) {
   const part = Number(params.get('part'))
   const kind = Number(params.get('kind'))
+  const begun = Number(params.get('begun'))
   if (Number.isInteger(part) && part > 0) return { t: 'part', n: part }
   if (Number.isInteger(kind) && kind > 0) return { t: 'kind', id: kindId(kind) }
+  if (Number.isInteger(begun) && begun > 0) return { t: 'begun', id: kindId(begun) }
   return { t: 'list' }
 }
 

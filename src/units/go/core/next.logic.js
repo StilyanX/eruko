@@ -9,9 +9,9 @@
 // its cases. A due item answered wrong is asked again after the other due items until a retry
 // of it is right, and a retry writes no line.
 // Tested in tests/go-next.test.mjs.
-import { assert } from '../../../kernel/invariant.logic.js'
+import { assert, unreachable } from '../../../kernel/invariant.logic.js'
 import { addDays, askAgain, askedAgain, nextOf, writeLine } from '../../../kernel/days.logic.js'
-import { draw, kindLines } from '../../../kernel/practice.logic.js'
+import { draw, kindLines, questionPlace, testPlace } from '../../../kernel/practice.logic.js'
 import { kindId as mathsKind, problemId } from '../../../kernel/maths-decode.logic.js'
 import { isRulesItem, itemId, kindKey, problemId as goProblem } from './decode.logic.js'
 import { answerTest, openTest, testLeft } from '../../../kernel/section-test.logic.js'
@@ -139,8 +139,9 @@ const firstPartsDone = (course, record) =>
   course.parts.slice(0, PARTS_FIRST).every(p => p.items.every(id => record.recall[id]))
 
 /**
- * Whether a kind may open: the first three rules parts done, and every kind its answers use
- * (`after`) retired. The course's order is the work list's suggested order, never a lock.
+ * Whether the work list may suggest a kind: the first three rules parts done, and every kind its
+ * answers use (`after`) retired. The order is a suggestion, never a lock: the learner may begin any
+ * kind from its row.
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').GoRecord} record
  * @param {import('./decode.logic.js').Kind} kind
@@ -156,22 +157,6 @@ export const kindReady = (course, record, kind) =>
  */
 export const noKindBegun = (course, record) =>
   !course.kinds.some(k => kindLine(record, k.id)?.opened)
-
-/**
- * What a kind that may not open yet waits on, by name: the first three rules parts while any
- * is open (`kind` null), then each kind it uses that is not retired.
- * @param {import('./own.logic.js').Course} course
- * @param {import('./decode.logic.js').GoRecord} record
- * @param {import('./decode.logic.js').Kind} kind
- * @returns {{ name: string, kind: import('./decode.logic.js').KindId | null }[]}
- */
-export const waitsOn = (course, record, kind) => [
-  ...(firstPartsDone(course, record) ? [] : [{ name: 'the first three rules parts', kind: null }]),
-  ...kind.after.flatMap(id => {
-    const before = course.kinds.find(k => k.id === id)
-    return before && !kindLine(record, id)?.retired ? [{ name: titled(before.name), kind: id }] : []
-  })
-]
 
 /**
  * The kind in hand: the first, in course order, whose first run began and has not ended. A
@@ -413,7 +398,7 @@ function toReview(record) {
 
 /**
  * How many review positions wait, over every game whose review list is not done: the one count
- * the unit page and the Review page both show.
+ * the course page shows.
  * @param {Pick<import('./decode.logic.js').GoRecord, 'games'>} record
  */
 export const positionsLeft = record =>
@@ -425,14 +410,15 @@ export const positionsLeft = record =>
  * The game step today: `{ practice }` when a game is to be posted, with `waiting` true when
  * today's challenge is posted and no one has ended a game; null when no game is owed today.
  * Nothing is owed once a game was played today, once "Skip the game today" was pressed today,
- * or while the start gate is closed with a practice game already counted. Before Start's set-up
- * is done the first game is still owed: its screen asks for the set-up (`setUpLack`).
+ * or while the start gate is closed with a practice game already counted; and none is owed a learner
+ * who has set nothing up (`noGames`). Half set up, the first game is still owed: its screen asks for
+ * the rest (`setUpLack`).
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').GoRecord} record
  * @param {string} day
  */
 export function gameToday(course, record, day) {
-  if (record.games.some(g => g.date === day) || record.position.skipped === day) return null
+  if (noGames(record) || record.games.some(g => g.date === day) || record.position.skipped === day) return null
   const waiting = record.position.posted === day
   if (!record.start.counted) return { practice: true, waiting }
   // rated games from the session after the one in which the gate opened: the last of its days
@@ -534,6 +520,25 @@ function testAnswered(course, record, item, right, day) {
 }
 
 /**
+ * The next item of the part or the kind the learner opened from its row, whatever comes before it
+ * in the course; null once it has none left.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @param {import('./decode.logic.js').WorkAddress} from
+ * @returns {import('./decode.logic.js').Item | null}
+ */
+function chosenItem(course, record, from) {
+  if (from.t === 'part') {
+    const rule = course.parts.find(p => p.n === from.n)?.items.find(id => !record.recall[id])
+    return rule === undefined ? null : { n: 5, step: 'rules', id: rule, kind: null }
+  }
+  const kind = from.t === 'begun' ? course.kinds.find(k => k.id === from.id) : undefined
+  const line = kind ? kindLine(record, kind.id) : undefined
+  const [left] = kind && line?.opened && !line.retired ? untried(kind, record) : []
+  return kind && left !== undefined ? { n: 5, step: 'new', id: left, kind: kind.id } : null
+}
+
+/**
  * The one next action, `n` the case's number in the paper's list: 'recall' (a problem or rules
  * item due), 'review' (a position of a game), 'game', 'mixed', 'rules' (a rules item never met),
  * 'example' (the open kind's first problem, shown solved), 'new' (its next problem), or
@@ -541,10 +546,13 @@ function testAnswered(course, record, item, right, day) {
  * @param {import('./own.logic.js').Course} course
  * @param {import('./decode.logic.js').GoRecord} record
  * @param {string} day
+ * @param {import('./decode.logic.js').WorkAddress} [from] the part or the kind opened from its row, ahead of all but what is open
  * @returns {import('./decode.logic.js').Item}
  */
-export function nextAction(course, record, day) {
+export function nextAction(course, record, day, from) {
   if (record.position.open) return record.position.open
+  const chosen = from && chosenItem(course, record, from)
+  if (chosen) return chosen
   const [due] = dueToday(course, record, day)
   if (due !== undefined) return due
   // the section test, once open, comes first after the due items until it is sat
@@ -756,6 +764,17 @@ export const serverRead =
 export const setUpLack = record => !record.engine || !record.server
 
 /**
+ * Nothing was ever set up, neither the engine nor the user name: the course goes on without games,
+ * which Eruko cannot yet play by itself. A set-up cleared to be done again is no such record.
+ * @param {Pick<import('./decode.logic.js').GoRecord, 'engine' | 'server' | 'games' | 'position'>} record
+ */
+export const noGames = ({ engine, server, games, position }) =>
+  !engine && !server && !games.length && position.was === undefined
+
+/** What the course says of the games it leaves out. */
+export const NO_GAMES = t('Playing games is not here yet.')
+
+/**
  * "Skip the game today": no game today, and the list moves on.
  * @param {string} day
  * @returns {(record: import('./decode.logic.js').GoRecord) => import('./decode.logic.js').GoRecord}
@@ -835,4 +854,69 @@ export function freshToday(course, record, day) {
     (part ? part.items.filter(id => !record.recall[id]).length : 0) +
     (open ? untried(open, record).length : 0)
   )
+}
+
+/**
+ * The due items answered first today, retries left out: a retired kind by its line of today, and a
+ * rules item or a problem of a kind in its first run by its line of today after an earlier one.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @param {string} day
+ */
+const dueDone = (course, record, day) => {
+  const kinds = course.kinds.map(k => ({ k, key: kindKey(k.id), retired: Boolean(kindLine(record, k.id)?.retired) }))
+  const keys = new Set(kinds.map(x => x.key))
+  const own = new Set(kinds.flatMap(x => (x.retired ? x.k.problems.map(String) : [])))
+  return Object.entries(record.recall).filter(
+    ([id, lines]) => !own.has(id) && lines?.at(-1)?.date === day && (keys.has(id) || lines.length > 1)
+  ).length
+}
+
+/**
+ * Where an item stands, in the bar and to who hears the page: a rules part with its step, a kind's
+ * name in its first run, "Question 2 of 5" in a review, or what the screen is. A first run goes on
+ * until an answer is right, so it has no count; mixed practice neither, and it never names the
+ * kind, which is what it asks.
+ * @param {import('./own.logic.js').Course} course
+ * @param {import('./decode.logic.js').GoRecord} record
+ * @param {import('./decode.logic.js').Item} item
+ * @param {string} day
+ */
+export function itemPlace(course, record, item, day) {
+  const marked = 'right' in item
+  const title = 'kind' in item ? titled(course.kinds.find(k => k.id === item.kind)?.name ?? '') : ''
+  switch (item.step) {
+    case 'recall': {
+      const due = dueToday(course, record, day)
+      const again = due.filter(x => askedAgain(record.again, dueKey(record, x) ?? '', day)).length
+      const retry = !marked && again === due.length
+      return questionPlace({ done: dueDone(course, record, day), left: due.length - again, again, marked, retry })
+    }
+    case 'test':
+      return testPlace(testLeft(testSections(course, record), record.tests, item.section, freshOf(course, record)).length)
+    case 'rules': {
+      const part = course.parts.find(p => p.items.includes(item.id))
+      return part
+        ? t('{title}, step {n} of {total}', { title: titled(part.name), n: part.items.indexOf(item.id) + 1, total: part.items.length })
+        : ''
+    }
+    case 'review': {
+      const total = record.games.find(g => g.id === item.game)?.list?.length ?? 0
+      return t('{title}, step {n} of {total}', { title: t('Your game'), n: item.index + 1, total })
+    }
+    case 'game':
+    case 'count':
+      return t('Your game')
+    case 'mixed':
+      return t('Mixed practice')
+    case 'example':
+    case 'new':
+      return title
+    case 'note':
+    case 'reading':
+    case 'nothing':
+      return ''
+    default:
+      return unreachable(item)
+  }
 }

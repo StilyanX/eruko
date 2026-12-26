@@ -22,7 +22,7 @@ test('course.js matches unit.yaml and the topic and bank files', async () => {
 test('the registry lists every page in course order, then the end level, each titled; the facts page is the shared one', () => {
   assert.ok(unit)
   const pages = unit.pages
-  assert.deepEqual(pages.filter(p => !p.start && !p.review).map(p => p.slug), [...PAGES, 'end-level'])
+  assert.deepEqual(pages.filter(p => !p.start).map(p => p.slug), [...PAGES, 'end-level'])
   for (const p of pages) assert.ok(p.title && p.file, p.slug)
   assert.notEqual(pages.find(p => p.slug === 'number-facts')?.file, 'algebra/number-facts')
 })
@@ -47,7 +47,6 @@ test('topic numbers start at 101, the kinds of each topic carry its number, and 
   for (const slug of INSERTED) assert.notEqual(TOPICS.at(-1)?.slug, slug, `${slug} comes before a topic`)
 })
 
-test("the unit page's last section ends on the last topic, and the description says what is written", () => {
+test("the unit page's last section ends on the last topic", () => {
   assert.equal(unit?.sections?.at(-1)?.last ?? 0, TOPICS.length)
-  assert.match(unit?.description ?? '', TOPICS.length ? new RegExp(`\\b${TOPICS.length} topics? (is|are) written`) : /No topic is written yet/)
 })

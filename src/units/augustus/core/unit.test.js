@@ -14,21 +14,21 @@ test('the dated list counts the life learned today as due', () => {
   assert.deepEqual(row.dates, ['2026-10-01'])
 })
 
-test('the unit page lists no lesson and no section; Continue reads the life page', () => {
-  for (const lives of [{}, { lives: { augustus: { lastLesson: 11 } } }]) {
-    const rows = unit.rows({ lives })
-    assert.deepEqual(rows.items, [])
-    assert.deepEqual(rows.top, [])
-    assert.equal('sections' in rows, false)
-    assert.deepEqual(rows.after, [
-      {
-        key: 'life',
-        title: 'The life of Augustus',
-        to: '/explore/biography/augustus/life',
-        done: false
-      }
-    ])
-  }
+test('the rows name each lesson done and the next, and only count the rest', () => {
+  const fresh = unit.rows({ lives: {} })
+  assert.deepEqual(fresh.items, [{ key: 'lesson-1', title: 'Lesson 1', done: false, to: '/explore/biography/augustus/life' }])
+  assert.equal(fresh.later, 55)
+  const some = unit.rows({ lives: { lives: { augustus: { lastLesson: 11 } } } })
+  assert.equal(some.items.length, 13)
+  assert.deepEqual(some.items[0], { key: 'lesson-1', title: 'Lesson 1', done: true, state: '47 BC' })
+  assert.equal(some.items[12]?.done, false)
+  assert.equal(some.later, 43)
+  assert.deepEqual(some.sections, [{ title: 'The life of Augustus', first: 1, last: 13 }])
+  const all = unit.rows({ lives: { lives: { augustus: { lastLesson: 55 } } } })
+  assert.equal(all.items.length, 56)
+  assert.ok(all.items.every(it => it.done))
+  assert.equal(all.later, 0)
+  assert.equal(all.after?.[0]?.to, '/explore/biography/augustus/life')
   assert.equal(
     unit.place({ lives: { lives: { augustus: { lastLesson: 11 } } } }),
     'Lesson 13 of 56.'

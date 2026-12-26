@@ -14,8 +14,7 @@ import { languageNow, t } from './text.logic.js'
  * A kind of item in a unit's dated list, for `datedView`: its names for one and for many, the page
  * it is answered on, where it belongs when a kind has several pages, each item's next date, how
  * many items wait with no date yet, whether they are asked elsewhere, and each date's own place.
- * `name` is its Review row's name where the plain "Many: where" would not read plainly. `hold`
- * says the way on goes to the unit's open topic before this kind's page (`nextWork`).
+ * `name` is its Review row's name where the plain "Many: where" would not read plainly.
  * @typedef {{
  *   one: string,
  *   many: string,
@@ -25,8 +24,7 @@ import { languageNow, t } from './text.logic.js'
  *   where?: string,
  *   away?: string,
  *   dates: string[],
- *   fresh?: number,
- *   hold?: boolean
+ *   fresh?: number
  * }} DatedGroup
  */
 
@@ -47,7 +45,7 @@ import { languageNow, t } from './text.logic.js'
  */
 
 /**
- * One row of the Review page. `to` is a place, or 0 when a kind has nothing waiting. `kind`
+ * One kind of work a course holds, or one page it does every session. `to` is a place, or 0 when a kind has nothing waiting. `kind`
  * names a kind kept in several places (proofs, topic by topic), for a list that sums it.
  * @typedef {{
  *   key: string,
@@ -182,6 +180,16 @@ export const dayName = iso =>
     month: 'short'
   })
 
+/**
+ * When something answered right on `today` comes back: "Back in 6 days."; nothing where no date is known.
+ * @param {string | undefined} next
+ * @param {string} today
+ */
+export function backIn(next, today) {
+  const n = next ? daysBetween(today, next) : 0
+  return n === 1 ? t('Back tomorrow.') : n > 1 ? t('Back in {n} days.', { n }) : ''
+}
+
 
 /** @param {readonly Line[] | undefined} lines */
 export const nextOf = lines => lines?.at(-1)?.next
@@ -189,7 +197,7 @@ export const nextOf = lines => lines?.at(-1)?.next
 /**
  * The items asked again today, by their key
  * on the dated list: each due item answered wrong today, until a retry of it is right.
- * @typedef {Readonly<{ day: string, ids: readonly string[] }>} Again
+ * @typedef {Readonly<{ day: string, ids: readonly string[], tries?: number, right?: number }>} Again
  */
 
 /**
@@ -202,6 +210,18 @@ export const nextOf = lines => lines?.at(-1)?.next
 export const askedAgain = (again, id, today) => again?.day === today && again.ids.includes(id)
 
 /**
+ * When an item answered today comes back, by its keys on the dated list; nothing where no date is known.
+ * @param {Readonly<{ again?: Again | undefined, recall: Readonly<Record<string, readonly Line[] | undefined>> }>} record
+ * @param {readonly string[]} keys
+ * @param {string} today
+ */
+export function returns({ again, recall }, keys, today) {
+  if (keys.some(k => askedAgain(again, k, today))) return t('Again today until right, then tomorrow.')
+  const lines = keys.flatMap(k => recall[k]?.at(-1) ?? []).filter(l => l.date === today)
+  return backIn(lines.map(l => l.next).sort()[0], today)
+}
+
+/**
  * The items asked again today with `id` among them (`on`) or not.
  * @param {Again | undefined} again
  * @param {string} id
@@ -210,9 +230,29 @@ export const askedAgain = (again, id, today) => again?.day === today && again.id
  * @returns {Again}
  */
 export function askAgain(again, id, on, today) {
-  const ids = (again?.day === today ? again.ids : []).filter(x => x !== id)
-  return { day: today, ids: on ? [...ids, id] : ids }
+  const same = again?.day === today ? again : undefined
+  const ids = (same?.ids ?? []).filter(x => x !== id)
+  return { ...triesOf(same), day: today, ids: on ? [...ids, id] : ids }
 }
+
+/**
+ * The retries counted today, kept with the items asked again: they write no line, so this is the
+ * only place they are counted (how many answers the day held, for a planner reading the record).
+ * @param {Again | undefined} again
+ */
+const triesOf = again => (again?.tries ? { tries: again.tries, right: again.right ?? 0 } : {})
+
+/**
+ * The items asked again with one more retry answered today, `right` or not.
+ * @param {Again} again
+ * @param {boolean} right
+ * @returns {Again}
+ */
+export const retried = (again, right) => ({
+  ...again,
+  tries: (again.tries ?? 0) + 1,
+  right: (again.right ?? 0) + (right ? 1 : 0)
+})
 
 /**
  * The items asked again as stored, or nothing when the field is not of its shape.
@@ -222,8 +262,10 @@ export function askAgain(again, id, on, today) {
 export function againOf(v) {
   if (typeof v !== 'object' || v === null || !('day' in v) || !('ids' in v)) return undefined
   const { day, ids } = v
+  const tries = 'tries' in v && typeof v.tries === 'number' ? v.tries : 0
+  const right = 'right' in v && typeof v.right === 'number' ? v.right : 0
   return typeof day === 'string' && Array.isArray(ids) && ids.every(x => typeof x === 'string')
-    ? { day, ids }
+    ? { day, ids, ...(tries ? { tries, right } : {}) }
     : undefined
 }
 
@@ -304,7 +346,7 @@ export const waiting = (due, fresh) =>
         : ''
 
 /**
- * The Review page's rows. `pages` is [{ title, to }]: the unit's pages done every session. Each
+ * What a course holds beside its lessons, a row each. `pages` is [{ title, to }]: the unit's pages done every session. Each
  * is one row under its own title, always open, with what waits on it today, every kind answered
  * there summed. Then the kinds answered on other pages, as `datedView` gives them: a row with
  * nothing waiting has no `to`. Each row is { key, name, to?, due, fresh, n, away? }.
@@ -349,6 +391,16 @@ export function reviewRows(groups, today, pages = []) {
     }))
   return [...own, ...rest]
 }
+
+/** The questions a day asks of one course; the rest can wait. */
+export const DAY = 20
+
+/**
+ * What waits, as a row or a button says it: the day's part, never the whole pile.
+ * @param {number} due
+ * @param {number} fresh
+ */
+export const waitingShort = (due, fresh) => (due > DAY ? t('{n} for now', { n: DAY }) : waiting(due, fresh))
 
 /**
  * Whether an item is mastered: right at its last three lines in a row, each on a day of its own

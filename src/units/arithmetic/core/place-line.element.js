@@ -8,7 +8,8 @@
 // hands `hide`), whose step shows no solution after it, shows here the line cut into tenths with
 // the exact place and the mark, the verdict, and Next, which hands it on. The mark and what is
 // typed are kept in the record until checked, so a reload returns to them.
-import { STUCK, lines, rich } from '../../../parts/maths-screens.dom.js'
+import { STUCK } from '../../../parts/answer.dom.js'
+import { lines, rich } from '../../../parts/maths-screens.dom.js'
 import { StepScreen, actionsAs, choice, verdict } from '../../../parts/study.dom.js'
 import { t } from '../../../kernel/text.logic.js'
 import { h } from '../../../parts/view.dom.js'

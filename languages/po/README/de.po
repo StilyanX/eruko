@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: eruko README\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-English-Date: 2026-11-25\n"
 
@@ -20,28 +20,32 @@ msgid "Eruko is a free study app for every learner. It runs in a browser. It has
 msgstr "Eruko ist eine kostenlose Lern-App für alle Lernenden. Sie läuft im Browser. Sie hat kein Konto und kein Tracking, und Ihre Daten bleiben auf Ihren eigenen Geräten."
 
 #: README.md
-msgid "You can open any page at any time."
-msgstr "Sie können jede Seite jederzeit öffnen."
+msgid "Every course opens on its first lesson. You can start with any of them."
+msgstr ""
 
 #: README.md
-msgid "Units"
-msgstr "Einheiten"
+#, fuzzy
+#| msgid "Course"
+msgid "Courses"
+msgstr "Kurs"
 
 #: README.md
-msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+#, fuzzy
+#| msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+msgid "Each course teaches one subject. In the code a course is called a unit, and it is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
 msgstr "Jede Einheit lehrt ein Fach. Die Startseite einer Einheit sagt, was die Einheit vor der ersten Sitzung braucht. Eine Einheit ist ihr Ordner in {code1}: {code2} listet dort jeden Ordner für die App auf. Eine Einheit wird also mit ihrem Ordner und {code3} hinzugefügt oder entfernt. [{code4}]({link1}) kennzeichnet jede Einheit als „Draft“, „Testing“ oder „Ready“. [{code5}]({link2}) sagt, was zum Üben wiederkommt und wann."
-
-#: README.md
-msgid "Unit"
-msgstr "Einheit"
-
-#: README.md
-msgid "Discipline"
-msgstr "Fach"
 
 #: README.md
 msgid "Course"
 msgstr "Kurs"
+
+#: README.md
+msgid "Subject"
+msgstr ""
+
+#: README.md
+msgid "What it holds"
+msgstr ""
 
 #: README.md
 msgid "Arithmetic"
@@ -88,8 +92,8 @@ msgid "The rules of Go in 5 parts, then 22 kinds of problem in 3 sections"
 msgstr "Die Regeln von Go in 5 Teilen, dann 22 Arten von Aufgaben in 3 Abschnitten"
 
 #: README.md
-msgid "C++ course"
-msgstr "C++-Kurs"
+msgid "C++"
+msgstr ""
 
 #: README.md
 msgid "Programming"
@@ -152,7 +156,9 @@ msgid "Served by {code1}, Eruko also keeps the record on the computer that serve
 msgstr "Wenn {code1} Eruko bereitstellt, bewahrt Eruko die Daten auch auf dem Computer auf, der es bereitstellt, in {code2} oder in dem Ordner, den {code3} nennt. So teilen alle Geräte, die es dort öffnen, dieselben Daten. Wird gespeichert, während dieser Computer nicht erreichbar ist, wartet die Speicherung im Browser und wird gesendet, sobald er wieder erreichbar ist. Mit {code4} bewahrt jeder Browser seine eigenen Daten für sich auf. Ein einfacher Webserver ([{code5}]({link1})) bewahrt keine Daten auf."
 
 #: README.md
-msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+#, fuzzy
+#| msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+msgid "Your answers, in Settings, saves a copy as one file in JSON, a plain text format. Bringing back a copy replaces every record."
 msgstr "Die Einstellungen speichern eine Sicherungsdatei in JSON, einem reinen Textformat. Das Laden einer Sicherungsdatei ersetzt alle Daten."
 
 #: README.md

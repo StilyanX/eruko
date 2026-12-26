@@ -1,0 +1,10 @@
+{
+  "name": "Vollkorn Italic",
+  "version": "5.001",
+  "source": "https://github.com/FAlthausen/Vollkorn-Typeface",
+  "license": "OFL-1.1",
+  "files": {
+    "LICENSE": "811216cf167432058346171e124416e3d4aa6ab8b2b87d5a0b949ee8dfa40731",
+    "files/vollkorn-italic.woff2": "2b21f0fe01d929e246f513850bb1e2658eb77d9ab80c68a53a460725d66a5059"
+  }
+}

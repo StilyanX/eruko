@@ -7,14 +7,7 @@
 import { t } from '../../../kernel/text.logic.js'
 import { itemId, readChance } from './decode.logic.js'
 import { findLife, sentencesOf } from './lives.logic.js'
-import {
-  addsItems,
-  enterRecall,
-  forcedWhy,
-  notesFor,
-  WHY,
-  score
-} from './next.logic.js'
+import { addsItems, enterRecall, forcedWhy, notesFor, WHY, score } from './next.logic.js'
 
 /** @typedef {Readonly<{ t: 'say', text: string }>} Effect A line said through the page's status line. */
 /** @typedef {Readonly<{ state: import('./decode.logic.js').LivesRecord, effects: readonly Effect[] }>} Out */
@@ -47,6 +40,31 @@ export const positionIn = (s, at) =>
   s.position?.life === at.life && s.position.lesson === at.lesson
     ? s.position
     : { life: at.life, lesson: at.lesson, step: 'situation', screen: 0 }
+
+/**
+ * Which step of the lesson the learner stands at: each screen read is one, then the question, the
+ * outcome's screens, the setback, and last the claims with their record, written only where there
+ * is something to write.
+ * @param {import('./decode.logic.js').LivesRecord} s
+ * @param {At} at
+ */
+export function stepOf(s, at) {
+  const p = positionIn(s, at)
+  const lesson = lessonAt(at)?.lesson
+  const read = lesson?.situation.length ?? 1
+  const asked = read + (lesson?.question ? 1 : 0)
+  const told = asked + (lesson?.outcome.length ?? 0)
+  const total = told + 2
+  const n = {
+    situation: Math.min(p.screen + 1, read),
+    question: asked,
+    outcome: Math.min(asked + p.screen + 1, told),
+    struggle: told + 1,
+    check: total,
+    record: total
+  }[p.step]
+  return { n, total }
+}
 
 /**
  * The record with the lesson's position set, the life opened on its first move.
@@ -109,9 +127,11 @@ export const forecastOf = (s, lesson) =>
   s.items.flatMap(i => (i.kind === 'forecast' && i.lesson === lesson ? [i] : []))[0]
 
 /**
- * The forecast locked, or read with "I already know", and the outcome opened.
+ * The forecast locked, or the decision read with no score ("I already know this", "I do not know"),
+ * and the outcome opened. Not knowing keeps `known` beside its own mark, so a copy of Eruko that
+ * does not know the mark leaves it out of the score too.
  * @param {import('./decode.logic.js').LivesRecord} s
- * @param {At & Stamp & ({ t: 'lock', pText: string, reason: string } | { t: 'know' })} ev
+ * @param {At & Stamp & ({ t: 'lock', pText: string, reason: string } | { t: 'know', unsure?: true })} ev
  * @returns {Out}
  */
 export function lock(s, ev) {
@@ -120,7 +140,7 @@ export function lock(s, ev) {
   if (!found || !question) return out(s)
   const { lesson } = found
   /**
-   * @param {{ known: true } | { p: number, reason: string, score: number }} entry
+   * @param {{ known: true, unsure?: true } | { p: number, reason: string, score: number }} entry
    * @returns {import('./decode.logic.js').Forecast}
    */
   const made = entry => ({
@@ -135,7 +155,9 @@ export function lock(s, ev) {
     answer: question.answer,
     ...entry
   })
-  let forecast = made({ known: true })
+  let forecast = made(
+    ev.t === 'know' && ev.unsure ? { known: true, unsure: true } : { known: true }
+  )
   if (ev.t === 'lock') {
     if (!ev.pText.trim() || !ev.reason.trim()) return out(s)
     const p = readChance(ev.pText)
@@ -219,7 +241,8 @@ export function checkOf(s, at) {
   const picked = all.filter(x => p.chosen?.includes(x.id))
   const known = Boolean(forecastOf(s, found.lesson.id)?.known) || !found.lesson.question
   /** @param {import('./lives.logic.js').Numbered} x */
-  const whyOf = x => forcedWhy(x) ?? (p.verdicts?.[x.id] === 'contested' ? WHY.otherwise : undefined)
+  const whyOf = x =>
+    forcedWhy(x) ?? (p.verdicts?.[x.id] === 'contested' ? WHY.otherwise : undefined)
   /** @param {import('./lives.logic.js').Numbered} x */
   const verdictOf = x => (forcedWhy(x) ? 'contested' : p.verdicts?.[x.id])
   return {
@@ -390,6 +413,9 @@ function finish(s, ev, entries, matched) {
       lives: { ...s.lives, [life.id]: { ...s.lives[life.id], lastLesson: n } },
       position: { life: life.id, lesson: n + 1, step: 'situation', screen: 0 }
     },
-    { t: 'say', text: t('Lesson {n} of {total} is in the record.', { n: n + 1, total: life.lessons.length }) }
+    {
+      t: 'say',
+      text: t('Lesson {n} of {total} is in the record.', { n: n + 1, total: life.lessons.length })
+    }
   )
 }

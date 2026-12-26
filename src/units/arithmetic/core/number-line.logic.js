@@ -13,24 +13,30 @@ import { numberTex } from './shown.logic.js'
 /**
  * A mark on the line: where it lies (a number as the topic files write it), its TeX, and whether
  * its label sits above the line (the default, in a row counted from the line, the first by
- * default) or below it.
- * @typedef {Readonly<{ at: string, tex: string, side?: 'above' | 'below', row?: number }>} LineMark
+ * default) or below it; `colour`, the place of its quantity among the three coloured ones.
+ * @typedef {Readonly<{ at: string, tex: string, side?: 'above' | 'below', row?: number, colour?: number }>} LineMark
  */
 /**
  * An arrow drawn above the line between two places, its TeX label above it, in a row counted from
  * the line.
  * @typedef {Readonly<{ from: string, to: string, tex: string, row: number }>} LineArrow
  */
+/** The class of each coloured quantity, by its place. */
+const COLOURS = ['', 'lrn-line-c1', 'lrn-line-c2', 'lrn-line-c3']
+
 /**
  * A number line: whole numbers `from` to `to`, all labelled; `cuts` extra ticks in each unit when
- * the unit is cut; the marks and the arrows.
- * @typedef {Readonly<{ from: number, to: number, cuts?: number, marks: readonly LineMark[], arrows?: readonly LineArrow[] }>} LineSpec
+ * the unit is cut; the marks and the arrows. `gap` is a whole number the learner is asked for: an
+ * empty box stands in its place.
+ * @typedef {Readonly<{ from: number, to: number, cuts?: number, gap?: number, marks: readonly LineMark[], arrows?: readonly LineArrow[] }>} LineSpec
  */
 
 /** The height of one row above the line, in em. */
 const ROW = 2.2
 /** The height of a label, in em. */
 const LABEL = 1.5
+/** How much taller a label is that holds a fraction, written in TeX or as 1/3. @param {string} tex */
+const high = tex => (/\\frac|\S\/\S/.test(tex) ? 0.85 : 0)
 
 /**
  * A place as a percent of the line's width, to four decimal places.
@@ -88,37 +94,42 @@ export function layoutOf(spec) {
     ...(spec.arrows ?? []).map(a => a.row)
   ]
   const rows = Math.max(0, ...above)
-  const axis = rows * ROW + 0.6
+  // A fraction stands two lines high: its row is taller, and a whole label in it stands low.
+  const more = Math.max(0, ...[...spec.marks, ...(spec.arrows ?? [])].map(l => high(l.tex)))
+  const row = ROW + more
+  const label = LABEL + more
+  const axis = rows * row + 0.6
   const below = spec.marks.some(m => m.side === 'below')
   const wholes = Array.from({ length: spec.to - spec.from + 1 }, (_, i) => {
     const value = spec.from + i
-    return { percent: percent(String(value), spec), text: minus(value) }
+    return { percent: percent(String(value), spec), text: value === spec.gap ? '' : minus(value) }
   })
   return {
-    height: axis + 2.2 + (below ? LABEL + 0.2 : 0),
+    height: axis + 2.2 + (below ? label + 0.2 : 0),
     axis,
     wholes,
     cuts: spec.cuts ?? 0,
-    marks: spec.marks.map(m => {
+    marks: spec.marks.map((m, i) => {
       const up = m.side !== 'below'
       return {
         percent: percent(m.at, spec),
         tex: m.tex,
+        colour: m.colour ?? (i % 3) + 1,
         up,
-        top: up ? (rows - (m.row ?? 1)) * ROW + 0.1 : axis + 2.2
+        top: up ? (rows - (m.row ?? 1)) * row + 0.1 + more - high(m.tex) : axis + 2.2
       }
     }),
     arrows: (spec.arrows ?? []).map(a => {
       const start = percent(a.from, spec)
       const end = percent(a.to, spec)
-      const top = (rows - a.row) * ROW + 0.1
+      const top = (rows - a.row) * row + 0.1 + more - high(a.tex)
       return {
         left: Math.min(start, end),
         width: Math.abs(end - start),
         toRight: end > start,
         tex: a.tex,
         top,
-        line: top + LABEL + 0.2
+        line: (rows - a.row) * row + label + 0.3
       }
     })
   }
@@ -143,8 +154,11 @@ export function lineHtml(spec, mathml) {
     ...l.wholes.map(w => stem(w.percent, l.axis - 0.5, l.axis + 0.5, 'lrn-line-whole')),
     ...l.marks.map(m =>
       m.up
-        ? stem(m.percent, m.top + LABEL + 0.1, l.axis + 0.5, 'lrn-line-stem')
-        : stem(m.percent, l.axis - 0.5, m.top - 0.1, 'lrn-line-stem')
+        ? stem(m.percent, m.top + LABEL + high(m.tex) + 0.1, l.axis, `lrn-line-stem ${COLOURS[m.colour ?? 0]}`)
+        : stem(m.percent, l.axis, m.top - 0.1, `lrn-line-stem ${COLOURS[m.colour ?? 0]}`)
+    ),
+    ...l.marks.map(
+      m => `<circle class="${COLOURS[m.colour ?? 0]}" cx="${m.percent}%" cy="${em(l.axis)}" r="0.3em"/>`
     )
   ]
   const at = (/** @type {number} */ x, /** @type {number} */ top) =>
@@ -155,7 +169,7 @@ export function lineHtml(spec, mathml) {
       ? `<span class="lrn-line-cuts" style="top:${em(l.axis - 0.25)};--cuts:${l.cuts * (spec.to - spec.from)}"></span>`
       : '',
     ...l.wholes.map(
-      w => `<span class="lrn-line-n" ${at(w.percent, l.axis + 0.65)}>${w.text}</span>`
+      w => `<span class="${w.text ? 'lrn-line-n' : 'lrn-line-n lrn-line-gap'}" ${at(w.percent, l.axis + 0.65)}>${w.text}</span>`
     ),
     ...l.marks.map(
       m => `<span class="lrn-line-at" ${at(m.percent, m.top)}>${mathml(m.tex)}</span>`

@@ -82,6 +82,10 @@ async function clickPoint(scope, view, at) {
 
 /** @param {Page} page */
 async function noViolation(page) {
+  // A wide board says it scrolls once its width is known, a moment after it is drawn.
+  await expect
+    .poll(() => page.locator('.lrn-figure-scroll:not([tabindex])').evaluateAll(all => all.filter(b => b.scrollWidth > b.clientWidth + 1).length))
+    .toBe(0)
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map(v => `${v.id}: ${v.nodes.length}`)).toEqual([])
 }
@@ -96,7 +100,7 @@ test('Start lists what the learner needs, and leads to the unit', async ({ page 
   await expect(page.locator('#go-needs ol > li')).toHaveCount(5)
   await expect(page.locator('#go-needs')).not.toContainText('visits')
   await noViolation(page)
-  await page.getByRole('link', { name: 'Go to Go course' }).click()
+  await page.locator('.bar-back').click()
   await expect(page.locator('h1')).toHaveText('Go course')
 })
 
@@ -191,17 +195,6 @@ test('set up again, for a changed computer or account: kept, then cleared', asyn
   expect(r.first).toEqual(first)
 })
 
-test('Review is the one Review page: the work list in one row with what waits today, no later date', async ({ page }) => {
-  await setUp(page, RECORDS.midCourse())
-  await page.goto(`${G}/review`)
-  await expect(page.locator('h1')).toHaveText('Review')
-  const table = page.locator('table.lrn-rv')
-  await expect(table.getByRole('row')).toHaveCount(2)
-  await expect(page.locator('#rv-due')).not.toContainText('comes back from')
-  await table.getByRole('link', { name: 'Work list' }).click()
-  await expect(page.locator('h1')).toHaveText('Work list')
-})
-
 test('the work list says where the engine pass stands, and when the relay is absent', async ({ page }) => {
   await setUp(page, RECORDS.reviewing(), { relay: 'down' })
   await page.goto(`${G}/work`)
@@ -224,35 +217,53 @@ test('the engine pass reads each position through the relay, and the game is don
   await expect(page.locator('main')).not.toContainText('The engine is reading your game')
 })
 
-test('a rules item first met: typed with the keyboard, refused in the wrong form, then right, then Next', async ({
-  page
-}) => {
+test('a new learner starts the rules at once; the course page says games are not here, and names no set-up', async ({ page }) => {
   await setUp(page)
+  await page.goto(G)
+  await expect(page.locator('.st-note')).toHaveText(['Not yet checked by anyone outside Eruko.', 'Playing games is not here yet.'])
+  await expect(page.locator('.st-act .btn')).toHaveAttribute('href', /\/work$/)
+  await page.goto(`${G}?view=all`)
+  await expect(page.locator('.lessons a[href$="/start"]')).toHaveCount(0)
+})
+
+test('half set up, the first game asks for the rest and can be skipped', async ({ page }) => {
+  await setUp(page, { engine: RECORDS.reviewing().engine })
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
-  // set-up comes when the first game comes: the game is first, its screen sends to Start
   await expect(work).toContainText(
     'Set up Go on the Start page first: choose the network file, check the engine, and type your OGS user name.'
   )
   await expect(work.getByRole('link', { name: 'Start page' })).toHaveAttribute('href', /\/start$/)
   await button(work, 'Skip the game today').click()
   await expect(work).toContainText('How many points lie next to A1?')
+  await page.goto(G)
+  await expect(page.locator('.st-note')).toHaveCount(0)
+})
+
+test('a rules item first met: typed with the keyboard, refused in the wrong form, then right, then Next', async ({
+  page
+}) => {
+  await setUp(page)
+  await page.goto(`${G}/work`)
+  const work = page.locator('#go-work')
+  // nothing set up: no game and no set-up is asked for
+  await expect(work).toContainText('How many points lie next to A1?')
   await expect(work).not.toContainText('R1.1')
-  await expect(work).toContainText('Keep trying until you see no further move.')
+  await expect(work).toContainText('Try it first. A wrong answer is expected.')
   await noViolation(page)
   await page.locator('#go-rule').fill('many')
   await page.keyboard.press('Enter')
   await expect(page.locator('#go-why')).toHaveText('Type a number, in digits.')
   await page.locator('#go-rule').fill('2')
   await page.keyboard.press('Enter')
-  await expect(work).toContainText('Right. You typed 2.')
-  await expect(work).toContainText('Answer: 2.')
+  await expect(work.locator('.q-got')).toHaveText('2')
+  await expect(work).toContainText('Right.')
   await expect(page.locator('p[role=status].sr-only')).toHaveText('Right.')
   await noViolation(page)
   // Enter presses the step's Next
   await page.keyboard.press('Enter')
   await expect(work).toContainText('No stone is on the board. Can Black now play at C3?')
-  await expect(work).not.toContainText('Keep trying')
+  await expect(work).not.toContainText('Try it first.')
   // Check waits for the answer, so focus goes to the field, not to Check
   await expect(page.locator('#go-rule')).toBeFocused()
   await expect(button(work, 'Check')).toHaveAttribute('aria-disabled', 'true')
@@ -262,7 +273,7 @@ test('a rules item first met: typed with the keyboard, refused in the wrong form
   await reloadKept(page)
   await expect(page.locator('#go-rule')).toHaveValue('yes')
   await page.locator('#go-rule').press('Enter')
-  await expect(work).toContainText('You typed yes.')
+  await expect(work).toContainText('Right.')
   expect((await stored(page)).position.draft).toBeUndefined()
 })
 
@@ -284,16 +295,18 @@ test('a rules item answered by points: each click adds a point or takes it out, 
   await expect(work).toContainText('Right.')
 })
 
-test('a rules item due: No further move counts as wrong, and a reload keeps the verdict open', async ({ page }) => {
+test('a rules item due: I do not know shows the answer and when it comes back, and a reload keeps it open', async ({ page }) => {
   await setUp(page, RECORDS.firstRules())
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
   // the item comes back on another case its rule decides
   await expect(work).toContainText('How many points lie next to C1?')
-  await button(work, 'No further move').click()
-  await expect(work).toContainText('Wrong. No further move counts as wrong.')
+  await button(work, 'I do not know').click()
+  await expect(work.locator('.q-answer')).toHaveText('3')
+  await expect(work).toContainText('Again today until right, then tomorrow.')
   await reloadKept(page)
-  await expect(work).toContainText('Wrong. No further move counts as wrong.')
+  await expect(work.locator('.q-answer')).toHaveText('3')
+  await expect(work).toContainText('Again today until right, then tomorrow.')
   await button(work, /^Next$/).click()
   await expect(work).toContainText('No stone is on the board. Can Black now play at C3?')
 })
@@ -358,9 +371,9 @@ test('a problem: each refusal, then a right answer and its solution', async ({ p
   await noViolation(page)
   await page.locator('#go-result').fill('Dies')
   await page.locator('#go-result').press('Enter')
-  await expect(work).toContainText('Right. You typed Q1, dies.')
+  await expect(work.locator('.q-got')).toHaveText('Q1, dies')
+  await expect(work).toContainText('Right.')
   await expect(work).toContainText('1. Black Q1. Captures.')
-  await expect(work).toContainText('First move: Q1. Result: dies.')
   await noViolation(page)
   // a right answer retires the kind: the next kind's worked example follows
   await button(work, /^Next$/).click()
@@ -369,27 +382,45 @@ test('a problem: each refusal, then a right answer and its solution', async ({ p
   await expect(work).toContainText('Kind: save a stone in atari.')
 })
 
-test('a problem answered wrong shows the solution', async ({ page }) => {
+test('a problem answered wrong says what was written and the answer over its board, and shows the solution on the next part', async ({ page }) => {
   await setUp(page, RECORDS.firstProblem())
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
   await page.locator('#go-move').fill('Q2')
   await page.locator('#go-result').fill('lives')
   await button(work, 'Check').click()
-  await expect(work).toContainText('Wrong. You typed Q2, lives.')
-  await expect(work).toContainText('First move: Q1.')
+  await expect(work.locator('.q-own')).toHaveText('Q2, lives')
+  await expect(work).toContainText('Wrong.')
+  await expect(work.locator('.q-answer')).toHaveText('Q1, dies')
+  await expect(work).toContainText('Back tomorrow.')
+  await expect(work.locator('.go-board')).toHaveCount(1)
+  await expect(work).not.toContainText('1. Black Q1.')
+  await noViolation(page)
+  await button(work, /^Next$/).click()
+  await expect(work).toContainText('1. Black Q1. Captures.')
+  await expect(work).not.toContainText('Wrong.')
+  await expect(status(page)).toHaveText('1. Black Q1. Captures.')
+  await noViolation(page)
+  await button(work, 'Back').click()
+  await expect(work).toContainText('Wrong.')
+  await button(work, /^Next$/).click()
+  await button(work, /^Next$/).click()
+  await expect(work).not.toContainText('1. Black Q1. Captures.')
 })
 
 test('a section done a week ago ends on its test row, which opens it; a miss links where its kind is taught', async ({ page }) => {
   await setUp(page, RECORDS.sectionTest())
-  await page.goto(G)
-  await button(page, /First kinds/).click()
-  const row = page.getByRole('link', { name: /Section test/ })
+  await page.goto(`${G}?view=all`)
+  // All lessons keeps each part closed but the one in hand: the row's own part is opened first
+  await expect(page.locator('.lessons details').first()).toBeAttached()
+  await page.locator('.lessons details').filter({ has: page.locator('a', { hasText: 'Section test' }) }).evaluate(d => d.setAttribute('open', ''))
+  const row = page.locator('.lessons a', { hasText: 'Section test' })
   await expect(row).toBeVisible()
   await row.click()
   const work = page.locator('#go-work')
   await expect(work).toContainText('Section test.')
-  await button(work, 'No further move').click()
+  await button(work, 'I do not know').click()
+  await button(work, 'Next').click()
   await expect(work).toContainText('Where it is taught:')
   await expect(work.locator('p', { hasText: 'Where it is taught:' }).getByRole('link')).toHaveAttribute('href', /work\?kind=\d+/)
   await noViolation(page)
@@ -428,8 +459,8 @@ test('a review position: refused moves, the engine\'s best, and the line with th
   await noViolation(page)
   await button(work, /^Next$/).click()
   await expect(work).toContainText('move 9 · Black plays.')
-  // a review position is skipped, never counted wrong: the problems' "No further move" is not here
-  await expect(work.getByRole('button', { name: 'No further move' })).toHaveCount(0)
+  // a review position is skipped, never counted wrong: the problems' "I do not know" is not here
+  await expect(work.getByRole('button', { name: 'I do not know' })).toHaveCount(0)
   await button(work, 'Skip this position').click()
   await expect(work).toContainText('You skipped this position.')
 })
@@ -447,7 +478,7 @@ test("a review position's engine line is paged by the buttons and by the arrow k
   const now = line.locator('[aria-live=polite]')
   await expect(now).toHaveText('Before the line. Black plays first.')
   await expect(line.locator('.go-num')).toHaveCount(0)
-  await expect(button(line, 'Previous')).toHaveCount(0)
+  await expect(button(line, 'Back')).toHaveCount(0)
   await button(line, 'Next move').click()
   await expect(now).toHaveText('1 of 4: Black R14.')
   await expect(line.locator('.go-num')).toHaveText(['1'])
@@ -466,7 +497,7 @@ test("a review position's engine line is paged by the buttons and by the arrow k
   await expect(now).toHaveText('4 of 4: White C15.')
   await expect(line.locator('.go-num')).toHaveText(['1', '3', '4'])
   await expect(button(line, 'Next move')).toHaveCount(0)
-  await button(line, 'Previous').click()
+  await button(line, 'Back').click()
   await expect(now).toHaveText('3 of 4: Black C14.')
 })
 
@@ -579,8 +610,8 @@ test('the practice game: its number refused, read, then its count', async ({ pag
   await page.locator('#go-count').fill('9')
   await page.locator('#go-count').press('Enter')
   await expect(work).toContainText('Wrong.')
-  await expect(work).toContainText('Your count: 9.')
-  await expect(work).not.toContainText("Eruko's count of the server's final board")
+  await expect(work).toContainText('You wrote9')
+  await expect(work.locator('.q-answer')).toHaveCount(0)
   // the first count, right or wrong, is the one the start gate needs
   expect((await stored(page)).start).toMatchObject({ equal: '' })
   expect((await stored(page)).start.counted).not.toBe('')
@@ -592,7 +623,7 @@ test('the practice game: its number refused, read, then its count', async ({ pag
   await page.locator('#go-count').fill('3')
   await page.locator('#go-count').press('Enter')
   await expect(work).toContainText('Right.')
-  await expect(work).toContainText("Eruko's count of the server's final board: 3.")
+  await expect(work.locator('.q-got')).toHaveText('3')
   expect((await stored(page)).start.equal).not.toBe('')
   await button(work, /^Next$/).click()
   await expect(work).not.toContainText('Your count')
@@ -605,7 +636,7 @@ test("a wrong count may show Eruko's count instead of counting again", async ({ 
   await page.locator('#go-count').fill('1')
   await page.locator('#go-count').press('Enter')
   await button(work, "Show Eruko's count").click()
-  await expect(work).toContainText("Eruko's count of the server's final board: 5.")
+  await expect(work.locator('.q-answer')).toHaveText('5')
   await expect(work).toContainText(/That is \d+ of your stones on the board and \d+ empty points/)
   expect((await stored(page)).start.counted).not.toBe('')
   expect((await stored(page)).start.equal).toBe('')
@@ -665,17 +696,16 @@ test('a reading that marks a drop holds no new kind: the next kind opens', async
   await expect(work).toContainText('Read the first problem of each kind with its solution.')
 })
 
-test('nothing left says why, and leads to Start and to the unit', async ({ page }) => {
+test('nothing left says why, and leads to the unit', async ({ page }) => {
   await setUp(page, RECORDS.nothing())
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
   await expect(work).toContainText('Nothing left.')
   await expect(work).toContainText('The next item comes back on')
+  await expect(work).toContainText('Playing games is not here yet.')
   await noViolation(page)
   // the way to the unit page stands once, at the page's foot
   await expect(page.getByRole('link', { name: 'Go to Go course' })).toHaveCount(1)
-  await work.getByRole('link', { name: 'Start' }).click()
-  await expect(page.locator('h1')).toHaveText('Start')
 })
 
 test('the breadcrumb and the links back never read "Go › Go" or "Go to Go"', async ({ page }) => {
@@ -697,13 +727,13 @@ test('a part read again turns through its answered items', async ({ page }) => {
   await expect(again).toContainText('Item 2 of 5')
   // the new item is read from its count
   await expect(again.getByText('Item 2 of 5')).toBeFocused()
-  await button(again, 'Previous').click()
+  await button(again, 'Back').click()
   await expect(again).toContainText('Item 1 of 5')
   await page.getByRole('link', { name: 'Go to Go course' }).click()
   await expect(page.locator('h1')).toHaveText('Go course')
 })
 
-test('a kind read again shows its solved problem, then those tried; one not begun shows its worked example and what it waits on', async ({
+test('a kind read again shows its solved problem, then those tried; one not begun shows its worked example and a way to begin it', async ({
   page
 }) => {
   await setUp(page, RECORDS.midCourse())
@@ -712,34 +742,33 @@ test('a kind read again shows its solved problem, then those tried; one not begu
   await expect(again).toContainText('Problem 1 of')
   await expect(again).toContainText('First move: K9.')
   await noViolation(page)
-  // fight 12 builds on fight 4, not yet begun
+  // fight 12 builds on fight 4, not yet begun, and opens all the same
   await page.goto(`${G}/work?kind=22`)
   await expect(page.locator('h1')).toHaveText('Fight 12')
   await expect(page.locator('#go-again')).toContainText('First move')
-  await expect(page.locator('#go-again')).toContainText('Its problems open once these are done:')
-  await expect(page.locator('#go-again').getByRole('link', { name: 'Begin this kind' })).toHaveCount(0)
+  await expect(page.locator('#go-again').getByRole('link', { name: 'Begin this kind' })).toBeVisible()
   await noViolation(page)
 })
 
-test('a kind not ready links what it waits on, and ends on the way on of an open kind', async ({ page }) => {
+test('a rules part opens from its row before the parts ahead of it, and keeps their place', async ({ page }) => {
   await setUp(page, RECORDS.firstRules())
-  await page.goto(`${G}/work?kind=10`)
-  const again = page.locator('#go-again')
-  await expect(again).toContainText('Its problems open once these are done:')
-  // the first three rules parts link the work list, and each kind its own page
-  await expect(again.getByRole('link', { name: 'the first three rules parts' })).toHaveAttribute('href', /\/work$/)
-  await expect(again.getByRole('link', { name: 'Seki' })).toHaveAttribute('href', /\/work\?kind=9$/)
-  await expect(page.getByRole('link', { name: 'Go to Go course' })).toBeVisible()
-  await noViolation(page)
-  await again.getByRole('link', { name: 'Seki' }).click()
-  await expect(page.locator('h1')).toHaveText('Seki')
-  await expect(page.getByRole('link', { name: 'Go to Go course' })).toBeVisible()
+  await page.goto(`${G}/work?part=5`)
+  const work = page.locator('#go-work')
+  await expect(page.locator('h1')).toHaveText('Counting by area, step 1 of 5')
+  const kept = Object.keys((await stored(page)).recall)
+  await button(work, 'I do not know').click()
+  await expect.poll(async () => Object.keys((await stored(page)).recall).filter(id => !kept.includes(id))).toEqual(['R5.1'])
+  await page.goto(`${G}/work`)
+  await expect(page.locator('h1')).toHaveText('Counting by area, step 1 of 5')
 })
 
-test('a kind whose kinds are done is begun from its row, ahead of the course order', async ({ page }) => {
+test('a kind is begun from its row, ahead of the course order', async ({ page }) => {
   await setUp(page, RECORDS.firstExample())
-  await page.goto(G)
-  await page.getByRole('link', { name: 'Save a stone in atari' }).click()
+  await page.goto(`${G}?view=all`)
+  // All lessons keeps each part closed but the one in hand: the row's own part is opened first
+  await expect(page.locator('.lessons details').first()).toBeAttached()
+  await page.locator('.lessons details', { hasText: 'Save a stone in atari' }).first().evaluate(d => d.setAttribute('open', ''))
+  await page.locator('.lessons a', { hasText: 'Save a stone in atari' }).click()
   await expect(page.locator('h1')).toHaveText('Save a stone in atari')
   const again = page.locator('#go-again')
   await expect(again).toContainText('First move')
@@ -748,7 +777,7 @@ test('a kind whose kinds are done is begun from its row, ahead of the course ord
   await noViolation(page)
   // a plain link to the work list, which begins the kind as it is followed
   await again.getByRole('link', { name: 'Begin this kind' }).click()
-  await expect(page.locator('h1')).toHaveText('Work list')
+  await expect(page.locator('h1')).toHaveText('Save a stone in atari')
   await expect(page.locator('#go-move')).toBeVisible()
   const r = await stored(page)
   expect(r.course.find((/** @type {{ kind?: number }} */ c) => c.kind === 2).opened).not.toBe('')
@@ -773,12 +802,9 @@ test('a position from the learner\'s own game is posed on its own thread, and be
 /** Each page on a first visit and some way into the course, with axe on each. */
 const PAGES = /** @type {[string, keyof typeof RECORDS | null][]} */ ([
   ['start', null],
-  ['review', null],
   ['work', null],
   ['work?part=1', null],
   ['start', 'reviewing'],
-  ['review', 'midCourse'],
-  ['review', 'reviewing'],
   ['work', 'midCourse'],
   ['work', 'reviewShown'],
   ['work', 'count'],
@@ -793,22 +819,9 @@ for (const [slug, name] of PAGES)
     await noViolation(page)
   })
 
-test('the Continue card and the home card open the work list first', async ({ page }) => {
+test("the course's one main button opens the work list first", async ({ page }) => {
   await page.goto(G)
-  const card = page.locator('a.hm-start', { hasText: 'Continue' })
-  await expect(card.locator('.hm-start-note')).toHaveText(/^Work list: \d+ new today$/)
-  await expect(card).toHaveAttribute('href', /\/work$/)
-  await page.goto('./')
-  await expect(
-    page
-      .locator('.ep-card', { has: page.getByRole('heading', { name: 'Go course', exact: true }) })
-      .locator('.ep-card-today')
-  ).toHaveText(/^Continue to Work list: \d+ new today$/)
-})
-
-test("the place line says where the learner stands in the unit's own words", async ({ page }) => {
-  await page.goto(G)
-  await expect(page.locator('.hm-place')).toHaveText('Rules part 1 of 5: The board and turns.')
+  await expect(page.locator('.st-act .btn')).toHaveAttribute('href', /\/work$/)
 })
 
 test('a solution line is paged, and under forced colours a black stone and a white stone stay apart', async ({
@@ -832,7 +845,7 @@ test('a solution line is paged, and under forced colours a black stone and a whi
   await expect(line.locator('figcaption li').first()).toHaveText('Last move: Black Q1.')
   await noViolation(page)
   await page.emulateMedia({ forcedColors: 'active' })
-  await button(line, 'Previous').click()
+  await button(line, 'Back').click()
   await expect(now).toHaveText('Before the line. Black plays first.')
   const fill = (/** @type {string} */ shape) =>
     line
@@ -874,8 +887,8 @@ test('on a phone a whole board keeps its size and scrolls in its own box, with i
     await svg
       .locator('.go-coord')
       .first()
-      .evaluate(el => getComputedStyle(el).fontSize)
-  ).toBe('18px')
+      .evaluate(el => Math.round(parseFloat(getComputedStyle(el).fontSize)))
+  ).toBe(18)
   // clickable points are at least 24 pixels apart
   const rows = svg.locator('.go-line').first().locator('xpath=following-sibling::*[1]')
   const a = await svg.locator('.go-line').first().boundingBox()
@@ -891,6 +904,14 @@ test('on a phone a paged board scrolls the new stone into view, and Shift and th
   await page.locator('#go-review').fill('r14')
   await page.locator('#go-review').press('Enter')
   const line = work.locator('go-line-pages')
+  // The whole board stands in the column first; its button brings the size that scrolls, and takes it back.
+  const svg = line.locator('svg')
+  const col = (await line.locator('figure.go-board').boundingBox())?.width ?? 0
+  expect((await svg.boundingBox())?.width ?? 999).toBeLessThanOrEqual(col)
+  await expect(line.getByRole('region', { name: /scrolls sideways/ })).toHaveCount(0)
+  await button(line, 'Larger board').click()
+  await expect(button(line, 'Whole board')).toBeVisible()
+  expect((await svg.boundingBox())?.width ?? 0).toBeGreaterThan(col)
   const box = line.getByRole('region', { name: /scrolls sideways with Shift and the arrow keys/ })
   const inside = () =>
     box.evaluate(el => {
@@ -920,7 +941,7 @@ test('on a phone a paged board scrolls the new stone into view, and Shift and th
   await expect(line.locator('[aria-live=polite]')).toHaveText('3 of 4: Black C14.')
 })
 
-test("a board's coordinates, move numbers and captions stand at body size in the text typeface", async ({
+test("a board's coordinates and move numbers stand at 15 px or more in the text typeface, its caption at body size", async ({
   page
 }) => {
   await setUp(page, RECORDS.reviewing(), { relay: 'hang' })
@@ -938,10 +959,15 @@ test("a board's coordinates, move numbers and captions stand at body size in the
   for (const at of ['.go-num', '.go-coord', 'figcaption']) {
     const got = await line.locator(at).first().evaluate(el => {
       const s = getComputedStyle(el)
-      return { size: s.fontSize, family: s.fontFamily }
+      // The size as shown: a board fitted to its column is drawn at a scale.
+      const scale = el instanceof SVGElement ? (el.ownerSVGElement?.getScreenCTM()?.a ?? 1) : 1
+      return { size: Math.round(parseFloat(s.fontSize) * scale), family: s.fontFamily }
     })
-    expect(got.size, at).toBe(body.size)
-    if (at !== 'figcaption') expect(got.family, at).toBe(body.family)
+    if (at === 'figcaption') expect(`${got.size}px`, at).toBe(body.size)
+    else {
+      expect(got.size, at).toBeGreaterThanOrEqual(15)
+      expect(got.family, at).toBe(body.family)
+    }
   }
   // the points are spaced from "88" in that face, so a two-digit number still sits inside its stone
   const fits = await line.locator('svg').evaluate(svg => {
@@ -992,8 +1018,8 @@ test('a wrong rules item says the right answer, and Next says the new question',
   await setUp(page, RECORDS.firstRules())
   await page.goto(`${G}/work`)
   const work = page.locator('#go-work')
-  await button(work, 'No further move').click()
-  await expect(status(page)).toHaveText('Wrong. The answer is 3.')
+  await button(work, 'I do not know').click()
+  await expect(status(page)).toHaveText('The answer is 3.')
   await button(work, /^Next$/).click()
   await expect(status(page)).toContainText('Can Black now play at C3?')
 })
@@ -1089,15 +1115,14 @@ test("under forced colours in the dark theme a board's coordinates take the capt
   expect(coord).toBe(text)
 })
 
-test("after an answer the problem's board and the line's board have different names", async ({ page }) => {
+test("after an answer the line's board, which begins at the problem's position, is the one board shown", async ({ page }) => {
   await setUp(page, RECORDS.firstProblem())
   await page.goto(`${G}/work`)
   await page.locator('#go-move').fill('q1')
   await page.locator('#go-result').fill('Dies')
   await page.locator('#go-result').press('Enter')
   const names = await page.locator('#go-work figure.go-board [role=img]').evaluateAll(els => els.map(el => el.getAttribute('aria-label')))
-  expect(names.length).toBe(2)
-  expect(names[0]).not.toBe(names[1])
+  expect(names).toEqual([expect.stringMatching(/^Line of play/)])
 })
 
 test('at 320 px a whole board scrolls in a named, focusable box at least 24 px high, its coordinates at 12 px or more', async ({ page }) => {
@@ -1124,7 +1149,7 @@ test('the Start page at 320 px with wider text spacing does not scroll sideways'
 })
 
 test("a whole board's overview line is a target at least 44 px high", async ({ page }) => {
-  await setUp(page, RECORDS.firstRules())
+  await setUp(page, RECORDS.reviewing(), { relay: 'hang' })
   await page.goto(`${G}/work`)
   const summary = page.locator('#go-work figure.go-board summary').first()
   expect((await summary.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)

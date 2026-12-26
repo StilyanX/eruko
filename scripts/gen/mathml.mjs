@@ -1,6 +1,6 @@
 // Hides: how every formula in the units' topic and bank files is turned from TeX into MathML by
 // Temml, so the app sets maths with no maths engine of its own:
-//   src/units/<unit>/content/mathml/[<lang>/]<topics|bank>/<name>.gen.js   one file for each topic and bank file:
+//   src/units/<unit>/content/mathml/[<lang>/]<topics|bank|exam>/<name>.gen.js   one file for each topic and bank file:
 //                                                           { [piece's TeX]: its MathML }; a
 //                                                           display formula's key opens with $$
 // A unit with maths is one with content/topics/; the maths its screens set from its problems'
@@ -20,7 +20,7 @@ import { generated } from '../lib/generated.mjs'
 import { LANGUAGES } from '../lib/translated-fields.mjs'
 import { markIntervals } from '../lib/maths-intervals.mjs'
 
-const KINDS = ['topics', 'bank']
+const KINDS = ['topics', 'bank', 'exam']
 // Commands the content uses that Temml spells differently.
 const MACROS = { '\\cdotp': '\\cdot' }
 // The radical sign shown bare, written as a root over a space: set over the room of one digit,

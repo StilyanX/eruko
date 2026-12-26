@@ -196,7 +196,7 @@ export class AugustusPair extends LifeScreen {
     return h(
       'div',
       { key: l },
-      h('p', { class: 'lrn-ss-note' }, nameOf(s, l)),
+      h('h4', { class: 'lrn-bio-who' }, nameOf(s, l)),
       ROWS.map(([k, label]) =>
         h(
           'label',

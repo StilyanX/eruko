@@ -3,12 +3,11 @@
 // reduced motion, and passes axe; and the shared moves a keyboard or a screen reader depends on.
 import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
-import { DISCIPLINES, PARTS, UNITS } from '../src/shell/registry.js'
-import { backupText } from '../src/kernel/backup.logic.js'
+import { UNITS } from '../src/shell/registry.js'
 
 const ROUTES = [
-  '',
-  ...DISCIPLINES.map(d => `explore/${d.id}`),
+  ...['', 'explore', 'settings', 'answers', 'about', 'accessibility', 'licences', 'sources'],
+  ...UNITS.flatMap(u => (u.sections ? [`${u.slug}?view=all`] : [])),
   ...UNITS.flatMap(u => [u.slug, ...u.pages.map(p => `${u.slug}/${p.slug}`)])
 ]
 
@@ -82,13 +81,14 @@ for (const route of ROUTES)
   })
 
 test('a page whose code is slow shows the Loading screen, then a way out', async ({ page }) => {
-  await page.goto(`${UNITS[0]?.slug}`)
+  await page.goto(`${UNITS[0]?.slug}?view=all`)
   await expect(page.locator('h1')).toBeVisible()
-  await page.route('**/start/start.element.js', async r => {
+  await page.route('**/number-facts/number-facts.element.js', async r => {
     await new Promise(done => setTimeout(done, 12_000))
     await r.continue()
   })
-  await page.getByRole('link', { name: /Start/ }).first().click()
+  await page.locator('.lessons summary', { hasText: 'Number facts' }).click()
+  await page.locator('.lessons a[href$="/number-facts"]').click()
   await expect(page.locator('shell-loading').getByRole('status')).toHaveText('Loading the page.', {
     timeout: 2500
   })
@@ -100,14 +100,16 @@ test('a page whose code is slow shows the Loading screen, then a way out', async
 test('a link to a page seen before lands at its top with its title in view', async ({ page }) => {
   const unit = UNITS[0]
   await page.setViewportSize({ width: 1280, height: 500 })
-  await page.goto(`${unit?.slug}/start`)
-  await expect(page.locator('h1')).toHaveText('Start')
+  await page.goto(`${unit?.slug}/number-facts`)
+  await expect(page.locator('h1')).toHaveText('Number facts')
   await page.evaluate(() => scrollTo(0, 400))
   await page.waitForTimeout(400)
-  await page.locator('.lv-crumb a').last().click()
+  await page.locator('.bar-back').click()
   await expect(page.locator('h1')).toHaveText(unit?.title ?? '')
-  await page.getByRole('link', { name: /Start/ }).first().click()
-  await expect(page.locator('h1')).toHaveText('Start')
+  await page.goto(`${unit?.slug}?view=all`)
+  await page.locator('.lessons summary', { hasText: 'Number facts' }).click()
+  await page.locator('.lessons a[href$="/number-facts"]').click()
+  await expect(page.locator('h1')).toHaveText('Number facts')
   await expect(page.locator('h1')).toBeFocused()
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
@@ -126,48 +128,17 @@ test('a link to the page already shown moves focus to its title', async ({ page 
   await page.setViewportSize({ width: 1440, height: 800 })
   await page.goto('./')
   await expect(page.locator('h1')).toBeVisible()
-  const all = page.getByRole('link', { name: 'All units' })
-  await all.focus()
-  await all.press('Enter')
+  // No page links to itself; a link kept from elsewhere still may.
+  await page.locator('main').evaluate(main => {
+    const a = document.createElement('a')
+    a.href = location.pathname
+    a.textContent = 'This page'
+    main.append(a)
+  })
+  const self = page.getByRole('link', { name: 'This page' })
+  await self.focus()
+  await self.press('Enter')
   await expect(page.locator('main h1')).toBeFocused()
-})
-
-test('Settings: a file that is no backup says what to choose; a backup asks with focus on Keep', async ({
-  page
-}) => {
-  await page.goto('./')
-  await page.getByRole('button', { name: 'Settings' }).click()
-  const panel = page.locator('shell-settings')
-  await panel.locator('input[type=file]').setInputFiles({
-    name: 'notes.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('not a backup')
-  })
-  await expect(panel).toContainText('Choose a file saved with Save a backup file.')
-  // A backup holding one unit's record (any record that is not empty).
-  const records = { [PARTS[0]?.key ?? '']: { kept: 1 } }
-  await panel.locator('input[type=file]').setInputFiles({
-    name: 'backup.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(backupText(records, new Date().toISOString()))
-  })
-  const ask = panel.getByRole('group', { name: /Load the backup/ })
-  await expect(ask).toBeVisible()
-  await expect(ask.getByRole('button', { name: 'Keep what is here' })).toBeFocused()
-})
-
-test('Settings closed by a press outside gives focus back to Settings', async ({ page }) => {
-  await page.goto('./')
-  const button = page.getByRole('button', { name: 'Settings' })
-  await button.focus()
-  await button.press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
-  await page.keyboard.press('Tab')
-  // A press on the title, which is no control.
-  const title = await page.locator('main h1').boundingBox()
-  await page.mouse.click((title?.x ?? 0) + 5, (title?.y ?? 0) + 5)
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeHidden()
-  await expect(button).toBeFocused()
 })
 
 test('focus a script moves to a step that is not a heading shows the ring', async ({ page }) => {

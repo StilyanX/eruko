@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: eruko README\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-English-Date: 2026-11-25\n"
 
@@ -20,28 +20,32 @@ msgid "Eruko is a free study app for every learner. It runs in a browser. It has
 msgstr "Eruko è un'app di studio gratuita per chiunque studi. Funziona in un browser. Non ha account né tracciamento, e i tuoi dati restano sui tuoi dispositivi."
 
 #: README.md
-msgid "You can open any page at any time."
-msgstr "Puoi aprire qualsiasi pagina in qualsiasi momento."
+msgid "Every course opens on its first lesson. You can start with any of them."
+msgstr ""
 
 #: README.md
-msgid "Units"
-msgstr "Unità"
+#, fuzzy
+#| msgid "Course"
+msgid "Courses"
+msgstr "Corso"
 
 #: README.md
-msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+#, fuzzy
+#| msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+msgid "Each course teaches one subject. In the code a course is called a unit, and it is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
 msgstr "Ogni unità insegna una materia. La Pagina iniziale di un'unità dice che cosa serve all'unità prima della sua prima sessione. Un'unità è la sua cartella in {code1}: {code2} elenca per l'app ogni cartella che si trova lì, quindi un'unità si aggiunge o si toglie con la sua cartella e {code3}. [{code4}]({link1}) dà a ogni unità l'etichetta \"Draft\", \"Testing\" o \"Ready\". [{code5}]({link2}) dice che cosa ritorna per l'esercizio, e quando."
-
-#: README.md
-msgid "Unit"
-msgstr "Unità"
-
-#: README.md
-msgid "Discipline"
-msgstr "Disciplina"
 
 #: README.md
 msgid "Course"
 msgstr "Corso"
+
+#: README.md
+msgid "Subject"
+msgstr ""
+
+#: README.md
+msgid "What it holds"
+msgstr ""
 
 #: README.md
 msgid "Arithmetic"
@@ -88,8 +92,8 @@ msgid "The rules of Go in 5 parts, then 22 kinds of problem in 3 sections"
 msgstr "Le regole del Go in 5 parti, poi 22 tipi di problema in 3 sezioni"
 
 #: README.md
-msgid "C++ course"
-msgstr "Corso di C++"
+msgid "C++"
+msgstr ""
 
 #: README.md
 msgid "Programming"
@@ -152,7 +156,9 @@ msgid "Served by {code1}, Eruko also keeps the record on the computer that serve
 msgstr "Servito da {code1}, Eruko tiene i dati anche sul computer che lo serve, in {code2} o nella cartella indicata da {code3}, così ogni dispositivo che lo apre lì condivide gli stessi dati. Un salvataggio fatto mentre quel computer non è raggiungibile aspetta nel browser e parte quando il computer torna raggiungibile. Con {code4}, ogni browser tiene i propri dati da solo. Un semplice server web ([{code5}]({link1})) non tiene dati."
 
 #: README.md
-msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+#, fuzzy
+#| msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+msgid "Your answers, in Settings, saves a copy as one file in JSON, a plain text format. Bringing back a copy replaces every record."
 msgstr "Impostazioni salva un file di backup in JSON, un formato di testo semplice. Caricare un file di backup sostituisce ogni dato."
 
 #: README.md

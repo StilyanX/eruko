@@ -2,11 +2,11 @@
 // (Mathematics, "The checks"): its fields as stored, read once into their types (`decodePractice`),
 // and the day's order of problems, the one copy every maths unit runs. Pure functions over plain
 // data, tested in tests/study-practice.test.mjs.
-import { addDays, againOf, askedAgain, nextOf } from './days.logic.js'
+import { DAY, addDays, againOf, askedAgain, nextOf } from './days.logic.js'
 import { isRecord } from './decode.logic.js'
 import { assert } from './invariant.logic.js'
 import { kindId, problemId, topicSlug } from './maths-decode.logic.js'
-import { t } from './text.logic.js'
+import { t, tn } from './text.logic.js'
 import { testsOf } from './section-test.logic.js'
 
 /**
@@ -425,18 +425,6 @@ export function inHand(record, day, known) {
 export const lastKind = (record, day) => (record.lastKind?.day === day ? record.lastKind.kind : undefined)
 
 /**
- * Whether a part of the topic was taken on `today`, as the record stores it: a kind of the topic
- * with a stage dated today (its worked example, its fading, or the day it retired), or the
- * topic's try-first problem today. A unit with proofs adds the proofs and statements
- * (`proofsToday`).
- * @param {PracticeTopic} topic
- * @param {PracticeRecord} record
- * @param {string} today
- */
-export const partToday = (topic, record, today) =>
-  record.gate?.[topic.slug]?.tried === today || topic.kinds.some(k => record.stage?.[k.id]?.day === today)
-
-/**
  * Where the learner stands, in one line: the open topic's place in the course, followed by its
  * title when `titleOf(slug)` gives one. `finished(topic)` says whether a topic is done.
  * @template {Readonly<{ slug: string }>} T
@@ -466,6 +454,75 @@ export function lessonPlace(topics, finished, titleOf = () => '') {
 export function nextProblem(order, last) {
   return order.find(p => p.kind !== last) ?? order[0] ?? null
 }
+
+/**
+ * What mixed practice asked today, read from the dated lines alone, so it stays right after the app
+ * is closed: each kind with a line of today, its own or one of its problems', and each lost question
+ * answered today (its first line is the day its marks were entered), with today's mark.
+ * @param {readonly Practised[]} bank
+ * @param {PracticeRecord} record
+ * @param {string} day
+ * @param {readonly Practised[]} [lost]
+ * @returns {{ id: string, right: boolean, kind?: import('./maths-decode.logic.js').KindId }[]}
+ */
+export function asked(bank, record, day, lost = []) {
+  /** @param {import('./maths-decode.logic.js').ProblemId | import('./maths-decode.logic.js').KindId} id */
+  const today = id => {
+    const line = record.list?.[id]?.at(-1)
+    return line?.date === day ? line : undefined
+  }
+  /** @type {Map<import('./maths-decode.logic.js').KindId, boolean>} */
+  const kinds = new Map()
+  for (const p of bank) {
+    const line = today(p.kind) ?? today(p.id)
+    if (line) kinds.set(p.kind, line.right)
+  }
+  return [
+    ...[...kinds].map(([kind, right]) => ({ id: kind, kind, right })),
+    ...lost.flatMap(p => {
+      const line = (record.list?.[p.id]?.length ?? 0) > 1 ? today(p.id) : undefined
+      return line ? [{ id: p.id, right: line.right }] : []
+    })
+  ]
+}
+
+/**
+ * Where the day's questions stand, `done` answered and `left` waiting. A day asks 20 at a time:
+ * question `n` of `of`, the next one or, `marked`, the one just answered. `rest` is true when 20
+ * are answered and more wait: the day may end there.
+ * @param {number} done
+ * @param {number} left
+ * @param {boolean} [marked]
+ */
+export function dayPlace(done, left, marked = false) {
+  const before = (done - Number(marked)) % DAY
+  return {
+    n: before + 1,
+    of: Math.min(DAY, before + Number(marked) + left),
+    rest: done > 0 && done % DAY === 0 && left > 0
+  }
+}
+
+/**
+ * Where a review's question stands, in the bar and to who hears the page: its number of the day's,
+ * or what is left of what is asked again. `done` were answered first today and `left` wait, `again`
+ * wait asked again; `marked`, the question is one just answered, and `retry`, one asked again.
+ * @param {Readonly<{ done: number, left: number, again: number, marked?: boolean, retry?: boolean }>} p
+ */
+export function questionPlace({ done, left, again, marked = false, retry = false }) {
+  if (retry)
+    return again
+      ? tn('Asked again, {n} question left', 'Asked again, {n} questions left', { n: again })
+      : t('Asked again')
+  const { n, of } = dayPlace(done, left, marked)
+  return t('Question {n} of {total}', { n, total: of })
+}
+
+/**
+ * Where a section test's question stands: how many are left.
+ * @param {number} n
+ */
+export const testPlace = n => tn('Section test, {n} question left', 'Section test, {n} questions left', { n })
 
 /**
  * Retired kinds with no never-tried problem left. They give no new problems until the owner builds more.

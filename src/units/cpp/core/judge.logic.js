@@ -72,7 +72,7 @@ export const allPassed = verdict => verdict.total > 0 && verdict.passed === verd
  * @param {string} typed
  * @param {string} value
  */
-const sameCell = (typed, value) => {
+export const sameCell = (typed, value) => {
   const flat = (/** @type {string} */ s) => s.replace(/\s+/g, ' ').trim()
   return value !== '' && flat(value) === '' ? typed !== '' && flat(typed) === '' : flat(typed) === flat(value)
 }

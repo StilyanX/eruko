@@ -10,6 +10,11 @@
       grid-template-columns: repeat(var(--cols), minmax(0, var(--bio-line)));
     }
   }
+  /* Whose column it is, over its fields. */
+  augustus-pair .lrn-bio-who {
+    margin-bottom: var(--space-3);
+    font-weight: var(--weight-head);
+  }
   /* An era map: its drawing never wider than its column. */
   augustus-pair .lrn-bio-map svg {
     max-width: 100%;

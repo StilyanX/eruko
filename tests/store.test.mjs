@@ -1,18 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  changedElsewhere,
-  memoryRecords,
-  recordsLater,
-  saveText,
-  storedText,
-  storedVersion
-} from '../src/record/index.js'
+import { changedElsewhere, memoryRecords, recordsLater, saveText, storedText, storedVersion } from '../src/record/index.js'
 
 // Under Node there is no worker, so the record lives in memory (lib/record-db.js); the store reads
 // it when a part is first used.
-const { createStore, damagedRecords, forgetDamaged, health, persistedStore } =
-  await import('../src/record/store.js')
+const { createStore, damagedRecords, forgetDamaged, health, persistedStore } = await import('../src/record/store.js')
 
 /** Let the saves the store has started settle. */
 const settle = () => new Promise(r => setTimeout(r, 0))
@@ -58,8 +50,7 @@ test('persistedStore reads an existing value on first use', () => {
 test('persistedStore writes once for a run of quick changes', async () => {
   memoryRecords()
   const store = persistedStore('aether-progress-typed')
-  for (const c of 'hallo')
-    store.set((/** @type {{ text?: string }} */ prev) => ({ text: (prev.text ?? '') + c }))
+  for (const c of 'hallo') store.set((/** @type {{ text?: string }} */ prev) => ({ text: (prev.text ?? '') + c }))
   assert.equal(storedText('aether-progress-typed'), null)
   await new Promise(r => setTimeout(r, 500))
   assert.equal(storedText('aether-progress-typed'), '{"text":"hallo"}')
@@ -89,6 +80,15 @@ test('a part of the wrong kind (a list where a record is kept) counts as unreada
   assert.deepEqual(persistedStore('aether-progress-wrong-kind').get(), {})
   await settle()
   assert.ok('aether-progress-wrong-kind' in damagedRecords())
+})
+
+test('a second unreadable text of one part is kept beside the first', async () => {
+  memoryRecords({ 'aether-progress-twice': '{"a": ', 'aether-damaged': '{"aether-progress-twice":"{"}' })
+  persistedStore('aether-progress-twice').get()
+  await settle()
+  assert.deepEqual(damagedRecords(), { 'aether-progress-twice': '{', 'aether-progress-twice+': '{"a": ' })
+  forgetDamaged()
+  await settle()
 })
 
 test('a save based on an older copy is refused, and the change is replayed on the part as it now stands', async () => {

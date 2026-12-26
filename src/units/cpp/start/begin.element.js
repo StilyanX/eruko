@@ -48,6 +48,9 @@ export class CppBegin extends StepScreen {
     markScroll(this)
   }
 
+  /** How the state table is read, already said. */
+  #told = false
+
   view() {
     const { course, record } = cppView()
     const which = beginStep(course, record)
@@ -65,7 +68,12 @@ export class CppBegin extends StepScreen {
           say(rowSaid(start, shown))
           send({ t: 'start-row' })
         }
-        return step(filledTrace(start, shown, { onRow, onNext }), { key: 'start' })
+        const onHow = () => {
+          this.#told = true
+          this.update()
+          this.focusSoon('h3')
+        }
+        return step(filledTrace(start, shown, { how: !this.#told && shown < 2, onHow, onRow, onNext }), { key: 'start' })
       }
       case 'practice':
         return step(

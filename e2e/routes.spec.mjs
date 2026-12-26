@@ -1,12 +1,12 @@
-// Every address of the app opens: home, each discipline, each unit and each of its pages,
+// Every address of the app opens: the app's own screens, each unit, its views and each of its pages,
 // from the registry. A page fails on any page error, a failed request for the app's own files, a
 // breach of its Content-Security-Policy, or a failure screen in place of the page.
 import { test, expect } from './test.mjs'
-import { DISCIPLINES, UNITS } from '../src/shell/registry.js'
+import { UNITS } from '../src/shell/registry.js'
 
 const ROUTES = [
-  '',
-  ...DISCIPLINES.map(d => `explore/${d.id}`),
+  ...['', 'explore', 'settings', 'answers', 'about', 'accessibility', 'licences', 'sources'],
+  ...UNITS.flatMap(u => (u.sections ? [`${u.slug}?view=all`] : [])),
   ...UNITS.flatMap(u => [u.slug, ...u.pages.map(p => `${u.slug}/${p.slug}`)])
 ]
 
@@ -14,7 +14,6 @@ const FAILURES = [
   'Eruko stopped working',
   'This page did not load',
   'This page needs a connection',
-  'A new version of Eruko is ready',
   'Page not found'
 ]
 

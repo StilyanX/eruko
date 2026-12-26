@@ -1,78 +1,37 @@
-// Hides: the order of a topic's page: its parts under headings, in the order of the paper's "One
-// topic's material".
-import '../../../parts/bare-problem.element.js'
-import '../../../parts/examples.element.js'
-import '../../../parts/pages.element.js'
-import '../../../parts/proofs.element.js'
-import '../../../parts/statements.element.js'
-import { idea } from '../../../parts/maths-screens.dom.js'
+// Hides: what a lesson of Arithmetic is handed: the value each idea asks for beside a true drawing of
+// its case, the typed answers the app checks, and the line a place is set on.
 import { t } from '../../../kernel/text.logic.js'
-import { h } from '../../../parts/view.dom.js'
-import { figures, placeWritten, setAnswer, setForm } from '../core/screens.dom.js'
+import { FORMS, PLACE_FORM, matchAnswer } from '../core/check.logic.js'
+import { arithmeticGap, caseOf } from '../core/cases.logic.js'
+import { placeKey } from '../core/figures.logic.js'
+import { figureText, reachOf } from '../core/number-line.logic.js'
+import { figures, setAnswer, setForm } from '../core/screens.dom.js'
 import { send } from '../core/session.dom.js'
+import { drawing, placeLineDrawn } from './drawings.dom.js'
 
 /**
- * A topic's page, with its parts under headings in the order of the paper's "One topic's
- * material": the try-first problem, the ideas, the worked examples, the proofs to read and the
- * statements to prove. Each item has its own page. The topic's problems are in the bank, which
- * mixed practice and fading read.
  * @param {import('../../../kernel/proofs-decode.logic.js').ProofTopic} topic
  * @param {readonly import('../../../kernel/maths-decode.logic.js').BankProblem[]} bank
- * @returns {import('../../../parts/study-page.element.js').StudyPageConfig}
+ * @returns {import('../../../parts/lesson.element.js').Course}
  */
-export function topicLearning(topic, bank) {
-  const ideas = topic.ideas ?? []
-  const sections = [
-    topic.bare && {
-      id: 'ar-try',
-      title: t('Try this problem'),
-      content: h('ae-bare-problem', {
-        '.slug': topic.slug,
-        '.bare': topic.bare,
-        '.figures': figures,
-        '.setAnswer': setAnswer,
-        '.setForm': setForm,
-        '.send': send
-      })
-    },
-    ideas.length > 0 && {
-      id: 'ar-ideas',
-      title: ideas.length === 1 ? t('The idea') : t('The ideas'),
-      content: h('ae-pages', {
-        '.noun': t('Idea'),
-        '.store': 'ideas',
-        '.primary': true,
-        '.items': ideas,
-        '.send': send,
-        '.render': (
-          /** @type {import('../../../kernel/maths-decode.logic.js').Idea} */ it,
-          /** @type {number} */ _n,
-          /** @type {{ heading: string }} */ page
-        ) => idea(it, page.heading)
-      })
-    },
-    {
-      id: 'ar-examples',
-      title: topic.kinds.some(k => k.forms.length) ? t('Worked examples') : t('State the idea'),
-      content: h('ae-examples', {
-        '.topic': topic,
-        '.bank': bank,
-        '.figures': figures,
-        '.tryId': 'ar-try',
-        '.worked': { setAnswer, setForm, written: placeWritten },
-        '.send': send
-      })
-    },
-    topic.proofs.length > 0 && {
-      id: 'ar-proofs',
-      title: t('Proofs to read'),
-      content: h('ae-proofs', { '.topic': topic, '.figures': figures, '.send': send })
-    },
-    topic.prove.length > 0 && {
-      id: 'ar-prove',
-      title: t('Statements to prove'),
-      content: h('ae-statements', { '.topic': topic, '.send': send, '.proofsId': 'ar-proofs' })
-    }
-  ]
-  return { sections: sections.filter(s => s !== false && s !== null && s !== undefined) }
-}
+export const topicLearning = (topic, bank) => ({
+  topic,
+  bank,
+  figures,
+  send,
+  sendProof: send,
+  setAnswer,
+  setForm,
+  gap: arithmeticGap,
+  ideaPicture: (idea, hand) => {
+    const pic = idea.concrete ? caseOf(idea.concrete)?.pic : undefined
+    return pic ? drawing(pic, hand) : null
+  },
+  answerPicture: (p, hand) =>
+    p.form === PLACE_FORM
+      ? placeLineDrawn(p.answer, reachOf(p.answer), figures[placeKey('check', p.answer)] ?? '', figureText('check', p.answer), hand)
+      : null,
+  check: p => (FORMS[p.form] ? typed => matchAnswer(typed, p.answer, p.form) : null),
+  // The place is set on the line, or typed.
+  paper: p => (p.form === PLACE_FORM ? { ask: t('Press the line, or type the place as a decimal to one place.'), when: '' } : null)
+})

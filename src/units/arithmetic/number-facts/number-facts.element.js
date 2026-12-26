@@ -6,6 +6,7 @@ import './fact-drill.element.js'
 
 /** @type {import('../../../parts/study-page.element.js').StudyPageConfig} */
 const config = {
+  card: true,
   sections: [
     { id: 'ar-facts', title: t('Number facts'), content: h('arithmetic-fact-drill', null) }
   ]

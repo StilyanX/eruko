@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: eruko ACCESSIBILITY\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-English-Date: 2026-11-25\n"
 
@@ -56,7 +56,9 @@ msgid "A question is the label or the description of its answer field, and stays
 msgstr "Eine Frage ist die Beschriftung oder die Beschreibung ihres Antwortfelds und bleibt sichtbar, wenn das Feld auf einem Telefon den Fokus erhält."
 
 #: ACCESSIBILITY.md
-msgid "A locked button shows its reason under it, read as its description, from the moment it is drawn."
+#, fuzzy
+#| msgid "A locked button shows its reason under it, read as its description, from the moment it is drawn."
+msgid "A locked button shows its reason beside it or over it, read as its description, from the moment it is drawn."
 msgstr "Eine gesperrte Schaltfläche zeigt ihren Grund darunter an, ab dem Moment, in dem sie gezeichnet wird. Der Grund wird als ihre Beschreibung vorgelesen."
 
 #: ACCESSIBILITY.md
@@ -68,7 +70,9 @@ msgid "No control is smaller than 44 pixels either way, save a link inside a sen
 msgstr "Kein Bedienelement ist in einer Richtung kleiner als 44 Pixel, außer einem Link in einem Satz. Nichts spielt von selbst Ton ab."
 
 #: ACCESSIBILITY.md
-msgid "Read aloud, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words."
+#, fuzzy
+#| msgid "Read aloud, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words."
+msgid "Listen, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words."
 msgstr "„Vorlesen“ oben auf jeder Seite liest die Seite Satz für Satz vor und markiert den Satz, der gerade gelesen wird. Die Stimmen entstehen auf Ihrem Gerät, daher funktioniert es ohne Internet und in jedem Browser, und Mathematik wird in Worten vorgelesen."
 
 #: ACCESSIBILITY.md

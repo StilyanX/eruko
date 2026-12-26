@@ -25,11 +25,12 @@ test('a test opens seven days after its section is done', () => {
 
 test('the row says when it opens from the day the section is done, then opens, then is done', () => {
   const ends = testRows(sections, { 0: { left: [], done: '2026-11-10' } }, '2026-11-30', '/u/test')
-  assert.deepEqual(Object.keys(ends), ['0', '1'])
+  assert.deepEqual(Object.keys(ends), ['0', '1', '2'])
   assert.equal(ends[0]?.[0]?.done, true)
   assert.equal(ends[0]?.[0]?.to, undefined)
   assert.equal(ends[1]?.[0]?.to, undefined)
-  assert.match(ends[1]?.[0]?.opens ?? '', /^Opens on 5/)
+  assert.match(ends[1]?.[0]?.opens ?? '', /^opens on 5/)
+  assert.equal(ends[2]?.[0]?.opens, 'opens 7 days after its last lesson')
   assert.equal(testRows(sections, {}, '2026-12-05', '/u/test')[1]?.[0]?.to, '/u/test')
 })
 

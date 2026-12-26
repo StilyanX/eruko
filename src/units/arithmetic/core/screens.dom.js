@@ -50,7 +50,7 @@ export const figures = figureSet(FIGURES, tex => (knows(tex) ? mathmlOf(tex) : t
  * else null and the shared answer box.
  * @type {import('../../../parts/maths-steps.dom.js').Written}
  */
-export const placeWritten = (problem, hand) =>
+const placeWritten = (problem, hand) =>
   problem.form === PLACE_FORM
     ? h('arithmetic-place-line', {
         key: problem.id ?? problem.prompt,

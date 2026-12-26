@@ -6,6 +6,7 @@ import './end-paper.element.js'
 
 /** @type {import('../../../parts/study-page.element.js').StudyPageConfig} */
 const config = {
+  card: true,
   sections: [{ id: 'al-end', title: t('End level'), content: h('algebra-end-paper', null) }]
 }
 

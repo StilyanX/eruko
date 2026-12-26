@@ -14,6 +14,9 @@ import { PRIMARY } from './choice.element.js'
 export { PRIMARY }
 export { say } from './say.dom.js'
 
+/** Said over the first problem a course asks before its method. */
+export const TRY_FIRST = t('Try it first. A wrong answer is expected.')
+
 /** The page's path inside the app, as the app's routes write it: "/explore/…". */
 export const pathNow = () =>
   location.pathname.startsWith(BASE)
@@ -42,7 +45,7 @@ export function studyStore() {
  * the formula it holds and described as scrolling sideways.
  * @param {Element | null | undefined} el
  */
-export function markWide(el) {
+function markWide(el) {
   el?.querySelectorAll('math:not([tabindex])').forEach(m => {
     const line = m.closest('p, li, div')
     if (m instanceof MathMLElement && line && m.getBoundingClientRect().width > line.clientWidth) {
@@ -116,7 +119,12 @@ export class StepScreen extends Screen {
       const field = now?.closest('input, textarea, select, [role=slider]')
       if (now !== held && field) return
       const el = this.querySelector(selector)
-      if (el instanceof HTMLElement) el.focus()
+      // On a card (sheet.css) the buttons are always in view, so what was just said stays at the top.
+      const card = el?.closest('.lrn-sheet')
+      if (el instanceof HTMLElement) el.focus({ preventScroll: Boolean(card) })
+      if (card) scrollTo(0, 0)
+      // Where the question and its drawing fill a small screen, the answer under them is brought up.
+      this.querySelector('.q-parts')?.scrollIntoView({ block: 'nearest' })
     })
   }
 }
@@ -154,12 +162,14 @@ export const step = (children, how = {}) =>
  *   why?: string,
  *   type?: 'button' | 'submit',
  *   primary?: boolean,
+ *   rare?: boolean,
  *   key?: string
- * }} p
+ * }} p `rare`: said less often ("I already know this"), on a phone in the row above the others
  */
 export const choice = p =>
   h('ae-choice', {
     key: p.key,
+    class: p.rare ? 'lrn-ss-rare' : undefined,
     '.label': p.label,
     '.disabled': p.disabled ?? false,
     '.why': p.why ?? '',
@@ -249,7 +259,7 @@ export function mark(p) {
  * @param {string} [key] a new paragraph, never another branch's
  */
 export const verdict = (right, children, key = 'verdict') =>
-  h('p', { key }, right ? t('Right.') : t('Wrong.'), children && [' ', children])
+  h('p', { key, class: 'q-verdict' }, h('strong', null, right ? t('Right.') : t('Wrong.')), children && [' ', children])
 
 /**
  * Where you are in a run of items, alone on its line: "Proof 2 of 5". Given the line alone, it is
@@ -287,7 +297,7 @@ export const turn = ({ label, at, count, onTurn, last, back = true, primary = fa
   h(
     'nav',
     { class: 'lrn-ss-pager', 'aria-label': label },
-    back && at > 0 && choice({ key: 'previous', label: t('Previous'), onPress: () => onTurn(at - 1) }),
+    back && at > 0 && choice({ key: 'previous', label: t('Back'), onPress: () => onTurn(at - 1) }),
     h(
       'span',
       { class: 'lrn-ss-next' },

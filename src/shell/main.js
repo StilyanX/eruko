@@ -1,12 +1,13 @@
 // Hides: how the app starts. The record opens first, so every part is in memory at the first
 // paint; then the shell takes the page. A record that could not be opened leaves one plain note
 // instead, and so, until it answers, does another tab holding the record that does not answer. Last,
-// the service worker is registered, so the app opens offline after the first visit.
+// the service worker is registered, so the app and the courses opened work offline.
 import { onRecord, openRecords, recordState } from '../record/index.js'
 import { setLanguage, t } from '../kernel/text.logic.js'
 import { LOAD, OPEN } from './languages.gen.js'
 import { language, languageUnasked, setLanguage as keepLanguage } from './language.js'
 import { LANGUAGES, TRANSLATED } from './languages.logic.js'
+import { keepOffline } from './keep-offline.js'
 
 const found = document.getElementById('root')
 if (!found) throw new Error('The page has no #root.')
@@ -99,16 +100,11 @@ else {
   await import('./app.js')
 }
 
-// The app keeps what it has downloaded (sw.js), so every page opens with no connection after the
-// first visit. A browser with no module service worker runs the app all the same. Coming back to
+// The app keeps itself and every course opened (sw.js), so they open with no connection after that. A browser with no module service worker runs the app all the same. Coming back to
 // the tab looks for a new version, which waits until every Eruko tab is closed (sw.js).
-// The owner's own copy (port 9999, his Super+S, also reached through Tailscale on port 8448) keeps
-// nothing: a reload always shows the newest files, with no forced reload. Any worker it kept before
-// is removed.
-const ownCopy =
-  (location.hostname === '127.0.0.1' && location.port === '9999') ||
-  (location.hostname.endsWith('.ts.net') && location.port === '8448')
-if ('serviceWorker' in navigator && ownCopy) {
+// The owner's own copy (named in index.html) keeps nothing: a reload always shows the newest files,
+// with no forced reload. Any worker it kept before is removed.
+if ('serviceWorker' in navigator && document.documentElement.hasAttribute('data-own-copy')) {
   navigator.serviceWorker
     .getRegistrations()
     .then(list => Promise.all(list.map(r => r.unregister())))
@@ -117,10 +113,11 @@ if ('serviceWorker' in navigator && ownCopy) {
 } else if ('serviceWorker' in navigator) {
   const sw = navigator.serviceWorker
   sw.register(new URL('sw.js', document.baseURI), { type: 'module', updateViaCache: 'none' })
-    .then(registration =>
+    .then(registration => {
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') registration.update().catch(() => {})
       })
-    )
+      return keepOffline()
+    })
     .catch(() => {})
 }

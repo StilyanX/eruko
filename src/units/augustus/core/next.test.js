@@ -44,8 +44,7 @@ import { studyDay } from '../../../kernel/days.logic.js'
 import { decodeLives, lifeId, readChance } from './decode.logic.js'
 
 /** The record as the logic reads it, decoded from what is stored. @param {Record<string, unknown>} [json] */
-/** A record with your field and post typed, so the work list goes past case 6. */
-const rec = (json = {}) => decodeLives({ you: { field: '', rank: '' }, ...json })
+const rec = (json = {}) => decodeLives(json)
 /** The record's items, decoded. @param {unknown[]} list */
 const items = list => rec({ items: list }).items
 /** A note, decoded. @param {Record<string, unknown>} json */
@@ -498,7 +497,10 @@ test('a claim is contested with no choice, the first reason that applies: a disp
 test("an older record's unchecked claim reads as contested, no second account holding it", () => {
   assert.equal(claimVerdict(claimOf({ verdict: 'unchecked', witness: null })), 'contested')
   assert.equal(claimWhy(claimOf({ verdict: 'unchecked', witness: null })), WHY.none)
-  assert.equal(claimWhy(claimOf({ verdict: 'contested', witness: null, why: WHY.dispute })), WHY.dispute)
+  assert.equal(
+    claimWhy(claimOf({ verdict: 'contested', witness: null, why: WHY.dispute })),
+    WHY.dispute
+  )
   assert.equal(claimVerdict(claimOf({ verdict: 'agrees', witness: 'Livy' })), 'agrees')
   assert.equal(claimWhy(claimOf({ verdict: 'agrees', witness: 'Livy' })), '')
 })
@@ -510,6 +512,7 @@ test('the level check shows five lines in plain words: score, chance of yes, how
     { id: 'f1', life: 'b', kind: 'forecast' },
     { id: 'f2', life: 'b', kind: 'forecast', known: true },
     { id: 'f3', life: 'b', kind: 'forecast', known: true },
+    { id: 'f5', life: 'b', kind: 'forecast', known: true, unsure: true },
     { id: 'f4', life: 'aug', kind: 'forecast', known: true }
   ])
   const b = lifeId('b')
@@ -518,16 +521,16 @@ test('the level check shows five lines in plain words: score, chance of yes, how
     'Your average chance of yes 70%. Last life 50%.',
     'Yes came true 33% of the time. Last life 50%.',
     'Always saying 50% scores 0.50.',
-    'You scored 3 forecasts and marked 2 as "I already know".'
+    'You scored 3 forecasts. Already known: 2. Not known: 1.'
   ])
   assert.equal(levelLines([], b, line('b', [0.5], [50], [1]), null)[0], 'Your average score 0.50.')
   for (const t of levelLines(list, b, now, last)) assert.doesNotMatch(t, /\b(lean|p =|noise)\b/i)
   assert.deepEqual(levelLines([], b, line('b', [], [], []), null), [
-    'You scored no forecast in this life and marked 0 as "I already know".'
+    'You scored no forecast in this life. Already known: 0. Not known: 0.'
   ])
   const fifth = levelLines([], b, line('b', [0.5], [50], [1]), null)[4]
   assert.ok(fifth)
-  assert.match(fifth, /^You scored 1 forecast and/)
+  assert.match(fifth, /^You scored 1 forecast\./)
 })
 
 test('the note list: this life first, then earlier lives, each newest first', () => {
@@ -681,11 +684,14 @@ test('next action: a later life opened is the life in hand; one closed as stuck 
   )
 })
 
-test('no life in hand: your field and post first (case 6), then the first lesson', () => {
+test('no life in hand: the first lesson, whatever was typed about field and post', () => {
   const course = { lives: [{ id: 'aug', name: 'A', lessons: 2 }] }
-  assert.deepEqual(lifeAction(decodeLives({}), course, '2026-10-01'), { kind: 'you' })
-  const typed = rec({})
-  assert.deepEqual(lifeAction(typed, course, '2026-10-01'), { kind: 'lesson', life: aug, lesson: 0 })
-  const opened = decodeLives({ lives: { aug: { opened: '2026-10-01' } } })
-  assert.equal(lifeAction(opened, course, '2026-10-01').kind, 'lesson', 'a life opened before needs no form')
+  const first = { kind: 'lesson', life: aug, lesson: 0 }
+  assert.deepEqual(lifeAction(rec(), course, '2026-10-01'), first)
+  const typed = rec({
+    you: { field: 'Law', rank: 'Clerk' },
+    listing: { field: 'Law', rank: '', people: '' }
+  })
+  assert.deepEqual(lifeAction(typed, course, '2026-10-01'), first)
+  assert.deepEqual([typed.you, typed.listing?.field], [{ field: 'Law', rank: 'Clerk' }, 'Law'])
 })

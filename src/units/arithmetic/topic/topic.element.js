@@ -4,7 +4,7 @@
 import { contentIn } from '../../../kernel/text.logic.js'
 import { bankOf, mathmlOf } from '../../../kernel/maths-decode.logic.js'
 import { addMathml } from '../../../parts/mathml.dom.js'
-import '../../../parts/study-page.element.js'
+import '../../../parts/lesson.element.js'
 import { topicPage } from '../../../parts/topic-page.dom.js'
 import { Screen, h } from '../../../parts/view.dom.js'
 import { topicModule } from '../core/decode.logic.js'
@@ -39,17 +39,14 @@ export class ArithmeticTopic extends Screen {
   /** The page's slug. */
   slug = ''
 
-  /** Read the address again: a link to one item of this page opens its run on it. */
+  /** Read the address again: a link to one item of this lesson opens its step. */
   reread() {
-    for (const pages of this.querySelectorAll('ae-pages'))
-      if ('reread' in pages && typeof pages.reread === 'function') pages.reread()
+    const lesson = this.querySelector('ae-lesson')
+    if (lesson && 'reread' in lesson && typeof lesson.reread === 'function') lesson.reread()
   }
 
   view() {
-    return h('ae-study-page', {
-      '.slug': this.slug,
-      '.config': topics.config(this.slug.split('/').pop() ?? '')
-    })
+    return h('ae-lesson', { '.slug': this.slug, '.course': topics.config(this.slug.split('/').pop() ?? '') })
   }
 }
 customElements.define('arithmetic-topic', ArithmeticTopic)

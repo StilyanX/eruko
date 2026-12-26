@@ -1,6 +1,6 @@
 // Hides: what the shared figure rules ask of a page that draws one,
 // for each unit's own figures spec: labels never below body text, a wide figure in a scroll box
-// the keyboard reaches, the text equal printed under the figure, and forced colours. 390 px is a
+// the keyboard reaches, the figure's text its name for a reader who does not see it, and forced colours. 390 px is a
 // phone; 360 px is a 1440 px screen at 400% zoom.
 import { test, expect } from './test.mjs'
 import AxeBuilder from '@axe-core/playwright'
@@ -18,7 +18,6 @@ import AxeBuilder from '@axe-core/playwright'
 function measure(list) {
   return list.map(f => {
     const svg = f.querySelector('svg')
-    const box = f.querySelector('.lrn-figure-scroll')
     const view = svg?.viewBox.baseVal
     const drawn = svg?.getBoundingClientRect().width ?? 0
     // An SVG label's size is its own or its group's font-size, scaled as drawn; an HTML label
@@ -26,7 +25,7 @@ function measure(list) {
     const inSvg = [...(svg?.querySelectorAll('text') ?? [])].map(t =>
       view ? (Number(t.closest('[font-size]')?.getAttribute('font-size')) * drawn) / view.width : 0
     )
-    const inHtml = [...f.querySelectorAll('[aria-hidden="true"] *')]
+    const inHtml = [...f.querySelectorAll('[role=img] *')]
       .filter(
         e =>
           !e.closest('svg') &&
@@ -37,13 +36,11 @@ function measure(list) {
     return {
       smallest: labels.length ? Math.min(...labels) : 0,
       body: parseFloat(getComputedStyle(document.body).fontSize),
-      hidden: svg?.closest('[aria-hidden="true"]') ? 'true' : null,
-      role: f.getAttribute('role'),
-      caption: f.querySelector('figcaption')?.textContent?.trim() ?? '',
-      wide: !!box && box.scrollWidth > box.clientWidth,
-      tabindex: box?.getAttribute('tabindex'),
-      region: box?.getAttribute('role'),
-      label: box?.getAttribute('aria-label') ?? ''
+      name: f.querySelector('[role=img]')?.getAttribute('aria-label')?.trim() ?? '',
+      wide: f.scrollWidth > f.clientWidth,
+      tabindex: f.getAttribute('tabindex'),
+      region: f.getAttribute('role'),
+      label: f.getAttribute('aria-label') ?? ''
     }
   })
 }
@@ -55,34 +52,37 @@ function measure(list) {
  */
 function sizeTests(name, open) {
   for (const width of [390, 360])
-    test(`${name} at ${width} px: labels stand at body size, wide figures scroll, text is printed`, async ({
+    test(`${name} at ${width} px: labels stand at body size, wide figures scroll, the text is its name`, async ({
       page
     }) => {
       await page.setViewportSize({ width, height: 800 })
       await open(page)
-      const figures = page.locator('figure.lrn-ss-figure:visible')
+      const figures = page.locator('main .lesson-fig:visible')
       await expect(figures.first()).toBeAttached()
-      const found = await figures.evaluateAll(measure)
-      for (const f of found) {
-        expect(f.smallest).toBeGreaterThanOrEqual(f.body - 0.5)
-        expect(f.hidden).toBe('true')
-        expect(f.role).toBeNull()
-        expect(f.caption.length).toBeGreaterThan(10)
-        expect(f.tabindex).toBe(f.wide ? '0' : null)
-        expect(f.region).toBe(f.wide ? 'region' : null)
-        if (f.wide) expect(f.label).toMatch(/, scrolls sideways$/)
-      }
+      // A figure says it scrolls once its width is known, a moment after it is drawn.
+      /** @type {ReturnType<typeof measure>} */
+      let found = []
+      await expect(async () => {
+        found = await figures.evaluateAll(measure)
+        for (const f of found) {
+          expect(f.smallest).toBeGreaterThanOrEqual(f.body - 0.5)
+          expect(f.name.length).toBeGreaterThan(10)
+          expect(f.tabindex).toBe(f.wide ? '0' : null)
+          expect(f.region).toBe(f.wide ? 'region' : null)
+          if (f.wide) expect(f.label).toMatch(/, scrolls sideways$/)
+        }
+      }).toPass({ timeout: 5000 })
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       expect(over).toBeLessThanOrEqual(0)
       const wide = found.findIndex(f => f.wide)
       if (wide >= 0) {
-        const scrolls = figures.nth(wide).locator('.lrn-figure-scroll')
+        const scrolls = figures.nth(wide)
         await scrolls.focus()
         await expect(scrolls).toBeFocused()
         await page.keyboard.press('ArrowRight')
         await expect.poll(() => scrolls.evaluate(b => b.scrollLeft)).toBeGreaterThan(0)
       }
-      const axe = await new AxeBuilder({ page }).include('figure.lrn-ss-figure').analyze()
+      const axe = await new AxeBuilder({ page }).include('main .lesson-fig').analyze()
       expect(axe.violations).toEqual([])
     })
 }
@@ -99,7 +99,7 @@ function forcedColoursTest(name, open) {
     test.skip(browserName === 'webkit', "Safari's engine has no forced colours")
     await page.emulateMedia({ forcedColors: 'active' })
     await open(page)
-    const svg = page.locator('figure.lrn-ss-figure svg:visible').first()
+    const svg = page.locator('main .lesson-fig svg:visible').first()
     await expect(svg).toBeAttached()
     const got = await svg.evaluate(el => {
       const probe = document.createElement('i')
@@ -119,7 +119,7 @@ function forcedColoursTest(name, open) {
     })
     expect(got).toEqual({ adjust: 'none', colour: true, ground: true, stroke: true })
     await info.attach('forced-colours', {
-      body: await page.locator('figure.lrn-ss-figure:visible').first().screenshot(),
+      body: await page.locator('main .lesson-fig:visible').first().screenshot(),
       contentType: 'image/png'
     })
   })

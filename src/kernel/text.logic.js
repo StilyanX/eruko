@@ -83,9 +83,11 @@ function formOf(n) {
  */
 function filled(text, gaps, found) {
   const out = gaps
-    ? text.replace(/\{(\w+)\}/g, (gap, name) => {
+    ? text.replace(/\{(\w+)\}(\.?)/g, (gap, name, stop) => {
         const value = gaps[name]
-        return value === undefined ? gap : typeof value === 'number' ? numeral(value) : value
+        if (value === undefined) return gap
+        // A value that ends in its own full stop ("29. Dez.") ends the sentence with it.
+        return typeof value === 'number' ? numeral(value) + stop : value.endsWith('.') ? value : value + stop
       })
     : text
   if (!found && tag !== 'en') english.add(out)

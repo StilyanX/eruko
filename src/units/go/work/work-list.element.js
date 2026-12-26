@@ -19,7 +19,10 @@ import {
   RESULT_WORDS,
   typedWord,
   formLack,
+  NO_GAMES,
   gameToday,
+  itemPlace,
+  noGames,
   isRight,
   nextAction,
   noKindBegun,
@@ -29,6 +32,7 @@ import {
   setUpLack,
   titled
 } from '../core/next.logic.js'
+import { UNIT } from '../core/entry.logic.js'
 import { endLevelLines, readingLines, readingSummary } from '../core/readings.logic.js'
 import { kindLine } from '../core/record.logic.js'
 import { lossOf, points, queryFor, typedLoss } from '../core/review.logic.js'
@@ -37,8 +41,10 @@ import { readEnded, readGame, readPlayer, serverSays } from '../core/server.dom.
 import { dayName, studyDay } from '../../../kernel/days.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
 import { linkTo } from '../../../parts/links.dom.js'
+import { standAt } from '../../../parts/letter.dom.js'
+import { outcome } from '../../../parts/outcome.dom.js'
 import { say } from '../../../parts/say.dom.js'
-import { actions, actionsAs, choice, step, verdict } from '../../../parts/study.dom.js'
+import { actions, actionsAs, choice, step } from '../../../parts/study.dom.js'
 import { Screen, fill, h } from '../../../parts/view.dom.js'
 import { t } from '../../../kernel/text.logic.js'
 import { Background, ServerRead, afterRedraw } from '../core/background.dom.js'
@@ -50,6 +56,7 @@ import {
   QUESTION,
   READING_SERVER,
   SIDE,
+  answerOf,
   answering,
   asked,
   check,
@@ -58,13 +65,15 @@ import {
   goStore,
   goView,
   judged,
+  moveLine,
   named,
   next,
   firstMoves,
   ogs,
   passLine,
   solution,
-  stuck,
+  tryFirst,
+  task,
   toggled,
   why
 } from '../core/screens.dom.js'
@@ -80,9 +89,9 @@ const ANSWER_SHOWN = { yes: t('yes'), no: t('no'), none: t('none') }
 /** @typedef {{ why: string, busy: boolean }} Wait a refusal said and a read under way: "Game ended" */
 /**
  * What the item open holds while it is answered: the fields typed, the refusal, the engine's
- * read of a typed review move ('' not asked, 'reading', 'failed'), and "Game ended"'s own
- * state. `key` names the item: a new item starts it afresh.
- * @typedef {{ key: string, move: string, result: string, typed: string, number: string, why: string, loss: '' | 'reading' | 'failed', ended: Wait }} Form
+ * read of a typed review move ('' not asked, 'reading', 'failed'), "Game ended"'s own state, and
+ * the part of a missed problem shown (0 the answer, 1 its solution). `key` names the item: a new item starts it afresh.
+ * @typedef {{ key: string, move: string, result: string, typed: string, number: string, why: string, part: number, loss: '' | 'reading' | 'failed', ended: Wait }} Form
  */
 
 /**
@@ -99,6 +108,7 @@ const blank = (key, draft) => ({
   number: '',
   ...(draft?.key === key ? draft : {}),
   why: '',
+  part: 0,
   loss: '',
   ended: { why: '', busy: false }
 })
@@ -158,8 +168,12 @@ export class GoWorkList extends Screen {
   problems = {}
   /** @type {Readonly<Record<string, import('../core/decode.logic.js').RulesItem>>} */
   items = {}
+  /** The part or the kind opened from its row. @type {import('../core/decode.logic.js').WorkAddress | undefined} */
+  from = undefined
   /** The item open's own state. */
   #f = blank('')
+  /** The item in hand and where it stands, said in the bar: read as it is asked, and kept over its answer. */
+  #place = { key: '', words: '' }
   /** Whether the item open follows another and is still to be said. */
   #told = false
   /** The kind whose worked example was asked for over "I already know this", until the page is left. @type {import('../core/decode.logic.js').KindId | null} */
@@ -229,7 +243,7 @@ export class GoWorkList extends Screen {
   view() {
     const { record, course } = goView()
     const day = today()
-    const item = nextAction(course, record, day)
+    const item = nextAction(course, record, day, this.from)
     const key = keyOf(item)
     // A new item starts with what the record kept typed for it, else nothing; one that follows
     // another says its first sentence once drawn.
@@ -237,14 +251,16 @@ export class GoWorkList extends Screen {
       this.#told = this.#f.key !== ''
       this.#f = blank(key, record.position.draft)
     }
+    if (!('right' in item) || this.#place.key !== key) this.#place = { key, words: itemPlace(course, record, item, day) }
+    standAt(this.#place.words || UNIT.title)
     const posting = Boolean(gameToday(course, record, day)?.waiting && item.step !== 'game')
     if (!posting) this.#posted = null
     else this.#posted ??= { why: '', busy: false }
     const posted = this.#posted
     return [
+      passLine(record, this.#bg.stalled),
       step(this.#screen(item, record, course, day), { key: `item ${key}` }),
-      posted && step(this.#postedScreen(posted, day), { key: 'posted' }),
-      passLine(record, this.#bg.stalled)
+      posted && step(this.#postedScreen(posted, day), { key: 'posted' })
     ]
   }
 
@@ -325,7 +341,8 @@ export class GoWorkList extends Screen {
   }
 
   /**
-   * A problem asked, then its verdict and solution. Nothing of the solution shows until an answer is given.
+   * A problem asked, then its verdict and solution, which after a miss is the next part. Nothing of
+   * the solution shows until an answer is given.
    * @param {import('../core/decode.logic.js').Problem} problem
    * @param {import('../core/decode.logic.js').GoRecord} record
    * @param {import('../core/decode.logic.js').Asked | import('../core/decode.logic.js').Judged} item
@@ -335,15 +352,36 @@ export class GoWorkList extends Screen {
   #problemScreen(problem, record, item, day, course) {
     // a section test's item says so, and a miss links the kind's own page, where it is taught
     const test = item.step === 'test' && h('p', { key: 'test', class: 'lrn-ss-note' }, t('Section test.'))
-    if ('right' in item)
+    if ('right' in item) {
+      const f = this.#f
+      const [question, position] = asked(problem)
+      const solved = solution(problem, course, false)
+      if (item.right) return [test, question, judged(item, answerOf(problem), day), solved, next(() => send({ t: 'next' }))]
+      if (!f.part)
+        return [
+          test,
+          question,
+          // over the board, so a phone shows it whole; a monitor keeps the board at the right
+          judged(item, answerOf(problem), day),
+          position,
+          next(() => {
+            this.#set(f, { part: 1 })
+            scrollTo(0, 0)
+            const first = problem.solution.lines[0]?.moves[0]
+            if (first) say(moveLine(first, 1))
+          })
+        ]
       return [
-        test,
-        asked(problem),
-        judged(item),
-        solution(problem, course),
-        item.step === 'test' && !item.right && taught(course, item.kind),
-        next(() => send({ t: 'next' }))
+        question,
+        solved,
+        item.step === 'test' && taught(course, item.kind),
+        actionsAs(
+          'next',
+          choice({ key: 'back', label: t('Back'), onPress: () => this.#set(f, { part: 0 }) }),
+          choice({ key: 'go', primary: true, label: t('Next'), onPress: () => send({ t: 'next' }) })
+        )
       ]
+    }
     return [test, this.#answerForm(problem, record, item, day)]
   }
 
@@ -375,6 +413,7 @@ export class GoWorkList extends Screen {
       this.#type(f, { move: at, why: '' })
     }
     return [
+      tryFirst(record),
       asked(problem, { onPoint: pick, chosen: named(f.move, problem).slice(0, 1) }),
       h(
         'form',
@@ -401,7 +440,6 @@ export class GoWorkList extends Screen {
           })
         ),
         why(f.why),
-        stuck(record),
         answering(() => judge(false, ''), Boolean(f.move.trim() && f.result.trim()))
       )
     ]
@@ -420,8 +458,9 @@ export class GoWorkList extends Screen {
     const pointed = !/^\d+$/.test(entry.answer) && entry.answer !== 'yes' && entry.answer !== 'no'
     const open = !('right' in item) && pointed
     const shown = ANSWER_SHOWN[entry.answer] ?? entry.answer
-    // the question sits under the board, next to the field it describes
+    // the question sits over the board, and describes its field
     const question = [
+      h('p', { id: QUESTION, class: 'lrn-ask' }, entry.question),
       board({
         diagram: entry.position,
         ...(open
@@ -430,15 +469,15 @@ export class GoWorkList extends Screen {
               chosen: named(f.typed, entry.position)
             }
           : {})
-      }),
-      h('p', { id: QUESTION }, entry.question)
+      })
     ]
     if ('right' in item)
       return [
-        question,
-        judged(item),
-        h('p', { key: 'answer' }, t('Answer: {answer}.', { answer: shown })),
-        h('p', { key: 'rule' }, entry.rule),
+        question[0],
+        // over the board, so a phone shows it whole; a monitor keeps the board at the right
+        judged(item, shown, day, entry.rule),
+        question[1],
+        (item.right || !item.given) && h('p', { key: 'rule' }, entry.rule),
         next(() => send({ t: 'next' }))
       ]
     const judge = judger(item, day, t('The answer is {answer}.', { answer: shown }))
@@ -450,6 +489,7 @@ export class GoWorkList extends Screen {
       judge(sameAnswer(f.typed, entry.answer), f.typed.trim())
     }
     return [
+      tryFirst(record),
       question,
       h(
         'form',
@@ -467,7 +507,6 @@ export class GoWorkList extends Screen {
           })
         ),
         why(f.why),
-        stuck(record),
         answering(() => judge(false, ''), Boolean(f.typed.trim()))
       )
     ]
@@ -524,7 +563,7 @@ export class GoWorkList extends Screen {
     const gaps = { day: dayName(game.date), n: entry.move, side: SIDE[mover ?? ''] ?? '' }
     const head = h(
       'p',
-      null,
+      { class: 'lrn-ask' },
       'shown' in item
         ? t('Game of {day} · move {n} · {side} plays.', gaps)
         : t('Game of {day} · move {n} · {side} plays. Click or type your move.', gaps)
@@ -945,8 +984,9 @@ function counted(game, item) {
   const checked = item.count !== null
   const hidden = checked && !item.right && !('shown' in item)
   return [
-    checked && verdict(item.right),
-    h('p', { key: 'count' }, t('Your count: {n}.', { n: item.typed })),
+    checked
+      ? outcome({ right: item.right, wrote: item.typed, answer: hidden ? '' : item.count })
+      : h('p', { key: 'count' }, t('Your count: {n}.', { n: item.typed })),
     hidden
       ? [
           finalBoard(game),
@@ -963,13 +1003,8 @@ function counted(game, item) {
           )
         ]
       : [
-          h(
-            'p',
-            { key: 'aether' },
-            checked
-              ? t("Eruko's count of the server's final board: {n}.", { n: item.count })
-              : t('Eruko cannot check this count because the game record does not replay.')
-          ),
+          !checked &&
+            h('p', { key: 'aether' }, t('Eruko cannot check this count because the game record does not replay.')),
           checked && !item.right && parts(game),
           next(() => send({ t: 'next' }))
         ]
@@ -1026,7 +1061,7 @@ function example(problem, item, day, course, record) {
         { class: 'lrn-ss-note', key: 'how' },
         t('Read the first problem of each kind with its solution.')
       ),
-    asked(problem),
+    task(problem),
     solution(problem, course),
     kind?.term && h('p', { key: 'term' }, kind.term),
     first && RESULTS.map(line => h('p', { key: line }, line)),
@@ -1057,11 +1092,12 @@ function knownOpen(course, record, id) {
 function knownChoice(course, id, day, onShow) {
   const kind = course.kinds.find(k => k.id === id)
   return [
-    h('p', { key: 'new-kind' }, t('A new kind: {name}.', { name: kind?.name ?? '' })),
+    h('p', { key: 'new-kind', class: 'lrn-ask' }, t('A new kind: {name}.', { name: kind?.name ?? '' })),
     actionsAs(
       'known',
       choice({
         label: t('I already know this'),
+        rare: true,
         onPress: () => send({ t: 'known-start', kind: id, day })
       }),
       choice({ primary: true, label: t('Show the worked example'), onPress: onShow })
@@ -1119,7 +1155,9 @@ function nothingLeft(course, record, day) {
     h('p', null, t('Nothing left.')),
     later &&
       h('p', { key: 'later' }, t('The next item comes back on {day}.', { day: dayName(later) })),
-    !(record.engine && record.server) &&
+    noGames(record) && h('p', { key: 'games' }, NO_GAMES),
+    setUpLack(record) &&
+      !noGames(record) &&
       h(
         'p',
         { key: 'start' },

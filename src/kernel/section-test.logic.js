@@ -62,9 +62,9 @@ export const openTest = (sections, tests, today) =>
   sections.findIndex((s, i) => open(s, tests, i, today))
 
 /**
- * The rows that end the sections on the unit page, by the section's index: from the day a
- * section with kinds is done, its test, unnumbered, which says the day it opens, then opens
- * `to`, and is done once sat.
+ * The rows that end the sections on the unit page, by the section's index: for each section with
+ * kinds its test, unnumbered, which says the rule while the section is not done, then the day it
+ * opens, then opens `to`, and is done once sat.
  * @param {readonly TestSection[]} sections
  * @param {SectionTests | undefined} tests
  * @param {string} today
@@ -75,13 +75,18 @@ export function testRows(sections, tests, today, to) {
   /** @type {Record<number, import('./pages.logic.js').Item[]>} */
   const ends = {}
   sections.forEach((s, i) => {
-    if (s.done === '' || !s.kinds.length) return
+    if (!s.kinds.length) return
     const done = Boolean(tests?.[i]?.done)
     const row = { key: `section-test-${i + 1}`, title: t('Section test'), done }
     ends[i] = [
       done || open(s, tests, i, today)
         ? { ...row, ...(done ? {} : { to }) }
-        : { ...row, opens: t('Opens on {day}', { day: dayName(opensOn(s.done)) }) }
+        : {
+            ...row,
+            opens: s.done
+              ? t('opens on {day}', { day: dayName(opensOn(s.done)) })
+              : t('opens {n} days after its last lesson', { n: WAIT })
+          }
     ]
   })
   return ends

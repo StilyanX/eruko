@@ -3,6 +3,7 @@
 // copied byte for byte and checked, the old file kept as it was, and on a failed copy the old
 // store stays in use with nothing lost.
 import { test, expect } from './test.mjs'
+import { UNITS } from '../src/shell/registry.js'
 
 /**
  * Run `body` in a worker with SQLite's pool installed, before the app has opened the record.
@@ -65,7 +66,7 @@ test('a record in format 1 moves, then opens in format 2, every part kept, the o
   )
   const before = await oldRecord(page)
   await page.goto('./')
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   expect(await stored(page, 'aether-test-old')).toEqual(['{"kept":true}', 1])
   // A save on it goes through at the next version.
   await page.evaluate(async () => {
@@ -98,7 +99,7 @@ test('a record written by the old store survives the move, in every row', async 
      postMessage('ok')`
   )
   await page.goto('./')
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   for (const i of [0, 1, 150, 299])
     expect(await stored(page, `aether-test-${i}`)).toEqual([
       JSON.stringify({ i, pad: 'x'.repeat(i) }),
@@ -106,7 +107,7 @@ test('a record written by the old store survives the move, in every row', async 
     ])
   // After a reload the record opens from the new file only.
   await page.reload()
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   expect(await stored(page, 'aether-test-299')).toEqual([
     JSON.stringify({ i: 299, pad: 'x'.repeat(299) }),
     (299 % 7) + 1
@@ -141,7 +142,7 @@ test('a move that fails keeps the old store in use, says nothing is lost, and tr
   // Next time the copy works: the save made on the old store moves with it.
   await page.unroute('**/wa-sqlite-1.2.0/dist/wa-sqlite.wasm')
   await page.reload()
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   await expect(page.getByText('Nothing is lost.')).toHaveCount(0)
   expect(await stored(page, 'aether-test-stay')).toEqual(['{"old":true,"still":1}', 4])
   expect(await opfsNames(page)).toContain('eruko-moved')
@@ -158,7 +159,7 @@ test('a first visit is drawn before SQLite arrives, and a change made then is sa
     await route.continue()
   })
   await page.goto('./')
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   await page.evaluate(async () => {
     const { persistedStore } = await import(`${location.origin}/eruko/record/store.js`)
     const store = persistedStore('aether-test-early')
@@ -176,7 +177,7 @@ test('a first visit is drawn before SQLite arrives, and a change made then is sa
     )
     .toBe(1)
   await page.reload()
-  await expect(page.locator('h1')).toHaveText('Units')
+  await expect(page.locator('.home-first h1')).toHaveText(UNITS[0]?.title ?? '')
   expect(
     await page.evaluate(async () =>
       (await import(`${location.origin}/eruko/record/index.js`)).storedText('aether-test-early')

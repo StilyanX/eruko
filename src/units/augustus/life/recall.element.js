@@ -1,4 +1,4 @@
-// Hides: recall of a whole life: the telling, then the record on one list beside it, each marked,
+// Hides: recall of a whole life: the telling, then the record beside it, one item a part, each marked,
 // and after a miss only the items marked wrong. A round all right opens what comes next at once
 // (session.logic.js). The telling and its marks are kept in the record (`telling`), so a reload
 // or the end of a session loses none of them.
@@ -9,6 +9,7 @@ import { tellingOf } from '../core/session.logic.js'
 import { nameSoFar } from '../core/unit.logic.js'
 import { lifeId } from '../core/decode.logic.js'
 import { record, send } from '../core/session.dom.js'
+import { standAt } from '../../../parts/letter.dom.js'
 import { actions, choice, mark, step } from '../../../parts/study.dom.js'
 import { h } from '../../../parts/view.dom.js'
 import { LifeScreen, lifeOf, typed } from '../core/screens.dom.js'
@@ -44,9 +45,11 @@ function counts(i, life) {
   switch (i.kind) {
     case 'forecast':
       return {
-        what: i.known
-          ? t('Decision · {year} · I already know', { year: yearName(i.lifeDate?.y ?? 0) })
-          : t('Decision · {year}', { year: yearName(i.lifeDate?.y ?? 0) }),
+        what: i.unsure
+          ? t('Decision · {year} · I do not know', { year: yearName(i.lifeDate?.y ?? 0) })
+          : i.known
+            ? t('Decision · {year} · I already know this', { year: yearName(i.lifeDate?.y ?? 0) })
+            : t('Decision · {year}', { year: yearName(i.lifeDate?.y ?? 0) }),
         say: [
           [t('Question'), i.question],
           [t('What happened'), i.answer ? t('Yes.') : t('No.')]
@@ -114,9 +117,20 @@ const whatToTell = (contested, name) =>
         { name }
       )
 
+/** How a round's items are marked. @param {boolean} retry */
+const howToMark = retry =>
+  retry
+    ? t('For each item, tell it from memory, aloud or on paper, then show it and mark it.')
+    : t(
+        'Compare your telling with each item of your record. Mark Right where you said the same thing in your own words. Mark Wrong where you left it out or said something else.'
+      )
+
 export class AugustusRecall extends LifeScreen {
   /** The life told. */
   life = lifeId('')
+  /** The item in view, and the round it is of. */
+  #at = 0
+  #round = ''
 
   view() {
     const telling = tellingOf(record(), this.life)
@@ -136,6 +150,7 @@ export class AugustusRecall extends LifeScreen {
    * @param {import('../core/decode.logic.js').Telling} telling
    */
   #tell(telling) {
+    standAt(t('Tell the whole life'))
     const s = record()
     const life = this.life
     const r = s.recall[life]
@@ -191,7 +206,8 @@ export class AugustusRecall extends LifeScreen {
   }
 
   /**
-   * Each item judged against what was told; after a miss, only the wrong ones come back.
+   * One item at a time judged against what was told; after a miss, only the wrong ones come back.
+   * A round opens on the first item with no mark, and nothing is marked before the learner does.
    * @param {import('../core/decode.logic.js').Telling} telling
    */
   #judge(telling) {
@@ -200,59 +216,68 @@ export class AugustusRecall extends LifeScreen {
     const retry = telling.phase === 'retry'
     const shownItems = retry ? items.filter(i => telling.retry?.includes(i.id)) : items
     const firstUnmarked = shownItems.findIndex(i => telling.marks[i.id] === undefined)
-    const told = !retry && telling.text.trim()
+    const round = [life, telling.phase, ...shownItems.map(i => i.id)].join(' ')
+    if (round !== this.#round) {
+      this.#round = round
+      this.#at = Math.max(0, firstUnmarked)
+    }
+    const at = this.#at
+    const item = shownItems[at]
+    const last = at === shownItems.length - 1
+    const waits = last ? firstUnmarked : item && telling.marks[item.id] === undefined ? at : -1
+    standAt(t('Question {n} of {total}', { n: at + 1, total: shownItems.length }))
+    const turn = (/** @type {number} */ to) => {
+      this.#at = to
+      this.update()
+      this.focusHead()
+    }
     return step([
       h(
         'h3',
         { tabindex: '-1' },
         retry ? t('Tell again only the items marked wrong') : t('Check it against the record')
       ),
-      retry
-        ? h(
-            'p',
-            null,
-            t('For each item, tell it from memory, aloud or on paper, then show it and mark it.')
-          )
-        : h(
-            'p',
-            null,
-            t(
-              'Compare your telling with each item of your record. Mark Right where you said the same thing in your own words. Mark Wrong where you left it out or said something else.'
-            )
-          ),
-      // Every item on one list; the telling stays in view beside it, or above it on a narrow screen.
-      h(
-        'div',
-        { class: told ? 'lrn-bio-cols' : undefined },
-        told &&
-          h(
-            'div',
-            {
-              class: 'lrn-bio-told-col',
-              role: 'region',
-              'aria-labelledby': 'au-told-name',
-              tabindex: '0'
-            },
-            h('p', { class: 'lrn-ss-note', id: 'au-told-name' }, t('What you told')),
-            h('p', { class: 'lrn-bio-told' }, telling.text)
-          ),
-        h(
-          'ol',
-          { class: 'lrn-bio-items' },
-          shownItems.map(i => this.#item(telling, i, retry))
-        )
-      ),
+      (retry || at === 0) && h('p', null, howToMark(retry)),
+      this.#besideTold(telling, item, retry),
       actions(
+        at > 0 && choice({ key: 'previous', label: t('Back'), onPress: () => turn(at - 1) }),
         choice({
           key: 'next',
           primary: true,
-          disabled: firstUnmarked >= 0,
-          why: t('Mark every item, from item {n}.', { n: firstUnmarked + 1 }),
-          label: t('Done'),
-          onPress: () => send({ t: retry ? 'retry-done' : 'judge', life })
+          disabled: waits >= 0,
+          why: t('Mark every item, from item {n}.', { n: waits + 1 }),
+          label: last ? t('Done') : t('Next'),
+          onPress: () => (last ? send({ t: retry ? 'retry-done' : 'judge', life }) : turn(at + 1))
         })
       )
     ])
+  }
+
+  /**
+   * The item in view with the telling beside it, or above it on a narrow screen.
+   * @param {import('../core/decode.logic.js').Telling} telling
+   * @param {Told | undefined} item
+   * @param {boolean} retry
+   */
+  #besideTold(telling, item, retry) {
+    const told = !retry && telling.text.trim()
+    return h(
+      'div',
+      { class: told ? 'lrn-bio-cols' : undefined },
+      told &&
+        h(
+          'div',
+          {
+            class: 'lrn-bio-told-col',
+            role: 'region',
+            'aria-labelledby': 'au-told-name',
+            tabindex: '0'
+          },
+          h('p', { class: 'lrn-ss-note', id: 'au-told-name' }, t('What you told')),
+          h('p', { class: 'lrn-bio-told' }, telling.text)
+        ),
+      h('ol', { class: 'lrn-bio-items' }, item && this.#item(telling, item, retry))
+    )
   }
 
   /**

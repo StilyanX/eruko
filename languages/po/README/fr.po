@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: eruko README\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-English-Date: 2026-11-25\n"
 
@@ -20,28 +20,32 @@ msgid "Eruko is a free study app for every learner. It runs in a browser. It has
 msgstr "Eruko est une application d’étude gratuite pour chaque apprenant. Elle fonctionne dans un navigateur. Elle n’a ni compte ni pistage, et vos données restent sur vos propres appareils."
 
 #: README.md
-msgid "You can open any page at any time."
-msgstr "Vous pouvez ouvrir n’importe quelle page à tout moment."
+msgid "Every course opens on its first lesson. You can start with any of them."
+msgstr ""
 
 #: README.md
-msgid "Units"
-msgstr "Unités"
+#, fuzzy
+#| msgid "Course"
+msgid "Courses"
+msgstr "Cours"
 
 #: README.md
-msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+#, fuzzy
+#| msgid "Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
+msgid "Each course teaches one subject. In the code a course is called a unit, and it is its folder in {code1}: {code2} lists every folder there for the app, so a unit is added or removed with its folder and {code3}. [{code4}]({link1}) labels each unit Draft, Testing or Ready. [{code5}]({link2}) says what comes back for practice, and when."
 msgstr "Chaque unité enseigne une matière. La page de démarrage d’une unité indique ce dont l’unité a besoin avant sa première séance. Une unité est son dossier dans {code1} : {code2} liste pour l’application chaque dossier qui s’y trouve, si bien qu’une unité s’ajoute ou se retire avec son dossier et {code3}. [{code4}]({link1}) classe chaque unité « Draft », « Testing » ou « Ready ». [{code5}]({link2}) indique ce qui revient pour l’entraînement, et quand."
-
-#: README.md
-msgid "Unit"
-msgstr "Unité"
-
-#: README.md
-msgid "Discipline"
-msgstr "Discipline"
 
 #: README.md
 msgid "Course"
 msgstr "Cours"
+
+#: README.md
+msgid "Subject"
+msgstr ""
+
+#: README.md
+msgid "What it holds"
+msgstr ""
 
 #: README.md
 msgid "Arithmetic"
@@ -88,8 +92,8 @@ msgid "The rules of Go in 5 parts, then 22 kinds of problem in 3 sections"
 msgstr "Les règles du go en 5 parties, puis 22 types de problèmes en 3 sections"
 
 #: README.md
-msgid "C++ course"
-msgstr "Cours de C++"
+msgid "C++"
+msgstr ""
 
 #: README.md
 msgid "Programming"
@@ -152,7 +156,9 @@ msgid "Served by {code1}, Eruko also keeps the record on the computer that serve
 msgstr "Quand {code1} sert Eruko, l’application garde aussi les données sur l’ordinateur qui la sert, dans {code2} ou dans le dossier que {code3} indique, si bien que chaque appareil qui l’ouvre à cet endroit partage les mêmes données. Un enregistrement fait pendant que cet ordinateur est injoignable attend dans le navigateur et part quand l’ordinateur redevient joignable. Avec {code4}, chaque navigateur garde seul ses propres données. Un simple serveur web ([{code5}]({link1})) ne garde aucune donnée."
 
 #: README.md
-msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+#, fuzzy
+#| msgid "Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record."
+msgid "Your answers, in Settings, saves a copy as one file in JSON, a plain text format. Bringing back a copy replaces every record."
 msgstr "Paramètres enregistre un fichier de sauvegarde en JSON, un format de texte simple. Charger un fichier de sauvegarde remplace toutes les données."
 
 #: README.md

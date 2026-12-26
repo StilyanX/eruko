@@ -14,6 +14,6 @@ Each unit is labelled with one of three words.
 | Algebra | Testing | The testing round |
 | Augustus | Testing | The testing round |
 | Go course | Testing | The testing round |
-| C++ course | Testing | The testing round |
+| C++ | Testing | The testing round |
 
 A barrier or a wrong fact found in any unit is a defect: report it as an issue.

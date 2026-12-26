@@ -8,19 +8,16 @@
   @media (min-width: 48em) {
     augustus-recall .lrn-bio-told-col {
       position: sticky;
-      top: calc(var(--topbar-h) + var(--space-4));
+      top: var(--sheet-top);
       align-self: start;
-      max-height: calc(100dvh - var(--topbar-h) - var(--space-5));
+      max-height: calc(100dvh - var(--sheet-top) - var(--space-5));
       overflow-y: auto;
     }
   }
-  augustus-recall .lrn-bio-items {
-    padding-left: var(--space-5);
-  }
-  augustus-recall .lrn-bio-items > li + li {
-    margin-top: var(--space-5);
-    padding-top: var(--space-5);
-    border-top: 1px solid var(--border);
+  augustus-recall .lrn-ss .lrn-bio-items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   /* A record item's fields, each on its own line under its name. */
   augustus-recall .lrn-bio-say + .lrn-bio-say {

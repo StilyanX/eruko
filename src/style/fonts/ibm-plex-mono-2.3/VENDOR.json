@@ -1,0 +1,12 @@
+{
+  "name": "IBM Plex Mono",
+  "version": "2.3",
+  "source": "https://github.com/IBM/plex",
+  "license": "OFL-1.1",
+  "files": {
+    "LICENSE": "23b0a9d0c6d3f140a0b77e483c5cfa6bba574325ef5cb189ed9f2fec4884533f",
+    "faces.css": "297c5b3f79d9e5556f26552a54d048fc98dcbc6aca2a0a6cc271dd3ce291ee24",
+    "files/plex-mono-400.woff2": "7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f",
+    "files/plex-mono-600.woff2": "cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1"
+  }
+}

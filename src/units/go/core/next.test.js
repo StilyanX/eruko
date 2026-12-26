@@ -11,7 +11,9 @@ import {
   formLack,
   freshToday,
   gameToday,
+  noGames,
   isRight,
+  itemPlace,
   knownStart,
   kindReady,
   nextAction,
@@ -25,7 +27,6 @@ import {
   skipGame,
   startGate,
   testItem,
-  waitsOn
 } from './next.logic.js'
 import { courseOf, sectionsOf } from './own.logic.js'
 import { ENGINE, SERVER, kindLine, recordOf, withKind } from './record.logic.js'
@@ -278,9 +279,8 @@ test('the game: a practice game until one is counted, right or wrong, then none 
   assert.equal(gameToday(course, r, next), null)
   const after = '2026-10-10'
   assert.deepEqual(gameToday(course, r, after), { practice: false, waiting: false })
-  // set-up comes when the first game comes: with no user name or engine the game is still owed,
-  // and its screen asks for the set-up
-  assert.deepEqual(gameToday(course, { ...r, server: null }, after), {
+  // half set up, the game is still owed, and its screen asks for the rest
+  assert.deepEqual(gameToday(course, { ...r, server: null, engine: { ...ENGINE, checksum: 'c' } }, after), {
     practice: false,
     waiting: false
   })
@@ -288,8 +288,13 @@ test('the game: a practice game until one is counted, right or wrong, then none 
   assert.equal(setUpLack({ ...r, engine: { ...ENGINE, checksum: 'c' } }), false)
 })
 
-test('before set-up the first game is the first item, a fresh learner skips it, and the rules items run', () => {
-  const r = zero()
+test('with nothing set up no game is owed; half set up the first game is the first item, and once skipped the rules items run', () => {
+  assert.equal(noGames(zero()), true)
+  assert.equal(gameToday(course, zero(), day), null)
+  const cleared = { ...zero(), position: { ...zero().position, was: 1234 } }
+  assert.equal(noGames(cleared), false, 'a set-up cleared to be done again')
+  assert.equal(nextAction(course, zero(), day).step, 'rules')
+  const r = { ...zero(), engine: { ...ENGINE, checksum: 'c' } }
   assert.equal(setUpLack(r), true)
   assert.deepEqual(nextAction(course, r, day), { n: 3, step: 'game', practice: true })
   assert.deepEqual(nextAction(course, skipGame(day)(r), day), {
@@ -374,26 +379,18 @@ test('a kind may open once the first three rules parts and the kinds it uses are
   }
   let r = { ...recordOf({}, three), start: { counted: '2026-01-01', equal: '' } }
   assert.equal(kindReady(three, r, kind(1)), false)
-  assert.deepEqual(waitsOn(three, r, kind(2)), [
-    { name: 'the first three rules parts', kind: null },
-    { name: 'Capture a stone in atari', kind: 1 }
-  ])
   // the first two parts answered: ko is still to come
   for (const id of ['R1.1', 'R1.2', 'R2.1'])
     r = closeItem(
       answerItem(three, askedFrom({ n: 5, step: 'rules', id, kind: null }), true, day)(r)
     )
   assert.equal(kindReady(three, r, kind(1)), false)
-  assert.deepEqual(waitsOn(three, r, kind(1)), [
-    { name: 'the first three rules parts', kind: null }
-  ])
   // the first three parts answered; the fourth still open
   r = closeItem(
     answerItem(three, askedFrom({ n: 5, step: 'rules', id: 'R3.1', kind: null }), true, day)(r)
   )
   assert.equal(kindReady(three, r, kind(1)), true)
   assert.equal(kindReady(three, r, kind(2)), false)
-  assert.deepEqual(waitsOn(three, r, kind(2)), [{ name: 'Capture a stone in atari', kind: 1 }])
   // the work list keeps the course's order: the open part first
   assert.deepEqual(nextAction(three, r, day), { n: 5, step: 'rules', id: 'R4.1', kind: null })
   // a kind begun from its row: its problems come before the rules part left
@@ -408,6 +405,33 @@ test('a kind may open once the first three rules parts and the kinds it uses are
   assert.equal(kindReady(three, r, kind(3)), true)
   r = closeItem(answerItem(three, askedFrom(nextAction(three, r, day)), true, day)(r))
   assert.deepEqual(nextAction(three, r, day), { n: 5, step: 'example', id: '2.1', kind: 2 })
+})
+
+test('a part or a kind opened from its row comes first, whatever stands before it, and leaves the others as they are', () => {
+  const five = courseFrom({
+    parts: [
+      { n: 1, name: 'the board and turns', items: ['R1.1'] },
+      { n: 4, name: 'counting by area', items: ['R4.1'] }
+    ],
+    kinds: [
+      { id: 1, name: 'capture a stone in atari', after: [], problems: ['1.1', '1.2'] },
+      { id: 2, name: 'ladders', after: [1], problems: ['2.1', '2.2'] }
+    ]
+  })
+  const start = { ...recordOf({}, five), start: { counted: '2026-01-01', equal: '' } }
+  const part4 = /** @type {const} */ ({ t: 'part', n: 4 })
+  const first = nextAction(five, start, day, part4)
+  assert.deepEqual(first, { n: 5, step: 'rules', id: 'R4.1', kind: null })
+  const r = closeItem(answerItem(five, askedFrom(first), true, day)(start))
+  // done, it hands back to the course's own order
+  assert.equal(fieldsOf(nextAction(five, r, day, part4)).id, 'R1.1')
+  const begun = exampleRead(five, kindId(2), day)(exampleRead(five, kindId(1), day)(r))
+  assert.equal(fieldsOf(nextAction(five, begun, day)).id, '1.2')
+  const two = nextAction(five, begun, day, { t: 'begun', id: kindId(2) })
+  assert.deepEqual(two, { n: 5, step: 'new', id: '2.2', kind: 2 })
+  const after = closeItem(answerItem(five, askedFrom(two), true, day)(begun))
+  assert.equal(kindLine(after, kindId(2))?.retired, day)
+  assert.equal(fieldsOf(nextAction(five, after, day, { t: 'begun', id: kindId(2) })).id, '1.2')
 })
 
 test('a due kind gives its problem answered wrong, else a never-tried one, else the one seen longest ago; a wrong answer brings the problem and its kind back the next day', () => {
@@ -805,4 +829,23 @@ test('the section test: seven days after a section is done, one fresh problem of
   }
   assert.equal(r.tests?.[1]?.done, '2026-10-15')
   assert.equal(testItem(real, r, '2026-10-16'), null)
+})
+
+test('where an item stands: a rules part with its step, a kind by name, a question of the day counted, a miss asked again', () => {
+  const at = (/** @type {import('./decode.logic.js').GoRecord} */ r, on = day) => itemPlace(course, r, noGame(course, r, on), on)
+  let r = fresh()
+  assert.equal(at(r), 'The board and turns, step 1 of 2')
+  r = run(r, day, true, item => item.step === 'example')
+  assert.equal(at(r), 'Capture a stone in atari')
+  r = run(r, day)
+  const later = '2027-06-01'
+  const due = dueToday(course, r, later).length
+  assert.ok(due > 2)
+  for (let n = 1; n <= due; n++) {
+    assert.equal(at(r, later), `Question ${n} of ${due}`)
+    r = answerItem(course, askedFrom(noGame(course, r, later)), n > 1, later)(r)
+    assert.equal(at(r, later), `Question ${n} of ${due}`)
+    r = closeItem(r)
+  }
+  assert.equal(at(r, later), 'Asked again, 1 question left')
 })

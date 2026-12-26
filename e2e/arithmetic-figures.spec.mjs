@@ -1,22 +1,21 @@
 // A number line on an Arithmetic topic, under the shared figure rules (e2e/figures.mjs). The line
 // is drawn with the proof line that first uses it, so the proof is read to that line.
-import { test, expect } from './test.mjs'
+import { MATH_PART } from '../src/units/arithmetic/core/entry.logic.js'
+import topic from '../src/units/arithmetic/content/topics/adding-and-subtracting-rational-numbers.js'
+import { expect } from './test.mjs'
 import { figureTests } from './figures.mjs'
+import { press, today, withRecord } from './lesson-steps.mjs'
 
-/** @param {import('@playwright/test').Page} page */
-async function openProofFigure(page) {
-  await page.goto('explore/mathematics/arithmetic/adding-and-subtracting-rational-numbers')
-  const proof = page.locator('ae-proof-reader:visible').first()
-  await expect(proof.locator('figure')).toHaveCount(0)
-  await proof.getByRole('button', { name: 'Show the reason' }).click()
-  await proof.getByRole('button', { name: 'Right' }).click()
-}
+const SLUG = 'adding-and-subtracting-rational-numbers'
 
-figureTests('Arithmetic number line', openProofFigure)
-
-test('a figure of several sentences prints them as a list', async ({ page }) => {
-  await openProofFigure(page)
-  const items = page.locator('figure.lrn-ss-figure figcaption ul li')
-  await expect(items.first()).toBeAttached()
-  expect(await items.count()).toBeGreaterThan(1)
+figureTests('Arithmetic number line', async page => {
+  const id = topic.proofs?.[0]?.id ?? ''
+  await withRecord(page, {
+    [MATH_PART.key]: { retired: Object.fromEntries(topic.kinds.map(k => [k.id, today])) }
+  })
+  await page.goto(`explore/mathematics/arithmetic/${SLUG}?item=${id}#ar-proofs`)
+  await expect(page.locator('main')).toHaveAttribute('data-step', 'proof')
+  await expect(page.locator('main .lesson-fig')).toHaveCount(0)
+  await press(page, 'Show the reason')
+  await press(page, 'Right')
 })

@@ -8,14 +8,14 @@ runs on.
 
 ================================================================================
 FONTS (in src/style/fonts/, each folder with its licence and a VENDOR.json of its version and
-hashes; Literata and Inter vendored from @fontsource-variable/literata and
-@fontsource-variable/inter)
+hashes)
 ================================================================================
 
-Literata            SIL Open Font License 1.1 (TypeTogether for Google Fonts). Everything
-                    read, headings included, and the digits and upright letters of a formula.
-Inter               SIL Open Font License 1.1 (Rasmus Andersson). Buttons, labels, the path, notes.
-Eruko Maths Letters SIL Open Font License 1.1. Derived from Literata Italic by Eruko
+Schibsted Grotesk   SIL Open Font License 1.1 (The Schibsted-Grotesk Project Authors). Every
+                    word of the app, and the digits and upright letters of a formula.
+IBM Plex Mono       SIL Open Font License 1.1 (IBM Corp.). Programs.
+Eruko Maths Letters SIL Open Font License 1.1. Derived from Vollkorn Italic (The Vollkorn
+                    Project Authors, scripts/vendor/vollkorn-5.001/) by Eruko
                     (scripts/maths-fonts.py): its letters at the Mathematical Italic code
                     points, under a new name. The one-letter variables of a formula.
 Eruko Maths Signs   GUST Font License. TeX Gyre Bonum Math 1.005 (Bogusław Jackowski, Piotr
@@ -32,10 +32,25 @@ Temml               MIT License, Copyright (c) 2020 Ron Kok. Its stylesheet for 
 ICONS
 ================================================================================
 
-Lucide              ISC License, Copyright (c) 2026 Lucide Icons and Contributors; the glyphs
-                    derived from Feather under the MIT License, Copyright (c) 2013-present Cole
-                    Bemis. Drawn as SVG paths in src/parts/icons.dom.js, which carries both
-                    notices in full.
+Phosphor            MIT License, Copyright (c) 2023 Phosphor Icons. Drawn as SVG paths in
+                    src/parts/icons.dom.js, which carries the notice in full.
+
+================================================================================
+THE READING VOICE (in src/shell/speech/; every maker, source and licence in full in
+src/shell/licences/voice.txt)
+================================================================================
+
+eSpeak NG           GNU General Public License, version 3 or later
+                    (src/shell/licences/gpl-3.0.txt). It turns words into sounds, compiled to
+                    WebAssembly with piper-phonemize (MIT License, Copyright (c) 2023 Michael
+                    Hansen). voice.txt names the commit it was built from.
+ONNX Runtime Web    MIT License, Copyright (c) Microsoft Corporation. It runs the voices.
+Speech Rule Engine  Apache License 2.0. It reads formulas as words.
+Four Piper voices   Piper: MIT License, Copyright (c) 2022 Michael Hansen. English, alba
+                    (University of Edinburgh, CC BY 4.0); French, siwis (University of
+                    Edinburgh, CC BY 4.0); German, thorsten (Thorsten Müller, CC0); Italian,
+                    paola (OHF-Voice, CC0). The English, French and Italian voices started from
+                    one trained on the Hi-Fi TTS dataset (CC BY 4.0).
 
 ================================================================================
 SERVICES REACHED AT RUN TIME
@@ -66,7 +81,7 @@ the record through it, in the browser's private file storage.
 WORKS THE UNITS ARE BUILT FROM
 ================================================================================
 
-Each unit lists its sources on its own page (src/units/<unit>/core/entry.logic.js, `sources`).
+About Eruko lists every unit's sources (src/units/<unit>/core/entry.logic.js, `sources`).
 A unit not listed below carries its notice in its own folder (src/units/<unit>/content/NOTICE).
 
 Arithmetic      Hung-Hsi Wu, Understanding Numbers in Elementary School Mathematics (AMS, 2011).
@@ -114,7 +129,7 @@ C++ course      Ivor Horton and Peter Van Weert, Beginning C++23 (Apress, 2023):
                 problem specifications (github.com/exercism/problem-specifications, MIT
                 License, Copyright (c) 2014, 2019, 2021 Exercism; the same permission text as
                 src/units/cpp/content/exercism/LICENSE). Every other problem, and every reference solution, label,
-                worked example and trace, is Eruko's own; the unit page lists the sources of
+                worked example and trace, is Eruko's own; About Eruko lists the sources of
                 the track's later stages. Stage 7's scans are each entered on its Guidelines rule's
                 own bad and good examples, used under the Guidelines' MIT-style licence
                 (Copyright Standard C++ Foundation and its contributors).
@@ -132,7 +147,8 @@ PACKAGES
 Runtime: none from npm. The app runs as written, with no build and no framework. The only
 outside code it runs is vendored into src/, each folder with a VENDOR.json of its version and
 hashes, and its licence where it has one: SQLite (public domain, src/record/sqlite-3.54.0/),
-wa-sqlite (MIT, src/record/wa-sqlite-1.2.0/). Generators and checks: see package.json; each package's
+wa-sqlite (MIT, src/record/wa-sqlite-1.2.0/), the reading voice's parts (src/shell/speech/,
+above). Generators and checks: see package.json; each package's
 licence is in its node_modules directory.
 
 ================================================================================

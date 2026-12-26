@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { decodeLives, encodeLives, itemId, lifeId, sentenceId } from './decode.logic.js'
 import { LIVES } from './lives.logic.js'
-import { firstLife } from './next.logic.js'
+import { firstLife, recordLevel } from './next.logic.js'
+import { stepOf } from './lesson.logic.js'
 import { step } from './session.logic.js'
 
 /** @typedef {import('./session.logic.js').Move} Move */
@@ -133,6 +134,31 @@ test('a chance that cannot be read is named and nothing is locked; "I already kn
   ])
   assert.equal(done.state.lives.augustus?.lastLesson, 0)
   assert.deepEqual(done.state.items.length, 1)
+})
+
+test('"I do not know" is kept as its own mark, out of the score, and comes back when "I already know" does', () => {
+  const s = play(decodeLives(), LESSON.slice(0, 2)).state
+  /** @param {{ unsure?: true }} mark */
+  const read = mark =>
+    play(s, [
+      { t: 'know', ...at, ...mark },
+      { t: 'go', ...at, step: 'struggle', screen: 0 },
+      { t: 'setbacks-done', ...at, none: true },
+      { t: 'claims-chosen', ...at }
+    ]).state
+  const [known, unsure] = [read({}), read({ unsure: true })]
+  const [f] = unsure.items
+  assert.ok(f?.kind === 'forecast')
+  assert.deepEqual([f.known, f.unsure, f.p, f.score], [true, true, undefined, undefined])
+  assert.deepEqual(unsure.recall, known.recall, 'the same review dates')
+  const checks = [known, unsure].map(r => recordLevel(r, aug, '2026-10-01').level?.checks)
+  assert.deepEqual(checks[1], checks[0], 'the same level line')
+  assert.equal(checks[1]?.[0]?.n, 0, 'nothing scored')
+  // Written and read back, the mark stands; a record without it is as it was.
+  const back = (/** @type {typeof known} */ r) => decodeLives(JSON.parse(JSON.stringify(r)))
+  assert.deepEqual(back(unsure).items, unsure.items)
+  assert.deepEqual(back(known).items, known.items)
+  assert.ok(!('unsure' in (back(known).items[0] ?? {})))
 })
 
 test('setbacks: a row added and removed, and None carries none', () => {
@@ -547,12 +573,23 @@ test('the level check reads Judgment over the scored forecasts and sets judged t
   )
 })
 
-test('case 6: your field and post typed and kept, Done writes them as you', () => {
-  const s = play(decodeLives(), [
-    { t: 'list-text', field: 'field', text: ' Law ' },
-    { t: 'list-text', field: 'rank', text: 'Clerk' }
-  ]).state
-  assert.equal(s.you, undefined)
-  const done = play(s, [{ t: 'you-done' }]).state
-  assert.deepEqual([done.you, done.listing], [{ field: 'Law', rank: 'Clerk' }, undefined])
+test('where a lesson stands: each screen read a step, then the question, the outcome, the setback, and last the claims with their record', () => {
+  const read = lesson?.situation.length ?? 0
+  const told = lesson?.outcome.length ?? 0
+  const at = { life: life.id, lesson: 0 }
+  const total = read + told + 3
+  const n = (/** @type {import('./decode.logic.js').Position['step']} */ name, screen = 0) =>
+    stepOf({ ...decodeLives({}), position: { ...at, step: name, screen } }, at)
+  assert.deepEqual(stepOf(decodeLives({}), at), { n: 1, total })
+  assert.deepEqual(n('situation', read - 1), { n: read, total })
+  assert.deepEqual(n('question'), { n: read + 1, total })
+  assert.deepEqual(n('outcome', told - 1), { n: read + 1 + told, total })
+  assert.deepEqual(n('struggle'), { n: total - 1, total })
+  assert.deepEqual(
+    [n('check'), n('record')],
+    [
+      { n: total, total },
+      { n: total, total }
+    ]
+  )
 })

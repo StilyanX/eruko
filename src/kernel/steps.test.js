@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { InvariantError } from './invariant.logic.js'
 import { kindId } from './maths-decode.logic.js'
 import { START } from './practice.logic.js'
-import { afterAnswer, calculator, freshProblem, hidden, kindFacts, stageProblem } from './steps.logic.js'
+import { afterAnswer, allowsCalculator, calculator, freshProblem, hidden, kindFacts, stageProblem } from './steps.logic.js'
 import { bank as bankOf, kind as kindOf, practice } from '../../tests/lib/maths-content.mjs'
 
 const fade = (/** @type {string} */ n) => ({ prompt: `fade ${n}`, form: '', answer: '', lines: [] })
@@ -66,6 +66,10 @@ test('one alone-solve opens the next form\'s example, and on the last form retir
 test('the calculator line: the problem\'s own mark alone, whatever the number facts', () => {
   assert.equal(calculator({ calc: 'no' }), 'Calculator: no.')
   assert.equal(calculator({ calc: 'yes' }), 'Calculator: yes.')
+  const [yes, no] = [{ calc: 'yes' }, { calc: 'no' }]
+  assert.deepEqual([allowsCalculator(yes, [no]), allowsCalculator(no, [yes])], [true, false])
+  // a lesson's fading problem has no mark of its own: its topic's bank says it
+  assert.deepEqual([[yes, yes], [yes, no], []].map(bank => allowsCalculator({}, bank)), [true, false, false])
 })
 
 test('a Yes/No kind retires only after two fresh alone-solves right in a row; a wrong one starts the count again', () => {

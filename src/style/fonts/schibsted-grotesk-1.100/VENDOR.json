@@ -1,0 +1,11 @@
+{
+  "name": "Schibsted Grotesk",
+  "version": "1.100",
+  "source": "https://github.com/schibsted/schibsted-grotesk",
+  "license": "OFL-1.1",
+  "files": {
+    "LICENSE": "3b4f3063b6ac7c1e403e2c4a5e8ef3a58190ff83ed7b15af66511858699139ce",
+    "faces.css": "707ef06539c2ed907bac81d5e3470b3dc016e25c51dce9c4a42e2b1676344624",
+    "files/schibsted.woff2": "e09717dc0e9598d2ee75ab00a935f0b408bb92cfc15a68c1bf5fe57252cb31ee"
+  }
+}

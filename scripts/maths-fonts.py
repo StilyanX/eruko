@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Hides: how the two maths faces under src/style/fonts/ are cut. A formula
 # is set in one family, "Eruko Maths", of three faces split by unicode-range (faces.css, written
-# here): its digits and upright letters are Literata's own face; its one-letter variables are
-# Literata Italic's letters moved to the Mathematical Italic code points a browser maps a
+# here): its digits and upright letters are Schibsted Grotesk's own face; its one-letter variables are
+# Vollkorn Italic's letters moved to the Mathematical Italic code points a browser maps a
 # one-letter <mi> to (Eruko Maths Letters); every sign, bracket, radical, Greek letter and the
 # MATH table's layout constants are TeX Gyre Bonum Math's, cut to the code points in SIGNS
 # (Eruko Maths Signs). Each folder's VENDOR.json records its files' hashes and the code points
@@ -28,14 +28,15 @@ from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / 'src' / 'style' / 'fonts'
-LITERATA = 'literata-5.3.0'
+TEXT = 'schibsted-grotesk-1.100'
+VOLLKORN = ROOT / 'scripts' / 'vendor' / 'vollkorn-5.001'
 BONUM_URL = 'https://mirrors.ctan.org/fonts/tex-gyre-math/opentype/texgyrebonum-math.otf'
 BONUM_SHA = 'd7b4245e4ec359940da7c9ddb982e49737455eaa29dafb809743cc1a58053147'
 SIGNS_DIR = FONTS / 'eruko-maths-signs-1.005'
-LETTERS_DIR = FONTS / 'eruko-maths-letters-5.3.0'
+LETTERS_DIR = FONTS / 'eruko-maths-letters-5.001'
 
-# What Literata's upright face sets in a formula: % , . the digits and the upright letters.
-LITERATA_RANGE = 'U+0025,U+002C,U+002E,U+0030-0039,U+0041-005A,U+0061-007A'
+# What Schibsted Grotesk's upright face sets in a formula: % , . the digits and the upright letters.
+TEXT_RANGE = 'U+0025,U+002C,U+002E,U+0030-0039,U+0041-005A,U+0061-007A'
 
 
 def span(a, b):
@@ -45,7 +46,7 @@ def span(a, b):
 # The code points Eruko Maths Signs keeps: what the units' formulas use and a margin, so a new
 # formula seldom needs a new cut. Bonum lacks some of these; the face holds those it has.
 SIGNS = (
-    span(0x20, 0x7E)  # ASCII: the signs on the keyboard, and the fallback under Literata's
+    span(0x20, 0x7E)  # ASCII: the signs on the keyboard, and the fallback under Schibsted Grotesk's
     | span(0xA0, 0xBF)  # ± · ° ¬ and the Latin-1 signs
     | span(0xC0, 0xFF)  # × ÷ and the accented Latin letters of the translations: è à é ü
     | {0x131, 0x237}  # dotless i and j, under an accent
@@ -69,7 +70,7 @@ SIGNS = (
     | span(0x1D7D8, 0x1D7E1)  # blackboard digits
 )
 
-# Literata Italic's letters, each at the code point a one-letter <mi> is drawn from
+# Vollkorn Italic's letters, each at the code point a one-letter <mi> is drawn from
 # (MathML Core, text-transform: math-auto). Italic h is U+210E, the Planck constant.
 LETTERS = (
     [(0x41 + i, 0x1D434 + i) for i in range(26)]
@@ -161,12 +162,12 @@ font.flavor = 'woff2'
 font.save(signs_file)
 signs = set(TTFont(signs_file).getBestCmap())
 
-step(3, "Eruko Maths Letters: Literata Italic's letters at the Mathematical Italic code points")
+step(3, "Eruko Maths Letters: Vollkorn Italic's letters at the Mathematical Italic code points")
 letters_file = LETTERS_DIR / 'files' / 'eruko-maths-letters.woff2'
 letters_file.parent.mkdir(parents=True, exist_ok=True)
-font = TTFont(FONTS / LITERATA / 'files' / 'literata-latin-opsz-italic.woff2', recalcTimestamp=False)
+font = TTFont(VOLLKORN / 'files' / 'vollkorn-italic.woff2', recalcTimestamp=False)
 font.flavor = None
-font = instancer.instantiateVariableFont(font, {'wght': 400})  # the optical-size axis stays
+font = instancer.instantiateVariableFont(font, {'wght': 400})
 cmap = font.getBestCmap()
 moved = {to: cmap[of] for of, to in LETTERS if of in cmap}
 options = subset.Options()
@@ -189,8 +190,8 @@ letters = set(TTFont(letters_file).getBestCmap())
 step(4, 'faces.css: the one family, split by unicode-range')
 (SIGNS_DIR / 'faces.css').write_text(f"""/* Written by scripts/maths-fonts.py. The family every formula is set in, of three faces split by
    unicode-range. The first has no range, so it is the family's first available font: the browser
-   reads the MATH table, the radical, the brackets and every sign from it. The second is Literata's
-   own upright face for the digits and upright letters; the third holds Literata Italic's letters
+   reads the MATH table, the radical, the brackets and every sign from it. The second is Schibsted Grotesk's
+   own upright face for the digits and upright letters; the third holds Vollkorn Italic's letters
    at the Mathematical Italic code points of a one-letter variable. No face names a weight: the
    three must match as one family. */
 @font-face {{
@@ -199,12 +200,13 @@ step(4, 'faces.css: the one family, split by unicode-range')
 }}
 @font-face {{
   font-family: 'Eruko Maths';
-  src: url(../{LITERATA}/files/literata-latin-opsz-normal.woff2) format('woff2-variations');
-  unicode-range: {LITERATA_RANGE};
+  src: url(../{TEXT}/files/schibsted.woff2) format('woff2');
+  unicode-range: {TEXT_RANGE};
 }}
 @font-face {{
   font-family: 'Eruko Maths';
   src: url(../{LETTERS_DIR.name}/files/eruko-maths-letters.woff2) format('woff2');
+  size-adjust: 107%;
   unicode-range: {ranges(letters)};
 }}
 """)
@@ -225,8 +227,8 @@ vendor(
     LETTERS_DIR,
     {
         'name': 'Eruko Maths Letters',
-        'version': '5.3.0',
-        'source': f'src/style/fonts/{LITERATA}/files/literata-latin-opsz-italic.woff2',
+        'version': '5.001',
+        'source': 'scripts/vendor/vollkorn-5.001/files/vollkorn-italic.woff2',
         'license': 'OFL-1.1',
         'cut': 'scripts/maths-fonts.py',
         'codePoints': ranges(letters),

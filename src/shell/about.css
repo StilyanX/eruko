@@ -1,0 +1,75 @@
+@layer shell {
+  /* The licences, each text whole. */
+  .about-text {
+    max-width: 46rem;
+    padding: 4px 0 22px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .about-text p {
+    margin-top: 0.7em;
+    overflow-wrap: anywhere;
+  }
+  .about-text h3 {
+    margin-top: 1.3em;
+    font-size: 1.06rem;
+    color: var(--text);
+  }
+  @media (min-width: 62.5em) {
+    .about-text {
+      font-size: 1.15rem;
+    }
+  }
+
+  /* The report: a letter over the page. */
+  .letter {
+    max-width: min(34rem, 100vw - 2 * var(--edge));
+    max-height: calc(100dvh - 2 * var(--edge));
+    margin: auto;
+    padding: 22px 20px;
+    overflow: auto;
+    line-height: 1.45;
+    color: var(--text);
+    background: var(--raised);
+    border: 0;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+  }
+  .letter::backdrop {
+    background: var(--scrim);
+  }
+  .letter > * + * {
+    margin-top: 12px;
+  }
+  .letter h2 {
+    font-size: 1.3rem;
+  }
+  .letter-text {
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 14px;
+    user-select: text;
+  }
+  .letter-note {
+    color: var(--text-2);
+  }
+  .letter-ask {
+    font-weight: var(--weight-label);
+  }
+  .letter-two {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.6rem;
+    overflow-wrap: anywhere;
+  }
+  .letter .btn {
+    background: var(--hover);
+  }
+  @media (min-width: 62.5em) {
+    .letter {
+      padding: 2rem 2.2rem;
+      font-size: 1.15rem;
+      border-radius: var(--radius-panel);
+    }
+  }
+}

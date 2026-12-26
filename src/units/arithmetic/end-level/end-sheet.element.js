@@ -8,7 +8,7 @@ import { numeral, t, tn } from '../../../kernel/text.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
 import { StepScreen, actionsAs, choice, step, verdict } from '../../../parts/study.dom.js'
 import { unreachable } from '../../../kernel/invariant.logic.js'
-import { h } from '../../../parts/view.dom.js'
+import { fill, h } from '../../../parts/view.dom.js'
 import { linkTo } from '../../../parts/links.dom.js'
 import { drillToday } from '../../../kernel/facts.logic.js'
 import {
@@ -431,7 +431,16 @@ export class ArithmeticEndSheet extends StepScreen {
 
   view() {
     const gate = gateNow()
-    if (!gate.open.length) return step(h('p', null, t('The end level opens once you pass the addition facts.')))
+    if (!gate.open.length)
+      return step(
+        h(
+          'p',
+          null,
+          fill(t('The end level opens once you pass the addition facts in {page}.'), {
+            page: h('a', { href: linkTo('/explore/mathematics/arithmetic/number-facts') }, t('Number facts'))
+          })
+        )
+      )
     const sheet = this.#sheet()
     if (sheet) return this.#sheetView(sheet)
     const end = this.#end()

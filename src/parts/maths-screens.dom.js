@@ -1,7 +1,6 @@
 // Hides: how a maths unit's text and its pieces are drawn: text with a term in bold and its
-// formulas set from their MathML, a figure, an answer worked on paper, a solution's lines, an idea,
-// and a problem's dated list. The pieces of Mathematics that
-// the maths units' screens share. Their styles are in study-page.css.
+// formulas set from their MathML, a figure and a solution's lines.
+// The pieces of Mathematics that the maths units' screens share. Their styles are in study-page.css.
 import {
   CLOSE_PUNCT,
   displayKey,
@@ -10,37 +9,12 @@ import {
   isOneToken,
   isTall,
   relationsIn,
-  spoken,
   textRuns
 } from '../kernel/maths-text.logic.js'
 import { sentencesOf, widthInBodyText } from '../kernel/figure.logic.js'
 import { knows, mathmlOf } from './mathml.dom.js'
-import { markSentence } from '../kernel/answer.logic.js'
-import { dayName } from '../kernel/days.logic.js'
-import { t, contentLine } from '../kernel/text.logic.js'
-import { actionsAs, choice, mark, say } from './study.dom.js'
-import { fill, h } from './view.dom.js'
-
-/** The button of a learner who has no further step: it counts as wrong and shows the answer. */
-export const STUCK = t('I am stuck: count it wrong')
-
-/**
- * "I already know this", the learner's own case: before a kind is begun, it opens one of its
- * problems alone in place of the worked example.
- * @param {() => void} onPress
- */
-export const knownStart = onPress =>
-  choice({ key: 'known', label: t('I already know this'), onPress })
-
-/**
- * What a worked example asks of the line in hand: the paper's sentence to complete, since a sentence
- * to complete builds more understanding than an open prompt. The app reads nothing of it, so any mode
- * serves that is said or written: aloud, or on paper (self-explanation was spoken in Chi's studies;
- * typed explanations came less often, Hausmann & Chi 2002; answers kept silent gave less).
- */
-export const SAY_WHY = t(
-  'End the sentence "This step is allowed because …, and it helps because …." aloud or on paper.'
-)
+import { t } from '../kernel/text.logic.js'
+import { h } from './view.dom.js'
 
 /**
  * A scroll box while what it holds is wider than its line, else nothing: it takes the region role,
@@ -76,7 +50,7 @@ function fitToMaths(box) {
   const drawn = [...block.children]
     .reduce((w, el) => w + el.getBoundingClientRect().width, 0)
   if (block.getBoundingClientRect().width - drawn > 1.5)
-    block.style.width = `min(px, 100%)`
+    block.style.width = `min(${Math.ceil(drawn) + 1}px, 100%)`
 }
 
 /**
@@ -449,188 +423,26 @@ export function figure(figure, figures) {
 }
 
 /**
- * The form an answer takes. The answer is written on paper, so the example after "as in" is set
- * the way the answer is shown (`setAnswer`): as mathematics, never as typed text such as 4*x. A
- * unit whose form words hold typed syntax sets them too (`setForm`).
- * @param {import('../kernel/maths-decode.logic.js').PaperProblem} problem
- * @param {(p: import('../kernel/maths-decode.logic.js').PaperProblem) => import('./view.dom.js').Child} setAnswer
- * @param {(words: string) => string} setForm
- * @param {string} [key]
+ * A lesson's drawing: the figure alone, at least as large as its smallest label asks, larger where
+ * its place has room (lesson.css). Its text is its name for a reader who does not see it.
+ * @param {import('../kernel/maths-decode.logic.js').FigureRef | undefined} figure
+ * @param {import('../kernel/maths-decode.logic.js').Figures | undefined} figures
  */
-function formLine(problem, setAnswer, setForm, key) {
-  const parts = /^(.*), as in (.*)\.$/.exec(problem.form)
-  // The form is the content's English key; its translation, when there is one, keeps the example
-  // as typed at its end.
-  const shown = contentLine(problem.form)
-  const example = parts?.[2] ?? ''
-  if (shown !== problem.form && parts && shown.endsWith(`${example}.`))
-    return h('p', { key, class: 'lrn-ss-note' }, [
-      rich(setForm(shown.slice(0, -example.length - 1))),
-      setAnswer({ ...problem, answer: example }),
-      '.'
-    ])
-  return h(
-    'p',
-    { key, class: 'lrn-ss-note' },
-    shown !== problem.form
-      ? rich(shown)
-      : parts
-        ? fill(t('{form}, as in {example}.'), {
-            form: rich(setForm(parts[1] ?? '')),
-            example: setAnswer({ ...problem, answer: parts[2] ?? '' })
-          })
-        : rich(problem.form)
-  )
-}
-
-/**
- * An answer worked on paper. The learner shows the stored answer and marks their own against it,
- * or presses I am stuck (STUCK), which counts as wrong. `onDone(right)` runs once. `setAnswer`
- * gives the answer as it is shown, for a unit that sets it as mathematics, and `setForm` the
- * words of its form line. Whether the answer is shown (`open`) is kept by the step that holds
- * it, for the problem in hand.
- * @param {{
- *   problem: import('../kernel/maths-decode.logic.js').PaperProblem,
- *   open: boolean,
- *   onOpen: () => void,
- *   onDone: (right: boolean) => void,
- *   setAnswer?: ((p: import('../kernel/maths-decode.logic.js').PaperProblem) => import('./view.dom.js').Child) | undefined,
- *   setForm?: ((words: string) => string) | undefined
- * }} p
- */
-export function answerBox({
-  problem,
-  open,
-  onOpen,
-  onDone,
-  setAnswer = q => rich(q.answer),
-  setForm = w => w
-}) {
-  // Shut and open are new nodes each.
-  if (!open)
-    return [
-      formLine(problem, setAnswer, setForm, 'form'),
-      actionsAs(
-        'choose',
-        choice({ label: STUCK, onPress: () => onDone(false) }),
-        choice({
-          primary: true,
-          label: t('Show the answer'),
-          onPress: () => {
-            onOpen()
-            say(t('The answer: {answer}', { answer: spoken(problem.answer) }))
-          }
-        })
-      )
-    ]
+export function lessonFigure(figure, figures) {
+  const svg = figure && figures?.[figure.file]
+  if (!figure || !svg) return null
+  const box = /viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(svg)
+  const shape = box ? Number(box[1]) / Number(box[2]) : null
   return h(
     'div',
-    { key: 'open' },
-    formLine(problem, setAnswer, setForm),
-    h('p', null, fill(t('The answer: {answer}'), { answer: setAnswer(problem) })),
-    mark({
-      when: markSentence(problem.form),
-      onWrong: () => onDone(false),
-      onRight: () => onDone(true)
-    })
-  )
-}
-
-/**
- * The submit of a typed answer: blank asks for it; right ends it; a first wrong one is kept as
- * missed, a second counts wrong.
- * @param {(typed: string) => boolean} check
- * @param {string} missed
- * @param {(typed: string) => void} onMiss
- * @param {(right: boolean) => void} onDone
- */
-const checkTyped = (check, missed, onMiss, onDone) => (/** @type {SubmitEvent} */ e) => {
-  e.preventDefault()
-  const got = e.target instanceof HTMLFormElement ? new FormData(e.target).get('answer') : null
-  const typed = typeof got === 'string' ? got : ''
-  if (!typed.trim()) return say(t('Type your answer first.'))
-  if (check(typed)) return onDone(true)
-  if (missed) return onDone(false)
-  onMiss(typed)
-  say(t('Wrong. You typed: {typed}', { typed }))
-}
-
-/**
- * After a first wrong typed answer: Show the answer, which counts it wrong, or I made a typo.
- * @param {() => void} onTypo
- * @param {(right: boolean) => void} onDone
- */
-const typoChoice = (onTypo, onDone) =>
-  actionsAs(
-    'missed-choose',
-    choice({ label: t('Show the answer'), onPress: () => onDone(false) }),
-    choice({
-      primary: true,
-      label: t('I made a typo'),
-      onPress: () => {
-        onTypo()
-        say(t('Type your answer again. The answer stays hidden.'))
-      }
-    })
-  )
-
-/**
- * An answer worked on paper, then typed and checked by the app before any answer is shown
- *. Right ends it. The first wrong answer is kept
- * (`missed`) and offers I made a typo, one more typing with the answer still hidden, or Show the
- * answer, which counts it wrong; a second wrong answer counts it wrong. What is typed is kept by
- * the step that holds it (`text`, `onType`) until it is checked; `retyping` is the typo pressed.
- * @param {{
- *   problem: import('../kernel/maths-decode.logic.js').PaperProblem,
- *   check: (typed: string) => boolean,
- *   text: string,
- *   missed: string,
- *   retyping: boolean,
- *   onType: (text: string) => void,
- *   onMiss: (typed: string) => void,
- *   onTypo: () => void,
- *   onDone: (right: boolean) => void,
- *   setAnswer?: ((p: import('../kernel/maths-decode.logic.js').PaperProblem) => import('./view.dom.js').Child) | undefined,
- *   setForm?: ((words: string) => string) | undefined
- * }} p
- */
-export function typedBox({ problem, check, text, missed, retyping, onType, onMiss, onTypo, onDone, setAnswer = q => rich(q.answer), setForm = w => w }) {
-  const form = formLine(problem, setAnswer, setForm, 'form')
-  const wrong = missed && h('p', { key: 'missed' }, fill(t('Wrong. You typed: {typed}'), { typed: h('code', null, missed) }))
-  if (missed && !retyping) return [form, wrong, typoChoice(onTypo, onDone)]
-  return h(
-    'form',
     {
-      key: missed ? 'retype' : 'type',
-      class: 'form',
-      novalidate: true,
-      onsubmit: checkTyped(check, missed, onMiss, onDone)
+      key: figure.file,
+      class: 'lesson-fig',
+      style: shape === null ? undefined : `--figure-width: ${widthInBodyText(svg) ?? 0}; --figure-shape: ${shape};`,
+      'data-name': sentencesOf(figure.alt)[0] ?? figure.alt,
+      ref: scrollsWhenWide
     },
-    form,
-    wrong,
-    h(
-      'label',
-      { class: 'label' },
-      missed ? t('Your answer, typed again') : t('Your answer'),
-      ' ',
-      h('input', {
-        class: 'field',
-        name: 'answer',
-        type: 'text',
-        autocomplete: 'off',
-        autocapitalize: 'off',
-        spellcheck: false,
-        '.value': text,
-        oninput: (/** @type {Event} */ e) => {
-          if (e.target instanceof HTMLInputElement) onType(e.target.value)
-        }
-      })
-    ),
-    actionsAs(
-      'type-choose',
-      choice({ label: STUCK, onPress: () => onDone(false) }),
-      choice({ primary: true, type: 'submit', label: t('Check') })
-    )
+    h('div', { role: 'img', 'aria-label': figure.alt, '.innerHTML': svg })
   )
 }
 
@@ -669,54 +481,5 @@ export function lines({ lines: all, hide = 0, figures, label = t('Solution'), ke
             t('Write this hidden line on paper.')
           )
     })
-  )
-}
-
-/**
- * An idea: its heading, its case, its figure, its statement and its definitions.
- * @param {import('../kernel/maths-decode.logic.js').Idea} idea
- * @param {string} heading
- * @param {import('../kernel/maths-decode.logic.js').Figures} [figures]
- */
-export const idea = (idea, heading, figures) =>
-  h(
-    'div',
-    null,
-    h('h3', { tabindex: '-1' }, t('{heading}: {name}', { heading, name: idea.name })),
-    idea.concrete && h('p', null, rich(idea.concrete, true)),
-    figure(idea.figure, figures),
-    idea.general && h('p', null, rich(idea.general, true)),
-    idea.definitions?.map((d, j) => h('p', { key: j }, rich(d, true)))
-  )
-
-/**
- * The dated lines of one kind or one problem, shown once its mark is given.
- * @param {readonly import('../kernel/days.logic.js').Line[] | undefined} list
- * @param {'kind' | 'problem'} what
- */
-export function problemLines(list, what) {
-  if (!list?.length) return null
-  return h(
-    'details',
-    { class: 'lrn-ss-list' },
-    h(
-      'summary',
-      null,
-      what === 'kind' ? t('When this kind comes back') : t('When this problem comes back')
-    ),
-    h(
-      'ul',
-      null,
-      list.map((l, i) => {
-        const days = { day: dayName(l.date), next: dayName(l.next) }
-        return h(
-          'li',
-          { key: i },
-          l.right
-            ? t('{day}: right at the first try that day. It comes back on {next}.', days)
-            : t('{day}: wrong at the first try that day. It comes back on {next}.', days)
-        )
-      })
-    )
   )
 }

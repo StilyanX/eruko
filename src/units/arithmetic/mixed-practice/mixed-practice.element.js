@@ -39,6 +39,7 @@ export class ArithmeticMixedPractice extends Screen {
 
   view() {
     this.#config ??= {
+      card: true,
       sections: [{ id: 'ar-practice', title: t('Mixed practice'), content: mixedPractice(bank.loaded()) }]
     }
     return h('ae-study-page', { '.slug': this.slug, '.config': this.#config })

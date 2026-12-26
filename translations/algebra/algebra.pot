@@ -15,107 +15,98 @@ msgid "Number facts"
 msgstr ""
 
 #: src/units/algebra/core/entry.logic.js:17
-#: src/units/algebra/mixed-practice/mixed-practice.element.js:42
+#: src/units/algebra/mixed-practice/mixed-practice.element.js:43
 msgid "Mixed practice"
 msgstr ""
 
 #: src/units/algebra/core/entry.logic.js:18
-#: src/units/algebra/end-level/end-level.element.js:9
+#: src/units/algebra/end-level/end-level.element.js:10
 msgid "End level"
 msgstr ""
 
-#: src/units/algebra/core/entry.logic.js:43
-msgid "No topic is written yet: the topics come from the books listed below."
-msgstr ""
-
-#: src/units/algebra/core/entry.logic.js:44
-msgid "{n} topic is written, in the books' order."
-msgid_plural "{n} topics are written, in the books' order."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/units/algebra/core/entry.logic.js:52
-#: src/units/algebra/core/entry.logic.js:56
+#: src/units/algebra/core/entry.logic.js:41
+#: src/units/algebra/core/entry.logic.js:45
 msgid "Algebra"
 msgstr ""
 
-#: src/units/algebra/core/entry.logic.js:58
+#: src/units/algebra/core/entry.logic.js:47
+msgid "Equations and functions"
+msgstr ""
+
+#: src/units/algebra/core/entry.logic.js:49
 msgid "Mathematics"
 msgstr ""
 
-#: src/units/algebra/core/entry.logic.js:64
-msgid "School algebra from the first equation to olympiad problems, with no calculator."
-msgstr ""
-
-#: src/units/algebra/core/entry.logic.js:67
-msgid "In a topic with a new method, try one problem first and study the worked examples. Work each answer on paper, then show the answer and mark yourself Right or Wrong."
-msgstr ""
-
-#: src/units/algebra/core/screens.dom.js:53
+#: src/units/algebra/core/screens.dom.js:54
 msgid "The solution to check"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:78
+#: src/units/algebra/core/screens.dom.js:79
 msgid "Type the number of the wrong line, as in 3."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:81
+#: src/units/algebra/core/screens.dom.js:82
 msgid "That is the wrong line. Its line written right is below."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:84
+#: src/units/algebra/core/screens.dom.js:85
 msgid "Write the wrong line written right on paper. Then type its number."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:88
+#: src/units/algebra/core/screens.dom.js:89
 msgid "The number of the wrong line"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:95
+#: src/units/algebra/core/screens.dom.js:96
 msgid "Check the line number"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:103
+#: src/units/algebra/core/screens.dom.js:102
 msgid "The wrong line and that line written right: {answer}"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:105
+#: src/units/algebra/core/screens.dom.js:104
 msgid "Right when your line written right says the same as this one."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:114
+#: src/units/algebra/core/screens.dom.js:113
 msgid "Sketch the graph on paper, on axes you draw. Mark where it meets the axes, its turning points, corners and end points, and its asymptotes."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:115
+#: src/units/algebra/core/screens.dom.js:114
 msgid "Sketch the region on paper, on axes you draw. Draw each boundary, dashed where it is strict and solid where it is not, and shade the side that satisfies it."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:116
+#: src/units/algebra/core/screens.dom.js:115
 msgid "Sketch the set on paper, on a number line. Mark each end with an open circle or a filled dot, and shade the numbers that satisfy it."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:135
+#: src/units/algebra/core/screens.dom.js:134
 msgid "Show the stored graph"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:138
+#: src/units/algebra/core/screens.dom.js:137
+#: src/units/algebra/topic/topic.dom.js:28
 msgid "The stored graph and what it is checked on are below."
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Asymptotes"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Intercepts"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Shaded set"
 msgstr ""
 
-#: src/units/algebra/core/screens.dom.js:145
+#: src/units/algebra/core/screens.dom.js:144
+#: src/units/algebra/topic/topic.dom.js:22
 msgid "Turning points, corners and end points"
 msgstr ""
 
@@ -125,42 +116,51 @@ msgid "Stored graph"
 msgstr ""
 
 #: src/units/algebra/core/screens.dom.js:152
+#: src/units/algebra/topic/topic.dom.js:29
 msgid "What the sketch is checked on"
 msgstr ""
 
 #: src/units/algebra/core/screens.dom.js:158
+#: src/units/algebra/topic/topic.dom.js:32
 msgid "{name}: {items}"
 msgstr ""
 
 #: src/units/algebra/core/screens.dom.js:159
+#: src/units/algebra/topic/topic.dom.js:33
 msgid "{name}: none"
 msgstr ""
 
 #: src/units/algebra/core/screens.dom.js:165
+#: src/units/algebra/topic/topic.dom.js:26
 msgid "Right when your number line shades this set with these ends. Nothing else is checked."
 msgstr ""
 
 #: src/units/algebra/core/screens.dom.js:166
+#: src/units/algebra/topic/topic.dom.js:27
 msgid "Right when your sketch has these intercepts, turning points, corners, end points and asymptotes. Nothing else is checked."
 msgstr ""
 
-#: src/units/algebra/core/unit.logic.js:43
+#: src/units/algebra/core/unit.logic.js:42
 msgid "No topic written yet."
 msgstr ""
 
-#: src/units/algebra/core/unit.logic.js:47
+#: src/units/algebra/core/unit.logic.js:46
 msgid "Algebra done: every topic and the end level."
 msgstr ""
 
-#: src/units/algebra/core/unit.logic.js:48
+#: src/units/algebra/core/unit.logic.js:47
 msgid "All {n} topics done. The end level is open."
 msgstr ""
 
-#: src/units/algebra/core/unit.logic.js:72
+#: src/units/algebra/core/unit.logic.js:58
+msgid "opens after the last topic"
+msgstr ""
+
+#: src/units/algebra/core/unit.logic.js:80
 msgid "end-level paper"
 msgstr ""
 
-#: src/units/algebra/core/unit.logic.js:72
+#: src/units/algebra/core/unit.logic.js:80
 msgid "end-level papers"
 msgstr ""
 
@@ -274,74 +274,6 @@ msgstr ""
 
 #: src/units/algebra/end-level/end-paper.element.js:305
 msgid "The next paper is not written yet."
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:10
-msgid "Have these at your desk before your first session."
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:14
-msgid "Plain white A4 paper, 80 g/m², in loose sheets. Write on one side."
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:19
-msgid "One pen with permanent black ink. Do not use a gel pen or an erasable pen. Cross a mistake through. Never erase it."
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:22
-msgid "No calculator. Every answer in this unit is exact."
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:27
-msgid "Number facts is Arithmetic's page and record, so a sheet you pass once counts here too."
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:35
-msgid "What you need"
-msgstr ""
-
-#: src/units/algebra/start/start.element.js:36
-msgid "What is written"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:28
-msgid "Try this problem"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:39
-msgid "The idea"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:39
-msgid "The ideas"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:41
-msgid "Idea pages"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:50
-msgid "Idea"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:50
-msgid "Idea {n} of {total}"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:55
-msgid "State the idea"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:55
-msgid "Worked examples"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:67
-msgid "Proofs to read"
-msgstr ""
-
-#: src/units/algebra/topic/topic.dom.js:72
-msgid "Statements to prove"
 msgstr ""
 
 #: src/units/algebra/content/bank/absolute-value-equations-and-graphs.js:default[0].prompt

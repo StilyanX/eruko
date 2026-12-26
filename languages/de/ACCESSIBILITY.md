@@ -2,7 +2,7 @@
 >
 > Dies ist eine Übersetzung. Sie enthält keine verbindlichen Bestimmungen. Wo die Fassungen voneinander abweichen, ist der englische Text verbindlich.
 >
-> Folgt dem englischen Text vom 2026-11-25. Absätze auf Englisch: 0.
+> Folgt dem englischen Text vom 2026-12-26. Absätze auf Englisch: 2.
 
 [English](../../ACCESSIBILITY.md) · **Deutsch** · [Français](../fr/ACCESSIBILITY.md) · [Italiano](../it/ACCESSIBILITY.md)
 
@@ -23,10 +23,10 @@ Was sonst eingebaut ist:
 - Wenn sich eine Schaltfläche beim Drücken selbst entfernt, geht der Fokus im selben Schritt zum nächsten Element, das man drücken kann, und wird in den sichtbaren Bereich gescrollt.
 - Eine Statuszeile auf jeder Lernseite sagt einem Screenreader, was sich geändert hat: die erste Zeile eines neuen Schritts, was ein Aufdecken zeigt, und die richtige Antwort nach einer falschen.
 - Eine Frage ist die Beschriftung oder die Beschreibung ihres Antwortfelds und bleibt sichtbar, wenn das Feld auf einem Telefon den Fokus erhält.
-- Eine gesperrte Schaltfläche zeigt ihren Grund darunter an, ab dem Moment, in dem sie gezeichnet wird. Der Grund wird als ihre Beschreibung vorgelesen.
+- _(Englisch)_ A locked button shows its reason beside it or over it, read as its description, from the moment it is drawn.
 - Eine Formel, ein Brett oder eine Abbildung, die breiter als ihre Spalte ist, scrollt in einem Kasten, den die Tastatur erreicht. Der Kasten ist nach seinem Inhalt und „scrollt seitwärts“ benannt.
 - Kein Bedienelement ist in einer Richtung kleiner als 44 Pixel, außer einem Link in einem Satz. Nichts spielt von selbst Ton ab.
-- „Vorlesen“ oben auf jeder Seite liest die Seite Satz für Satz vor und markiert den Satz, der gerade gelesen wird. Die Stimmen entstehen auf Ihrem Gerät, daher funktioniert es ohne Internet und in jedem Browser, und Mathematik wird in Worten vorgelesen.
+- _(Englisch)_ Listen, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words.
 
 Automatische Prüfungen finden nur einen Teil dessen, was Lernende behindert. Noch hat kein Mensch einen Screenreader getestet. Deshalb wird keine Einheit als „Ready“ ([`STATUS.md`](../../STATUS.md)) gekennzeichnet, bevor Lernende mit Behinderung sie als Freiwillige in einer Testrunde gelernt und keine offene Barriere mehr gefunden haben.
 

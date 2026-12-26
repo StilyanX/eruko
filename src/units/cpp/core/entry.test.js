@@ -2,11 +2,11 @@
 // pages, the one host it reaches, and its sections from the course file.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CPP_PART, RUNNER, START, UNIT } from './entry.logic.js'
+import { CPP_PART, RUNNER, UNIT } from './entry.logic.js'
 import { SECTIONS } from './course.gen.js'
 
 test('the entry: the course under Programming, its own record part, Start, Review and the work list', () => {
-  assert.equal(UNIT.title, 'C++ course')
+  assert.equal(UNIT.title, 'C++')
   assert.equal(UNIT.slug, 'explore/programming/cpp')
   assert.deepEqual(UNIT.discipline, { id: 'programming', name: 'Programming' })
   assert.equal(UNIT.order, 6)
@@ -16,9 +16,8 @@ test('the entry: the course under Programming, its own record part, Start, Revie
   assert.equal(RUNNER, 'http://127.0.0.1:8767')
   assert.deepEqual(
     UNIT.pages.map(p => p.file),
-    ['cpp/start', 'cpp/review', 'cpp/work']
+    ['cpp/start', 'cpp/work']
   )
-  assert.equal(UNIT.pages[0], START)
   assert.deepEqual(
     UNIT.sections?.slice(0, SECTIONS.length),
     SECTIONS,

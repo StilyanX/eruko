@@ -10,7 +10,7 @@ import { bankKindsOf } from '../../../kernel/maths-decode.logic.js'
 import { mathsUnit } from '../../../kernel/maths-unit.logic.js'
 import { BANK_KINDS } from './course.gen.js'
 import { COURSE, decodeArithmetic } from './decode.logic.js'
-import { proofRows, proofTopicState, proofsToday, topicDoneDay } from '../../../kernel/proofs.logic.js'
+import { proofRows, proofTopicState, topicDoneDay } from '../../../kernel/proofs.logic.js'
 import { LINE_IDS } from './end-lines.logic.js'
 import { drillLines, endPassed, gateOf, lineNext, linesPassed } from './end-level.logic.js'
 import { decodeFacts } from '../../../kernel/facts.logic.js'
@@ -21,7 +21,6 @@ const shared = mathsUnit({
   topics: COURSE,
   bank: bankKindsOf(BANK_KINDS),
   topicState: proofTopicState,
-  proofsToday,
   mastered: true,
   doneDay: topicDoneDay,
   examples: 'ar-examples'
@@ -42,7 +41,9 @@ export function endGate(r, today) {
   const math = decodeArithmetic(r.math ?? {})
   const finished = new Set(
     (UNIT.sections ?? [])
-      .filter(s => COURSE.slice(s.first - 1, s.last).every(topic => proofTopicState(topic, math).finished))
+      .filter(s =>
+        COURSE.slice(s.first - 1, s.last).every(topic => proofTopicState(topic, math).finished)
+      )
       .map(s => s.title)
   )
   return gateOf(math.end ?? {}, decodeFacts(r.facts ?? {}), finished, today)
@@ -69,11 +70,26 @@ function dated(r, today) {
   return [
     ...(facts ? [facts] : []),
     ...(open
-      ? [{ one: t('end-level sheet'), many: t('end-level sheets'), to, dates: LINE_IDS.map(id => lineNext(end.lines?.[id])).filter(isDate) }]
+      ? [
+          {
+            one: t('end-level sheet'),
+            many: t('end-level sheets'),
+            to,
+            dates: LINE_IDS.map(id => lineNext(end.lines?.[id])).filter(isDate)
+          }
+        ]
       : []),
     ...(mixed ? [mixed] : []),
     ...(open
-      ? [{ one: t('end-level line'), many: t('end-level lines'), to, dates: [], fresh: drillLines(end, today, gate), ...(mixed?.hold ? { hold: true } : {}) }]
+      ? [
+          {
+            one: t('end-level line'),
+            many: t('end-level lines'),
+            to,
+            dates: [],
+            fresh: drillLines(end, today, gate)
+          }
+        ]
       : []),
     ...rest,
     ...proofRows(COURSE, math, { ...shared, anchor: 'ar-proofs' })
@@ -120,11 +136,17 @@ export const unit = {
     const rows = shared.rows(r, today)
     const done = finished(r)
     const math = decodeArithmetic(r.math ?? {})
-    // The end level, once open and until passed, says how many lines stand passed.
-    const endState =
-      endGate(r, '').open.length && !done.has('end-level')
-        ? { state: t('{n} of {total} passed', { n: linesPassed(math.end ?? {}), total: LINE_IDS.length }) }
-        : {}
+    // The end level says what opens it, then, until passed, how many lines stand passed.
+    const endState = done.has('end-level')
+      ? {}
+      : endGate(r, '').open.length
+        ? {
+            state: t('{n} of {total} passed', {
+              n: linesPassed(math.end ?? {}),
+              total: LINE_IDS.length
+            })
+          }
+        : { to: undefined, opens: t('opens after Number facts') }
     return {
       ...rows,
       top: rows.top.map(row => ({

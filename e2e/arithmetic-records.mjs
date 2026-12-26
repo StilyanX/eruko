@@ -76,6 +76,32 @@ export function mathPlainFirst() {
   return { ...r, list: { ...r.list, 't40-k1': answered, 't40-k1-p01': answered } }
 }
 
+/**
+ * Every kind of the course done long ago and every number fact passed, by storage key: `due` kinds
+ * back today, and the first `answered` of them already answered today.
+ * @param {number} due
+ * @param {number} [answered]
+ */
+export function mathDue(due, answered = 0) {
+  const ids = COURSE.flatMap(t => t.kinds.map(k => k.id))
+  const far = addDays(today, 30)
+  return {
+    'aether-math-arithmetic': {
+      retired: Object.fromEntries(ids.map(id => [id, ago(50)])),
+      list: Object.fromEntries(
+        ids.map((id, i) => [
+          id,
+          [
+            { date: ago(9), right: true, next: i < due ? today : far },
+            ...(i < answered ? [{ date: today, right: true, next: far }] : [])
+          ]
+        ])
+      )
+    },
+    'aether-math-facts': factsAllPassed()
+  }
+}
+
 /** A learner who has begun, with nothing due today. */
 function mathResting() {
   return { list: { 't1-k1-p02': [{ date: ago(1), right: true, next: addDays(today, 4) }] } }

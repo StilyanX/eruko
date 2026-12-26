@@ -1,0 +1,92 @@
+@layer unit {
+  /* The drawings of a lesson's cases (drawings.dom.js), each quantity in its colour. */
+  arithmetic-topic .draw-line {
+    position: relative;
+    font-size: 1.1rem;
+  }
+  arithmetic-topic .draw-put {
+    padding: 34px 0 20px;
+    touch-action: pan-y;
+    cursor: pointer;
+    border-radius: 18px;
+  }
+  arithmetic-topic .draw-told {
+    padding-top: 34px;
+  }
+  /* The mark the learner set, over the line's own width. */
+  arithmetic-topic .draw-own {
+    position: absolute;
+    top: 0;
+    right: 2.5em;
+    bottom: 0;
+    left: 2.5em;
+    pointer-events: none;
+  }
+  arithmetic-topic .draw-own span {
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 28px;
+    margin-left: -9px;
+    border: solid transparent;
+    border-width: 16px 9px 0;
+    border-top-color: var(--text);
+  }
+  arithmetic-topic .draw-two {
+    display: grid;
+    gap: 1.4rem;
+  }
+  arithmetic-topic .draw-shape {
+    display: block;
+    width: 100%;
+    max-height: var(--tall, 34dvh);
+    height: auto;
+    overflow: visible;
+  }
+  arithmetic-topic .draw-shape text {
+    font-size: 30px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: var(--text);
+  }
+  arithmetic-topic .c1 {
+    fill: var(--v1);
+  }
+  arithmetic-topic .c2 {
+    fill: var(--v2);
+  }
+  arithmetic-topic .c3 {
+    fill: var(--v3);
+  }
+  arithmetic-topic .c4 {
+    fill: var(--text);
+  }
+  arithmetic-topic .open {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 2;
+  }
+  arithmetic-topic .cut {
+    fill: none;
+    stroke: var(--raised);
+    stroke-width: 1;
+  }
+  arithmetic-topic .rim {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1.5;
+  }
+  arithmetic-topic .brace {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.5;
+  }
+  @media (min-width: 62.5em) {
+    arithmetic-topic .draw-line {
+      font-size: 1.5rem;
+    }
+    arithmetic-topic .draw-shape text {
+      font-size: 27px;
+    }
+  }
+}

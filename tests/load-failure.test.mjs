@@ -1,4 +1,4 @@
-// Which failures count as a page's code not arriving (the failure page says offline or new version).
+// Which failures count as a page's code not arriving (the failure page says offline, or a busy site).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isChunkError } from '../src/shell/load-failure.js'

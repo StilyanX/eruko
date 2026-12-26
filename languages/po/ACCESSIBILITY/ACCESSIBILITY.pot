@@ -4,7 +4,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-English-Date: 2026-11-25\n"
+"X-English-Date: 2026-12-26\n"
 
 #: ACCESSIBILITY.md
 msgid "Accessibility"
@@ -55,7 +55,7 @@ msgid "A question is the label or the description of its answer field, and stays
 msgstr ""
 
 #: ACCESSIBILITY.md
-msgid "A locked button shows its reason under it, read as its description, from the moment it is drawn."
+msgid "A locked button shows its reason beside it or over it, read as its description, from the moment it is drawn."
 msgstr ""
 
 #: ACCESSIBILITY.md
@@ -67,7 +67,7 @@ msgid "No control is smaller than 44 pixels either way, save a link inside a sen
 msgstr ""
 
 #: ACCESSIBILITY.md
-msgid "Read aloud, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words."
+msgid "Listen, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words."
 msgstr ""
 
 #: ACCESSIBILITY.md

@@ -1,0 +1,89 @@
+@layer shell {
+  /* Your answers: the courses kept here and how many answers each has, or what a copy and what is here come to. */
+  .answers .st-stage {
+    flex: 1;
+    place-items: center;
+  }
+  .answers .st-stage:has(.answers-list) {
+    place-items: start;
+  }
+  .answers-list {
+    width: 100%;
+  }
+  .answers-list > p {
+    margin-bottom: 10px;
+    color: var(--text-2);
+  }
+  .answers-bars {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+    list-style: none;
+  }
+  .answers-bars p {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .answers-bars b {
+    font-weight: var(--weight-head);
+  }
+  .answers-bars i {
+    display: block;
+    height: 26px;
+    background: var(--text);
+    border-radius: 7px;
+    forced-color-adjust: none;
+  }
+  .answers-bars .answers-thin i {
+    border-radius: 4px;
+  }
+  .answers-bars .answers-sum i {
+    background: var(--kept);
+  }
+  .answers-sum p {
+    font-weight: var(--weight-head);
+  }
+  .answers-erase {
+    /* Clear of the button that rests above the menu. */
+    scroll-margin-bottom: calc(var(--menu-h) + 7rem);
+    padding: 4px 0 8px;
+    line-height: 1.45;
+  }
+  .answers-erase .actions {
+    flex-flow: row wrap;
+  }
+  .answers-erase .btn {
+    flex: none;
+    width: auto;
+    margin-inline: 0;
+    padding-inline: 1.2rem;
+  }
+  @media (min-width: 62.5em) {
+    .answers .st-stage {
+      padding: 3rem max(3rem, 6vw);
+    }
+    .answers .st-stage:has(.answers-list) {
+      padding: 3rem var(--content-end);
+    }
+    .answers-list > p {
+      margin-bottom: 1rem;
+      font-size: 1.45rem;
+    }
+    .answers-bars {
+      gap: 2.2rem;
+    }
+    .answers-bars p {
+      margin-bottom: 0.8rem;
+      font-size: 1.5rem;
+    }
+    .answers-bars i {
+      height: 4.2rem;
+      border-radius: 1rem;
+    }
+    .answers-bars .answers-thin i {
+      border-radius: 0.5rem;
+    }
+  }
+}

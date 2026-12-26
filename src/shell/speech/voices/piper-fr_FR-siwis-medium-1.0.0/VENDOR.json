@@ -2,7 +2,7 @@
   "name": "Piper voice fr_FR-siwis-medium",
   "version": "1.0.0",
   "licence": "CC BY 4.0 (dataset); Piper MIT",
-  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
   "fetchedBy": "node scripts/voices.mjs (the model is too large for the repository)",
   "files": {
     "model.onnx": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",

@@ -2,7 +2,7 @@
 >
 > Ceci est une traduction. Elle n’énonce aucune condition contraignante. Le texte anglais fait foi en cas de divergence.
 >
-> Suit le texte anglais du 2026-11-25. Paragraphes affichés en anglais : 0.
+> Suit le texte anglais du 2026-12-26. Paragraphes affichés en anglais : 6.
 
 [English](../../README.md) · [Deutsch](../de/README.md) · **Français** · [Italiano](../it/README.md)
 
@@ -12,19 +12,19 @@ Essayez-la sur https://stilyanx.github.io/eruko/. Vous n’installez rien, et vo
 
 Eruko est une application d’étude gratuite pour chaque apprenant. Elle fonctionne dans un navigateur. Elle n’a ni compte ni pistage, et vos données restent sur vos propres appareils.
 
-Vous pouvez ouvrir n’importe quelle page à tout moment.
+_(anglais)_ Every course opens on its first lesson. You can start with any of them.
 
-## Unités
+## _(anglais)_ Courses
 
-Chaque unité enseigne une matière. La page de démarrage d’une unité indique ce dont l’unité a besoin avant sa première séance. Une unité est son dossier dans `src/units/` : `npm run gen` liste pour l’application chaque dossier qui s’y trouve, si bien qu’une unité s’ajoute ou se retire avec son dossier et `npm run gen`. [`STATUS.md`](../../STATUS.md) classe chaque unité « Draft », « Testing » ou « Ready ». [`PRACTICE.md`](../../PRACTICE.md) indique ce qui revient pour l’entraînement, et quand.
+_(anglais)_ Each course teaches one subject. In the code a course is called a unit, and it is its folder in `src/units/`: `npm run gen` lists every folder there for the app, so a unit is added or removed with its folder and `npm run gen`. [`STATUS.md`](../../STATUS.md) labels each unit Draft, Testing or Ready. [`PRACTICE.md`](../../PRACTICE.md) says what comes back for practice, and when.
 
-| Unité | Discipline | Cours |
+| _(anglais)_ Cours | Subject | What it holds |
 | --- | --- | --- |
 | Arithmétique | Mathématiques | 51 sujets en 7 sections, faits numériques, exercices variés et un niveau final |
 | Algèbre | Mathématiques | 145 sujets en 23 sections, de la première équation aux problèmes d’olympiade, exercices variés et un niveau final |
 | Augustus | Biographie | 56 leçons |
 | Cours de go | Go | Les règles du go en 5 parties, puis 22 types de problèmes en 3 sections |
-| Cours de C++ | Programmation | 74 types de programmes en 2 sections, puis le parcours de langage : 304 types en 9 étapes |
+| _(anglais)_ C++ | Programmation | 74 types de programmes en 2 sections, puis le parcours de langage : 304 types en 9 étapes |
 
 ## Ce qu’Eruko refuse
 
@@ -45,7 +45,7 @@ Vos données restent sur vos propres appareils. Eruko n’envoie rien sur vous �
 
 Quand `npm start` sert Eruko, l’application garde aussi les données sur l’ordinateur qui la sert, dans `~/.local/share/eruko` ou dans le dossier que `ERUKO_DATA` indique, si bien que chaque appareil qui l’ouvre à cet endroit partage les mêmes données. Un enregistrement fait pendant que cet ordinateur est injoignable attend dans le navigateur et part quand l’ordinateur redevient joignable. Avec `ERUKO_DATA=off`, chaque navigateur garde seul ses propres données. Un simple serveur web ([`DEPLOY.md`](../../DEPLOY.md)) ne garde aucune donnée.
 
-Paramètres enregistre un fichier de sauvegarde en JSON, un format de texte simple. Charger un fichier de sauvegarde remplace toutes les données.
+_(anglais)_ Your answers, in Settings, saves a copy as one file in JSON, a plain text format. Bringing back a copy replaces every record.
 
 ## Le projet
 

@@ -143,7 +143,8 @@ createServer((req, res) => {
     // A logic file's test (<stem>.test.js) sits beside it in src/ and is never one of the app's files.
     if (!file || !file.startsWith(SRC) || file.endsWith('.test.js'))
       return void res.writeHead(404).end('Not found')
-    if (!(await isFile(file)) && url.pathname.startsWith(BASE)) file = path.join(SRC, 'index.html')
+    // An address with no file ending is a page of the app; a missing file is missing, as on the real host.
+    if (!(await isFile(file)) && url.pathname.startsWith(BASE) && !path.extname(file)) file = path.join(SRC, 'index.html')
     if (!(await isFile(file))) return void res.writeHead(404).end('Not found')
     res.writeHead(200, {
       'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream',

@@ -1,10 +1,11 @@
-// Hides: the C++ course's entry in the app's list of units: its title, address, description,
+// Hides: the C++ course's entry in the app's list of units: its title, address,
 // sources, pages and the sections of its unit page.
 // The shell lists every unit's entry (shell/registry.js), through the unit's manifest.
-import { reviewPage, startPage } from '../../../kernel/pages.logic.js'
+import { startPage } from '../../../kernel/pages.logic.js'
 import { t } from '../../../kernel/text.logic.js'
 import { KINDS, SECTIONS } from './course.gen.js'
 import { STAGES, TRACK } from './track.gen.js'
+import { SIGN } from './sign.logic.js'
 
 /**
  * The language track's stages on the unit page, each a run of the track's kinds numbered on from
@@ -30,25 +31,22 @@ const TRACK_SECTIONS = STAGES.flatMap(st => {
  */
 export const CPP_PART = { name: 'cpp', key: 'aether-cpp', title: 'C++' }
 
-/** The Start page, which the unit page's first row opens. */
-export const START = startPage('cpp')
-
 /** The runner on this computer, which compiles and runs every program. */
 export const RUNNER = 'http://127.0.0.1:8767'
 
 /** @type {import('../../../kernel/pages.logic.js').Unit} */
 export const UNIT = {
-  // not "C++": a crumb or a link reading "Programming › C++" names the language, not the course
-  title: t('C++ course'),
+  // Kept: a name
+  title: 'C++',
+  className: 'lrn-sheet',
   slug: 'explore/programming/cpp',
+  line: t('Programming, from the first line'),
+  sign: SIGN,
   discipline: { id: 'programming', name: t('Programming') },
   order: 6,
   parts: [CPP_PART],
   // The contest record is pasted, so the page never reads AtCoder itself.
   hosts: { connect: [RUNNER] },
-  description: t(
-    'Write C++ programs that do what a statement asks, one kind of program at a time. For each kind, read a worked example, fill the state table of a traced program, predict what a changed example prints, put a Parsons problem in order, then write a problem alone. Once a kind is done, find and fix the fault in a program of it. Write each program whole in C++23 and press Check once; the hidden tests run. Sit one rated AtCoder contest a week. Each problem comes back on its date.'
-  ),
   // A source's title, author and the programs it names are kept; what the unit takes from it is
   // the line around them.
   sources: [
@@ -75,11 +73,13 @@ export const UNIT = {
       title: t("{source}'s C++ track, the kinds after the twelve and their tests", {
         source: 'Exercism'
       }),
-      author: t('{name} and its contributors', { name: 'Exercism' })
+      author: t('{name} and its contributors', { name: 'Exercism' }),
+      licence: 'MIT License'
     },
     {
       title: t('{source}, the test runner of function problems', { source: 'Catch2 v2' }),
-      author: t('the {name} authors', { name: 'Catch2' })
+      author: t('the {name} authors', { name: 'Catch2' }),
+      licence: 'Boost Software License 1.0'
     },
     {
       title: t("{source}, the order of the track's stage 2", {
@@ -176,8 +176,7 @@ export const UNIT = {
     }
   ],
   pages: [
-    START,
-    reviewPage('cpp'),
+    startPage('cpp'),
     { title: t('Work list'), slug: 'work', file: 'cpp/work', repeats: true }
   ],
   // The twelve whole-program kinds, then the kinds after them, by the runs the course file names; then

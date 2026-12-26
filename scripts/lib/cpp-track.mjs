@@ -429,7 +429,7 @@ async function build(text, s, o = {}) {
   const made = s.device
     ? await gpu(() => spawned(path.join(CUDA, 'bin', 'nvcc'), [...deviceArgs(s, compilerPath(), DEVICE_LEVEL, CUDA), '--resource-usage', '-o', out, file], { cwd: dir, env }))
     : await host(() => spawned(COMPILER, [...hostArgs(s), '-o', out, file, ...hostLibs(s, TOOLS_DIR)], { cwd: dir, env }))
-  const said = `${made.stderr}${made.stdout}`.split(`${dir}/`).join('')
+  const said = `${made.stderr}${made.stdout}`.split(`${dir}/`).join('').split(`${CUDA}/`).join('cuda/')
   /** @type {Built} */
   let built
   if (made.code !== 0) built = { compiled: false, error: said, errors: errorLines(said, file) }

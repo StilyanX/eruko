@@ -3,7 +3,7 @@
 // core/session.logic.js hands these moves here and its core/session.dom.js runs what comes back:
 // the record to write, and the effects as data. Pure functions, tested in
 // tests/study-session.test.mjs.
-import { askAgain, askedAgain, writeLine } from './days.logic.js'
+import { askAgain, askedAgain, retried, writeLine } from './days.logic.js'
 import { unreachable } from './invariant.logic.js'
 import { START, kindLines, placeOf } from './practice.logic.js'
 import { afterAnswer, freshProblem } from './steps.logic.js'
@@ -371,7 +371,8 @@ function mixAnswered(record, { problem, lost, right, day }) {
   const retry = askedAgain(record.again, key, day)
   const kept = retry ? record : marked(record, problem, lost !== null, right, day, false)
   const after = retry ? record : reopened(kept, problem, lost !== null, day)
-  const again = retry || kept !== record ? askAgain(record.again, key, !right, day) : record.again
+  const asked = retry || kept !== record ? askAgain(record.again, key, !right, day) : record.again
+  const again = retry && asked ? retried(asked, right) : asked
   return {
     record: {
       ...after,
@@ -448,7 +449,8 @@ function mixChanged(record, { problem, lost, day }) {
   // A retry's mark changed changes only that.
   if (mix?.again) {
     return {
-      record: { ...record, again, mix: { ...mix, phase: right ? 'right' : 'wrong' } },
+      // the retry's count stays; only its right count follows the changed mark
+      record: { ...record, again: { ...again, right: Math.max(0, (again.right ?? 0) + (right ? 1 : -1)) }, mix: { ...mix, phase: right ? 'right' : 'wrong' } },
       effects: [say(right ? t('The mark is now right.') : wrongWords(t('The mark is now wrong.'), lost, ''))]
     }
   }

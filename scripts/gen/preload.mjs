@@ -2,7 +2,8 @@
 // only once the one that imports it has arrived: on a slow connection the chain of round trips,
 // not the bytes, decides how long the first page takes. This writes into src/index.html, between
 // its two preload markers, a preload of every stylesheet style/main.css imports (so they arrive
-// with it, not one round trip after), and one <link rel=modulepreload> for every
+// with it, not one round trip after), and in the template the page starts from (its inline script),
+// with the start-up script, one <link rel=modulepreload> for every
 // module the first screen needs (the start-up script, the shell, each unit's manifest from the
 // unit list, and everything they import statically), so the browser fetches them all at once.
 // (The record's SQLite is loaded by its worker, which a page's preload does not reach.) A unit's
@@ -57,7 +58,10 @@ const sheets = importsOfCss(path.join(SRC, 'style', 'main.css')).map(href)
 const lines = [
   START,
   ...sheets.map(m => `    <link rel="preload" as="style" href="${m}">`),
-  ...modules.map(m => `    <link rel="modulepreload" href="${m}">`),
+  '    <template id="start">',
+  ...modules.map(m => `      <link rel="modulepreload" href="${m}">`),
+  '      <script type="module" src="shell/main.js"></script>',
+  '    </template>',
   `    ${END}`
 ]
 const page = readFileSync(PAGE, 'utf8')

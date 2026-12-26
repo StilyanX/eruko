@@ -7,7 +7,7 @@ import { UNIT } from './entry.logic.js'
 import { bankKindsOf } from '../../../kernel/maths-decode.logic.js'
 import { mathsUnit } from '../../../kernel/maths-unit.logic.js'
 import { t } from '../../../kernel/text.logic.js'
-import { proofRows, proofTopicState, proofsToday, topicDoneDay } from '../../../kernel/proofs.logic.js'
+import { proofRows, proofTopicState, topicDoneDay } from '../../../kernel/proofs.logic.js'
 import { BANK_KINDS } from './course.gen.js'
 import { COURSE, courseDone, decodeAlgebra } from './decode.logic.js'
 import { endPassed, endState, lostProblems } from './end-level.logic.js'
@@ -19,7 +19,6 @@ const shared = mathsUnit({
   bank: bankKindsOf(BANK_KINDS),
   topicState: proofTopicState,
   lost: lostProblems,
-  proofsToday,
   mastered: true,
   doneDay: topicDoneDay,
   examples: 'al-examples'
@@ -55,7 +54,16 @@ export const unit = {
   rows: (r, today) => {
     const rows = shared.rows(r, today)
     const done = finished(r)
-    return { ...rows, top: rows.top.map(row => ({ ...row, done: done.has(String(row.key)) })) }
+    // The end level says what opens it until the last topic is done.
+    const shut = courseDone(decodeAlgebra(r.algebra ?? {})) ? {} : { to: undefined, opens: t('opens after the last topic') }
+    return {
+      ...rows,
+      top: rows.top.map(row => ({
+        ...row,
+        done: done.has(String(row.key)),
+        ...(row.key === 'end-level' ? shut : {})
+      }))
+    }
   },
   /**
    * The dated list: the number facts and mixed practice, then the proofs read, topic by topic.

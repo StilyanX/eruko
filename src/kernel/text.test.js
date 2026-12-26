@@ -35,6 +35,11 @@ test('a line the language lacks comes back in English and is marked as English',
   assert.equal(isEnglish('Page 2'), false)
 })
 
+test('a value that ends in a full stop is followed by no second one', () => {
+  assert.equal(t('Back on {day}.', { day: '29. Dez.' }), 'Back on 29. Dez.')
+  assert.equal(t('Back on {day}.', { day: '29 Dec' }), 'Back on 29 Dec.')
+})
+
 test('a gap with no value is left as written, for the screen to fill', () => {
   assert.equal(t('There is no page at {path}.'), 'There is no page at {path}.')
   assert.equal(t('{a} and {b}', { a: 'x' }), 'x and {b}')

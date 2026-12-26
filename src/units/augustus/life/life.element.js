@@ -1,14 +1,18 @@
 // Hides: the life's page and which screen it shows. It shows the item the work list names, under
-// the last telling's mark while it may still be changed. The page keeps one title, the life's; its
-// one section names the lesson in hand.
+// the last telling's mark while it may still be changed. The page's title is the life's, with the
+// lesson in hand; its one section is named for a screen reader alone, since each screen has its own
+// heading.
 import { COURSE } from '../core/course.gen.js'
 import { lifeId } from '../core/decode.logic.js'
+import { UNIT } from '../core/entry.logic.js'
+import { stepOf } from '../core/lesson.logic.js'
 import { learningNow, lifeAction } from '../core/next.logic.js'
 import { livesStore, record, send } from '../core/session.dom.js'
 import { dayName } from '../../../kernel/days.logic.js'
 import { unreachable } from '../../../kernel/invariant.logic.js'
 import { t } from '../../../kernel/text.logic.js'
 import { clock, today } from '../../../parts/clock.dom.js'
+import { placeSaid, standAt, standing } from '../../../parts/letter.dom.js'
 import '../../../parts/study-page.element.js'
 import { actions, choice } from '../../../parts/study.dom.js'
 import { Screen, h } from '../../../parts/view.dom.js'
@@ -19,7 +23,6 @@ import './next-life.element.js'
 import './pair.element.js'
 import './recall.element.js'
 import './stuck.element.js'
-import './you.element.js'
 
 /**
  * The item in hand, on the life's page.
@@ -50,8 +53,6 @@ function todayView(action) {
           h('augustus-level-check', { key: `level-${action.life}`, '.life': action.life }),
         h('augustus-next-life', { key: `next-${action.life}`, '.life': action.life })
       ]
-    case 'you':
-      return h('augustus-you', { key: 'you' })
     case 'none':
       return h(
         'p',
@@ -103,14 +104,42 @@ function roundDoneView(s, action) {
 }
 
 /**
- * The page's one section: the item in hand.
- * @returns {import('../../../parts/study-page.element.js').StudyPageConfig}
+ * Where the item in hand stands, in the bar and to who hears the page: the lesson with its step, or
+ * what the screen is. Each screen read is a step, and so is each part of the work after them. A
+ * telling says its own place, its items counted as they are judged (recall.element.js).
+ * @param {import('../core/next.logic.js').Action} action
  */
-function configOf() {
-  const action = lifeAction(record(), COURSE, today())
-  const name = action.kind === 'lesson' ? t('Lesson {n}', { n: action.lesson + 1 }) : t('Today')
+function placeOf(action) {
+  switch (action.kind) {
+    case 'lesson': {
+      const { n, total } = stepOf(record(), action)
+      return t('{title}, step {n} of {total}', { title: t('Lesson {n}', { n: action.lesson + 1 }), n, total })
+    }
+    case 'recall':
+      return placeSaid() || t('Tell the whole life')
+    case 'end':
+      return t('End level')
+    case 'pair':
+      return t('Compare two lives')
+    case 'level':
+    case 'next-life':
+      return t('The next life')
+    case 'stuck':
+    case 'none':
+      return UNIT.title
+    default:
+      return unreachable(action)
+  }
+}
+
+/**
+ * The page's one section: the item in hand.
+ * @param {import('../core/next.logic.js').Action} action
+ */
+function configOf(action) {
+  const name = placeOf(action)
   return {
-    named: true,
+    title: name,
     sections: [
       {
         id: 'au-today',
@@ -127,10 +156,16 @@ export class AugustusLife extends Screen {
   setup() {
     this.watch(livesStore())
     this.watch(clock)
+    this.watch(standing)
+    // An older Eruko once put a sample in the record.
+    if (record().sample) send({ t: 'drop-sample' })
   }
 
   view() {
-    return h('ae-study-page', { '.slug': this.slug, '.config': configOf() })
+    const action = lifeAction(record(), COURSE, today())
+    const config = configOf(action)
+    if (action.kind !== 'recall') standAt(config.title)
+    return h('ae-study-page', { '.slug': this.slug, '.config': config })
   }
 }
 customElements.define('augustus-life', AugustusLife)

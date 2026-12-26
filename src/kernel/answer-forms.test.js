@@ -35,7 +35,7 @@ const CASES = [
   ['rounded', '3500', ['3500', '3 500'], ['3500.0', '3.5*10^3', '3499']],
   ['factorPairs', '1, 28; 2, 14; 4, 7', ['1,28;2,14;4,7', '4, 7; 2, 14; 28, 1', '2,14 ; 7,4 ; 1,28'], ['1, 28; 2, 14', '1, 28; 2, 14; 4, 7; 7, 4', '1, 28, 2, 14, 4, 7', '1, 28; 2, 14; 4, 8']],
   ['factorPairs', '1, -4; -1, 4; 2, -2', ['-4, 1; 4, -1; -2, 2'], ['1, 4; 2, 2', '1, -4; -1, 4']],
-  ['expression', '-(4/3)*pi', ['-(4/3)*pi', '-4*pi/3', 'pi*(-4/3)'], ['4*pi/3', '-4/3', '-4/(3*pi)', '-4pi/3']],
+  ['expression', '-(4/3)*pi', ['-(4/3)*pi', '-4*pi/3', 'pi*(-4/3)', '-4pi/3'], ['4*pi/3', '-4/3', '-4/(3*pi)', '-4/3pi', '4pi/3']],
   ['collected', '3*x^2+x-10', ['3*x^2+x-10', 'x-10+3*x^2', '-10+x+3*x^2'], ['(x+2)*(3*x-5)', '3*x^2-5*x+6*x-10', '3*x^2+x+10', '3*x*x+x-10', 'x*(3*x+1)-10', '3*x^2+1*x-10', '3*x^(4/2)+x-10', '3*x^2+x^1-10', '3*x^2+x/1-10', '3*x^2.0+x-10']],
   ['collected', 'a^2-b^2', ['a^2-b^2', '-b^2+a^2'], ['(a-b)*(a+b)', 'a^2+a*b-a*b-b^2', 'a^2+b^2']],
   ['collected', '0', ['0'], ['x-x', '1', '0*x']],
@@ -115,7 +115,7 @@ test('an answer is read before it is marked: what has no value, or is the wrong 
     const r = reading(typed, stored)
     assert.equal(r.ok ? null : readMessage(r.error), message, typed)
   }
-  no('2x', '2*x', 'Use * between factors.')
+  no('1/2x', 'x/2', 'Use * between factors.')
   no('1/0', '3', 'A division by zero has no value.')
   no('sqrt(-4)', '2', 'A negative number has a power only for a whole index.')
   no('(x+1)^1000', 'x', 'This answer is too long to read.')

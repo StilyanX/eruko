@@ -18,17 +18,20 @@ A web server keeps no shared record: each browser keeps its own. Only `npm start
 
 ## What a learner downloads
 
-- First visit: the first page shows after about 650 KB.
-- After that, in the background: the whole app once, about 2.8 MB with Brotli (16.5 MB uncompressed). Every page then opens with no connection.
-- A new version: only the files that changed.
+- First visit: about 30 requests and 2 MB: the page and its styles, then two packs, what the first screen needs and the rest of the app.
+- A course, when it is opened: its own pack once, from under 0.1 MB to 6 MB, and as much again for another language than English. The app and that course then open with no connection. A download that ends sooner goes on at the next visit.
+- A new version: only the files that changed, or a pack where more than 40 files of it did.
+
+The packs are in `src/packs/`, written by `node scripts/packs.mjs`. On a server without them the app asks for the same files one by one, four at a time.
 
 ## GitHub Pages
 
-GitHub Pages serves this repository's copy at https://stilyanx.github.io/eruko/. On every push to `main`, the workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) uploads `src/` as committed, and Pages serves it. Pages differs from the list above in three ways:
+GitHub Pages serves this repository's copy at https://stilyanx.github.io/eruko/. On every push to `main`, the workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) uploads `src/` as committed, and Pages serves it. Pages differs from the list above in four ways:
 
-- Pages cannot send an address that names no file to `index.html`. It sends `404.html` instead, with status 404. So the workflow copies `index.html` to `404.html`: a link opened straight into a page loads the app, and the app shows that page.
-- Pages lets the browser keep each file for 10 minutes. The service worker asks past that copy, so it still finds a new version at once.
-- Pages sends gzip, not Brotli. The whole app is about 3.4 MB with gzip.
+- Pages cannot send an address that names no file to `index.html`. It sends `404.html` instead, with status 404. So the workflow copies `index.html` to `404.html`: a link opened straight into a page loads the app, and the app shows that page. It also writes the packs.
+- Pages lets the browser keep each file for 10 minutes. The service worker asks past a copy that is not the listed file, so it still finds a new version at once.
+- Pages limits how many files one visitor may ask for in a short time, and answers 429 past that. The app then rests a minute or longer before it asks again.
+- Pages sends gzip, not Brotli.
 
 On the site, the Go relay and the C++ runner still run on your own computer. When you start each one, add `--origin https://stilyanx.github.io`, as the README says. Your browser may ask whether the site may reach apps on your device: say yes.
 
@@ -91,6 +94,7 @@ HOST=you@example.org
 R=$(git rev-parse --short HEAD)
 SSH='ssh -o ServerAliveInterval=15 -o ServerAliveCountMax=8'
 npm run gen && git diff --quiet || echo 'Stop: generate and commit before you upload'
+node scripts/packs.mjs
 ```
 
 Send the files. Only the bytes that changed since the version being served cross the link; the rest are linked from it on the server. The served version does not change during the upload, so a dropped link breaks nothing: run the same command again.
@@ -123,7 +127,7 @@ curl -sI "$U/record/sqlite-3.54.0/sqlite3.mjs" | grep -i '^content-type'     # t
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "$U/explore/mathematics"   # 200 text/html
 ```
 
-Then open the address in a browser: the page titled "Units" shows.
+Then open the address in a browser: Home shows, with a Start button.
 
 ## 4. Go back to an earlier version
 

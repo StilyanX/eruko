@@ -6,6 +6,7 @@ import './end-sheet.element.js'
 
 /** @type {import('../../../parts/study-page.element.js').StudyPageConfig} */
 const config = {
+  card: true,
   sections: [{ id: 'ar-end', title: t('End level'), content: h('arithmetic-end-sheet', null) }]
 }
 

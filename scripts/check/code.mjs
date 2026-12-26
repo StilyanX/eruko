@@ -162,6 +162,7 @@ const ROOT = new Set([
   'index.html',
   'sw.js',
   'sw-manifest.gen.js',
+  'packs', // scripts/packs.mjs writes it for the site; not committed
   'shell',
   'style',
   'kernel',

@@ -40,7 +40,9 @@ msgstr "Fakten"
 #: src/units/arithmetic/core/end-lines.logic.js:47
 #: src/units/arithmetic/core/end-lines.logic.js:67
 #: src/units/arithmetic/core/entry.logic.js:71
-#: src/units/arithmetic/number-facts/number-facts.element.js:10
+#: src/units/arithmetic/end-level/end-sheet.element.js:440
+#: src/units/arithmetic/number-facts/fact-drill.element.js:374
+#: src/units/arithmetic/number-facts/number-facts.element.js:11
 msgid "Number facts"
 msgstr "Grundwissen Zahlen"
 
@@ -50,7 +52,7 @@ msgstr "Summen"
 
 #: src/units/arithmetic/core/end-lines.logic.js:48
 #: src/units/arithmetic/core/end-lines.logic.js:56
-#: src/units/arithmetic/core/entry.logic.js:138
+#: src/units/arithmetic/core/entry.logic.js:135
 msgid "Number theory"
 msgstr "Zahlentheorie"
 
@@ -76,14 +78,14 @@ msgstr "Quadratzahlen"
 #: src/units/arithmetic/core/end-lines.logic.js:51
 #: src/units/arithmetic/core/end-lines.logic.js:52
 #: src/units/arithmetic/core/end-lines.logic.js:53
-#: src/units/arithmetic/core/entry.logic.js:135
+#: src/units/arithmetic/core/entry.logic.js:132
 msgid "Whole numbers"
 msgstr "Nichtnegative ganze Zahlen"
 
 #: src/units/arithmetic/core/end-lines.logic.js:50
 #: src/units/arithmetic/core/end-lines.logic.js:54
 #: src/units/arithmetic/core/end-lines.logic.js:55
-#: src/units/arithmetic/core/entry.logic.js:136
+#: src/units/arithmetic/core/entry.logic.js:133
 msgid "Fractions, percent and ratio"
 msgstr "Brüche, Prozent und Verhältnis"
 
@@ -343,12 +345,12 @@ msgid "Whole-number classes"
 msgstr "Ganzzahlklassen"
 
 #: src/units/arithmetic/core/entry.logic.js:75
-#: src/units/arithmetic/mixed-practice/mixed-practice.element.js:42
+#: src/units/arithmetic/mixed-practice/mixed-practice.element.js:43
 msgid "Mixed practice"
 msgstr "Gemischte Übungen"
 
 #: src/units/arithmetic/core/entry.logic.js:79
-#: src/units/arithmetic/end-level/end-level.element.js:9
+#: src/units/arithmetic/end-level/end-level.element.js:10
 msgid "End level"
 msgstr "Abschlussniveau"
 
@@ -358,102 +360,106 @@ msgid "Arithmetic"
 msgstr "Arithmetik"
 
 #: src/units/arithmetic/core/entry.logic.js:110
+msgid "Whole numbers and fractions"
+msgstr "Ganze Zahlen und Brüche"
+
+#: src/units/arithmetic/core/entry.logic.js:112
 msgid "Mathematics"
 msgstr "Mathematik"
 
-#: src/units/arithmetic/core/entry.logic.js:116
-msgid "Drill the number facts, then take the topics in order. In a topic with a new method, try one problem first, then study the worked examples. Prove statements on paper. The last topics build the natural numbers and the fractions from five rules, called axioms."
-msgstr "Üben Sie die Grundaufgaben und bearbeiten Sie dann die Themen der Reihe nach. Bei einem Thema mit einer neuen Methode lösen Sie zuerst eine Aufgabe und lesen dann die Beispiele mit Lösung. Beweisen Sie Aussagen auf Papier. Die letzten Themen bauen die natürlichen Zahlen und die Brüche aus fünf Regeln auf, den sogenannten Axiomen."
-
-#: src/units/arithmetic/core/entry.logic.js:137
+#: src/units/arithmetic/core/entry.logic.js:134
 msgid "Rational numbers"
 msgstr "Rationale Zahlen"
 
-#: src/units/arithmetic/core/entry.logic.js:139
+#: src/units/arithmetic/core/entry.logic.js:136
 msgid "More on decimals"
 msgstr "Mehr zu Dezimalzahlen"
 
-#: src/units/arithmetic/core/entry.logic.js:140
+#: src/units/arithmetic/core/entry.logic.js:137
 msgid "The natural numbers from axioms"
 msgstr "Die natürlichen Zahlen aus Axiomen"
 
-#: src/units/arithmetic/core/entry.logic.js:141
+#: src/units/arithmetic/core/entry.logic.js:138
 msgid "Fractions from axioms"
 msgstr "Brüche aus Axiomen"
 
-#: src/units/arithmetic/core/number-line.logic.js:178
+#: src/units/arithmetic/core/number-line.logic.js:192
 msgid "Number line from 0 to {to}, the whole numbers 0 to {to} marked, nothing between."
 msgstr "Zahlengerade von 0 bis {to}, die nichtnegativen ganzen Zahlen 0 bis {to} markiert, nichts dazwischen."
 
-#: src/units/arithmetic/core/number-line.logic.js:236
+#: src/units/arithmetic/core/number-line.logic.js:250
 msgid "{value} lies at {exact}, between {low} and {high}."
 msgstr "{value} liegt bei {exact}, zwischen {low} und {high}."
 
-#: src/units/arithmetic/core/number-line.logic.js:241
+#: src/units/arithmetic/core/number-line.logic.js:255
 msgid "{value} lies in the tenth from {a} to {b}, between {low} and {high}."
 msgstr "{value} liegt im Zehntel von {a} bis {b}, zwischen {low} und {high}."
 
-#: src/units/arithmetic/core/number-line.logic.js:242
+#: src/units/arithmetic/core/number-line.logic.js:256
 msgid "{value} lies at {exact}, in the tenth from {a} to {b}, between {low} and {high}."
 msgstr "{value} liegt bei {exact}, im Zehntel von {a} bis {b}, zwischen {low} und {high}."
 
-#: src/units/arithmetic/core/number-line.logic.js:260
+#: src/units/arithmetic/core/number-line.logic.js:274
 msgid "Number line from 0 to {to}, the whole numbers 0 to {to} marked and each unit cut into tenths. {where}"
 msgstr "Zahlengerade von 0 bis {to}, die nichtnegativen ganzen Zahlen 0 bis {to} markiert und jede Einheit in Zehntel geteilt. {where}"
 
-#: src/units/arithmetic/core/number-line.logic.js:268
+#: src/units/arithmetic/core/number-line.logic.js:282
 msgid "Number line from 0 to {to}, the whole numbers 0 to {to} marked, with {value} marked, between {low} and {high}."
 msgstr "Zahlengerade von 0 bis {to}, die nichtnegativen ganzen Zahlen 0 bis {to} markiert, dazu {value} markiert, zwischen {low} und {high}."
 
-#: src/units/arithmetic/core/place-line.element.js:43
+#: src/units/arithmetic/core/place-line.element.js:44
+#: src/units/arithmetic/topic/drawings.dom.js:54
 msgid "No mark placed"
 msgstr "Keine Markierung gesetzt"
 
-#: src/units/arithmetic/core/place-line.element.js:46
+#: src/units/arithmetic/core/place-line.element.js:47
+#: src/units/arithmetic/topic/drawings.dom.js:57
 msgid "Your mark is at {n}"
 msgstr "Ihre Markierung ist bei {n}"
 
-#: src/units/arithmetic/core/place-line.element.js:47
+#: src/units/arithmetic/core/place-line.element.js:48
+#: src/units/arithmetic/topic/drawings.dom.js:58
 msgid "Your mark is between {low} and {high}"
 msgstr "Ihre Markierung ist zwischen {low} und {high}"
 
-#: src/units/arithmetic/core/place-line.element.js:143
+#: src/units/arithmetic/core/place-line.element.js:144
 msgid "Your mark"
 msgstr "Ihre Markierung"
 
-#: src/units/arithmetic/core/place-line.element.js:158
+#: src/units/arithmetic/core/place-line.element.js:159
 msgid "Or type the place as a decimal to one place, if you cannot press the line."
 msgstr "Oder geben Sie die Stelle als Dezimalzahl mit einer Nachkommastelle ein, falls Sie nicht auf die Gerade tippen können."
 
-#: src/units/arithmetic/core/place-line.element.js:174
+#: src/units/arithmetic/core/place-line.element.js:175
 msgid "Type a decimal with one place, from 0 to {to}."
 msgstr "Geben Sie eine Dezimalzahl mit einer Nachkommastelle ein, von 0 bis {to}."
 
-#: src/units/arithmetic/core/place-line.element.js:253
-#: src/units/arithmetic/number-facts/fact-drill.element.js:277
+#: src/units/arithmetic/core/place-line.element.js:254
+#: src/units/arithmetic/number-facts/fact-drill.element.js:285
 msgid "Check"
 msgstr "Prüfen"
 
-#: src/units/arithmetic/core/place-line.element.js:255
+#: src/units/arithmetic/core/place-line.element.js:256
 msgid "Place your mark first."
 msgstr "Setzen Sie zuerst Ihre Markierung."
 
-#: src/units/arithmetic/core/place-line.element.js:275
+#: src/units/arithmetic/core/place-line.element.js:276
 msgid "{where} Your mark is in the same tenth."
 msgstr "{where} Ihre Markierung liegt im selben Zehntel."
 
-#: src/units/arithmetic/core/place-line.element.js:280
+#: src/units/arithmetic/core/place-line.element.js:281
 #: src/units/arithmetic/end-level/end-sheet.element.js:331
+#: src/units/arithmetic/number-facts/fact-drill.element.js:285
+#: src/units/arithmetic/number-facts/fact-drill.element.js:303
 msgid "Next"
 msgstr "Weiter"
 
-#: src/units/arithmetic/core/place-line.element.js:311
+#: src/units/arithmetic/core/place-line.element.js:312
 msgid "Write the full working on paper."
 msgstr "Schreiben Sie den vollständigen Rechenweg auf Papier."
 
 #: src/units/arithmetic/core/session.logic.js:119
 #: src/units/arithmetic/end-level/end-sheet.element.js:384
-#: src/units/arithmetic/number-facts/fact-drill.element.js:297
 msgid "{n} error."
 msgid_plural "{n} errors."
 msgstr[0] "{n} Fehler."
@@ -463,33 +469,37 @@ msgstr[1] "{n} Fehler."
 msgid "Answer as $a\\times10^{k}$ with $1\\le a<10$"
 msgstr "Antworten Sie in der Form $a\\times10^{k}$ mit $1\\le a<10$"
 
-#: src/units/arithmetic/core/unit.logic.js:72
+#: src/units/arithmetic/core/unit.logic.js:75
 msgid "end-level sheet"
 msgstr "Blatt der Abschlussstufe"
 
-#: src/units/arithmetic/core/unit.logic.js:72
+#: src/units/arithmetic/core/unit.logic.js:76
 msgid "end-level sheets"
 msgstr "Blätter der Abschlussstufe"
 
-#: src/units/arithmetic/core/unit.logic.js:76
+#: src/units/arithmetic/core/unit.logic.js:86
 msgid "end-level line"
 msgstr "Zeile der Abschlussstufe"
 
-#: src/units/arithmetic/core/unit.logic.js:76
+#: src/units/arithmetic/core/unit.logic.js:87
 msgid "end-level lines"
 msgstr "Zeilen der Abschlussstufe"
 
-#: src/units/arithmetic/core/unit.logic.js:91
+#: src/units/arithmetic/core/unit.logic.js:107
 msgid "Arithmetic done: every lesson and every end-level line."
 msgstr "Arithmetik abgeschlossen: jede Lektion und jede Zeile der Abschlussstufe."
 
-#: src/units/arithmetic/core/unit.logic.js:92
+#: src/units/arithmetic/core/unit.logic.js:108
 msgid "All {lessons} lessons done. End level: {n} of {total} passed."
 msgstr "Alle {lessons} Lektionen abgeschlossen. Abschlussstufe: {n} von {total} bestanden."
 
-#: src/units/arithmetic/core/unit.logic.js:126
+#: src/units/arithmetic/core/unit.logic.js:144
 msgid "{n} of {total} passed"
 msgstr "{n} von {total} bestanden"
+
+#: src/units/arithmetic/core/unit.logic.js:149
+msgid "opens after Number facts"
+msgstr "öffnet nach „Grundwissen Zahlen“"
 
 #: src/units/arithmetic/end-level/end-sheet.element.js:40
 msgid "Opens once you pass the addition facts."
@@ -548,7 +558,7 @@ msgid "Start {title}: check sheet"
 msgstr "{title} starten: Kontrollblatt"
 
 #: src/units/arithmetic/end-level/end-sheet.element.js:91
-#: src/units/arithmetic/number-facts/fact-drill.element.js:67
+#: src/units/arithmetic/number-facts/fact-drill.element.js:64
 msgid "{min} min {s} s"
 msgstr "{min} min {s} s"
 
@@ -598,7 +608,7 @@ msgstr[1] "Als Nächstes: {n} Aufgaben, die Sie falsch hatten."
 
 #: src/units/arithmetic/end-level/end-sheet.element.js:140
 #: src/units/arithmetic/end-level/end-sheet.element.js:406
-#: src/units/arithmetic/number-facts/fact-drill.element.js:119
+#: src/units/arithmetic/number-facts/fact-drill.element.js:116
 msgid "Passed."
 msgstr "Bestanden."
 
@@ -607,7 +617,7 @@ msgid "Passed. Back for a check on {day}."
 msgstr "Bestanden. Kontrolle wieder am {day}."
 
 #: src/units/arithmetic/end-level/end-sheet.element.js:141
-#: src/units/arithmetic/number-facts/fact-drill.element.js:121
+#: src/units/arithmetic/number-facts/fact-drill.element.js:118
 msgid "Untimed sheet next."
 msgstr "Als Nächstes: Blatt ohne Zeitlimit."
 
@@ -696,7 +706,6 @@ msgid "Retype"
 msgstr "Abtippen"
 
 #: src/units/arithmetic/end-level/end-sheet.element.js:384
-#: src/units/arithmetic/number-facts/fact-drill.element.js:297
 msgid "No errors."
 msgstr "Keine Fehler."
 
@@ -737,267 +746,325 @@ msgid "Average time a problem: {time}."
 msgstr "Durchschnittliche Zeit pro Aufgabe: {time}."
 
 #: src/units/arithmetic/end-level/end-sheet.element.js:419
-#: src/units/arithmetic/number-facts/fact-drill.element.js:337
 msgid "Done"
 msgstr "Fertig"
 
-#: src/units/arithmetic/end-level/end-sheet.element.js:434
-msgid "The end level opens once you pass the addition facts."
-msgstr "Die Endstufe wird freigeschaltet, sobald Sie die Grundaufgaben der Addition bestanden haben."
+#: src/units/arithmetic/end-level/end-sheet.element.js:439
+msgid "The end level opens once you pass the addition facts in {page}."
+msgstr "Die Endstufe wird freigeschaltet, sobald Sie die Grundaufgaben der Addition unter {page} bestanden haben."
 
-#: src/units/arithmetic/end-level/end-sheet.element.js:443
+#: src/units/arithmetic/end-level/end-sheet.element.js:452
 msgid "Eleven kinds of problem, each passed the way the number facts are. You work one kind at a time, in the order below. First an untimed sheet: get every answer right. Then a timed sheet: no longer than the untimed one, and inside its own time limit. Problems show one at a time. After each sheet you retype your answers, and the typing time comes off."
 msgstr "Elf Aufgabenarten, jede wird so bestanden wie die Grundaufgaben. Sie bearbeiten eine Art nach der anderen, in der Reihenfolge unten. Zuerst ein Blatt ohne Zeitmessung: Lösen Sie jede Aufgabe richtig. Dann ein Blatt mit Zeitmessung: nicht länger als das Blatt ohne Zeitmessung und innerhalb seines eigenen Zeitlimits. Die Aufgaben werden einzeln angezeigt. Nach jedem Blatt tippen Sie Ihre Antworten ab, und die Tippzeit wird abgezogen."
 
-#: src/units/arithmetic/end-level/end-sheet.element.js:463
+#: src/units/arithmetic/end-level/end-sheet.element.js:472
 msgid "All {n} passed. Each comes back for a check on its date."
 msgstr "Alle {n} bestanden. Jede kommt an ihrem Termin zur Kontrolle wieder."
 
-#: src/units/arithmetic/end-level/end-sheet.element.js:465
+#: src/units/arithmetic/end-level/end-sheet.element.js:474
 msgid "The number facts come first today. The end level gets any time left in their hour."
 msgstr "Heute kommen zuerst die Grundaufgaben. Die Endstufe bekommt die Zeit, die von ihrer Stunde übrig bleibt."
 
-#: src/units/arithmetic/end-level/end-sheet.element.js:466
+#: src/units/arithmetic/end-level/end-sheet.element.js:475
 msgid "Nothing left today. The end level continues tomorrow."
 msgstr "Für heute ist nichts mehr übrig. Die Endstufe geht morgen weiter."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:34
+#: src/units/arithmetic/number-facts/fact-drill.element.js:31
 msgid "Addition"
 msgstr "Addition"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:35
+#: src/units/arithmetic/number-facts/fact-drill.element.js:32
 msgid "Subtraction"
 msgstr "Subtraktion"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:36
+#: src/units/arithmetic/number-facts/fact-drill.element.js:33
 msgid "Multiplication"
 msgstr "Multiplikation"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:37
+#: src/units/arithmetic/number-facts/fact-drill.element.js:34
 msgid "Division"
 msgstr "Division"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:44
+#: src/units/arithmetic/number-facts/fact-drill.element.js:41
 msgid "Drill the addition facts you missed"
 msgstr "Falsche Grundaufgaben der Addition üben"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:45
+#: src/units/arithmetic/number-facts/fact-drill.element.js:42
 msgid "Drill the subtraction facts you missed"
 msgstr "Falsche Grundaufgaben der Subtraktion üben"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:46
+#: src/units/arithmetic/number-facts/fact-drill.element.js:43
 msgid "Drill the multiplication facts you missed"
 msgstr "Falsche Grundaufgaben der Multiplikation üben"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:47
+#: src/units/arithmetic/number-facts/fact-drill.element.js:44
 msgid "Drill the division facts you missed"
 msgstr "Üben Sie die Grundaufgaben der Division, die Sie falsch gelöst haben."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:52
+#: src/units/arithmetic/number-facts/fact-drill.element.js:49
 msgid "Start the untimed addition sheet"
 msgstr "Additionsblatt ohne Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:53
+#: src/units/arithmetic/number-facts/fact-drill.element.js:50
 msgid "Start the untimed subtraction sheet"
 msgstr "Subtraktionsblatt ohne Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:54
+#: src/units/arithmetic/number-facts/fact-drill.element.js:51
 msgid "Start the untimed multiplication sheet"
 msgstr "Multiplikationsblatt ohne Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:55
+#: src/units/arithmetic/number-facts/fact-drill.element.js:52
 msgid "Start the untimed division sheet"
 msgstr "Divisionsblatt ohne Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:60
+#: src/units/arithmetic/number-facts/fact-drill.element.js:57
 msgid "Start the timed addition sheet"
 msgstr "Additionsblatt mit Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:61
+#: src/units/arithmetic/number-facts/fact-drill.element.js:58
 msgid "Start the timed subtraction sheet"
 msgstr "Subtraktionsblatt mit Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:62
+#: src/units/arithmetic/number-facts/fact-drill.element.js:59
 msgid "Start the timed multiplication sheet"
 msgstr "Multiplikationsblatt mit Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:63
+#: src/units/arithmetic/number-facts/fact-drill.element.js:60
 msgid "Start the timed division sheet"
 msgstr "Divisionsblatt mit Zeitmessung starten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:75
+#: src/units/arithmetic/number-facts/fact-drill.element.js:72
 msgid "{op}: the {n} fact you missed"
 msgid_plural "{op}: the {n} facts you missed"
 msgstr[0] "{op}: {n} Grundaufgabe, die Sie falsch hatten"
 msgstr[1] "{op}: {n} Grundaufgaben, die Sie falsch hatten"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:77
+#: src/units/arithmetic/number-facts/fact-drill.element.js:74
 msgid "{op}: timed sheet, {n} fact"
 msgid_plural "{op}: timed sheet, {n} facts"
 msgstr[0] "{op}: Blatt mit Zeitmessung, {n} Grundaufgabe"
 msgstr[1] "{op}: Blatt mit Zeitmessung, {n} Grundaufgaben"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:78
+#: src/units/arithmetic/number-facts/fact-drill.element.js:75
 msgid "{op}: untimed sheet, {n} fact"
 msgid_plural "{op}: untimed sheet, {n} facts"
 msgstr[0] "{op}: Blatt ohne Zeitmessung, {n} Grundaufgabe"
 msgstr[1] "{op}: Blatt ohne Zeitmessung, {n} Grundaufgaben"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:88
+#: src/units/arithmetic/number-facts/fact-drill.element.js:85
 msgid "Tomorrow: only the facts you missed. Get them right and it stays passed."
 msgstr "Morgen: nur die Grundaufgaben, die Sie falsch hatten. Lösen Sie sie richtig, dann bleibt es bestanden."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:89
+#: src/units/arithmetic/number-facts/fact-drill.element.js:86
 msgid "Next: only the facts you missed, until each is right."
 msgstr "Als Nächstes: nur die Grundaufgaben, die Sie falsch hatten, bis jede richtig ist."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:92
+#: src/units/arithmetic/number-facts/fact-drill.element.js:89
 msgid "Next: the timed sheet."
 msgstr "Als Nächstes: das Blatt mit Zeitmessung."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:93
+#: src/units/arithmetic/number-facts/fact-drill.element.js:90
 msgid "Next: the timed sheet. It must take no longer than your untimed sheet: {time}."
 msgstr "Als Nächstes: das Blatt mit Zeitmessung. Es darf nicht länger dauern als Ihr Blatt ohne Zeitmessung: {time}."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:111
+#: src/units/arithmetic/number-facts/fact-drill.element.js:108
 msgid "{n} fact you missed next."
 msgid_plural "{n} facts you missed next."
 msgstr[0] "Als Nächstes: {n} Aufgabe, die Sie falsch hatten."
 msgstr[1] "Als Nächstes: {n} Aufgaben, die Sie falsch hatten."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:113
+#: src/units/arithmetic/number-facts/fact-drill.element.js:110
 msgid "{n} fact you missed, on {day}."
 msgid_plural "{n} facts you missed, on {day}."
 msgstr[0] "{n} Fakt, den Sie nicht wussten, am {day}."
 msgstr[1] "{n} Fakten, die Sie nicht wussten, am {day}."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:114
+#: src/units/arithmetic/number-facts/fact-drill.element.js:111
 msgid "{n} fact you missed."
 msgid_plural "{n} facts you missed."
 msgstr[0] "{n} Aufgabe, die Sie falsch hatten."
 msgstr[1] "{n} Aufgaben, die Sie falsch hatten."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:118
-msgid "Passed. The sheet is due today."
-msgstr "Bestanden. Das Blatt ist heute fällig."
+#: src/units/arithmetic/number-facts/fact-drill.element.js:115
+msgid "Passed. Next sheet today."
+msgstr "Bestanden. Nächstes Blatt heute."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:119
+#: src/units/arithmetic/number-facts/fact-drill.element.js:116
 msgid "Passed. Next sheet on {day}."
 msgstr "Bestanden. Nächstes Blatt am {day}."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:125
-msgid "Untimed sheet done. Timed sheet next. Your timed sheet was slower than the untimed one: {timed} against {untimed}."
-msgstr "Blatt ohne Zeitmessung erledigt. Als Nächstes das Blatt mit Zeitmessung. Ihr Blatt mit Zeitmessung war langsamer als das ohne: {timed} gegenüber {untimed}."
+#: src/units/arithmetic/number-facts/fact-drill.element.js:118
+msgid "Timed sheet next."
+msgstr "Als Nächstes: Blatt mit Zeitmessung."
 
 #: src/units/arithmetic/number-facts/fact-drill.element.js:128
-msgid "Untimed sheet done. Timed sheet next."
-msgstr "Blatt ohne Zeitmessung erledigt. Als Nächstes das Blatt mit Zeitmessung."
+msgid "Untimed {untimed}, timed {timed}."
+msgstr "Ohne Zeitmessung {untimed}, mit Zeitmessung {timed}."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:245
-msgid "Page {n} of {total}"
-msgstr "Seite {n} von {total}"
+#: src/units/arithmetic/number-facts/fact-drill.element.js:206
+msgid "Question {n} of {total}"
+msgstr "Frage {n} von {total}"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:250
+#: src/units/arithmetic/number-facts/fact-drill.element.js:223
+msgid "Right."
+msgstr "Richtig."
+
+#: src/units/arithmetic/number-facts/fact-drill.element.js:223
+msgid "Wrong."
+msgstr "Falsch."
+
+#: src/units/arithmetic/number-facts/fact-drill.element.js:254
+msgid "Type your answer first."
+msgstr "Geben Sie zuerst Ihre Antwort ein."
+
+#: src/units/arithmetic/number-facts/fact-drill.element.js:261
+msgid "Your answer"
+msgstr "Ihre Antwort"
+
+#: src/units/arithmetic/number-facts/fact-drill.element.js:279
 msgid "Work as fast as you can. The time appears after the sheet. A pause over a minute counts as a minute."
 msgstr "Arbeiten Sie so schnell, wie Sie können. Die Zeit erscheint nach dem Blatt. Eine Pause von über einer Minute zählt als eine Minute."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:251
+#: src/units/arithmetic/number-facts/fact-drill.element.js:280
 msgid "Get every fact right."
 msgstr "Lösen Sie jede Aufgabe richtig."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:264
-msgid "{n} fact is blank. A blank counts as an error."
-msgid_plural "{n} facts are blank. A blank counts as an error."
-msgstr[0] "{n} Aufgabe ist leer. Eine leere Aufgabe zählt als Fehler."
-msgstr[1] "{n} Aufgaben sind leer. Eine leere Aufgabe zählt als Fehler."
+#: src/units/arithmetic/number-facts/fact-drill.element.js:299
+msgid "Asked again after the others, until right."
+msgstr "Wird nach den anderen noch einmal gefragt, bis es richtig ist."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:270
-msgid "Sheet pages"
-msgstr "Seiten des Blatts"
+#: src/units/arithmetic/number-facts/fact-drill.element.js:302
+msgid "Solution"
+msgstr "Lösung"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:304
+#: src/units/arithmetic/number-facts/fact-drill.element.js:330
 msgid "Time: {time}."
 msgstr "Zeit: {time}."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:305
+#: src/units/arithmetic/number-facts/fact-drill.element.js:331
 msgid "Time: {time}. Last time: {last}."
 msgstr "Zeit: {time}. Letztes Mal: {last}."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:311
+#: src/units/arithmetic/number-facts/fact-drill.element.js:333
 msgid "Rate: {rate} a minute."
 msgstr "Rate: {rate} pro Minute."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:312
+#: src/units/arithmetic/number-facts/fact-drill.element.js:334
 msgid "Rate: {rate} a minute. Last time: {last} a minute."
 msgstr "Rate: {rate} pro Minute. Letztes Mal: {last} pro Minute."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:330
-msgid "you wrote {typed}"
-msgstr "Sie haben {typed} geschrieben"
+#: src/units/arithmetic/number-facts/fact-drill.element.js:339
+msgid "Asked again"
+msgstr "Noch einmal gefragt"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:331
+#: src/units/arithmetic/number-facts/fact-drill.element.js:339
+msgid "Asked again tomorrow"
+msgstr "Morgen noch einmal gefragt"
+
+#: src/units/arithmetic/number-facts/fact-drill.element.js:342
 msgid "you wrote nothing"
 msgstr "Sie haben nichts geschrieben"
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:384
+#: src/units/arithmetic/number-facts/fact-drill.element.js:342
+msgid "you wrote {typed}"
+msgstr "Sie haben {typed} geschrieben"
+
+#: src/units/arithmetic/number-facts/fact-drill.element.js:399
 msgid "Every sheet passed. Each comes back on its date."
 msgstr "Jedes Blatt bestanden. Jedes kommt an seinem Datum wieder."
 
-#: src/units/arithmetic/number-facts/fact-drill.element.js:385
+#: src/units/arithmetic/number-facts/fact-drill.element.js:400
 msgid "Nothing left today. Number facts continue tomorrow."
 msgstr "Für heute ist nichts mehr übrig. Die Grundaufgaben gehen morgen weiter."
 
-#: src/units/arithmetic/start/start.element.js:7
-msgid "Have these at your desk before your first session."
-msgstr "Legen Sie diese Dinge vor Ihrer ersten Sitzung an Ihrem Schreibtisch bereit."
+#: src/units/arithmetic/topic/drawings.dom.js:153
+msgid "Squares cut into 100 cells each, {n} cells filled in all."
+msgstr "Quadrate, jedes in 100 Felder geteilt, insgesamt {n} Felder gefüllt."
 
-#: src/units/arithmetic/start/start.element.js:11
-msgid "Plain white A4 paper, 80 g/m², in loose sheets. Write on one side."
-msgstr "Unliniertes weißes A4-Papier, 80 g/m², als lose Blätter. Beschreiben Sie nur eine Seite."
+#: src/units/arithmetic/topic/drawings.dom.js:170
+msgid "A weight of {n} pounds in {parts} equal parts, one part filled."
+msgstr "Ein Gewicht von {n} Pfund in {parts} gleichen Teilen, ein Teil gefüllt."
 
-#: src/units/arithmetic/start/start.element.js:16
-msgid "One pen with permanent black ink. Do not use a gel pen or an erasable pen. Cross a mistake through. Never erase it."
-msgstr "Ein Stift mit schwarzer, dokumentenechter Tinte. Verwenden Sie keinen Gelstift und keinen radierbaren Stift. Streichen Sie einen Fehler durch. Radieren Sie ihn nie aus."
+#: src/units/arithmetic/topic/drawings.dom.js:172
+#: src/units/arithmetic/topic/drawings.dom.js:176
+msgid "{n} pounds"
+msgstr "{n} Pfund"
 
-#: src/units/arithmetic/start/start.element.js:23
-msgid "One scientific calculator with no graphing and no computer algebra. Each problem says whether you may use it."
-msgstr "Ein wissenschaftlicher Taschenrechner ohne Grafikfunktion und ohne Computeralgebra. Bei jeder Aufgabe steht, ob Sie ihn benutzen dürfen."
+#: src/units/arithmetic/topic/drawings.dom.js:176
+msgid "1 pound"
+msgstr "1 Pfund"
 
-#: src/units/arithmetic/start/start.element.js:32
-msgid "What you need"
-msgstr "Was Sie brauchen"
+#: src/units/arithmetic/topic/drawings.dom.js:189
+msgid "Two rows of squares of the same length: {a} and {b} squares, then {c} and {d} squares."
+msgstr "Zwei gleich lange Reihen von Quadraten: {a} und {b} Quadrate, dann {c} und {d} Quadrate."
 
-#: src/units/arithmetic/topic/topic.dom.js:28
-msgid "Try this problem"
-msgstr "Versuchen Sie diese Aufgabe"
+#: src/units/arithmetic/topic/drawings.dom.js:212
+msgid "A rectangle {high} squares high, cut into a piece {a} squares wide and a piece {b} squares wide."
+msgstr "Ein Rechteck, {high} Quadrate hoch, geteilt in ein {a} Quadrate breites und ein {b} Quadrate breites Stück."
 
-#: src/units/arithmetic/topic/topic.dom.js:40
-msgid "The idea"
-msgstr "Die Idee"
+#: src/units/arithmetic/topic/drawings.dom.js:237
+msgid "{d} equal parts, {n} of them filled."
+msgstr "{d} gleiche Teile, davon {n} gefüllt."
 
-#: src/units/arithmetic/topic/topic.dom.js:40
-msgid "The ideas"
-msgstr "Die Ideen"
+#: src/units/arithmetic/topic/drawings.dom.js:245
+msgid "A number line from 0 to 1 in {d} equal parts, {n} over {d} marked."
+msgstr "Eine Zahlengerade von 0 bis 1 in {d} gleichen Teilen, {n} durch {d} markiert."
 
-#: src/units/arithmetic/topic/topic.dom.js:42
-msgid "Idea"
-msgstr "Idee"
+#: src/units/arithmetic/topic/drawings.dom.js:248
+msgid "The same line in {d} equal parts, the same point marked, {n} over {d}."
+msgstr "Dieselbe Gerade in {d} gleichen Teilen, derselbe Punkt markiert, {n} durch {d}."
 
-#: src/units/arithmetic/topic/topic.dom.js:56
-msgid "State the idea"
-msgstr "Formulieren Sie die Idee"
+#: src/units/arithmetic/topic/drawings.dom.js:249
+msgid "The same line in {d} equal parts, the same point marked."
+msgstr "Dieselbe Gerade in {d} gleichen Teilen, derselbe Punkt markiert."
 
-#: src/units/arithmetic/topic/topic.dom.js:56
-msgid "Worked examples"
-msgstr "Durchgerechnete Beispiele"
+#: src/units/arithmetic/topic/drawings.dom.js:269
+msgid "A number line. Equally spaced points from 0 to {to}."
+msgstr "Eine Zahlengerade. Punkte in gleichen Abständen von 0 bis {to}."
 
-#: src/units/arithmetic/topic/topic.dom.js:68
-msgid "Proofs to read"
-msgstr "Beweise zum Lesen"
+#: src/units/arithmetic/topic/drawings.dom.js:270
+msgid "A number line. Equally spaced points from 0 to {to}, the last one without its number."
+msgstr "Eine Zahlengerade. Punkte in gleichen Abständen von 0 bis {to}, der letzte ohne seine Zahl."
 
-#: src/units/arithmetic/topic/topic.dom.js:73
-msgid "Statements to prove"
-msgstr "Aussagen zum Beweisen"
+#: src/units/arithmetic/topic/drawings.dom.js:276
+msgid "A number line from 0 to {to}, each unit in {d} equal parts, 1 over {d} and {n} over {d} marked."
+msgstr "Eine Zahlengerade von 0 bis {to}, jede Einheit in {d} gleichen Teilen, 1 durch {d} und {n} durch {d} markiert."
+
+#: src/units/arithmetic/topic/drawings.dom.js:284
+msgid "A number line from 0 to {to}, each unit in {d} equal parts, a mark at {to}."
+msgstr "Eine Zahlengerade von 0 bis {to}, jede Einheit in {d} gleichen Teilen, eine Markierung bei {to}."
+
+#: src/units/arithmetic/topic/drawings.dom.js:292
+msgid "A square cut along its diagonal into two congruent triangles, drawn apart."
+msgstr "Ein Quadrat, entlang seiner Diagonale in zwei kongruente Dreiecke geteilt, getrennt gezeichnet."
+
+#: src/units/arithmetic/topic/drawings.dom.js:302
+msgid "A number line from 0 to 1 in {d} equal parts, {n} over {m} marked, and a second mark one part before 1."
+msgstr "Eine Zahlengerade von 0 bis 1 in {d} gleichen Teilen, {n} durch {m} markiert, und eine zweite Markierung einen Teil vor 1."
+
+#: src/units/arithmetic/topic/rods.element.js:118
+msgid "Put {n} after {m}"
+msgstr "{n} hinter {m} setzen"
+
+#: src/units/arithmetic/topic/rods.element.js:118
+msgid "Put {n} first"
+msgstr "{n} an den Anfang setzen"
+
+#: src/units/arithmetic/topic/rods.element.js:152
+msgid "The same numbers in two orders"
+msgstr "Dieselben Zahlen in zwei Reihenfolgen"
+
+#: src/units/arithmetic/topic/rods.element.js:155
+msgid "Tap a number, then tap where it should go."
+msgstr "Tippen Sie auf eine Zahl, dann dorthin, wo sie stehen soll."
+
+#: src/units/arithmetic/topic/rods.element.js:158
+msgid "{order}. Still {n}."
+msgstr "{order}. Immer noch {n}."
+
+#: src/units/arithmetic/topic/topic.dom.js:36
+msgid "Press the line, or type the place as a decimal to one place."
+msgstr "Drücken Sie auf die Gerade oder geben Sie die Stelle als Dezimalzahl mit einer Nachkommastelle ein."
 
 #: src/units/arithmetic/content/bank/adding-and-subtracting-rational-numbers.js:default[0].prompt
 #: src/units/arithmetic/content/bank/adding-and-subtracting-rational-numbers.js:default[0].solution[0]
@@ -68000,3 +68067,62 @@ msgstr "die definierende Eigenschaft $x\\times1=x$ der Multiplikation"
 #: src/units/arithmetic/content/topics/whole-number-classes.js:default.prove[2].check.proof[2].line
 msgid "So $z>X$."
 msgstr "Also gilt $z>X$."
+
+#~ msgid "Passed. The sheet is due today."
+#~ msgstr "Bestanden. Das Blatt ist heute fällig."
+
+#~ msgid "Untimed sheet done. Timed sheet next. Your timed sheet was slower than the untimed one: {timed} against {untimed}."
+#~ msgstr "Blatt ohne Zeitmessung erledigt. Als Nächstes das Blatt mit Zeitmessung. Ihr Blatt mit Zeitmessung war langsamer als das ohne: {timed} gegenüber {untimed}."
+
+#~ msgid "Untimed sheet done. Timed sheet next."
+#~ msgstr "Blatt ohne Zeitmessung erledigt. Als Nächstes das Blatt mit Zeitmessung."
+
+#~ msgid "Drill the number facts, then take the topics in order. In a topic with a new method, try one problem first, then study the worked examples. Prove statements on paper. The last topics build the natural numbers and the fractions from five rules, called axioms."
+#~ msgstr "Üben Sie die Grundaufgaben und bearbeiten Sie dann die Themen der Reihe nach. Bei einem Thema mit einer neuen Methode lösen Sie zuerst eine Aufgabe und lesen dann die Beispiele mit Lösung. Beweisen Sie Aussagen auf Papier. Die letzten Themen bauen die natürlichen Zahlen und die Brüche aus fünf Regeln auf, den sogenannten Axiomen."
+
+#~ msgid "Have these at your desk before your first session."
+#~ msgstr "Legen Sie diese Dinge vor Ihrer ersten Sitzung an Ihrem Schreibtisch bereit."
+
+#~ msgid "Plain white A4 paper, 80 g/m², in loose sheets. Write on one side."
+#~ msgstr "Unliniertes weißes A4-Papier, 80 g/m², als lose Blätter. Beschreiben Sie nur eine Seite."
+
+#~ msgid "One pen with permanent black ink. Do not use a gel pen or an erasable pen. Cross a mistake through. Never erase it."
+#~ msgstr "Ein Stift mit schwarzer, dokumentenechter Tinte. Verwenden Sie keinen Gelstift und keinen radierbaren Stift. Streichen Sie einen Fehler durch. Radieren Sie ihn nie aus."
+
+#~ msgid "One scientific calculator with no graphing and no computer algebra. Each problem says whether you may use it."
+#~ msgstr "Ein wissenschaftlicher Taschenrechner ohne Grafikfunktion und ohne Computeralgebra. Bei jeder Aufgabe steht, ob Sie ihn benutzen dürfen."
+
+#~ msgid "What you need"
+#~ msgstr "Was Sie brauchen"
+
+#~ msgid "{n} fact is blank. A blank counts as an error."
+#~ msgid_plural "{n} facts are blank. A blank counts as an error."
+#~ msgstr[0] "{n} Aufgabe ist leer. Eine leere Aufgabe zählt als Fehler."
+#~ msgstr[1] "{n} Aufgaben sind leer. Eine leere Aufgabe zählt als Fehler."
+
+#~ msgid "Sheet pages"
+#~ msgstr "Seiten des Blatts"
+
+#~ msgid "Try this problem"
+#~ msgstr "Versuchen Sie diese Aufgabe"
+
+#~ msgid "The idea"
+#~ msgstr "Die Idee"
+
+#~ msgid "The ideas"
+#~ msgstr "Die Ideen"
+
+#~ msgid "Idea"
+#~ msgstr "Idee"
+
+#~ msgid "State the idea"
+#~ msgstr "Formulieren Sie die Idee"
+
+#~ msgid "Worked examples"
+#~ msgstr "Durchgerechnete Beispiele"
+
+#~ msgid "Proofs to read"
+#~ msgstr "Beweise zum Lesen"
+
+#~ msgid "Statements to prove"
+#~ msgstr "Aussagen zum Beweisen"

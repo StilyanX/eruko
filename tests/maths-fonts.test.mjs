@@ -6,14 +6,14 @@ import { pathToFileURL } from 'node:url'
 
 // A formula is set in one family, Eruko Maths, of three faces split by unicode-range
 // (src/style/fonts/eruko-maths-signs-1.005/faces.css, cut and written by scripts/maths-fonts.py):
-// the signs' face with no range, so the browser reads the MATH table from it; Literata's own
-// upright face for the digits and upright letters; Literata Italic's letters at the Mathematical
+// the signs' face with no range, so the browser reads the MATH table from it; Schibsted Grotesk's own
+// upright face for the digits and upright letters; Vollkorn Italic's letters at the Mathematical
 // Italic code points. Every code point a generated formula draws is held by one of them: one that
 // is not falls to the system's maths font, another face in the middle of a formula.
 const SRC = path.join(import.meta.dirname, '..', 'src')
 const FONTS = path.join(SRC, 'style', 'fonts')
 const SIGNS = path.join(FONTS, 'eruko-maths-signs-1.005')
-const LETTERS = path.join(FONTS, 'eruko-maths-letters-5.3.0')
+const LETTERS = path.join(FONTS, 'eruko-maths-letters-5.001')
 
 /**
  * The code points of a unicode-range list: U+0025,U+0030-0039.
@@ -43,28 +43,28 @@ const faces = [
   )
 )
 
-test('the maths family is three faces of one name: the signs with no range, then Literata, then the letters', () => {
+test('the maths family is three faces of one name: the signs with no range, then the text face, then the letters', () => {
   assert.equal(faces.length, 3)
   for (const face of faces) {
     assert.equal(face['font-family'], "'Eruko Maths'")
     // A weight or a style on one face would part it from the other two.
     assert.deepEqual(
-      Object.keys(face).filter(k => !['font-family', 'src', 'unicode-range'].includes(k)),
+      Object.keys(face).filter(k => !['font-family', 'src', 'size-adjust', 'unicode-range'].includes(k)),
       []
     )
     const file = /url\(([^)]+)\)/.exec(face.src ?? '')?.[1] ?? ''
     assert.ok(existsSync(path.join(SIGNS, file)), `${file} is there`)
   }
-  const [signs, literata, letters] = faces
+  const [signs, text, letters] = faces
   assert.match(signs?.src ?? '', /eruko-maths-signs\.woff2/)
   assert.equal(
     signs?.['unicode-range'],
     undefined,
     'the face the MATH table is read from has no range'
   )
-  assert.match(literata?.src ?? '', /literata-5\.3\.0\/files\/literata-latin-opsz-normal\.woff2/)
+  assert.match(text?.src ?? '', /schibsted-grotesk-1\.100\/files\/schibsted\.woff2/)
   assert.equal(
-    literata?.['unicode-range'],
+    text?.['unicode-range'],
     'U+0025,U+002C,U+002E,U+0030-0039,U+0041-005A,U+0061-007A',
     '% , . the digits and the upright letters'
   )

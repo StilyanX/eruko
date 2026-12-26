@@ -1,7 +1,7 @@
 // Study days and the dated list every unit shares.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { addDays, datedView, isDue, nextDate, reviewRows, studyDay, waiting, writeLine, changeLine, mastered, RETENTION } from './days.logic.js'
+import { addDays, backIn, returns, datedView, isDue, nextDate, reviewRows, studyDay, waiting, writeLine, changeLine, mastered, RETENTION } from './days.logic.js'
 
 const day = '2026-09-22'
 
@@ -254,4 +254,29 @@ test('mastered: right at the last three lines in a row, each after the day it wa
   assert.equal(mastered([l('2026-11-01', true), l('2026-11-05', true), l('2026-11-12', true)], since), false, 'the day it was done does not count')
   assert.equal(mastered([l('2026-11-02', true), l('2026-11-05', false), l('2026-11-12', true)], since), false)
   assert.equal(mastered([l('2026-11-02', true), l('2026-11-05', true), l('2026-11-12', true)], undefined), false, 'not yet done')
+})
+
+test('retries are counted with the items asked again, and the count survives a decode', async () => {
+  const { askAgain, retried, againOf } = await import('./days.logic.js')
+  let a = askAgain(undefined, 'k1', true, '2026-12-04')
+  a = retried(a, false)
+  a = retried(askAgain(a, 'k1', false, '2026-12-04'), true)
+  assert.deepEqual(againOf(JSON.parse(JSON.stringify(a))), { day: '2026-12-04', ids: [], tries: 2, right: 1 })
+  assert.equal(askAgain(a, 'k2', true, '2026-12-05').tries, undefined, 'a new day starts at none')
+})
+
+test('right says the real number of days, tomorrow for one, and nothing where no date is known', () => {
+  assert.equal(backIn('2026-12-31', '2026-12-25'), 'Back in 6 days.')
+  assert.equal(backIn('2026-12-26', '2026-12-25'), 'Back tomorrow.')
+  assert.equal(backIn('', '2026-12-25'), '')
+  assert.equal(backIn(undefined, '2026-12-25'), '')
+  assert.equal(backIn('2026-12-25', '2026-12-25'), '')
+})
+
+test('returns: asked again today first, else the soonest date a line of today gives', () => {
+  const lines = [{ date: '2026-12-25', right: false, next: '2026-12-26' }]
+  assert.equal(returns({ again: { day: '2026-12-25', ids: ['a'] }, recall: { a: lines } }, ['a'], '2026-12-25'), 'Again today until right, then tomorrow.')
+  assert.equal(returns({ again: { day: '2026-12-25', ids: [] }, recall: { a: lines } }, ['a'], '2026-12-25'), 'Back tomorrow.')
+  assert.equal(returns({ recall: { a: lines } }, ['b'], '2026-12-25'), '')
+  assert.equal(returns({ recall: { a: lines } }, ['a'], '2026-12-27'), '', 'a line of another day says nothing')
 })

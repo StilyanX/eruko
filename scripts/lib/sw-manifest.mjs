@@ -1,7 +1,7 @@
 // Hides: which files of src/ the service worker keeps, and how their manifest is written, for
 // scripts/gen/sw-manifest.mjs and tests/sw-manifest.test.mjs alike. Every file the app may ask
 // for is kept: the page, its code, styles, faces, content and the vendored SQLite and hls.js.
-// Left out: the worker and this manifest, what the browser never asks for (the vendored
+// Left out: the worker and this manifest, the packs of the same files (scripts/packs.mjs), what the browser never asks for (the vendored
 // files' records, licences, notices and types, the units' YAML sources, the specs their figures
 // are drawn from and the maps of their sources' problems, notes in Markdown, the tests beside the
 // logic),
@@ -17,7 +17,7 @@ const SRC = path.resolve(import.meta.dirname, '..', '..', 'src')
 export const OUT = path.join(SRC, 'sw-manifest.gen.js')
 
 const LEFT_OUT =
-  /^(sw\.js|sw-manifest\.gen\.js)$|(^|\/)(VENDOR\.json|LICENSE|NOTICE)$|\.d\.ts$|\.yaml$|\.md$|\.test\.js$|^units\/[^/]+\/content\/(figures|coverage)\/[^/]+\.json$|^style\/fonts\/(?!eruko-maths-).*\.woff2$|^shell\/speech\//
+  /^(sw\.js|sw-manifest\.gen\.js|packs\/.*)$|(^|\/)VENDOR\.json$|^(?!shell\/licences\/|style\/fonts\/|units\/[^/]+\/content\/NOTICE$).*\/(LICENSE|NOTICE)$|\.d\.ts$|\.yaml$|\.md$|\.test\.js$|^units\/[^/]+\/content\/(figures|coverage)\/[^/]+\.json$|^style\/fonts\/(?!eruko-maths-|schibsted-).*\.woff2$|^shell\/speech\//
 
 /** @param {string | Buffer} data */
 const sha = data => createHash('sha256').update(data).digest('hex')

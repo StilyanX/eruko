@@ -43,6 +43,7 @@ function pointPx() {
  */
 function scrollsWhenWide(box) {
   const check = () => {
+    fitted(box)
     const wide = box.scrollWidth > box.clientWidth
     const keys = box.hasAttribute('data-keys')
     const attrs = new Map([
@@ -58,7 +59,61 @@ function scrollsWhenWide(box) {
   watch.observe(box)
   const svg = box.querySelector('svg')
   if (svg) watch.observe(svg)
-  new MutationObserver(check).observe(box, { attributeFilter: ['data-name', 'data-keys'] })
+  new MutationObserver(check).observe(box, { attributeFilter: ['data-name', 'data-keys', 'data-large', 'data-fit', 'data-points'] })
+}
+
+/** The smallest target of a press, and the smallest text on any screen, in pixels. */
+const PRESS = 44
+const SMALLEST = 12
+/** The narrowest space between two points a pointer still tells apart. */
+const LEAST = 20
+
+/**
+ * The size a board is shown at, set on its drawing. A whole board is shown whole: narrowed to its
+ * column where it is wider, with the button under it (`larger`) that brings its real size back in
+ * the scroll box, since half a board is another position. A smaller board is drawn larger, up to a
+ * finger's width from line to line and more on a monitor, as far as its room allows. The coordinates and numbers keep a size to read at any scale.
+ * @param {Element} box
+ */
+function fitted(box) {
+  const svg = box.querySelector('svg')
+  if (!svg || !box.clientWidth) return
+  const real = svg.viewBox.baseVal.width
+  const points = Number(box.getAttribute('data-points'))
+  const kind = box.getAttribute('data-fit')
+  const { height } = svg.viewBox.baseVal
+  // On a monitor a board stands whole beside its words: no taller than what the card shows.
+  const beside = matchMedia('(min-width: 62.5em)').matches
+  const room = beside ? Math.min(box.clientWidth, ((innerHeight * 0.58) / height) * real) : box.clientWidth
+  const narrow = real > room && (kind === 'whole' || (beside && room / points >= LEAST))
+  const width =
+    narrow && !box.hasAttribute('data-large')
+      ? room
+      : Math.max(real, Math.min(room, points * (beside ? PRESS * 1.6 : PRESS)))
+  const scale = width / real
+  const body = parseFloat(getComputedStyle(document.body).fontSize)
+  // Narrowed, a label is as tall as the space between two lines, never under the smallest text.
+  const label = scale < 1 ? Math.min(body, Math.max(SMALLEST, (width / points) * 0.9)) : body
+  svg.style.width = `${width}px`
+  svg.style.height = 'auto'
+  // In the drawing's own units, which the scale narrows or widens with the drawing.
+  svg.style.setProperty('--go-label', scale === 1 ? '' : `${label / scale}px`)
+  // A move's number stays 16 pixels as shown where it can: "88" at 25 units is as wide as its stone.
+  svg.style.setProperty('--go-number', `${Math.min(25, Math.max(18, 16 / scale))}px`)
+  const more = box.nextElementSibling
+  if (more instanceof HTMLButtonElement) more.hidden = !narrow
+}
+
+/**
+ * The button under a whole board drawn narrower than its real size: it brings that size, in the
+ * scroll box, and takes it back.
+ * @param {MouseEvent} e
+ */
+function resize(e) {
+  const more = e.currentTarget
+  const box = more instanceof Element ? more.previousElementSibling : null
+  if (!(more instanceof Element) || !box) return
+  more.textContent = box.toggleAttribute('data-large') ? t('Whole board') : t('Larger board')
 }
 
 /**
@@ -129,7 +184,7 @@ function frameOf(diagram, pt) {
 const grid = (f, diagram) => {
   const { ox, oy, w, ht, px, py, x0, x1, y0, y1, edges } = f
   return [
-    h('rect', { class: 'go-ground', x: f.pt, y: '0', width: f.pt * w + f.pt / 2, height: f.pt * ht }),
+    h('rect', { class: 'go-ground', x: f.pt, y: '0', width: f.pt * w, height: f.pt * ht }),
     f.rows.map(y => h('line', { key: `r${y}`, class: 'go-line', x1: x0, x2: x1, y1: py(y), y2: py(y) })),
     f.cols.map(x => h('line', { key: `c${x}`, class: 'go-line', x1: px(x), x2: px(x), y1: y0, y2: y1 })),
     edges.left && h('line', { class: 'go-edge', x1: px(ox), x2: px(ox), y1: y0, y2: y1 }),
@@ -238,8 +293,8 @@ const clickOf = (f, view, onPoint) => (/** @type {MouseEvent} */ e) => {
 /**
  * The text beside a board, all of what it shows: what is in view with the stone counts first, then
  * the move just played, every stone by colour and coordinate (row by row from the top on a whole
- * board), the stones marked dead, and the point the answer names. A whole board's list sits behind
- * its overview line, closed.
+ * board), the stones marked dead, and the point the answer names. The list sits behind its overview
+ * line, closed, so the question and its fields stand by the board.
  * @param {BoardProps} p
  * @param {boolean} whole
  */
@@ -257,7 +312,10 @@ function caption(p, whole) {
   return h(
     'figcaption',
     { class: 'lrn-ss-note' },
-    whole ? h('details', null, h('summary', null, overview), list) : [h('p', null, overview), list],
+    // An empty board says nothing to who sees it.
+    diagram.black.length + diagram.white.length === 0
+      ? h('p', { class: 'sr-only' }, overview)
+      : h('details', null, h('summary', null, overview), list),
     chosen.length > 0 && h('p', null, t('Your answer: {points}.', { points: chosen.join(', ') }))
   )
 }
@@ -300,6 +358,8 @@ export function board(p) {
         'aria-label': keys ? labelOf(name, false, true) : undefined,
         'data-name': name,
         'data-keys': keys ? 'yes' : undefined,
+        'data-fit': onPoint ? (whole ? undefined : 'press') : whole ? 'whole' : undefined,
+        'data-points': w + 2,
         ref: scrollsWhenWide,
         onkeydown: keys
       },
@@ -323,6 +383,9 @@ export function board(p) {
         )
       )
     ),
+    whole &&
+      !onPoint &&
+      h('button', { key: 'more', type: 'button', class: 'btn go-more', hidden: true, onclick: resize, '.innerHTML': t('Larger board') }),
     caption(p, whole)
   )
 }

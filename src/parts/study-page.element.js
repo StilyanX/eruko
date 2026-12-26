@@ -1,6 +1,6 @@
 // Hides: a unit's study page, the same for every unit: the title, the contents of a page with more
 // than one section, the sections, the rest of Review at the foot of a page done every session, and
-// the page's turn. From 80em the contents stand in the rail beside the text. It holds the page's
+// the page's turn. From 80em the contents stay open and in view. It holds the page's
 // one polite live region, Enter for the step's primary control, focus kept in a step whose control
 // a press removed, and the scroll to a section the address names. The maths family, Eruko Maths, in
 // which the browser sets every formula's MathML, and the page's sheet are linked from index.html
@@ -10,9 +10,10 @@ import { t } from '../kernel/text.logic.js'
 import { pageAt } from './page-index.dom.js'
 import { EVENTS, emit } from './events.dom.js'
 import { clock, today } from './clock.dom.js'
-import { alsoToday, watchDated } from './dated.dom.js'
+import { wayOnFrom, watchDated } from './dated.dom.js'
 import { linkTo } from './links.dom.js'
 import { hashTo } from './study.dom.js'
+import { report } from './letter.dom.js'
 import { Screen, h } from './view.dom.js'
 
 /** @typedef {{ label: string, to: string }} Way */
@@ -20,6 +21,8 @@ import { Screen, h } from './view.dom.js'
  * @typedef {object} StudyPageConfig
  * @property {string} [title]  the page's title where it is not the registry's (a text in hand)
  * @property {string} [lang]  the title's language where it is not English
+ * @property {boolean} [card]  the page is one raised card (sheet.css), with no turn at its foot: a page of
+ *   questions, whose way back stands at its top
  * @property {boolean} [named]  show the one section's heading too
  * @property {{ id: string, title: string, content: import('./view.dom.js').Child }[]} sections
  *   each under its own heading; `id` is the anchor the contents list goes to
@@ -37,7 +40,7 @@ import { Screen, h } from './view.dom.js'
 function turnOf(page) {
   const u = page.unit
   const home = { label: t('Go to {unit}', { unit: u.title }), to: `/${u.slug}` }
-  const slot = page.start || page.review ? null : courseSlot(u, page.slug)
+  const slot = page.start ? null : courseSlot(u, page.slug)
   if (!slot) return { next: home }
   const { course, at } = slot
   /**
@@ -165,15 +168,10 @@ function focusAfter(at, from = null) {
   const target = to ?? head
   if (target instanceof HTMLElement) {
     target.focus({ preventScroll: true })
-    target.scrollIntoView({ block: 'nearest' })
+    // On a card (sheet.css) the row of the main action is always in view.
+    if (!target.closest('.lrn-sheet')) target.scrollIntoView({ block: 'nearest' })
   }
 }
-
-/**
- * Focus as a press in `root` leaves it: for a unit's own step whose press redraws it whole.
- * @param {Element} root
- */
-export const focusIn = root => focusAfter({ step: root, section: null }, document.activeElement)
 
 /**
  * Enter presses the primary control of the step that holds focus, or else the page's first; a
@@ -206,7 +204,7 @@ function shortcuts() {
 const HASH_WAIT_MS = 900
 
 /**
- * A page's contents: closed to one line on a narrow screen; open in the rail from 80em
+ * A page's contents: closed to one line on a narrow screen; open from 80em
  * (study-page.css).
  * @param {readonly { id: string, title: string }[]} sections
  */
@@ -327,15 +325,21 @@ export class AeStudyPage extends Screen {
   view() {
     const page = pageAt(this.slug)
     if (!page) throw new Error(`No page at ${this.slug}.`)
-    const { sections, title, lang, named = false, turn } = this.config
+    const { sections, title, lang, named = false, turn, card = false } = this.config
     const many = sections.length > 1
+    const said = h(
+      'p',
+      { key: 'said', role: 'status', class: 'sr-only' },
+      this.said.map(p => (typeof p === 'string' ? p : h('span', { lang: 'de' }, p.de)))
+    )
     const { previous, next: on } = turn ?? turnOf(page)
+    const sheet = card || page.unit.className?.split(' ').includes('lrn-sheet')
     return h(
       'main',
       {
         id: 'main',
         tabindex: '-1',
-        class: page.unit.className ? `page study ${page.unit.className}` : 'page study'
+        class: ['page study', card && 'lrn-sheet', page.unit.className].filter(Boolean).join(' ')
       },
       h(
         'article',
@@ -345,11 +349,7 @@ export class AeStudyPage extends Screen {
           { class: 'lrn-page-header' },
           h('h1', { id: 'lrn-title', lang }, title ?? page.title)
         ),
-        h(
-          'p',
-          { role: 'status', class: 'sr-only' },
-          this.said.map(p => (typeof p === 'string' ? p : h('span', { lang: 'de' }, p.de)))
-        ),
+        said,
         many && contents(sections),
         sections.map(s =>
           h(
@@ -359,16 +359,19 @@ export class AeStudyPage extends Screen {
             s.content
           )
         ),
-        page.repeats && alsoToday(page.slug, today()),
+        page.repeats && wayOnFrom(page.slug, today()),
         // The page's end: Previous at the left, Next at the right, as every run of items turns.
-        (previous || on) &&
+        !card &&
+          (previous || on) &&
           h(
             'nav',
             { class: 'lrn-section lrn-ss-pager', 'aria-label': t('Pages') },
             previous && wayLink(previous),
-            on && h('span', { class: 'lrn-ss-next' }, wayLink(on))
+            on && h('span', { class: 'lrn-ss-next' }, wayLink(on)),
+            !sheet && report()
           )
-      )
+      ),
+      sheet && report()
     )
   }
 }

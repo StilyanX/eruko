@@ -1,7 +1,7 @@
 // What the unit page works out from a unit's rows, the same in every unit (src/shell/unit-view.js).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { continueOf, dueToday, lockNote, nextWork } from '../src/shell/unit-view.js'
+import { besideLessons, continueOf, doneOf, dueToday, leastWork, lessonsOf, lockNote, nextWork, unitToday } from '../src/shell/unit-view.js'
 import { pageBySlug } from '../src/shell/registry.js'
 
 // A page of some unit, done every session: what waits there is named by its title.
@@ -9,8 +9,8 @@ const page = Object.values(pageBySlug).find(p => p.repeats)
 assert.ok(page)
 
 test('a row that opens nothing says the row it opens after, or the reason its unit gives', () => {
-  assert.equal(lockNote({ key: 2, title: 'Two' }, 1), 'Opens after 1')
-  assert.equal(lockNote({ key: 1, title: 'One' }, 0), 'Opens after Start')
+  assert.equal(lockNote({ key: 2, title: 'Two' }, 1), 'opens after 1')
+  assert.equal(lockNote({ key: 1, title: 'One' }, 0), 'opens after Start')
   assert.equal(
     lockNote({ key: 3, title: 'Three', opens: 'Opens when picked' }, 2),
     'Opens when picked'
@@ -20,11 +20,44 @@ test('a row that opens nothing says the row it opens after, or the reason its un
   assert.equal(lockNote({ key: 1, title: 'One', done: true }, 0), '')
 })
 
+test("a course's lessons are those it lists and those it keeps back; a lesson begun is not done", () => {
+  const items = [
+    { key: 1, title: 'One', done: true },
+    { key: 2, title: 'Two', begun: true },
+    { key: 3, title: 'Three' }
+  ]
+  assert.equal(doneOf(items), 1)
+  assert.equal(lessonsOf({ items }), 3)
+  assert.equal(lessonsOf({ items, later: 53 }), 56)
+})
+
+test('beside the lessons stand the number facts, first, and what ends the course, last, each with what waits there', () => {
+  const pages = ['number-facts', 'mixed-practice', 'marks', 'end-level'].map(slug => ({ slug, title: slug, repeats: true }))
+  const top = pages.map(p => ({ key: p.slug, title: p.title, to: `/u/${p.slug}` }))
+  const rows = { top, items: [{ key: 1, title: 'One' }], after: [{ key: 9, title: 'End' }], later: 4 }
+  const dated = [{ one: 'sheet', many: 'Sheets', to: '/u/number-facts', dates: [], fresh: 4 }]
+  const { facts, last } = besideLessons(/** @type {*} */ ({ slug: 'u', pages }), rows, dated, '2026-12-25')
+  assert.equal(facts?.state, '4 new')
+  assert.deepEqual(
+    last.map(it => [it.key, it.state]),
+    [
+      ['marks', ''],
+      ['end-level', ''],
+      [9, 'opens after 5']
+    ]
+  )
+})
+
+test('a set-up a course needs is reached from All lessons, and not where the course works without it', () => {
+  const unit = /** @type {*} */ ({ slug: 'u', pages: [{ slug: 'start', title: 'Start', start: true }] })
+  const at = (/** @type {{ missing?: string }} */ more) =>
+    besideLessons(unit, { top: [], items: [], ...more }, [], '2026-12-25').last.map(it => it.to)
+  assert.deepEqual([at({}), at({ missing: 'Not here yet.' })], [['/u/start'], []])
+})
+
 test('the way on is the work due today, else the first row that opens and is not done', () => {
   const today = '2026-10-15'
-  const start = { key: 'start', title: 'Start', to: '/start' }
   const rows = {
-    start,
     top: [{ key: 'number-facts', title: 'Number facts', to: '/facts' }],
     items: [
       { key: 1, title: 'One', to: '/one', done: true },
@@ -63,33 +96,9 @@ test('the way on is the work due today, else the first row that opens and is not
   assert.equal(nextWork({ rows: finished, sections, groups: nothing, today, repeats }), null)
 })
 
-test('a kind held waits for the open topic: the work due elsewhere still comes first', () => {
-  const today = '2026-10-15'
-  const rows = {
-    start: { key: 'start', title: 'Start', to: '/start', done: true },
-    top: [],
-    items: [
-      { key: 1, title: 'One', to: '/one', done: true },
-      { key: 2, title: 'Two', to: '/two' }
-    ]
-  }
-  const sections = [{ first: 1, last: 2 }]
-  const mixed = { one: 'problem', many: 'problems', to: `/${page.slug}`, dates: [today, today] }
-  const facts = { one: 'sheet', many: 'sheets', to: '/facts', dates: [today] }
-  // Held: the open topic. Not held: the kinds due.
-  assert.equal(nextWork({ rows, sections, groups: [{ ...mixed, hold: true }], today })?.to, '/two')
-  assert.equal(nextWork({ rows, sections, groups: [mixed], today })?.to, `/${page.slug}`)
-  // Number facts due come before the open topic.
-  assert.equal(nextWork({ rows, sections, groups: [facts, { ...mixed, hold: true }], today })?.to, '/facts')
-  // With no topic left to open, a held kind is the way on.
-  const done = { ...rows, items: rows.items.map(it => ({ ...it, done: true })) }
-  assert.equal(nextWork({ rows: done, sections, groups: [{ ...mixed, hold: true }], today })?.to, `/${page.slug}`)
-})
-
 test("a card elsewhere opens what the unit page's Continue card opens", () => {
   const today = '2026-10-15'
   const rows = {
-    start: { key: 'start', title: 'Start', to: '/start', done: true },
     top: [{ key: 'number-facts', title: 'Number facts', to: '/facts' }],
     items: [{ key: 1, title: 'One', to: '/one' }]
   }
@@ -127,4 +136,48 @@ test('what waits today counts only the page it opens on, not the rest of the uni
     { one: 'proof', many: 'proofs', to: '/elsewhere', dates: ['2026-10-15'], fresh: 5 }
   ]
   assert.equal(dueToday(groups, today)?.waits, '1 due, 2 new')
+})
+
+test("a unit's day: begun or not, all its pages summed, and its way on", () => {
+  const today = '2026-10-15'
+  const to = `/${page.slug}`
+  const row = { key: 1, title: 'One', to: '/one' }
+  /** @param {boolean} done @param {import('../src/kernel/days.logic.js').DatedGroup[]} groups */
+  const view = (done, groups) => ({
+    rows: () => ({
+      top: [],
+      items: [{ ...row, done }]
+    }),
+    dated: () => groups
+  })
+  const unit = { sections: [{ first: 1, last: 1 }], pages: [] }
+  const waits = [
+    { one: 'item', many: 'items', to, dates: ['2026-10-14'], fresh: 2 },
+    { one: 'proof', many: 'proofs', to: '/elsewhere', dates: ['2026-10-15'], fresh: 5 }
+  ]
+  const now = unitToday(view(true, waits), unit, {}, today)
+  assert.deepEqual([now.begun, now.due, now.fresh, now.next?.to], [true, 2, 7, to])
+  // New items alone begin nothing.
+  const fresh = [{ one: 'item', many: 'items', to, dates: [], fresh: 3 }]
+  assert.equal(unitToday(view(false, fresh), unit, {}, today).begun, false)
+  // Nor does a page kept by another unit, whatever its dates: it begins the unit that keeps it.
+  const pages = [
+    { slug: 'topic', file: 'two/topic' },
+    { slug: 'number-facts', file: 'one/number-facts', repeats: true }
+  ]
+  const facts = [{ one: 'sheet', many: 'sheets', to: '/a/number-facts', dates: ['2026-10-14'] }]
+  assert.equal(unitToday(view(false, facts), { ...unit, pages }, {}, today).begun, false)
+})
+
+test('the day goes on with the begun unit that has the fewest due, new items only once nothing is due', () => {
+  /** @param {string} id @param {number} due @param {number} fresh @param {boolean} [begun] */
+  const u = (id, due, fresh, begun = true) => ({ id, due, fresh, begun, next: '/x' })
+  const many = u('many', 785, 0)
+  const fresh = u('fresh', 0, 4)
+  const few = u('few', 2, 9)
+  const fewer = u('fewer', 2, 4)
+  assert.equal(leastWork([many, fresh, few, fewer, u('not begun', 1, 0, false)])?.id, 'fewer')
+  assert.equal(leastWork([fresh, many])?.id, 'many')
+  assert.equal(leastWork([u('new', 0, 6), fresh, u('same', 0, 4)])?.id, 'fresh')
+  assert.equal(leastWork([u('done', 0, 0)]), null)
 })

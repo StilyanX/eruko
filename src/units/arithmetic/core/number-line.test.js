@@ -159,3 +159,12 @@ test('a mark in the value’s own tenth is right, and a mark two tenths away nev
     assert.ok(!right((tenth + 2) * 10 + 5), `${value}: two tenths above`)
   }
 })
+
+test('the stem of a mark starts under its label, one line high or a fraction', () => {
+  const above = (/** @type {string} */ tex) => {
+    const l = layoutOf({ from: 0, to: 1, marks: [{ at: '1/2', tex }] })
+    return l.axis - (l.marks[0]?.top ?? 0)
+  }
+  assert.ok(above('1/2') > above('m') + 0.8)
+  assert.equal(above('1/2'), above('\\frac{1}{2}'))
+})

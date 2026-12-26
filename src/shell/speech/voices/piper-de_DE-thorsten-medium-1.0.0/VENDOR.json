@@ -2,7 +2,7 @@
   "name": "Piper voice de_DE-thorsten-medium",
   "version": "1.0.0",
   "licence": "CC0 (dataset); Piper MIT",
-  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
+  "source": "https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx",
   "fetchedBy": "node scripts/voices.mjs (the model is too large for the repository)",
   "files": {
     "model.onnx": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",

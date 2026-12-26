@@ -1,6 +1,6 @@
 // Hides: how a failed load of the app's own code is told from any other error.
 /**
- * A lazy module failed to load (a new version was deployed, or the connection dropped). Chrome,
+ * A lazy module failed to load (a busy host, a connection dropped, or a new version deployed). Chrome,
  * Firefox and Safari each word the failed import their own way.
  * @param {unknown} err
  */

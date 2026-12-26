@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Ei4lD5VZBKSGa8cE4r+EnjI57YXnQcYJCHnVxrQVrbE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://online-go.com http://127.0.0.1:8766 http://127.0.0.1:8767; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-tD8EjIFGl6asvpD3IdnnL72h6kfBT5BuVpBTX2v4ogo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://online-go.com http://127.0.0.1:8766 http://127.0.0.1:8767; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'" />
     <!-- Every address inside the app resolves from its root, however deep the page. -->
     <base href="/eruko/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -32,12 +32,12 @@
           margin: 0;
         }
         :where(html[data-theme='dark'], html[data-theme='dark'] body) {
-          background: #121110;
-          color: #ece9e1;
+          background: #1b1b1d;
+          color: #e6e6e3;
         }
         :where(html[data-theme='light'], html[data-theme='light'] body) {
-          background: #f7f5f0;
-          color: #1c1a17;
+          background: #fafaf8;
+          color: #1f1f1f;
         }
         :where(html[data-theme='dark'][data-contrast='more'], html[data-theme='dark'][data-contrast='more'] body) {
           background: #000000;
@@ -50,7 +50,8 @@
       }
     </style>
 
-    <!-- Sets the theme, its contrast, the text spacing and the browser bar's colour before the first paint -->
+    <!-- Sets the theme, its contrast, the text spacing and the browser bar's colour before the first paint,
+         starts the app, and says so when it does not start -->
     <script>
       ;(function () {
         var t = null
@@ -72,6 +73,90 @@
         document
           .querySelector('meta[name="theme-color"]')
           .setAttribute('content', getComputedStyle(root).backgroundColor)
+
+        // The app's code did not arrive, or this browser cannot run it: a plain note, never a blank
+        // page. In old syntax and in English, since nothing else has loaded. What did arrive is kept
+        // by the browser, so each try asks a busy site for less.
+        function note(e) {
+          var body = document.getElementById('root')
+          var late = e.target && e.target.localName === 'script'
+          if (!body || document.querySelector('main') || (!late && e.target !== window)) return
+          var why = e.reason || e.error || {}
+          late = late || /import|fetch|load/i.test(why.message || '')
+          var tries = 5
+          try {
+            tries = Number(sessionStorage.getItem('eruko-tries')) || 0
+          } catch (x) {}
+          body.innerHTML = '<main id="main" class="page" lang="en"><h1></h1><p></p><p></p></main>'
+          var lines = body.querySelectorAll('h1, p')
+          lines[0].textContent = late ? 'Eruko did not load' : 'Eruko did not start'
+          lines[1].textContent = !late
+            ? 'Update your browser: Eruko needs Safari 17, Chrome 114, Firefox 125 or newer.'
+            : 'The site is busy, or you have no connection. ' +
+              (tries < 5 ? 'This page tries again in 20 seconds.' : 'Wait a few minutes, then reload the page.')
+          if (!late) lines[2].textContent = why.message || e.message || ''
+          else if (tries < 5) setTimeout(again, 20000)
+
+          // Safari's reload shows a refused file refused again, from its memory: each file is asked for
+          // anew, one at a time, and the page reloads once every one has come.
+          var files = [].map.call(document.querySelectorAll('link[rel=modulepreload]'), function (l) {
+            return l.href
+          })
+          function again() {
+            // The app came after all.
+            if (!lines[0].isConnected) return
+            if (files.length) return ask('default')
+            sessionStorage.setItem('eruko-tries', tries + 1)
+            location.reload()
+          }
+          function ask(cache) {
+            fetch(files[0], { cache: cache }).then(
+              function (r) {
+                if (r.ok) files.shift()
+                if (r.ok) again()
+                else if (cache === 'default') ask('reload')
+                else setTimeout(again, 20000)
+              },
+              function () {
+                setTimeout(again, 20000)
+              }
+            )
+          }
+        }
+        window.addEventListener('error', note, true)
+        window.addEventListener('unhandledrejection', note)
+
+        // The app starts with what #start holds. A first visit waits for the worker, whose first pack
+        // holds those files (sw.js), so the host is asked for one file in place of 150; a browser
+        // without a worker, or a slow connection, starts without it. The owner's own copy (port 9999,
+        // his Super+S, also reached through Tailscale on port 8448) has no worker (shell/main.js).
+        var own =
+          (location.hostname === '127.0.0.1' && location.port === '9999') ||
+          (/\.ts\.net$/.test(location.hostname) && location.port === '8448')
+        if (own) root.setAttribute('data-own-copy', '')
+        var begun = false
+        function start() {
+          if (begun) return
+          begun = true
+          document.head.appendChild(document.getElementById('start').content)
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          var sw = navigator.serviceWorker
+          if (!sw || own || sw.controller) return start()
+          setTimeout(function () {
+            if (!begun) document.getElementById('root').innerHTML = '<p class="page" lang="en" role="status">Eruko is loading.</p>'
+          }, 1500)
+          setTimeout(start, 8000)
+          sw.addEventListener('controllerchange', start)
+          sw.getRegistration()
+            .then(function (r) {
+              // Reloaded past its worker, the page has none until the next visit.
+              return r && r.active ? null : sw.register('sw.js', { type: 'module', updateViaCache: 'none' })
+            })
+            .then(function (r) {
+              if (!r) start()
+            }, start)
+        })
       })()
     </script>
 
@@ -80,129 +165,156 @@
          shell links the open unit's own (shell/page.js). -->
     <link rel="stylesheet" href="style/main.css" />
       <!-- preload: generated by scripts/gen/preload.mjs -->
-    <link rel="preload" as="style" href="style/fonts/literata-5.3.0/opsz.css">
-    <link rel="preload" as="style" href="style/fonts/literata-5.3.0/opsz-italic.css">
-    <link rel="preload" as="style" href="style/fonts/inter-5.3.0/opsz.css">
+    <link rel="preload" as="style" href="style/fonts/schibsted-grotesk-1.100/faces.css">
+    <link rel="preload" as="style" href="style/fonts/ibm-plex-mono-2.3/faces.css">
     <link rel="preload" as="style" href="style/typography.css">
     <link rel="preload" as="style" href="style/tokens.css">
     <link rel="preload" as="style" href="style/app.css">
     <link rel="preload" as="style" href="shell/top-bar.css">
-    <link rel="preload" as="style" href="shell/explore.css">
-    <link rel="preload" as="style" href="shell/unit-page.css">
+    <link rel="preload" as="style" href="shell/screen.css">
+    <link rel="preload" as="style" href="shell/sign.css">
+    <link rel="preload" as="style" href="shell/course.css">
+    <link rel="preload" as="style" href="shell/lessons.css">
     <link rel="preload" as="style" href="shell/settings.css">
+    <link rel="preload" as="style" href="shell/answers.css">
+    <link rel="preload" as="style" href="shell/about.css">
     <link rel="preload" as="style" href="style/maths.css">
     <link rel="preload" as="style" href="style/fonts/eruko-maths-signs-1.005/faces.css">
     <link rel="preload" as="style" href="style/maths/temml.css">
     <link rel="preload" as="style" href="parts/study-page.css">
-    <link rel="modulepreload" href="kernel/backup.logic.js">
-    <link rel="modulepreload" href="kernel/days.logic.js">
-    <link rel="modulepreload" href="kernel/decode.logic.js">
-    <link rel="modulepreload" href="kernel/facts.logic.js">
-    <link rel="modulepreload" href="kernel/fsrs.logic.js">
-    <link rel="modulepreload" href="kernel/invariant.logic.js">
-    <link rel="modulepreload" href="kernel/maths-decode.logic.js">
-    <link rel="modulepreload" href="kernel/maths-unit.logic.js">
-    <link rel="modulepreload" href="kernel/pages.logic.js">
-    <link rel="modulepreload" href="kernel/practice.logic.js">
-    <link rel="modulepreload" href="kernel/proofs-decode.logic.js">
-    <link rel="modulepreload" href="kernel/proofs.logic.js">
-    <link rel="modulepreload" href="kernel/result.logic.js">
-    <link rel="modulepreload" href="kernel/section-test.logic.js">
-    <link rel="modulepreload" href="kernel/storage.logic.js">
-    <link rel="modulepreload" href="kernel/text.logic.js">
-    <link rel="modulepreload" href="parts/clock.dom.js">
-    <link rel="modulepreload" href="parts/dated.dom.js">
-    <link rel="modulepreload" href="parts/icons.dom.js">
-    <link rel="modulepreload" href="parts/links.dom.js">
-    <link rel="modulepreload" href="parts/page-index.dom.js">
-    <link rel="modulepreload" href="parts/view.dom.js">
-    <link rel="modulepreload" href="record/backup.js">
-    <link rel="modulepreload" href="record/decode.logic.js">
-    <link rel="modulepreload" href="record/index.js">
-    <link rel="modulepreload" href="record/store.js">
-    <link rel="modulepreload" href="shell/app.js">
-    <link rel="modulepreload" href="shell/courses.js">
-    <link rel="modulepreload" href="shell/download.js">
-    <link rel="modulepreload" href="shell/explore.element.js">
-    <link rel="modulepreload" href="shell/failure.element.js">
-    <link rel="modulepreload" href="shell/find.logic.js">
-    <link rel="modulepreload" href="shell/language.js">
-    <link rel="modulepreload" href="shell/languages.gen.js">
-    <link rel="modulepreload" href="shell/languages.logic.js">
-    <link rel="modulepreload" href="shell/load-failure.js">
-    <link rel="modulepreload" href="shell/loading.element.js">
-    <link rel="modulepreload" href="shell/main.js">
-    <link rel="modulepreload" href="shell/page.js">
-    <link rel="modulepreload" href="shell/read-aloud.js">
-    <link rel="modulepreload" href="shell/records.js">
-    <link rel="modulepreload" href="shell/registry.js">
-    <link rel="modulepreload" href="shell/report.js">
-    <link rel="modulepreload" href="shell/router.js">
-    <link rel="modulepreload" href="shell/search-field.element.js">
-    <link rel="modulepreload" href="shell/settings.element.js">
-    <link rel="modulepreload" href="shell/store-note.element.js">
-    <link rel="modulepreload" href="shell/theme.js">
-    <link rel="modulepreload" href="shell/title.js">
-    <link rel="modulepreload" href="shell/top-bar.element.js">
-    <link rel="modulepreload" href="shell/unit-page.element.js">
-    <link rel="modulepreload" href="shell/unit-view.js">
-    <link rel="modulepreload" href="shell/units.gen.js">
-    <link rel="modulepreload" href="shell/views.js">
-    <link rel="modulepreload" href="units/algebra/core/course.gen.js">
-    <link rel="modulepreload" href="units/algebra/core/decode.logic.js">
-    <link rel="modulepreload" href="units/algebra/core/end-level.logic.js">
-    <link rel="modulepreload" href="units/algebra/core/entry.logic.js">
-    <link rel="modulepreload" href="units/algebra/core/unit.logic.js">
-    <link rel="modulepreload" href="units/algebra/manifest.js">
-    <link rel="modulepreload" href="units/arithmetic/core/course.gen.js">
-    <link rel="modulepreload" href="units/arithmetic/core/decode.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/core/end-count.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/core/end-draw.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/core/end-level.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/core/end-lines.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/core/entry.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/core/unit.logic.js">
-    <link rel="modulepreload" href="units/arithmetic/manifest.js">
-    <link rel="modulepreload" href="units/augustus/core/course.gen.js">
-    <link rel="modulepreload" href="units/augustus/core/decode.logic.js">
-    <link rel="modulepreload" href="units/augustus/core/end.logic.js">
-    <link rel="modulepreload" href="units/augustus/core/entry.logic.js">
-    <link rel="modulepreload" href="units/augustus/core/next.logic.js">
-    <link rel="modulepreload" href="units/augustus/core/unit.logic.js">
-    <link rel="modulepreload" href="units/augustus/manifest.js">
-    <link rel="modulepreload" href="units/cpp/core/check.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/course.gen.js">
-    <link rel="modulepreload" href="units/cpp/core/decode.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/entry.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/next.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/reading.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/record.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/scan.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/track-decode.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/track.gen.js">
-    <link rel="modulepreload" href="units/cpp/core/track.logic.js">
-    <link rel="modulepreload" href="units/cpp/core/unit.logic.js">
-    <link rel="modulepreload" href="units/cpp/manifest.js">
-    <link rel="modulepreload" href="units/go/core/course.gen.js">
-    <link rel="modulepreload" href="units/go/core/decode.logic.js">
-    <link rel="modulepreload" href="units/go/core/diagram.logic.js">
-    <link rel="modulepreload" href="units/go/core/entry.logic.js">
-    <link rel="modulepreload" href="units/go/core/game.logic.js">
-    <link rel="modulepreload" href="units/go/core/next.logic.js">
-    <link rel="modulepreload" href="units/go/core/own.logic.js">
-    <link rel="modulepreload" href="units/go/core/problem.logic.js">
-    <link rel="modulepreload" href="units/go/core/reasons.logic.js">
-    <link rel="modulepreload" href="units/go/core/record.logic.js">
-    <link rel="modulepreload" href="units/go/core/review.logic.js">
-    <link rel="modulepreload" href="units/go/core/rules.logic.js">
-    <link rel="modulepreload" href="units/go/core/solve.logic.js">
-    <link rel="modulepreload" href="units/go/core/unit.logic.js">
-    <link rel="modulepreload" href="units/go/manifest.js">
+    <link rel="preload" as="style" href="parts/lesson.css">
+    <link rel="preload" as="style" href="parts/sheet.css">
+    <link rel="preload" as="style" href="parts/question.css">
+    <template id="start">
+      <link rel="modulepreload" href="kernel/backup.logic.js">
+      <link rel="modulepreload" href="kernel/days.logic.js">
+      <link rel="modulepreload" href="kernel/decode.logic.js">
+      <link rel="modulepreload" href="kernel/facts.logic.js">
+      <link rel="modulepreload" href="kernel/fsrs.logic.js">
+      <link rel="modulepreload" href="kernel/invariant.logic.js">
+      <link rel="modulepreload" href="kernel/join.logic.js">
+      <link rel="modulepreload" href="kernel/maths-decode.logic.js">
+      <link rel="modulepreload" href="kernel/maths-unit.logic.js">
+      <link rel="modulepreload" href="kernel/pages.logic.js">
+      <link rel="modulepreload" href="kernel/practice.logic.js">
+      <link rel="modulepreload" href="kernel/proofs-decode.logic.js">
+      <link rel="modulepreload" href="kernel/proofs.logic.js">
+      <link rel="modulepreload" href="kernel/result.logic.js">
+      <link rel="modulepreload" href="kernel/section-test.logic.js">
+      <link rel="modulepreload" href="kernel/storage.logic.js">
+      <link rel="modulepreload" href="kernel/text.logic.js">
+      <link rel="modulepreload" href="kernel/version.logic.js">
+      <link rel="modulepreload" href="parts/clock.dom.js">
+      <link rel="modulepreload" href="parts/dated.dom.js">
+      <link rel="modulepreload" href="parts/events.dom.js">
+      <link rel="modulepreload" href="parts/icons.dom.js">
+      <link rel="modulepreload" href="parts/letter.dom.js">
+      <link rel="modulepreload" href="parts/links.dom.js">
+      <link rel="modulepreload" href="parts/page-index.dom.js">
+      <link rel="modulepreload" href="parts/plan.element.js">
+      <link rel="modulepreload" href="parts/sign.dom.js">
+      <link rel="modulepreload" href="parts/view.dom.js">
+      <link rel="modulepreload" href="parts/way-on.dom.js">
+      <link rel="modulepreload" href="record/backup.js">
+      <link rel="modulepreload" href="record/decode.logic.js">
+      <link rel="modulepreload" href="record/index.js">
+      <link rel="modulepreload" href="record/store.js">
+      <link rel="modulepreload" href="shell/about.element.js">
+      <link rel="modulepreload" href="shell/accessibility.element.js">
+      <link rel="modulepreload" href="shell/answers.element.js">
+      <link rel="modulepreload" href="shell/app.js">
+      <link rel="modulepreload" href="shell/cards.element.js">
+      <link rel="modulepreload" href="shell/course.element.js">
+      <link rel="modulepreload" href="shell/courses.js">
+      <link rel="modulepreload" href="shell/day.logic.js">
+      <link rel="modulepreload" href="shell/download.js">
+      <link rel="modulepreload" href="shell/failure.element.js">
+      <link rel="modulepreload" href="shell/hat.logic.js">
+      <link rel="modulepreload" href="shell/home.element.js">
+      <link rel="modulepreload" href="shell/keep-offline.js">
+      <link rel="modulepreload" href="shell/language.js">
+      <link rel="modulepreload" href="shell/languages.gen.js">
+      <link rel="modulepreload" href="shell/languages.logic.js">
+      <link rel="modulepreload" href="shell/lessons.dom.js">
+      <link rel="modulepreload" href="shell/licences.element.js">
+      <link rel="modulepreload" href="shell/load-failure.js">
+      <link rel="modulepreload" href="shell/loading.element.js">
+      <link rel="modulepreload" href="shell/main.js">
+      <link rel="modulepreload" href="shell/page.js">
+      <link rel="modulepreload" href="shell/read-aloud.js">
+      <link rel="modulepreload" href="shell/records.js">
+      <link rel="modulepreload" href="shell/registry.js">
+      <link rel="modulepreload" href="shell/router.js">
+      <link rel="modulepreload" href="shell/settings.element.js">
+      <link rel="modulepreload" href="shell/sources.element.js">
+      <link rel="modulepreload" href="shell/store-note.element.js">
+      <link rel="modulepreload" href="shell/theme.js">
+      <link rel="modulepreload" href="shell/title.js">
+      <link rel="modulepreload" href="shell/top-bar.element.js">
+      <link rel="modulepreload" href="shell/unit-view.js">
+      <link rel="modulepreload" href="shell/units.gen.js">
+      <link rel="modulepreload" href="shell/views.js">
+      <link rel="modulepreload" href="units/algebra/core/course.gen.js">
+      <link rel="modulepreload" href="units/algebra/core/decode.logic.js">
+      <link rel="modulepreload" href="units/algebra/core/end-level.logic.js">
+      <link rel="modulepreload" href="units/algebra/core/entry.logic.js">
+      <link rel="modulepreload" href="units/algebra/core/sign.logic.js">
+      <link rel="modulepreload" href="units/algebra/core/unit.logic.js">
+      <link rel="modulepreload" href="units/algebra/manifest.js">
+      <link rel="modulepreload" href="units/arithmetic/core/course.gen.js">
+      <link rel="modulepreload" href="units/arithmetic/core/decode.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/end-count.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/end-draw.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/end-level.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/end-lines.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/entry.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/sign.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/core/unit.logic.js">
+      <link rel="modulepreload" href="units/arithmetic/manifest.js">
+      <link rel="modulepreload" href="units/augustus/core/course.gen.js">
+      <link rel="modulepreload" href="units/augustus/core/decode.logic.js">
+      <link rel="modulepreload" href="units/augustus/core/end.logic.js">
+      <link rel="modulepreload" href="units/augustus/core/entry.logic.js">
+      <link rel="modulepreload" href="units/augustus/core/next.logic.js">
+      <link rel="modulepreload" href="units/augustus/core/sign.logic.js">
+      <link rel="modulepreload" href="units/augustus/core/unit.logic.js">
+      <link rel="modulepreload" href="units/augustus/manifest.js">
+      <link rel="modulepreload" href="units/cpp/core/check.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/course.gen.js">
+      <link rel="modulepreload" href="units/cpp/core/decode.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/entry.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/next.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/reading.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/record.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/scan.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/sign.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/track-decode.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/track.gen.js">
+      <link rel="modulepreload" href="units/cpp/core/track.logic.js">
+      <link rel="modulepreload" href="units/cpp/core/unit.logic.js">
+      <link rel="modulepreload" href="units/cpp/manifest.js">
+      <link rel="modulepreload" href="units/go/core/course.gen.js">
+      <link rel="modulepreload" href="units/go/core/decode.logic.js">
+      <link rel="modulepreload" href="units/go/core/diagram.logic.js">
+      <link rel="modulepreload" href="units/go/core/entry.logic.js">
+      <link rel="modulepreload" href="units/go/core/game.logic.js">
+      <link rel="modulepreload" href="units/go/core/next.logic.js">
+      <link rel="modulepreload" href="units/go/core/own.logic.js">
+      <link rel="modulepreload" href="units/go/core/problem.logic.js">
+      <link rel="modulepreload" href="units/go/core/reasons.logic.js">
+      <link rel="modulepreload" href="units/go/core/record.logic.js">
+      <link rel="modulepreload" href="units/go/core/review.logic.js">
+      <link rel="modulepreload" href="units/go/core/rules.logic.js">
+      <link rel="modulepreload" href="units/go/core/sign.logic.js">
+      <link rel="modulepreload" href="units/go/core/solve.logic.js">
+      <link rel="modulepreload" href="units/go/core/unit.logic.js">
+      <link rel="modulepreload" href="units/go/manifest.js">
+      <script type="module" src="shell/main.js"></script>
+    </template>
     <!-- /preload -->
 </head>
   <body>
     <div id="root"></div>
     <noscript><p>Eruko needs JavaScript to run.</p></noscript>
-    <script type="module" src="shell/main.js"></script>
   </body>
 </html>

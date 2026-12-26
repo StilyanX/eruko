@@ -53,23 +53,6 @@ export const noSend = () => {
  */
 
 /**
- * A proof or a statement drawn with no unit to send its moves to: a broken page.
- * @type {ProofsSend}
- */
-export const noProofsSend = () => {
-  throw new InvariantError('a proof was drawn with no unit to send its moves to')
-}
-
-/**
- * The verdict a move's effects leave on its screen, or null when it leaves none.
- * @param {readonly import('../kernel/maths-session.logic.js').Effect[]} effects
- */
-export const shownBy = effects => {
-  for (const e of effects) if (e.t === 'show') return e.text
-  return null
-}
-
-/**
  * A move's wrong verdict said again with its correction first: "Wrong. The answer is 2. Read the
  * solution.". A problem with no short answer (a proof) keeps
  * the verdict as it was said.
@@ -83,13 +66,6 @@ export function sayCorrected(effects, answer) {
     if (answer && e.t === 'say' && e.text.startsWith(wrong))
       say(t('Wrong. The answer is {answer}.', { answer: spoken(answer) }) + e.text.slice(wrong.length))
 }
-
-/**
- * A step's heading, which the step moves focus to (`focusSoon('h3')`), as its run of pages does on
- * a turn.
- * @param {import('./view.dom.js').Child} children
- */
-export const heading = children => h('h3', { tabindex: '-1' }, children)
 
 /** Each stored value, decoded once. @type {WeakMap<object, import('../kernel/practice.logic.js').PracticeRecord>} */
 const decoded = new WeakMap()

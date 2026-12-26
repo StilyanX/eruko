@@ -1,21 +1,43 @@
 // Hides: the shape of a unit's entry in the app's list of units and pages, and the plain rules
-// every unit's entry is built by: its Start and Review pages, which pages are its course, and
+// every unit's entry is built by: its Start page, which pages are its course, and
 // where a page stands in that course. Each unit writes its own entry (core/entry.logic.js); the
 // shell lists them (shell/registry.js).
 import { t } from './text.logic.js'
 
 /**
  * A page. `repeats` marks a page done again every session: the unit page lists it first, with no
- * number, and no done count includes it. `start` marks the unit's Start page, which the unit
- * page shows as a card ahead of the course, and `review` its Review page, the card under it.
+ * number, and no done count includes it. `start` marks the unit's Start page, the last row of All lessons.
  * `file` names the unit and the page's loader in its manifest ("<unit folder>/topic").
- * @typedef {Readonly<{ title: string, slug: string, file: string, repeats?: boolean, start?: boolean, review?: boolean }>} Page
+ * @typedef {Readonly<{ title: string, slug: string, file: string, repeats?: boolean, start?: boolean }>} Page
  */
 /**
  * A section of a unit's course on its unit page: a name and the first and last item it holds, by
  * the items' numbers (topics in course order, or texts by their number). `part` names the larger
  * part of the course it falls in, where the course has parts.
  * @typedef {Readonly<{ title: string, first: number, last: number, part?: string }>} Section
+ */
+/**
+ * One part of a sign's small drawing: its outline, and what it is drawn as.
+ * @typedef {Readonly<{
+ *   d: string,
+ *   as: 'body' | 'soft' | 'line' | 'grid' | 'black' | 'white'
+ * }>} SignPart
+ */
+/**
+ * A course's sign on a square of 240. `box` is the part of the square it is seen in, `pieces` its
+ * outlines in reading order, each filled along the direction `turn` degrees round; `over` marks
+ * pieces that lie over one another; `line`, `rule` and `grid` are drawn on and under it. `at`, where
+ * the sign is a curve with an area, tells where on it a share of the area is reached.
+ * @typedef {Readonly<{
+ *   box: readonly number[],
+ *   pieces: readonly Readonly<{ d: string, turn?: number }>[],
+ *   line?: string,
+ *   rule?: string,
+ *   grid?: string,
+ *   over?: boolean,
+ *   at?: (share: number) => { x: number, y: number },
+ *   small: Readonly<{ box: readonly number[], paths: readonly SignPart[] }>
+ * }>} Sign
  */
 /**
  * A discipline: the group Explore lists units under, by its address part and its name.
@@ -34,16 +56,23 @@ import { t } from './text.logic.js'
  * `parts` are the parts of the record it reads, its own study record first. `hosts` are the
  * outside addresses it connects to (`connect`) and plays sound from (`media`), which the page's
  * Content-Security-Policy allows and nothing else.
+ * `line` says in a few words what the course is, under its name on its card; `sign` is its sign;
+ * `english` marks a course only English has; `note` is a line its course page must carry, and
+ * `notice` marks a course whose content/NOTICE the licences show.
  * @typedef {Readonly<{
  *   title: string,
  *   slug: string,
+ *   line: string,
+ *   sign: Sign,
+ *   english?: boolean,
+ *   note?: string,
+ *   notice?: boolean,
  *   discipline: Discipline,
  *   order: number,
  *   parts: readonly RecordPart[],
  *   hosts?: Readonly<{ connect?: readonly string[], media?: readonly string[] }>,
  *   className?: string,
- *   description: string,
- *   sources: readonly Readonly<{ title: string, author?: string }>[],
+ *   sources: readonly Readonly<{ title: string, author?: string, licence?: string }>[],
  *   pages: readonly Page[],
  *   sections?: readonly Section[]
  * }>} Unit
@@ -55,27 +84,33 @@ import { t } from './text.logic.js'
  * nothing, where the unit has a reason of its own. `look` marks a row that opens a page to look
  * at before its turn, which keeps nothing and which Continue never names. `idle` marks the row
  * in hand with nothing to take today (a topic waiting for its proof checks): it opens, but the way on names nothing.
- * `note` is a line under the title that says what the page holds; `next` marks the row Continue opens.
+ * `begun` marks a row some of whose work is kept.
  * @typedef {Readonly<{
  *   key: string | number,
  *   title: string,
  *   to?: string | undefined,
  *   done?: boolean,
+ *   begun?: boolean,
  *   lang?: string,
  *   opens?: string,
  *   state?: string,
  *   idle?: boolean,
- *   look?: boolean,
- *   note?: string,
- *   next?: boolean
+ *   look?: boolean
  * }>} Item
  */
 /**
- * A unit page's rows: Start, the rows above the course, the course's rows, the rows after it, the
+ * A unit page's rows: the rows above the course, the course's rows, the rows after it, the
  * rows that end a section (by the section's index), and, for a course that grows with the
- * learner's record, its sections.
+ * learner's record, its sections. `missing` says in one line what Eruko cannot do yet for a learner
+ * who has not set the course up: its page says so, never shows the course as finished, and names no
+ * set-up. `lead` is a page the course needs before its first lesson: the
+ * first row of All lessons, counted as no lesson, and what Start opens until it is done. `later`
+ * counts the lessons after `items` that a course does not name before they are reached; they count
+ * among its lessons, and All lessons says how many there are.
  * @typedef {Readonly<{
- *   start: Item,
+ *   missing?: string | undefined,
+ *   lead?: Item,
+ *   later?: number,
  *   top: readonly Item[],
  *   items: readonly Item[],
  *   after?: readonly Item[],
@@ -90,15 +125,15 @@ import { t } from './text.logic.js'
 /**
  * The unit contract: the plain functions of the records the app
  * reads of a unit. `place` is the place line, `finished` the pages done, `rows` the unit page's
- * rows on a study day, `dated` the dated list, kind by kind. `option`, where a unit has one, is a choice the unit
- * page offers as one button: a field of the unit's own part, `true` when on and absent when off.
+ * rows on a study day, `dated` the dated list, kind by kind. `option`, where a unit has one, is a choice the course
+ * offers as one box to tick: a field of the unit's own part, `true` when on and absent when off.
  * @typedef {{
  *   slug: string,
  *   place: (r: UnitRecords) => string,
  *   finished: (r: UnitRecords) => Set<string>,
  *   rows: (r: UnitRecords, today: string) => Rows,
  *   dated: (r: UnitRecords, today: string) => import('./days.logic.js').DatedGroup[],
- *   option?: Readonly<{ key: string, field: string, on: (r: UnitRecords) => boolean, label: (on: boolean) => string }>
+ *   option?: Readonly<{ key: string, field: string, on: (r: UnitRecords) => boolean, title: string }>
  * }} View
  */
 /**
@@ -112,7 +147,7 @@ import { t } from './text.logic.js'
  */
 
 /**
- * A unit's Start page: what the unit needs before its first session.
+ * A unit's Start page: what the unit needs once, before its first session.
  * @param {string} folder
  * @returns {Page}
  */
@@ -124,22 +159,10 @@ export const startPage = folder => ({
 })
 
 /**
- * A unit's Review page: what is due today.
- * @param {string} folder
- * @returns {Page}
- */
-export const reviewPage = folder => ({
-  title: t('Review'),
-  slug: 'review',
-  file: `${folder}/review`,
-  review: true
-})
-
-/**
- * A page of the unit's course: not Start, not Review, and not a page done every session.
+ * A page of the unit's course: not Start, and not a page done every session.
  * @param {Page} p
  */
-export const inCourse = p => !p.repeats && !p.start && !p.review
+export const inCourse = p => !p.repeats && !p.start
 
 /**
  * Where a page stands in its unit's course, `{ course, at }`, when the unit's sections number

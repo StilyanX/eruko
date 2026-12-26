@@ -51,11 +51,11 @@ test('the rows: the five parts, then the kinds, each done in its turn; the secti
   // opens its own page, with its worked example
   assert.deepEqual(
     rows.items.slice(0, 3).map(r => r.to),
-    ['/explore/go/go/work', undefined, undefined]
+    ['/explore/go/go/work', '/explore/go/go/work?part=2', '/explore/go/go/work?part=3']
   )
   assert.equal(rows.items[5]?.to, `/explore/go/go/work?kind=${FIRST_KIND.id}`)
   assert.ok(rows.items.slice(5).every(r => r.to?.startsWith('/explore/go/go/work?kind=')))
-  assert.equal(rows.start.done, false)
+  assert.equal(rows.missing, 'Playing games is not here yet.')
   assert.deepEqual(
     rows.top.map(r => r.title),
     ['Work list']
@@ -103,7 +103,7 @@ test('a part done opens to be read again, a kind retired opens its page, and Sta
     engine: { ...ENGINE, checksum: 'c0ffee' },
     server: { ...SERVER, user: 'learner', id: 1, since: day }
   }
-  assert.equal(unit.rows({ go: setUp }, '').start.done, true)
+  assert.equal(unit.rows({ go: setUp }, '').missing, undefined)
   assert.ok(unit.finished({ go: setUp }).has('start'))
   // an engine or a server stored without what set-up stores is not set up
   assert.equal(unit.finished({ go: { engine: {}, server: {} } }).has('start'), false)
@@ -114,8 +114,8 @@ test('the dated list: what is due, and what waits today with no date', () => {
   assert.ok(group)
   assert.equal(group.to, '/explore/go/go/work')
   assert.deepEqual(group.dates, [])
-  // the first game waits too: set-up comes when it comes
-  assert.equal(group.fresh, FIRST_PART.items.length + 1)
+  // with nothing set up no game waits
+  assert.equal(group.fresh, FIRST_PART.items.length)
   const recall = { 'R1.1': [{ date: day, right: true, next: '2026-10-09' }] }
   assert.deepEqual(unit.dated({ go: { recall } }, day)[0]?.dates, ['2026-10-09'])
   // each review position counts, as the Review page counts it, not one for the whole review

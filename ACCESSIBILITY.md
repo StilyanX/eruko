@@ -15,10 +15,10 @@ What else is built in:
 - When a press removes its own button, focus moves to the next thing to press in the same step and is scrolled into view.
 - One status line on each study page tells a screen reader what changed: a new step's first line, what a reveal shows, and the right answer after a wrong one.
 - A question is the label or the description of its answer field, and stays in view when the field takes focus on a phone.
-- A locked button shows its reason under it, read as its description, from the moment it is drawn.
+- A locked button shows its reason beside it or over it, read as its description, from the moment it is drawn.
 - A formula, board or figure wider than its column scrolls inside a box the keyboard can reach, named by what it holds and "scrolls sideways".
 - No control is smaller than 44 pixels either way, save a link inside a sentence. Nothing plays sound by itself.
-- Read aloud, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words.
+- Listen, at the top of every page, reads the page a sentence at a time and marks the sentence it reads. The voices are made on your device, so it works offline and in every browser, and maths is read as words.
 
 Automated checks find only part of what blocks a learner. No screen reader has been tested by a person yet, so no unit is labelled Ready ([`STATUS.md`](STATUS.md)) until disabled learners, as volunteers, have studied it in a testing round and found no barrier left open.
 

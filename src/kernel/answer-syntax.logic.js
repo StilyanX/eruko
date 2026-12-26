@@ -1,6 +1,7 @@
 // Hides: the input syntax every maths unit with typed answers shares: + - * / ^ ( ), sqrt( ), pi,
-// numbers with a digit on each side of the point, and single letters, every multiplication
-// written with *. `parse` turns one expression into a tree, or says why it does not read; `read`
+// numbers with a digit on each side of the point, and single letters. A * may be left out where it
+// can be read only one way (2880xyz, 2(x+1), 3sqrt(2)): never after a / (1/2x), and never before a
+// number (x2). `parse` turns one expression into a tree, or says why it does not read; `read`
 // takes a whole answer (an equation, or a list) and gives the answer set as mathematics, exactly
 // as typed. Pure functions, tested in answer-syntax.test.js.
 import { unreachable } from './invariant.logic.js'
@@ -111,15 +112,20 @@ const strange = c =>
               ? { why: 'round' }
               : { why: 'character', c }
 
+/** What a run of letters may not hold: a function or a word, whose letters are no product. */
+const NAME = /abs|sin|cos|tan|ln|log|exp|inf|none|and|or|undefined/i
+
 /**
- * A word of letters as a token: sqrt, pi or one letter; any other word is letters with no *.
- * @param {string} w
- * @returns {import('./result.logic.js').Result<Token, ReadError>}
+ * A run of letters as its tokens: sqrt, pi and single letters, side by side.
+ * @param {string} run
+ * @returns {import('./result.logic.js').Result<Token[], ReadError>}
  */
-function word(w) {
-  if (w === 'sqrt') return ok({ t: 'sqrt' })
-  if (w === 'pi' || w.length === 1) return ok({ t: 'var', name: w })
-  return notRead(/^(sqrt|pi)$/i.test(w) ? 'small-letters' : 'star')
+function lettersOf(run) {
+  const names = run.match(/sqrt|pi|[A-Za-z]/g) ?? []
+  if (names.some(n => n.length === 1) && /sqrt|pi/i.test(names.map(n => (n.length > 1 ? ' ' : n)).join('')))
+    return notRead('small-letters')
+  if (names.length > 1 && NAME.test(run)) return notRead('star')
+  return ok(names.map(n => (n === 'sqrt' ? { t: 'sqrt' } : { t: 'var', name: n })))
 }
 
 /**
@@ -133,21 +139,50 @@ function tokens(text) {
     const rest = text.slice(i)
     const c = text.charAt(i)
     const digits = /^\d+(\.\d+)?/.exec(rest)?.[0]
-    const letters = /^[A-Za-z]+/.exec(rest)?.[0]
+    const run = /^[A-Za-z]+/.exec(rest)?.[0]
     if (digits !== undefined) {
       i += digits.length
       if (text[i] === '.') return notRead('point')
       out.push({ t: 'num', text: digits })
     } else if (c === '.') return notRead('point')
-    else if (letters !== undefined) {
-      const tok = word(letters)
-      if (!tok.ok) return tok
-      out.push(tok.value)
-      i += letters.length
+    else if (run !== undefined) {
+      const found = lettersOf(run)
+      if (!found.ok) return found
+      out.push(...found.value)
+      i += run.length
     } else if (isSign(c)) {
       out.push({ t: c })
       i++
     } else return fail(strange(c))
+  }
+  return ok(out)
+}
+
+/**
+ * The tokens with each * that was left out put back. Where a / stands before it, in the same
+ * brackets with no other sign since, 1/2x may mean (1/2)x or 1/(2x): it is not read, and neither is
+ * a number after a letter or a bracket, x2, which may mean a power.
+ * @param {readonly Token[]} toks
+ * @returns {import('./result.logic.js').Result<Token[], ReadError>}
+ */
+function withStars(toks) {
+  /** @type {Token[]} */
+  const out = []
+  /** Whether a / stands before, for each bracket open. */
+  const below = [false]
+  for (const k of toks) {
+    const before = out.at(-1)?.t
+    const ended = before === 'num' || before === 'var' || before === ')'
+    if (ended && (k.t === 'num' || k.t === 'var' || k.t === 'sqrt' || k.t === '(')) {
+      if (k.t === 'num' || below.at(-1)) return notRead('star')
+      out.push({ t: '*' })
+    }
+    if (k.t === '(') below.push(false)
+    else if (k.t === ')') below.pop()
+    else if (k.t === '/') below[below.length - 1] = true
+    // A minus after a sign is that number's own.
+    else if (k.t === '*' || k.t === '+' || (k.t === '-' && ended)) below[below.length - 1] = false
+    out.push(k)
   }
   return ok(out)
 }
@@ -288,9 +323,7 @@ class Reader {
   whole() {
     const tree = this.sum()
     if (tree && this.at < this.toks.length) {
-      // Two things side by side with no sign between them: a missing *.
-      const t = this.peek()
-      this.stop({ why: t === 'num' || t === 'var' || t === 'sqrt' || t === '(' ? 'star' : 'shape' })
+      this.stop({ why: 'shape' })
     }
     return tree && !this.error ? ok(tree) : fail(this.error ?? { why: 'shape' })
   }
@@ -310,7 +343,9 @@ export function parse(typed) {
   if (!toks.ok) return toks
   if (!toks.value.length) return notRead('shape')
   const pairs = unpaired(toks.value)
-  return pairs ? fail(pairs) : new Reader(toks.value).whole()
+  if (pairs) return fail(pairs)
+  const whole = withStars(toks.value)
+  return whole.ok ? new Reader(whole.value).whole() : whole
 }
 
 /** @type {(n: Node) => Node} */

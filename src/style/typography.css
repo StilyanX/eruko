@@ -1,58 +1,55 @@
 @layer base {
-  /* Type. Literata sets every line the learner reads, headings included (its optical-size axis
-     gives the display cut at title sizes on its own); Inter sets the interface: buttons, labels,
-     the path, settings. Sizes are rem, so the root size (the reader's own text size, and 150% from
-     48em up: app.css) scales every step together. Sentence case everywhere. Two weights: 400 for
-     every line, 600 for headings and a term at its definition. */
+  /* Type. Schibsted Grotesk sets every word: its 1, I and l differ, and its figures sit well
+     beside a formula's signs. Sizes are rem, so the root size (the reader's own text size and the
+     window's width: app.css) scales every step together. Sentence case everywhere. */
   :root {
-    --font-text: 'Literata Variable', Georgia, 'Times New Roman', serif;
-    --font-ui: 'Inter Variable', system-ui, sans-serif;
-    /* A formula: Literata's digits and letters with the signs of a maths font, one family
-       (maths.css); `math` is the system's maths font, while the family loads. */
+    --font-text: 'Schibsted Grotesk', system-ui, sans-serif;
+    --font-ui: var(--font-text);
+    /* A formula: the text's digits and upright letters, Vollkorn Italic's letters for what stands
+       for a number, and the signs of a maths font, one family (maths.css); `math` is the system's
+       maths font, while the family loads. */
     --font-maths: 'Eruko Maths', math;
-    --font-mono: ui-monospace, monospace; /* the not-found address only */
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-    --type-ui: 1.0625rem; /* 17: buttons, labels, the path, notes; Inter 17 matches Literata 18's x-height */
-    --type-body: 1.125rem; /* 18: every line to read, and every input */
-    --type-h3: 1.1875rem; /* 19 */
-    --type-h2: 1.4375rem; /* 23 */
-    --type-h1: 1.875rem; /* 30 */
+    --type-ui: 1rem; /* labels, notes, small buttons */
+    --type-body: 1.06rem; /* every line to read, and every input */
+    --type-h3: 1.12rem;
+    --type-h2: 1.35rem;
+    --type-h1: 2.1rem;
 
     --leading-body: 1.5;
     --leading-h3: 1.3;
-    --leading-h2: 1.25;
-    --leading-h1: 1.15;
+    --leading-h2: 1.2;
+    --leading-h1: 1.12;
 
     --weight-text: 400;
+    --weight-label: 500;
     --weight-head: 600;
   }
+  @media (min-width: 62.5em) {
+    :root {
+      --type-ui: 1.35rem;
+      --type-body: 1.5rem;
+      --type-h3: 1.6rem;
+      --type-h2: 1.9rem;
+      --type-h1: 3.1rem;
+    }
+  }
 
-  /* Wider spacing, picked in Settings: letters 18% of the letter size apart, the extra-large
-     spacing that cut reading errors for readers with dyslexia (Zorzi and colleagues, PNAS 2012);
-     words 0.16 of it further, WCAG 1.4.12's figure; every line twice the letter size, and headings
-     at 1.5, the standard's line height. A formula keeps its own spacing. */
+  /* Wider spacing, picked in Settings: lines twice the letter's size, headings 1.3, words a little
+     further apart. Letters keep their places, so every line stays as long as it was. A formula
+     keeps its own spacing. */
   :root[data-spacing='wide'] {
     --leading-body: 2;
     --leading-h3: 1.5;
-    --leading-h2: 1.5;
-    --leading-h1: 1.5;
+    --leading-h2: 1.4;
+    --leading-h1: 1.3;
   }
   :root[data-spacing='wide'] body {
-    letter-spacing: 0.18em;
-    word-spacing: 0.16em;
+    word-spacing: 0.08em;
   }
   :root[data-spacing='wide'] math {
-    letter-spacing: normal;
     word-spacing: normal;
-  }
-
-  /* Wider screens get the larger heading steps; body and interface sizes stay. */
-  @media (min-width: 48em) {
-    :root {
-      --type-h3: 1.25rem; /* 20 */
-      --type-h2: 1.625rem; /* 26 */
-      --type-h1: 2.25rem; /* 36 */
-    }
   }
 
   /* A formula sits in the line with the word space on either side and no margin of its own. A

@@ -14,9 +14,10 @@ async function kit(page) {
   await expect(page.locator('h1')).toBeVisible()
   await page.evaluate(async () => {
     const at = (/** @type {string} */ p) => import(new URL(p, document.baseURI).href)
-    const [{ h, morph }, screens, { addMathml }] = await Promise.all([
+    const [{ h, morph }, screens, answers, { addMathml }] = await Promise.all([
       at('parts/view.dom.js'),
       at('parts/maths-screens.dom.js'),
+      at('parts/answer.dom.js'),
       at('parts/mathml.dom.js')
     ])
     const m = (/** @type {string} */ s) => `<math>${s}</math>`
@@ -44,7 +45,7 @@ async function kit(page) {
         '<math display="block" class="tml-display" style="display:block math;"><mi>a</mi><mo>=</mo><mi>b</mi></math>'
     })
     Object.assign(window, {
-      kit: { h, ...screens },
+      kit: { h, ...screens, ...answers },
       draw: (/** @type {(k: object) => unknown} */ build, width = '20rem') => {
         document.querySelector('#maths-text-host')?.remove()
         const host = document.createElement('div')
@@ -202,10 +203,8 @@ test('outside running prose only the content’s own display maths stands on its
     out['display maths of the content, in a line'] = w
       .draw((/** @type {any} */ k) => k.lines({ lines: ['So $$a = b$$'] }))
       .querySelectorAll('.lrn-display').length
-    out['an idea'] = w
-      .draw((/** @type {any} */ k) =>
-        k.idea({ name: 'N', concrete: text, general: text, definitions: [text] }, 'Idea 1')
-      )
+    out['running prose'] = w
+      .draw((/** @type {any} */ k) => k.h('div', null, k.rich(text, true)))
       .querySelectorAll('.lrn-display, .lrn-chain').length
     return out
   }, text)
@@ -216,7 +215,7 @@ test('outside running prose only the content’s own display maths stands on its
     "a problem's answer line": 0,
     "a solution's or proof's numbered line": 0,
     'display maths of the content, in a line': 1,
-    'an idea': 6
+    'running prose': 2
   })
 })
 

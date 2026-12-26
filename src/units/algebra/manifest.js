@@ -12,8 +12,6 @@ import { TOPICS } from './core/course.gen.js'
 
 /** @type {Record<string, () => Promise<{ TAG: string, warm?: (slug: string) => unknown }>>} */
 export const PAGES = {
-  start: () => import('./start/start.element.js'),
-  review: () => import('./review/review.element.js'),
   'mixed-practice': () => import('./mixed-practice/mixed-practice.element.js'),
   ...(TOPICS.length ? { topic: () => import('./topic/topic.element.js') } : {}),
   'end-level': () => import('./end-level/end-level.element.js')

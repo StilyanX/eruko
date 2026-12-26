@@ -36,7 +36,8 @@ const vendored = f => {
  */
 function placeOf(r) {
   const unit = /^units\/([^/]+)\//.exec(r)?.[1] ?? null
-  if (r.startsWith('shell/')) return { layer: 'shell', rank: 6, unit, feature: null }
+  // The service worker is an entry of its own, beside the shell's.
+  if (r === 'sw.js' || r.startsWith('shell/')) return { layer: 'shell', rank: 6, unit, feature: null }
   if (unit) {
     const rest = r.slice(`units/${unit}/`.length)
     if (rest === 'manifest.js') return { layer: 'manifest', rank: 5, unit, feature: null }
@@ -72,7 +73,6 @@ for (const file of files) {
   if (
     !['shell', 'record', 'content'].includes(from.layer) &&
     !KIND.test(r) &&
-    r !== 'sw.js' &&
     !/^units\/[^/]+\/manifest\.js$/.test(r)
   )
     failures.push(`File kinds: ${r} is not .element.js, .dom.js, .logic.js or .gen.js`)

@@ -1,12 +1,12 @@
-// Hides: Arithmetic's entry in the app's list of units: its title, address, description, sources,
+// Hides: Arithmetic's entry in the app's list of units: its title, address, sources,
 // pages and sections. The page order comes from the course (content/unit.yaml, through
 // scripts/gen/arithmetic.mjs), so the titles cannot drift from the work list.
 // The shell lists every unit's entry (shell/registry.js), through the unit's manifest.
-import { reviewPage, startPage } from '../../../kernel/pages.logic.js'
 import { FACTS_PART } from '../../../kernel/facts.logic.js'
 import { InvariantError } from '../../../kernel/invariant.logic.js'
 import { t } from '../../../kernel/text.logic.js'
 import { PAGES, TOPICS } from './course.gen.js'
+import { SIGN } from './sign.logic.js'
 
 // The topic titles.
 /** @type {Record<string, string>} */
@@ -107,14 +107,13 @@ export const MATH_PART = { name: 'math', key: 'aether-math-arithmetic', title: t
 export const UNIT = {
   title: t('Arithmetic'),
   slug: 'explore/mathematics/arithmetic',
+  line: t('Whole numbers and fractions'),
+  sign: SIGN,
   discipline: { id: 'mathematics', name: t('Mathematics') },
   order: 1,
   // Its own record (the topics, the problems, the proofs) and the number facts.
   parts: [MATH_PART, FACTS_PART],
   className: 'lrn-math',
-  description: t(
-    'Drill the number facts, then take the topics in order. In a topic with a new method, try one problem first, then study the worked examples. Prove statements on paper. The last topics build the natural numbers and the fractions from five rules, called axioms.'
-  ),
   sources: [
     { title: 'Understanding Numbers in Elementary School Mathematics', author: 'Hung-Hsi Wu' }, // Kept: a source's title
     { title: 'Foundations of Analysis', author: 'Edmund Landau' }, // Kept: a source's title
@@ -123,8 +122,6 @@ export const UNIT = {
   // The end level is no page of the course file: its sheets come from the paper's rules alone
   // (end-lines.logic.js), so it follows the course's pages.
   pages: [
-    startPage('arithmetic'),
-    reviewPage('arithmetic'),
     ...PAGES.map(arithmeticPage),
     arithmeticPage('end-level')
   ],

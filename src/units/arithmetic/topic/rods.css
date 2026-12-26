@@ -1,0 +1,78 @@
+@layer unit {
+  /* A sum as rods as long as their numbers (rods.element.js); the lower row can be laid in any
+     order. */
+  arithmetic-rods {
+    display: block;
+    width: 100%;
+  }
+  arithmetic-rods .rods {
+    display: flex;
+    direction: ltr;
+    height: 58px;
+  }
+  arithmetic-rods .rods-how {
+    margin: 20px 0 10px;
+    font-size: var(--s);
+    text-align: center;
+    color: var(--text-2);
+  }
+  arithmetic-rods .rod {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 0;
+    padding: 0;
+    font-size: 1.15rem;
+    font-weight: var(--weight-head);
+    color: var(--bg);
+    touch-action: pan-y;
+    background: var(--c) padding-box;
+    border: solid transparent;
+    border-width: 0 1.5px;
+    border-radius: 12px;
+  }
+  arithmetic-rods .rods-free .rod {
+    cursor: grab;
+  }
+  arithmetic-rods .c1 {
+    --c: var(--v1);
+  }
+  arithmetic-rods .c2 {
+    --c: var(--v2);
+  }
+  arithmetic-rods .c3 {
+    --c: var(--v3);
+  }
+  arithmetic-rods .c4 {
+    --c: var(--text);
+  }
+  arithmetic-rods .rod:is([aria-pressed='true'], [data-held]) {
+    z-index: 1;
+    outline: 3px solid var(--text);
+    outline-offset: 2px;
+    translate: 0 -7px;
+  }
+  arithmetic-rods .rod-place {
+    flex: none;
+    border: 2.5px dashed var(--text);
+    border-radius: 10px;
+  }
+  @media (hover: hover) {
+    arithmetic-rods .rod-place:hover {
+      background: var(--text);
+    }
+  }
+  @media (min-width: 62.5em) {
+    arithmetic-rods .rods {
+      height: min(5.6rem, 9.4dvh);
+    }
+    arithmetic-rods .rod {
+      font-size: 2.1rem;
+      border-width: 0 3px;
+      border-radius: 1.2rem;
+    }
+    arithmetic-rods .rods-how {
+      margin: 1.3rem 0 0.6rem;
+    }
+  }
+}

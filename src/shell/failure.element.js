@@ -2,16 +2,16 @@
 // action, and Reload the page unless reloading cannot help. A crash may come from a record this
 // Eruko cannot run on, and a reload meets it again: it offers the records as a file, the one way
 // out that needs no working page. It takes focus on its heading, so a screen reader starts there.
-import { DISCIPLINES, UNITS } from './registry.js'
+import { UNITS } from './registry.js'
 import { downloadBackup } from './download.js'
 import { Screen, fill, h } from '../parts/view.dom.js'
 import { t } from '../kernel/text.logic.js'
-import { BASE, linkTo, slugOf } from './router.js'
+import { linkTo, slugOf } from './router.js'
 import { setTitle } from './title.js'
 
 /** @typedef {'app' | 'content' | 'chunk' | 'not-found'} Kind */
 
-const HOME = () => h('a', { class: 'btn', href: BASE }, t('All units'))
+const HOME = () => h('a', { class: 'btn btn-quiet', href: linkTo('/explore') }, t('Courses'))
 
 /**
  * Each kind's title, text, action, and whether it offers Reload and a backup file.
@@ -47,28 +47,26 @@ function screenOf(kind) {
           backup: false
         }
       : {
-          title: t('A new version of Eruko is ready'),
-          text: t('Reload to open this page. You lose the text you typed and did not save.'),
+          // A failed import does not say why: a busy host, a broken connection or a new version.
+          title: t('This page did not load'),
+          text: t(
+            'The site is busy, or has a new version. Wait a minute, then reload. Work you saved is still in this browser.'
+          ),
           reload: true,
           backup: false
         }
   // Any address that names no page: says so, shows the address, and leads home; and to the unit
-  // or the discipline the address starts with, when it names one (a page renamed or mistyped).
+  // the address starts with, when it names one (a page renamed or mistyped).
   const slug = slugOf(location)
   const unit = UNITS.find(u => slug.startsWith(`${u.slug}/`))
-  const domain = !unit && DISCIPLINES.find(d => slug.startsWith(`explore/${d.id}/`))
-  const near = unit
-    ? { to: `/${unit.slug}`, name: unit.title }
-    : domain
-      ? { to: `/explore/${domain.id}`, name: domain.name }
-      : null
+  const near = unit ? { to: `/${unit.slug}`, name: unit.title } : null
   return {
     title: t('Page not found'),
     text: fill(t('There is no page at {path}. Check the address.'), {
       path: h('span', { class: 'sys-path' }, location.pathname)
     }),
     action: [
-      h('a', { class: near ? 'btn' : 'btn btn-primary', href: BASE }, t('All units')),
+      h('a', { class: near ? 'btn btn-quiet' : 'btn btn-primary', href: linkTo('/explore') }, t('Courses')),
       near && h('a', { class: 'btn btn-primary', href: linkTo(near.to) }, near.name)
     ],
     reload: false,
@@ -107,15 +105,11 @@ export class ShellFailure extends Screen {
             )
         ),
         s.backup && [
-          h('p', null, t('If it stops again after a reload, save your records as a file first.')),
+          h('p', null, t('If it stops again after a reload, save a copy of your answers first.')),
           h(
             'div',
             { class: 'actions' },
-            h(
-              'button',
-              { type: 'button', class: 'btn', onclick: downloadBackup },
-              t('Save a backup file')
-            )
+            h('button', { type: 'button', class: 'btn btn-quiet', onclick: downloadBackup }, t('Save a copy'))
           )
         ]
       )

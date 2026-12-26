@@ -1,41 +1,56 @@
 /* C++'s sheet, the one the shell links while a C++ page is open: each element's own sheet,
    beside it under its stem, then what the unit's shared screens draw on its pages
    (core/screens.dom.js), under the Programming paper's visual rules: all code in one fixed-width
-   face, one text colour on the page's own ground, never wrapped, a box wider than its column
-   scrolling sideways in itself; line numbers as plain digits in the margin; the state table a
+   face, one text colour on the page's own ground. On a monitor no line wraps, and a box wider than
+   its column scrolls sideways in itself; on a phone a line too long goes on under itself, so nothing
+   is off the screen. Line numbers as plain digits in the margin; the state table a
    still grid whose "Line" head is in the body face and whose names are in the code face. */
+@import '../../parts/sheet.css';
 @import './work/work-list.css';
 
 @layer unit {
   cpp-work :is(code, pre, .cpp-editor, .cpp-cell),
-  cpp-start :is(code, pre, .cpp-editor, .cpp-cell),
-  cpp-review :is(code, pre) {
+  cpp-start :is(code, pre, .cpp-editor, .cpp-cell) {
     font-family: var(--font-mono);
-    font-size: var(--type-ui);
+    font-size: var(--cpp-size);
     color: var(--text);
+  }
+  /* A program is never smaller than a lesson's secondary text. */
+  cpp-work,
+  cpp-start {
+    --cpp-size: max(1.03rem, var(--type-ui));
   }
   /* The next contest's form, drawn by its own element, starts flush with its step. */
   cpp-work .lrn cpp-next-contest > :first-child,
   cpp-start .lrn cpp-next-contest > :first-child {
     margin-top: 0;
   }
-  /* A piece of code in a sentence stays on one line. */
+  cpp-work .lrn cpp-next-contest h3 {
+    font-size: var(--type-ui);
+    color: var(--text-2);
+  }
+  cpp-work cpp-next-contest :is(input[type='date'], label:has(input)) {
+    max-width: 28rem;
+  }
+  /* A piece of code in a sentence stays on one line while it fits. */
   cpp-start :is(li, p) code,
   cpp-work p code {
-    white-space: nowrap;
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
-  /* A program, printed text or error text: a box of its own lines that scrolls sideways. */
+  /* A program, plain on the card, and printed or error text on a ground of its own. */
   cpp-work :is(.cpp-code, .cpp-out),
   cpp-start :is(.cpp-code, .cpp-out) {
     margin: var(--space-2) 0 var(--space-4);
-    padding: var(--space-3);
     overflow-x: auto;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
   }
   cpp-work .cpp-out,
   cpp-start .cpp-out {
+    padding: var(--space-2) var(--space-3);
+    background: var(--hover);
+    border-radius: 14px;
     white-space: pre;
     line-height: var(--leading-body);
   }
@@ -58,29 +73,25 @@
   }
   /* A term: a button that reads as the code around it. */
   cpp-work .cpp-term,
-  cpp-start .cpp-term,
-  cpp-review .cpp-term {
+  cpp-start .cpp-term {
     font: inherit;
     color: inherit;
     border-radius: var(--radius);
   }
   @media (hover: hover) {
     cpp-work .cpp-term:hover,
-    cpp-start .cpp-term:hover,
-    cpp-review .cpp-term:hover {
+    cpp-start .cpp-term:hover {
       background: var(--hover);
     }
   }
   cpp-work .cpp-term:has(+ .cpp-term-box:popover-open),
-  cpp-start .cpp-term:has(+ .cpp-term-box:popover-open),
-  cpp-review .cpp-term:has(+ .cpp-term-box:popover-open) {
+  cpp-start .cpp-term:has(+ .cpp-term-box:popover-open) {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
   /* Its meaning, in a box just under it, placed by screens.dom.js; it never moves the line. */
   cpp-work .cpp-term-box,
-  cpp-start .cpp-term-box,
-  cpp-review .cpp-term-box {
+  cpp-start .cpp-term-box {
     box-sizing: border-box;
     position: fixed;
     inset: auto;
@@ -99,8 +110,7 @@
     white-space: normal;
   }
   cpp-work .cpp-term-box::before,
-  cpp-start .cpp-term-box::before,
-  cpp-review .cpp-term-box::before {
+  cpp-start .cpp-term-box::before {
     content: attr(data-meaning);
   }
   /* A label above its group of lines, in the body face; a group inside a group one level in. */
@@ -147,11 +157,12 @@
   }
   cpp-work .cpp-side > :first-child,
   cpp-start .cpp-side > :first-child {
-    flex: 0 0 auto;
-    width: calc((var(--cpp-columns, 64) + 3) * 1ch + 2 * var(--space-3) + 2px);
+    flex: 0 1 auto;
+    width: calc((var(--cpp-columns, 64) + 3) * 1ch);
+    min-width: 0;
     max-width: 100%;
     font-family: var(--font-mono);
-    font-size: var(--type-ui);
+    font-size: var(--cpp-size);
   }
   cpp-work :is(.cpp-side > :last-child, .cpp-tables > *),
   cpp-start .cpp-side > :last-child {
@@ -159,28 +170,215 @@
     min-width: 0;
     max-width: 100%;
   }
-  /* A trace screen takes the screen's whole width, past the frame and its rail, so its program
-     and its table, or its two tables, show together; its sentences keep the column's measure. */
-  @media (min-width: 80em) {
-    cpp-work .page:has(:is(.cpp-side, .cpp-tables)),
-    cpp-start .page:has(.cpp-side) {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: none;
-      padding-inline: var(--space-4);
+  /* A trace's heading and its input on one line. */
+  cpp-work .cpp-given,
+  cpp-start .cpp-given {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+  /* The input's name never parts from its value. */
+  cpp-work .cpp-input,
+  cpp-start .cpp-input {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  cpp-work .cpp-input > .cpp-out,
+  cpp-start .cpp-input > .cpp-out {
+    min-width: 0;
+  }
+  cpp-work .lrn .cpp-given :is(h3, p, pre),
+  cpp-start .lrn .cpp-given :is(h3, p, pre) {
+    margin-block: 0;
+  }
+  /* Its heading is a step's small one, as on every step. */
+  cpp-work .lrn .cpp-given h3,
+  cpp-start .lrn .cpp-given h3 {
+    font-size: var(--type-ui);
+    font-weight: var(--weight-head);
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+  @media (max-width: 62.49em) {
+    cpp-work .cpp-parts:has(.cpp-cell) {
+      max-height: none;
     }
-    cpp-work .page:has(:is(.cpp-side, .cpp-tables)) > .page-col,
-    cpp-start .page:has(.cpp-side) > .page-col {
-      grid-column: 1;
-      grid-template-columns: minmax(0, 1fr);
-      max-width: none;
+  }
+  /* On a monitor the program and its table stand side by side, the whole of both in view: the
+     program gives way first and scrolls sideways. */
+  @media (min-width: 62.5em) {
+    cpp-work .cpp-side,
+    cpp-start .cpp-side {
+      flex-wrap: nowrap;
+      gap: 0 3.4rem;
     }
-    cpp-work .page:has(:is(.cpp-side, .cpp-tables)) > .page-col > *,
-    cpp-start .page:has(.cpp-side) > .page-col > * {
-      grid-column: 1;
+    cpp-work .cpp-side > :last-child {
+      flex: 0 0 auto;
+      max-width: 62%;
     }
-    cpp-work .page:has(:is(.cpp-side, .cpp-tables)) :is(.lrn-ss, .lrn-section) > :is(p, h3),
-    cpp-start .page:has(.cpp-side) :is(.lrn-ss, .lrn-section) > :is(p, h3, ol) {
-      max-width: var(--measure);
+    cpp-work .lrn .cpp-side :is(.cpp-code, .cpp-table),
+    cpp-start .lrn .cpp-side :is(.cpp-code, .cpp-table) {
+      margin-block: var(--space-2) 0;
+    }
+  }
+  /* A long program or a long table is set closer, so both still show whole. */
+  @media (min-width: 62.5em) {
+    cpp-work .cpp-side:has(.cpp-line:nth-child(13), tbody > :nth-child(9)),
+    cpp-work .cpp-given:has(+ .cpp-side :is(.cpp-line:nth-child(13), tbody > :nth-child(9))) {
+      --cpp-size: 1.03rem;
+    }
+    cpp-work .cpp-given:has(+ .cpp-side :is(.cpp-line:nth-child(13), tbody > :nth-child(9))) .cpp-out {
+      padding-block: 2px;
+    }
+    cpp-work .cpp-side:has(.cpp-line:nth-child(13), tbody > :nth-child(9)) th {
+      font-size: var(--cpp-size);
+    }
+    /* The heading stands in the box too, so the box has its room. */
+    cpp-work .cpp-parts:has(> .cpp-given) {
+      max-height: calc(100dvh - var(--sheet-top) - var(--card-top) - 7.6rem);
+    }
+  }
+  @media (min-width: 62.5em) and (pointer: fine) {
+    cpp-work .cpp-side:has(.cpp-line:nth-child(13), tbody > :nth-child(9)) :is(th, td) {
+      padding-block: 1px;
+    }
+    cpp-work .cpp-side:has(.cpp-line:nth-child(13), tbody > :nth-child(9)) .cpp-cell {
+      min-height: 25px;
+      height: 25px;
+      padding-block: 0;
+    }
+  }
+  /* The words at the left and the program at the right on a monitor, the way on at the foot. */
+  @media (min-width: 62.5em) {
+    cpp-work :is(.lrn-ss, .cpp-parts):has(> .cpp-beside) {
+      display: grid;
+      grid-template: repeat(40, min-content) minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: 3.4rem;
+    }
+    cpp-work .cpp-beside {
+      grid-area: 1 / 2 / 41 / 3;
+      min-width: 0;
+    }
+    cpp-work .lrn .cpp-beside > :first-child {
+      margin-top: 0;
+    }
+    cpp-work .lrn-ss:has(> .cpp-beside) > :last-child:not(.cpp-beside) {
+      grid-area: 41 / 1 / 42 / 3;
+      align-self: end;
+    }
+  }
+  /* An explanation as high as the card's room, in parts where it is longer (work-list.element.js). */
+  cpp-work .cpp-parts {
+    max-height: max(16rem, calc(100dvh - var(--topbar-h) - 13.8rem));
+    overflow: hidden auto;
+  }
+  /* Each part begins on the line the words beside it begin on. */
+  cpp-work
+    .lrn
+    .cpp-parts
+    .cpp-label:not(.cpp-label + *):has(
+      + :nth-child(1 of .cpp-line:not([hidden])),
+      + .cpp-label + :nth-child(1 of .cpp-line:not([hidden])),
+      + .cpp-label + .cpp-label + :nth-child(1 of .cpp-line:not([hidden]))
+    ) {
+    margin-top: 0;
+  }
+  /* What is printed keeps its height: the box is cut into parts, never pressed together. */
+  cpp-work .cpp-parts .cpp-out {
+    min-height: max-content;
+  }
+  cpp-work .cpp-parts .cpp-beside > :last-child {
+    margin-bottom: 0;
+  }
+  cpp-work .lrn .cpp-parts .cpp-beside + .q-verdict {
+    margin-top: var(--space-4);
+  }
+  cpp-work .cpp-parts .q-put {
+    white-space: pre-wrap;
+  }
+  cpp-work .cpp-parts [hidden],
+  cpp-work .cpp-parts .label:has(+ [hidden]),
+  cpp-work .cpp-parts .cpp-label:has(+ [hidden]),
+  cpp-work .cpp-parts .cpp-label:has(+ .cpp-label + [hidden]),
+  cpp-work .cpp-parts .cpp-label:has(+ .cpp-label + .cpp-label + [hidden]),
+  cpp-work .cpp-parts .label:has(+ .cpp-code):not(:has(+ .cpp-code > :not([hidden]))) {
+    display: none;
+  }
+  @media (min-width: 62.5em) {
+    cpp-work .cpp-parts {
+      max-height: max(16rem, calc(100dvh - var(--sheet-top) - var(--card-top) - 10.8rem));
+    }
+  }
+  /* A wrong answer (work/miss.dom.js): the words, and beside them the program dimmed with the line the
+     note is about lit, its values after it where they fit, else under it; the room of every value
+     is kept in every note. */
+  cpp-work .cpp-shown {
+    margin: 0;
+    max-height: max(14rem, calc(100dvh - var(--topbar-h) - 23rem));
+    overflow: auto;
+  }
+  cpp-work .cpp-dim .cpp-line {
+    color: color-mix(in srgb, var(--text) 64%, var(--raised));
+  }
+  cpp-work .cpp-dim .cpp-line > .cpp-holds,
+  cpp-work .cpp-dim .cpp-lit {
+    color: var(--text);
+  }
+  cpp-work .cpp-shown .cpp-line:has(> .cpp-holds) {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 3ch;
+  }
+  cpp-work .cpp-holds {
+    display: inline-grid;
+    padding-left: 4ch;
+  }
+  cpp-work .cpp-holds > * {
+    grid-area: 1 / 1;
+    white-space: pre-wrap;
+  }
+  cpp-work .cpp-kept {
+    visibility: hidden;
+  }
+  cpp-work .lrn :is(.cpp-ask, .cpp-note) {
+    margin: 0 0 var(--space-3);
+    font-size: var(--l, 1.32rem);
+    line-height: 1.4;
+    letter-spacing: -0.006em;
+  }
+  cpp-work .lrn .cpp-named {
+    margin: 0 0 var(--space-1);
+  }
+  cpp-work .q-own .cpp-value {
+    color: inherit;
+  }
+  cpp-work .cpp-value {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: inherit;
+  }
+  cpp-work .cpp-say .cpp-out {
+    padding: 0;
+    background: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 62.49em) {
+    cpp-work .cpp-beside + .cpp-say {
+      margin-top: var(--space-4);
+    }
+  }
+  @media (min-width: 62.5em) {
+    cpp-work .cpp-say,
+    cpp-work .cpp-shown {
+      max-height: max(16rem, calc(100dvh - var(--sheet-top) - var(--card-top) - 10.8rem));
+      overflow: auto;
+    }
+    cpp-work .lrn :is(.cpp-ask, .cpp-note) {
+      font-size: var(--l, 1.84rem);
     }
   }
   /* The state table: one column per name, one row per line run, the line's number first. */
@@ -196,7 +394,7 @@
   }
   cpp-work .cpp-table :is(th, td),
   cpp-start .cpp-table :is(th, td) {
-    padding: 2px 4px 2px 2px;
+    padding: 2px 0.6rem;
     font-weight: var(--weight-text);
     text-align: left;
     white-space: pre;
@@ -214,6 +412,7 @@
   /* A cell is 44 pixels high, the least a control may be, so a long table shows whole. */
   cpp-work .cpp-cell {
     width: 6ch;
+    min-width: 44px;
     min-height: 44px;
     padding: 0 var(--space-1);
   }
@@ -229,5 +428,75 @@
   }
   cpp-work textarea.cpp-printed {
     min-height: 0;
+  }
+
+  /* What a worked example solves, in one closed row: only on a phone, over the parts without it. */
+  cpp-work .cpp-task {
+    display: none;
+  }
+
+  /* Below a monitor nothing written is off the screen: a line too long goes on under itself, set in
+     from where it begins, its number alone in the margin. */
+  @media (max-width: 62.49em) {
+    cpp-work .cpp-task:has(+ .cpp-parts > [hidden]:first-child) {
+      display: block;
+    }
+    cpp-work .lrn .cpp-task,
+    cpp-work .lrn .cpp-task li {
+      margin: 0;
+      padding: 0;
+    }
+    cpp-work .cpp-task [open] {
+      padding-bottom: var(--space-3);
+    }
+    cpp-work .cpp-task + .cpp-parts {
+      max-height: max(13rem, calc(100dvh - var(--topbar-h) - 17.6rem));
+    }
+    cpp-work :is(.cpp-line, .cpp-pool-line code),
+    cpp-start .cpp-line {
+      --indent: calc(var(--in, 0) * var(--cpp-space, 1ch));
+      --hang: calc(var(--cpp-margin, 0ch) + var(--indent) + 2ch);
+      display: block;
+      padding-inline-start: calc(var(--cpp-edge, 0px) + var(--hang));
+      text-indent: calc(-1 * var(--hang));
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    cpp-work .cpp-line:has(> .cpp-num),
+    cpp-start .cpp-line:has(> .cpp-num) {
+      --cpp-margin: 2.5ch;
+    }
+    cpp-work .cpp-marked {
+      --cpp-edge: var(--space-2);
+    }
+    cpp-work :is(.cpp-num, .cpp-term, .cpp-term-box, .cpp-holds, .cpp-blank),
+    cpp-start :is(.cpp-num, .cpp-term, .cpp-term-box) {
+      text-indent: 0;
+    }
+    cpp-work .cpp-num,
+    cpp-start .cpp-num {
+      margin-right: 0.5ch;
+    }
+    cpp-work :is(.cpp-out, .cpp-editor),
+    cpp-start .cpp-out {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+  /* On a phone code is a little smaller, and each level stands in by half. */
+  @media (max-width: 47.99em) {
+    cpp-work,
+    cpp-start {
+      --cpp-size: 0.94rem;
+      --cpp-space: 0.5ch;
+    }
+    cpp-work .cpp-in,
+    cpp-start .cpp-in {
+      letter-spacing: -0.5ch;
+    }
+    cpp-work .cpp-table :is(th, td),
+    cpp-start .cpp-table :is(th, td) {
+      padding-inline: 0.3rem;
+    }
   }
 }

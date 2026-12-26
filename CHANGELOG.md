@@ -4,6 +4,59 @@ This document exists only in English.
 
 Each release, newest first, with its download size. [`RELEASES.md`](RELEASES.md) says how releases are numbered.
 
+## 0.5.0
+
+Download: the first visit takes about 30 requests and 2 MB. A course comes when you open it, from under 0.1 MB to 6 MB. A browser that already holds 0.4.0 fetches what changed.
+
+### The new design
+
+- Every page is drawn again, for a phone and for a monitor.
+- Home shows one course and one button: what is due, or the next lesson.
+- Courses lists the five courses, each with its own sign. A course's page names the lesson that comes next and counts the lessons done. All lessons lists every one.
+- A lesson shows one step at a time, and a question has a card to itself. The main button keeps its place from page to page.
+- On a phone the menu is at the foot of the screen.
+- Settings holds the language, light or dark, and spacing. Your answers has a page of its own, where you save a copy or bring one back.
+- About Eruko says who makes the decisions and what nobody has checked yet. The sources, the licences and the accessibility statement open inside the app.
+- A new logo. It wears a Christmas hat until 1 January.
+
+### Starting a course
+
+- No course asks for an account, an installation or a form before its first lesson.
+- The Go course no longer has you play games and the C++ course no longer has you write programs of your own, unless you had already set them up. What you had set up works as before.
+- Eruko used to fetch thousands of files at the first visit. They now come in packs, and each course's files come when you open it. What you have opened works with no connection.
+
+### Studying
+
+- "I do not know" stands beside Check in every course. It shows the answer without calling you wrong.
+- After a wrong answer you see what you wrote beside the right answer. The next part explains why.
+- Review asks 20 questions at a time.
+- Number facts come one at a time.
+- A typed answer may leave out the multiplication sign where it can be read only one way, such as 2880xyz.
+- The day ends on one page. After your first day it asks when you will study next.
+- In two figures of ellipses in Algebra, the centre's name now stands beside its own cross.
+
+### Go course
+
+- The board stands beside the words on a wide screen, and the whole board fits on a phone.
+- You can open any part of the course and any kind of problem, in any order.
+
+### C++ course
+
+- A trace, which follows a program as it runs, shows the program beside the table of its variables, a few lines at a time.
+- After a wrong answer, one note at a time explains it, with its line of the program lit.
+- On a phone, a long line of code goes on underneath instead of running off the screen.
+
+### Listen
+
+- Read aloud is now called Listen.
+- If a voice failed to download, some browsers kept the error page in its place and stayed silent from then on. Eruko now throws that page out and fetches the voice again.
+
+### The app
+
+- Pressing Back before a page had loaded could end on "Eruko did not start" in Safari. It no longer does.
+- If a saved record cannot be read, Eruko keeps what it found. If that happens again, it keeps the second one beside the first.
+- The makers and licences of the reading voice are named in the app, under Licences, and in the file NOTICE.
+
 ## 0.4.0
 
 Download: fetched once in the background after the first page. A browser that already holds 0.3.0 fetches only the files that changed.

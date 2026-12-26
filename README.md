@@ -6,19 +6,19 @@ Try it at https://stilyanx.github.io/eruko/. You install nothing, and your recor
 
 Eruko is a free study app for every learner. It runs in a browser. It has no account and no tracking, and your records stay on your own devices.
 
-You can open any page at any time.
+Every course opens on its first lesson. You can start with any of them.
 
-## Units
+## Courses
 
-Each unit teaches one subject. A unit's Start page says what the unit needs before its first session. A unit is its folder in `src/units/`: `npm run gen` lists every folder there for the app, so a unit is added or removed with its folder and `npm run gen`. [`STATUS.md`](STATUS.md) labels each unit Draft, Testing or Ready. [`PRACTICE.md`](PRACTICE.md) says what comes back for practice, and when.
+Each course teaches one subject. In the code a course is called a unit, and it is its folder in `src/units/`: `npm run gen` lists every folder there for the app, so a unit is added or removed with its folder and `npm run gen`. [`STATUS.md`](STATUS.md) labels each unit Draft, Testing or Ready. [`PRACTICE.md`](PRACTICE.md) says what comes back for practice, and when.
 
-| Unit | Discipline | Course |
+| Course | Subject | What it holds |
 | --- | --- | --- |
 | Arithmetic | Mathematics | 51 topics in 7 sections, number facts, mixed practice and an end level |
 | Algebra | Mathematics | 145 topics in 23 sections, from the first equation to olympiad problems, mixed practice and an end level |
 | Augustus | Biography | 56 lessons |
 | Go course | Go | The rules of Go in 5 parts, then 22 kinds of problem in 3 sections |
-| C++ course | Programming | 74 kinds of program in 2 sections, then the language track: 304 kinds in 9 stages |
+| C++ | Programming | 74 kinds of program in 2 sections, then the language track: 304 kinds in 9 stages |
 
 ## What Eruko refuses
 
@@ -39,7 +39,7 @@ Your records stay on your own devices. Eruko sends nothing about you to anyone, 
 
 Served by `npm start`, Eruko also keeps the record on the computer that serves it, in `~/.local/share/eruko` or the folder `ERUKO_DATA` names, so every device that opens it there shares one record. A save made while that computer is out of reach waits in the browser and goes when it is back. With `ERUKO_DATA=off`, each browser keeps its own record alone. A plain web server ([`DEPLOY.md`](DEPLOY.md)) keeps no record.
 
-Settings saves a backup file in JSON, a plain text format. Loading a backup file replaces every record.
+Your answers, in Settings, saves a copy as one file in JSON, a plain text format. Bringing back a copy replaces every record.
 
 ## Run it
 
@@ -64,9 +64,9 @@ You need git, Node.js 22.12 or later and npm. If you already hold the code, open
    npm start
    ```
 
-4. Open http://127.0.0.1:9999/eruko/ in the browser. It shows a page titled "Units": a search field, then the units grouped by discipline. To use another port, run `node scripts/serve.mjs <port>`.
+4. Open http://127.0.0.1:9999/eruko/ in the browser. It shows Home, with a course to start on and a Start button. To use another port, run `node scripts/serve.mjs <port>`.
 
-The app has no build: the browser loads the files in `src/` as they are written. After the first visit, every page opens with no connection. The browser tests run in Chromium only; other browsers are not tested.
+The app has no build: the browser loads the files in `src/` as they are written. The app is kept at the first visit and each course when you open it; both then open with no connection. They come in packs, one download a course, which `node scripts/packs.mjs` writes; without the packs the files come one by one. The browser tests run in Chromium.
 
 ### Put it on a web server
 
@@ -74,17 +74,17 @@ Serve the folder `src/` under the path `/eruko/`, over https with HTTP/2 and Bro
 
 ## Services outside your browser
 
-Eruko runs without any of these. [`scripts/lib/csp.mjs`](scripts/lib/csp.mjs) sets the page's Content-Security-Policy, the browser rule that lets the page contact only itself and these hosts. [`NOTICE`](NOTICE) gives each address.
+Every course opens and teaches without any of these. The first two let the Go course hold your games, and the third runs the C++ programs you write. [`scripts/lib/csp.mjs`](scripts/lib/csp.mjs) sets the page's Content-Security-Policy, the browser rule that lets the page contact only itself and these hosts. [`NOTICE`](NOTICE) gives each address.
 
 | Feature | Service | What it needs |
 | --- | --- | --- |
-| Your public Go rating and games | Online Go Server (OGS) | A connection and your OGS user name, typed on Go's Start page. No login is used |
+| Your public Go rating and games | Online Go Server (OGS) | A connection and your OGS user name, typed on the Go course's Start page. No login is used |
 | Go game review | The Go relay and KataGo, a Go engine | KataGo installed and the relay running, both on your computer. The steps are below |
 | C++ programs, run and checked | The C++ runner | GCC 14 or later and the runner running, both on your computer. The steps are below |
 
 ## Start the Go relay
 
-Install KataGo. Go's Start page names the release and the network file. Then name the program, the network file and the analysis config to the relay once.
+This is for a copy you run yourself. Install KataGo. The Go course's Start page, `/eruko/explore/go/go/start`, names the release and the network file. Then name the program, the network file and the analysis config to the relay once.
 
 ```bash
 npm run go-relay -- --katago <program> --model <network file> --config <analysis config>
@@ -94,7 +94,7 @@ The relay prints a line that starts "The relay answers at". Leave it running whi
 
 ## Start the C++ runner
 
-The C++ course compiles and runs your programs on your own computer, since no C++ compiler runs in the browser. The runner is tested on Linux only. Install GCC 14 or later, so that `g++` is on your PATH, then start the runner.
+This is for a copy you run yourself. The programs you write in the C++ course are compiled and run on your own computer. The course's Start page, `/eruko/explore/programming/cpp/start`, takes the settings. The runner is tested on Linux only. Install GCC 14 or later, so that `g++` is on your PATH, then start the runner.
 
 ```bash
 npm run cpp-runner
@@ -109,11 +109,11 @@ It prints "The runner answers at http://127.0.0.1:8767". Leave it running while 
 | To change | Go to |
 | --- | --- |
 | The list of units and their pages | [`src/shell/registry.js`](src/shell/registry.js), which reads every unit's `manifest.js` from the folders that `npm run gen` lists in `src/shell/units.gen.js` |
-| A unit's title, discipline, place in the list, record parts, outside hosts, description, sources, pages or sections | `src/units/<unit>/core/entry.logic.js` |
+| A unit's title, discipline, place in the list, record parts, outside hosts, sources, pages or sections | `src/units/<unit>/core/entry.logic.js` |
 | A page of a unit | Its folder in `src/units/<unit>/`, loaded by the unit's `manifest.js` |
 | One unit's own logic and shared screens | `src/units/<unit>/core/` |
 | A unit's lessons, problems or texts | `src/units/<unit>/content/` |
-| The layout, top bar, Explore, unit page, search or Settings | `src/shell/` |
+| The layout, menu, Home, Courses, a course's page, Settings or About Eruko | `src/shell/` |
 | The controls and screens every unit shares | `src/parts/` |
 | The plain logic every unit shares: days, scheduling, practice | `src/kernel/` |
 | Where the record is kept (SQLite in the browser's own files) | `src/record/` |
@@ -121,7 +121,7 @@ It prints "The runner answers at http://127.0.0.1:8767". Leave it running while 
 | A window event | `src/parts/events.dom.js`, the one file that names events |
 | Colours, type or spacing | `src/style/` |
 | A unit element's styles | `<stem>.css` beside its `<stem>.element.js`, imported by the unit's `unit.css` (the one sheet the shell links), its selectors starting with the element's tag; what several of a unit's elements draw, in `unit.css` |
-| What works offline | `src/sw.js`; its list of files is generated |
+| What works offline | `src/sw.js`; its list of files is generated, its packs written by `scripts/packs.mjs` |
 | A generator | `scripts/gen/` |
 | A check | `scripts/check/` |
 | A test | A logic file's own `<stem>.test.js` beside it; `tests/` for the scripts, the generated and vendored files and the units' material; `e2e/` (screens, in the browser) |
